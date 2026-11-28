@@ -6,7 +6,7 @@ from types import SimpleNamespace as Obj
 source = Path(__file__).resolve().parents[1] / 'payload' / 'RosPayload.py'
 tree = ast.parse(source.read_text())
 names = {'_pb_silent', '_pb_aim_trigger', '_pb_flag', '_pb_wray', '_pb_silgen',
-         '_pb_origin', '_pb_redir', '_pb_isvec'}
+         '_pb_origin', '_pb_redir', '_pb_isvec', '_pb_ray_pack', '_pb_ray_changed', '_pb_ray_result', '_pb_nrs_install'}
 functions = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
 
 
@@ -74,3 +74,57 @@ config[14] = 0
 silent(player,[candidate()],[])
 assert env['_PB_SIL']['t'] is None
 print('silent aim: independent range/toggle, 360 offscreen targets, all triggers, visibility/team filtering and unit ray redirection passed')
+
+# Native callers can index a tuple/list return; never replace it with a generator.
+import time
+import sys
+from collections import namedtuple
+env['_PB_NRS']['sil']=True
+env['_PB_SIL'].update(t=(1,2,3),cam=(0,0,0),ts=getattr(time,'monotonic',time.time)())
+Ray=namedtuple('Ray','origin endpoint')
+for native in ([Vec(0,0,0),Vec(0,0,10)],
+               (Vec(0,0,0),Vec(0,0,10)),
+               Ray(Vec(0,0,0),Vec(0,0,10))):
+    result=env['_pb_wray'](lambda self,native=native:native)(Obj())
+    assert type(result) is type(native)
+    assert result[0] is native[0] and result[1].x>0 and result[1].y>0
+    assert native[1].x==0  # Native vectors are not mutated in place.
+env['_PB_SIL']['cam']=(1,0,0)
+result=env['_pb_wray'](lambda self:(Vec(1,0,0),Vec(1,0,10)))(Obj())
+assert (result[0].x,result[0].y,result[0].z)==(1,0,0)
+assert result[1].y>0  # An origin whose magnitude is one remains an origin.
+env['_PB_SIL']['cam']=(0,0,0)
+result=list(env['_pb_wray'](lambda self:iter([Vec(0,0,0),Vec(0,0,10)]))(Obj()))
+assert result[1].x>0 and result[1].y>0
+native=(Vec(0,0,0),Vec(0,0,10))
+env['_PB_SIL']['ts']=getattr(time,'monotonic',time.time)()-1
+assert env['_pb_wray'](lambda self:native)(Obj()) is native
+env['_PB_SIL']['ts']=getattr(time,'monotonic',time.time)()
+# Install every loaded evaluator, including a later-loaded override, once.
+class EvaluatorA:
+    def getRayTrajectory(self):
+        return [Vec(0,0,0),Vec(0,0,10)]
+class EvaluatorB:
+    def getRayTrajectory(self):
+        return (Vec(0,0,0),Vec(0,0,10))
+modules=('weapon.silent_smoke_a','weapon.silent_smoke_b')
+previous={name:sys.modules.get(name) for name in modules}
+try:
+    sys.modules[modules[0]]=Obj(__name__=modules[0],MechanicalEvaluator=EvaluatorA)
+    env['_pb_nrs_install']()
+    first=EvaluatorA.getRayTrajectory
+    assert first._pb_silent_wrapped
+    sys.modules[modules[1]]=Obj(__name__=modules[1],AlternateSampler=EvaluatorB)
+    env['_pb_nrs_install']()
+    assert EvaluatorA.getRayTrajectory is first
+    assert EvaluatorB.getRayTrajectory._pb_silent_wrapped
+    assert isinstance(EvaluatorA().getRayTrajectory(),list)
+    assert isinstance(EvaluatorB().getRayTrajectory(),tuple)
+    assert EvaluatorA().getRayTrajectory()[1].x>0
+finally:
+    for name,value in previous.items():
+        if value is None:
+            sys.modules.pop(name,None)
+        else:
+            sys.modules[name]=value
+print('ray regression: native container types, short endpoints, unit-position origins, vector streams, expiry and late evaluator classes passed')

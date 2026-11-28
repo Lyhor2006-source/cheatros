@@ -492,8 +492,8 @@ void ExecuteTask(const WorkerTask& task) {
     // scan can target unrelated/freed memory; never issue those writes again.
     if (task.feature == MF::NoRecoil) {
         std::lock_guard<std::mutex> lock(gStateMutex);
-        SetResultLocked(task.feature, false, false, true,
-                        "Unavailable: legacy recoil scan caused heap corruption");
+        SetResultLocked(task.feature, true, false, false,
+                        "Waiting for owned recoil controls");
         return;
     }
 

@@ -106,6 +106,10 @@ def _pb_empty():
 
     global _PB_EMPTY
 
+    if '_PB_RECOIL' in globals():
+        _PB_RECOIL['enabled'] = False
+        _pb_recoil_restore()
+
     if '_PB_AR_STATE' in globals():
         _PB_AR_STATE['unlim_on'] = False
         _pb_ar_restore_local_ammo()
@@ -1448,6 +1452,229 @@ def _pb_joint_screen(e, key, w2s):
 
         return None
 
+_PB_RECOIL = {'record': None, 'enabled': False, 'active': False, 'detail': 'OFF'}
+
+
+def _pb_recoil_zero(value):
+    import math
+    numeric = (int, type(1 << 64), float)
+    if isinstance(value, numeric) and not isinstance(value, bool):
+        if not math.isnan(float(value)) and not math.isinf(float(value)):
+            return type(value)(0), True
+        return value, False
+    axes = [axis for axis in ('x', 'y', 'z', 'w') if hasattr(value, axis)]
+    if axes in (['x', 'y'], ['x', 'y', 'z'], ['x', 'y', 'z', 'w']):
+        try:
+            values = [0.0] * len(axes)
+            if axes[-1] == 'w':
+                values[-1] = 1.0
+            result = type(value)(*values)
+            if all(abs(float(getattr(result, axis)) - number) < 1e-6
+                   for axis, number in zip(axes, values)):
+                return result, True
+        except Exception:
+            pass
+    if type(value) in (tuple, list) and 1 <= len(value) <= 3:
+        if all(isinstance(x, numeric) and not isinstance(x, bool) and
+               not math.isnan(float(x)) and not math.isinf(float(x)) for x in value):
+            return type(value)(type(x)(0) for x in value), True
+    return value, False
+
+
+def _pb_recoil_restore():
+    record = _PB_RECOIL.get('record')
+    if record is None:
+        return True
+    success = True
+    for obj, name, previous, applied in record['hooks']:
+        try:
+            if vars(obj).get(name) is applied:
+                if previous[0]:
+                    setattr(obj, name, previous[1])
+                else:
+                    delattr(obj, name)
+        except Exception:
+            success = False
+    for entry in record['fields']:
+        obj, name, previous = entry
+        try:
+            if getattr(obj, name) == 0:
+                setattr(obj, name, previous)
+        except Exception:
+            success = False
+    if success:
+        _PB_RECOIL['record'] = None
+    _PB_RECOIL['active'] = False
+    return success
+
+
+def _pb_recoil_owned(record):
+    if not _PB_RECOIL.get('enabled') or _PB_RECOIL.get('record') is not record:
+        return False
+    try:
+        me = record['player']
+        world = globals().get('BigWorld')
+        if world is not None and world.player() is not me:
+            return False
+        return (_pb_ar_active_slot(me), getattr(me, 'dtsCurRailID', None)) == record['key']
+    except Exception:
+        return False
+
+
+def _pb_recoil_tick(me, config):
+    import math, time
+    enabled = bool(config and len(config) > 47 and config[47] >= 0.5)
+    _PB_RECOIL['enabled'] = enabled
+    if not enabled:
+        _PB_RECOIL['detail'] = 'OFF' if _pb_recoil_restore() else 'Recoil restore pending'
+        return
+    key = (_pb_ar_active_slot(me), getattr(me, 'dtsCurRailID', None))
+    camera = getattr(me, 'camCtrlComp', None)
+    record = _PB_RECOIL.get('record')
+    if record is not None and (record['player'] is not me or record['key'] != key or record['camera'] is not camera):
+        if not _pb_recoil_restore():
+            _PB_RECOIL['detail'] = 'Recoil restore pending'
+            return
+        record = None
+    now = getattr(time, 'monotonic', time.time)()
+    if record is None:
+        record = dict(player=me, key=key, camera=camera, hooks=[], fields=[], calls=0,
+                      seen=set(), discovered=-1e9)
+        _PB_RECOIL['record'] = record
+    # Late-created camera/evaluator objects can appear after equipping or ADS.
+    if now - record['discovered'] >= 1.0:
+        record['discovered'] = now
+        result = _pb_ar_probe(me)
+        objects = [camera] + (list(result[4]) if result and result[0] is not None else [])
+        seen = set()
+        record['owners'] = seen
+        for obj in objects:
+            if obj is None or id(obj) in seen:
+                continue
+            seen.add(id(obj))
+            try:
+                for name, child in list(vars(obj).items()):
+                    if len(objects) >= 24:
+                        break
+                    if ('recoil' in name.lower() or 'evaluat' in name.lower()) and not callable(child):
+                        if child is not None and not isinstance(child, (bool, int, float, str, tuple, list, dict)):
+                            objects.append(child)
+            except Exception:
+                pass
+            try:
+                recoil_names = [name for name in dir(obj) if 'recoil' in name.lower() and not name.startswith('__')]
+            except Exception:
+                recoil_names = []
+            factor_names = set(('recoilFactor', '_recoilFactor', 'recoil_factor', '_recoil_factor',
+                                'recoilScale', '_recoilScale', 'recoil_scale', '_recoil_scale', 'recoilMultiplier'))
+            factor_names.update(name for name in recoil_names
+                                if not name.lower().startswith('get') and
+                                any(part in name.lower() for part in ('factor','scale','multiplier')) and
+                                not any(part in name.lower() for part in ('time','speed','duration','count','rate')))
+            for name in sorted(factor_names):
+                token = (id(obj), name)
+                if token in record['seen']:
+                    continue
+                try:
+                    value = getattr(obj, name)
+                    if (isinstance(value, bool) or not isinstance(value, (int, float)) or
+                            math.isnan(float(value)) or math.isinf(float(value)) or not 0 < value <= 100):
+                        continue
+                    setattr(obj, name, type(value)(0))
+                    if getattr(obj, name) == 0:
+                        record['fields'].append([obj, name, value])
+                        record['seen'].add(token)
+                    else:
+                        setattr(obj, name, value)
+                except Exception:
+                    pass
+            getter_names = set(('getRecoil', 'getRecoilQuat', 'getRecoilQuaternion', 'getRecoilOffset',
+                                'getRecoilAngle', 'getRecoilRotation', 'getRecoilVector'))
+            getter_names.update(name for name in recoil_names
+                                if name.lower().startswith('get') and
+                                name.lower().endswith(('recoil','quat','quaternion','offset','angle','rotation','vector','factor','scale')) and
+                                not any(part in name.lower() for part in ('time','speed','duration','count','rate','interval')))
+            for name in sorted(getter_names):
+                token = (id(obj), name)
+                if token in record['seen']:
+                    continue
+                try:
+                    original = getattr(obj, name, None)
+                    if not callable(original):
+                        continue
+                    namespace = vars(obj)
+                    previous = (name in namespace, namespace.get(name))
+                    def make_hook(fn, owner):
+                        def hook(this, *args, **kwargs):
+                            value = fn(*args, **kwargs)
+                            if (this is owner and id(owner) in record.get('owners', ()) and
+                                    _pb_recoil_owned(record)):
+                                try:
+                                    zero, supported = _pb_recoil_zero(value)
+                                except Exception:
+                                    return value
+                                if supported:
+                                    record['calls'] += 1
+                                    _PB_RECOIL['active'] = True
+                                    return zero
+                            return value
+                        return hook
+                    applied = make_hook(original, obj).__get__(obj, type(obj))
+                    setattr(obj, name, applied)
+                    if vars(obj).get(name) is applied:
+                        record['hooks'].append((obj, name, previous, applied))
+                        record['seen'].add(token)
+                except Exception:
+                    pass
+        live_hooks = []
+        for obj, name, previous, applied in record['hooks']:
+            if id(obj) in seen:
+                live_hooks.append((obj,name,previous,applied))
+                continue
+            try:
+                if vars(obj).get(name) is applied:
+                    if previous[0]:
+                        setattr(obj,name,previous[1])
+                    else:
+                        delattr(obj,name)
+            except Exception:
+                live_hooks.append((obj,name,previous,applied))
+        record['hooks'] = live_hooks
+        live_fields = []
+        for entry in record['fields']:
+            obj, name, previous = entry
+            if id(obj) in seen:
+                live_fields.append(entry)
+                continue
+            try:
+                if getattr(obj,name) == 0:
+                    setattr(obj,name,previous)
+            except Exception:
+                live_fields.append(entry)
+        record['fields'] = live_fields
+        record['seen'] = set((id(obj),name) for obj,name,previous,applied in live_hooks)
+        record['seen'].update((id(entry[0]),entry[1]) for entry in live_fields)
+    owned_fields = 0
+    for entry in record['fields']:
+        obj, name, previous = entry
+        try:
+            value = getattr(obj, name)
+            if isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= value <= 100:
+                if value != 0:
+                    entry[2] = value
+                    setattr(obj, name, type(value)(0))
+                owned_fields += int(getattr(obj, name) == 0)
+        except Exception:
+            pass
+    _PB_RECOIL['active'] = bool(owned_fields or (record['hooks'] and record['calls']))
+    if _PB_RECOIL['active']:
+        _PB_RECOIL['detail'] = 'Owned recoil controls: %d fields, %d getter calls' % (owned_fields, record['calls'])
+    elif record['hooks']:
+        _PB_RECOIL['detail'] = 'Recoil getters armed; fire to check (%d)' % len(record['hooks'])
+    else:
+        _PB_RECOIL['detail'] = 'Waiting for owned recoil controls; no memory writes'
+
+
 _PB_NRS = {'cls': None, 'try': 0, 'nr': False, 'ns': False, 'sil': False, 'idq': None}
 
 _PB_SIL = {'t': None, 'ts': 0.0, 'cam': None, 'n': 0, 'tv': 0, 'dist': 0.0}
@@ -1520,113 +1747,125 @@ def _pb_isvec(v):
 
     return hasattr(v, 'x') and hasattr(v, 'y') and hasattr(v, 'z') and not hasattr(v, 'w')
 
-def _pb_redir(v, t, org):
+def _pb_ray_pack(original, items):
+    if type(original) is tuple:
+        return tuple(items)
+    if type(original) is list:
+        return list(items)
+    try:
+        if isinstance(original, tuple) and hasattr(original, '_fields'):
+            return type(original)(*items)
+        return type(original)(items)
+    except Exception:
+        return original
 
-    if _pb_isvec(v):
 
-        L = (v.x * v.x + v.y * v.y + v.z * v.z) ** 0.5
+def _pb_redir(value, target, origin):
+    import math
+    if _pb_isvec(value):
+        values = (value.x, value.y, value.z) + tuple(target) + tuple(origin)
+        if any(math.isnan(float(x)) or math.isinf(float(x)) for x in values):
+            return value
+        dx, dy, dz = target[0]-origin[0], target[1]-origin[1], target[2]-origin[2]
+        distance = (dx*dx + dy*dy + dz*dz) ** 0.5
+        vx, vy, vz = value.x-origin[0], value.y-origin[1], value.z-origin[2]
+        length = (vx*vx + vy*vy + vz*vz) ** 0.5
+        if distance < 1e-6 or length < 1e-6:
+            return value
+        magnitude = (value.x*value.x + value.y*value.y + value.z*value.z) ** 0.5
+        if 0.9 < magnitude < 1.1:
+            return type(value)(dx/distance, dy/distance, dz/distance)
+        # Close endpoints need redirection too. The old 50-unit cutoff left
+        # nearby targets untouched even though a target had been selected.
+        reach = max(length, distance + 1e-3)
+        return type(value)(origin[0]+dx/distance*reach,
+                           origin[1]+dy/distance*reach,
+                           origin[2]+dz/distance*reach)
+    if isinstance(value, (tuple, list)):
+        return _pb_ray_pack(value, [_pb_redir(item, target, origin) for item in value])
+    return value
 
-        dx = t[0] - org[0]; dy = t[1] - org[1]; dz = t[2] - org[2]
 
-        n = (dx * dx + dy * dy + dz * dz) ** 0.5
+def _pb_origin(value, camera):
+    if not isinstance(value, (tuple, list)) or camera is None:
+        return camera
+    vectors = [item for item in value if _pb_isvec(item)]
+    if len(vectors) >= 2:
+        first = vectors[0]
+        if abs(first.x-camera[0])+abs(first.y-camera[1])+abs(first.z-camera[2]) < 60.0:
+            return first.x, first.y, first.z
+    return camera
 
-        if n < 1e-3:
 
-            return v
+def _pb_ray_changed(before, after):
+    if _pb_isvec(before) and _pb_isvec(after):
+        return any(abs(getattr(before,a)-getattr(after,a)) > 1e-6 for a in ('x','y','z'))
+    if isinstance(before, (tuple, list)) and isinstance(after, (tuple, list)):
+        return len(before) != len(after) or any(_pb_ray_changed(x,y) for x,y in zip(before,after))
+    return False
 
-        if 0.9 < L < 1.1:
 
-            return type(v)(dx / n, dy / n, dz / n)
+def _pb_ray_result(value, target, camera):
+    if camera is None:
+        return value
+    if isinstance(value, (tuple, list)):
+        if any(_pb_isvec(item) for item in value):
+            return _pb_redir(value, target, _pb_origin(value, camera))
+        return _pb_ray_pack(value, [_pb_ray_result(item,target,camera) for item in value])
+    if _pb_isvec(value):
+        return _pb_redir(value,target,camera)
+    return value
 
-        ox = v.x - org[0]; oy = v.y - org[1]; oz = v.z - org[2]
 
-        d = (ox * ox + oy * oy + oz * oz) ** 0.5
-
-        if d > 50.0:
-
-            target_dist = max(d, n + 60.0)
-
-            return type(v)(org[0] + dx / n * target_dist, org[1] + dy / n * target_dist, org[2] + dz / n * target_dist)
-
-        return v
-
-    if isinstance(v, tuple):
-
-        return tuple([_pb_redir(x, t, org) for x in v])
-
-    if isinstance(v, list):
-
-        return [_pb_redir(x, t, org) for x in v]
-
-    return v
-
-def _pb_origin(it, cam):
-
-    items = it if isinstance(it, (tuple, list)) else [it]
-
-    for x in items:
-
-        if _pb_isvec(x):
-
-            L = (x.x * x.x + x.y * x.y + x.z * x.z) ** 0.5
-
-            if not (0.9 < L < 1.1) and cam is not None:
-
-                if abs(x.x - cam[0]) + abs(x.y - cam[1]) + abs(x.z - cam[2]) < 60.0:
-
-                    return (x.x, x.y, x.z)
-
-    return cam
-
-def _pb_silgen(g, t, cam):
-
-    for it in g:
-
+def _pb_silgen(generator, target, camera):
+    origin = camera
+    first_vector = True
+    for item in generator:
         try:
-
-            org = _pb_origin(it, cam)
-
-            if org is None:
-
-                yield it
-
-            else:
-
-                _PB_SIL['n'] += 1
-
-                yield _pb_redir(it, t, org)
-
+            if _pb_isvec(item) and first_vector and camera is not None:
+                first_vector = False
+                magnitude = (item.x*item.x+item.y*item.y+item.z*item.z)**0.5
+                if not 0.9 < magnitude < 1.1 and abs(item.x-camera[0])+abs(item.y-camera[1])+abs(item.z-camera[2]) < 60.0:
+                    origin = item.x,item.y,item.z
+                    yield item
+                    continue
+            changed = _pb_ray_result(item,target,origin)
+            if _pb_ray_changed(item,changed):
+                _PB_SIL['n'] = _PB_SIL.get('n',0)+1
+            yield changed
         except Exception:
+            yield item
 
-            yield it
 
-def _pb_wray(orig):
-
-    def w(self, *a, **k):
-
-        g = orig(self, *a, **k)
-
+def _pb_wray(original):
+    def wrapped(self, *args, **kwargs):
+        result = original(self,*args,**kwargs)
         try:
-
             import time
-
-            if not _PB_NRS['sil']:
-
-                return g
-
-            t = _PB_SIL['t']
-
-            if t is None or time.time() - _PB_SIL['ts'] > 0.3:
-
-                return g
-
-            return _pb_silgen(g, t, _PB_SIL['cam'])
-
+            now = getattr(time,'monotonic',time.time)()
+            target = _PB_SIL.get('t')
+            if not _PB_NRS['sil'] or target is None or not 0 <= now-_PB_SIL['ts'] <= 0.3:
+                return result
+            world = globals().get('BigWorld')
+            if world is not None:
+                me = world.player()
+                if me is not _PB_SIL.get('player'):
+                    return result
+                if (_pb_ar_active_slot(me),getattr(me,'dtsCurRailID',None)) != _PB_SIL.get('weapon_key'):
+                    return result
+            camera = _PB_SIL.get('cam')
+            if isinstance(result,(tuple,list)) or _pb_isvec(result):
+                changed = _pb_ray_result(result,target,camera)
+                if _pb_ray_changed(result,changed):
+                    _PB_SIL['n'] = _PB_SIL.get('n',0)+1
+                return changed
+            if result is not None and iter(result) is result:
+                return _pb_silgen(result,target,camera)
         except Exception:
+            pass
+        return result
+    return wrapped
 
-            return g
-
-    return w
 
 def _pb_silent(me, cands, allc, tm_cands=None):
 
@@ -1820,51 +2059,48 @@ def _pb_silent(me, cands, allc, tm_cands=None):
 
     _PB_SIL['t'] = t
 
-    _PB_SIL['ts'] = time.time()
+    _PB_SIL['player'] = me
+    try:
+        _PB_SIL['weapon_key'] = (_pb_ar_active_slot(me), getattr(me,'dtsCurRailID',None))
+    except Exception:
+        _PB_SIL['weapon_key'] = None
+    _PB_SIL['ts'] = getattr(time,'monotonic',time.time)()
 
     _PB_SIL['dist'] = edist
 
 def _pb_nrs_install():
-
-    import gc
     import sys
-
-    cls = None
-
+    installed = []
+    seen = set()
     for module in list(sys.modules.values()):
         try:
-            candidate = getattr(module, 'MechanicalEvaluator', None)
-            if candidate is not None and callable(getattr(candidate, 'getRayTrajectory', None)):
-                cls = candidate
-                break
+            candidates = [getattr(module,'MechanicalEvaluator',None)]
+            name = getattr(module,'__name__','').lower()
+            if 'weapon' in name or 'shoot' in name or 'evaluat' in name:
+                candidates.extend(value for key,value in list(vars(module).items())
+                                  if ('evaluat' in key.lower() or
+                                      (isinstance(value,type) and callable(getattr(value,'getRayTrajectory',None)))))
+            for cls in candidates:
+                if cls is None or id(cls) in seen:
+                    continue
+                seen.add(id(cls))
+                try:
+                    ray = getattr(cls,'getRayTrajectory',None)
+                    if not callable(ray):
+                        continue
+                    if not getattr(ray,'_pb_silent_wrapped',False):
+                        wrapped = _pb_wray(ray)
+                        wrapped._pb_silent_wrapped = True
+                        setattr(cls,'getRayTrajectory',wrapped)
+                    installed.append(cls)
+                except Exception:
+                    continue
         except Exception:
-            pass
+            continue
+    if installed:
+        _PB_NRS['cls'] = installed[0]
+    _PB_NRS['classes'] = installed
 
-    if cls is None:
-
-        return
-
-    ray = getattr(cls, 'getRayTrajectory', None)
-
-    if not callable(ray):
-
-        return
-
-    if not getattr(ray, '_pb_silent_wrapped', False):
-
-        try:
-
-            wrapped = _pb_wray(ray)
-
-            wrapped._pb_silent_wrapped = True
-
-            setattr(cls, 'getRayTrajectory', wrapped)
-
-        except Exception:
-
-            return
-
-    _PB_NRS['cls'] = cls
 
 def _pb_nrs_tick(me):
 
@@ -1891,13 +2127,21 @@ def _pb_nrs_tick(me):
     _PB_NRS['sil'] = (not _pb_healer_active(me, c) and
                       ((len(c) >= 14 and c[13] >= 0.5) or (len(c) >= 15 and c[14] >= 0.5)))
 
-    if (_PB_NRS['nr'] or _PB_NRS['ns'] or _PB_NRS['sil']) and _PB_NRS['cls'] is None:
-
-        _PB_NRS['try'] += 1
-
-        if _PB_NRS['try'] % 300 == 1:
-
+    if _PB_NRS['sil']:
+        import time
+        try:
+            install_key = (_pb_ar_active_slot(me), getattr(me,'dtsCurRailID',None))
+        except Exception:
+            install_key = (None,getattr(me,'dtsCurRailID',None))
+        if _PB_NRS.get('install_key') != install_key:
+            _PB_NRS['install_key'] = install_key
+            _PB_NRS['next_install'] = 0.0
+        now = getattr(time,'monotonic',time.time)()
+        if now >= _PB_NRS.get('next_install',0.0):
+            _PB_NRS['next_install'] = now+1.0
             _pb_nrs_install()
+    else:
+        _PB_NRS['install_key'] = None
 
 _PB_VIS = {}
 
@@ -3440,44 +3684,6 @@ def _pb_movement_world(me, c):
 
 
 
-    nr_on = len(c) > 39 and c[39] >= 0.5
-
-    if nr_on:
-
-        try:
-
-            cc = getattr(me, 'camCtrlComp', None)
-
-            if cc is not None:
-
-                for attr in ('curRecoil', 'cur_recoil', 'recoilPitch', 'recoil_pitch', 'recoilYaw', 'recoil_yaw', 'recoil', 'recoil_speed', 'cameraShake', 'camera_shake', 'spread', 'curSpread', 'cur_spread'):
-
-                    if hasattr(cc, attr):
-
-                        try: setattr(cc, attr, 0.0)
-
-                        except Exception: pass
-
-            for wep in (getattr(me, 'weapon', None), getattr(me, 'cur_weapon', None)):
-
-                if wep is not None:
-
-                    for attr in ('recoil', 'recoil_factor', 'spread', 'recoil_pitch', 'recoil_yaw'):
-
-                        if hasattr(wep, attr):
-
-                            try: setattr(wep, attr, 0.0)
-
-                            except Exception: pass
-
-        except Exception:
-
-            pass
-
-
-
-
-
 _PB_AR_STATE = {'state': 'idle', 'key': None, 'reload_start': 0.0, 'switch_until': 0.0, 'ws_hooked': False,
 
                 'ws_reloading': False, 'ws_entered': False, 'ar_on': False, 'unlim_on': False,
@@ -4312,6 +4518,11 @@ def _pb_actions(me, cands, allc, tm_cands=None):
         pass
 
     try:
+        _pb_recoil_tick(me, _pb_aimcfg())
+    except Exception as error:
+        _PB_RECOIL['detail'] = 'Recoil control error: ' + type(error).__name__
+
+    try:
 
         _pb_nrs_tick(me)
 
@@ -4744,6 +4955,9 @@ def _pb_esp(g):
             if frame_cfg and len(frame_cfg) > 44 and (frame_cfg[43] >= 0.5 or frame_cfg[44] >= 0.5):
                 _pb_publish(_RYOMENX_DIR + '/ammo_status.txt',
                             _PB_AR_STATE.get('detail', 'Waiting for ammo data'))
+            if frame_cfg and len(frame_cfg) > 47 and frame_cfg[47] >= 0.5:
+                _pb_publish(_RYOMENX_DIR + '/recoil_status.txt',
+                            ('1|' if _PB_RECOIL.get('active') else '0|') + _PB_RECOIL.get('detail', 'Waiting'))
             _pb_diag(me, ents)
 
     except _PBNotBattle:

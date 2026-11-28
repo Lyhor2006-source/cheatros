@@ -148,9 +148,12 @@ public:
         auto status = MemoryCheats::GetStatus(feature);
         if ((feature == IosUIBridge::MemoryFeature::HealerAim ||
              feature == IosUIBridge::MemoryFeature::UnlimitedAmmo ||
-             feature == IosUIBridge::MemoryFeature::AutoReload) && status.enabled) {
+             feature == IosUIBridge::MemoryFeature::AutoReload ||
+             feature == IosUIBridge::MemoryFeature::NoRecoil) && status.enabled) {
             const bool healer = feature == IosUIBridge::MemoryFeature::HealerAim;
-            const std::string path = baseDir_ + (healer ? "/healer_status.txt" : "/ammo_status.txt");
+            const bool recoil = feature == IosUIBridge::MemoryFeature::NoRecoil;
+            const std::string path = baseDir_ + (recoil ? "/recoil_status.txt" :
+                                                (healer ? "/healer_status.txt" : "/ammo_status.txt"));
             struct stat info = {};
             if (stat(path.c_str(), &info) == 0 && std::time(nullptr) - info.st_mtime <= 3) {
                 FILE* fp = std::fopen(path.c_str(), "rb");
@@ -158,10 +161,16 @@ public:
                     char buf[192] = {};
                     const size_t count = std::fread(buf, 1, sizeof(buf) - 1, fp);
                     std::fclose(fp);
-                    if (count) status.detail.assign(buf, count);
+                    if (recoil && count >= 2 && buf[1] == '|') {
+                        status.active = buf[0] == '1';
+                        status.detail.assign(buf + 2, count - 2);
+                    } else if (count) {
+                        status.detail.assign(buf, count);
+                    }
                 }
             } else {
                 status.detail = payloadInjected_ ? "Runtime data pending" : "Engine loading";
+                if (recoil) status.active = false;
             }
         }
         return status;
@@ -396,11 +405,12 @@ private:
         const int autoReloadOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::AutoReload).enabled ? 1 : 0;
         const int unlimitedAmmoOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::UnlimitedAmmo).enabled ? 1 : 0;
         const int healerAimOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::HealerAim).enabled ? 1 : 0;
+        const int recoilOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::NoRecoil).enabled ? 1 : 0;
 
         char buf[1024];
         std::snprintf(
             buf, sizeof(buf),
-            "%d %d %.2f %.2f %.2f %d %d %d %.2f %.2f %.2f 0 0 %d %d 1 %.2f %.2f 0 0 %.2f %.2f 0 %.2f 1 %d %d %d %.2f %d %.2f 0 %d 0 0 0 %d %d 0 0 0.00 0 0 %d %d %d %.2f\n",
+            "%d %d %.2f %.2f %.2f %d %d %d %.2f %.2f %.2f 0 0 %d %d 1 %.2f %.2f 0 0 %.2f %.2f 0 %.2f 1 %d %d %d %.2f %d %.2f 0 %d 0 0 0 %d %d 0 0 0.00 0 0 %d %d %d %.2f %d\n",
             aim.masterAim ? 1 : 0,                                  // c[0]
             aim.triggerMode,                                        // c[1]
             aim.fovRadiusPx,                                        // c[2]
@@ -429,7 +439,8 @@ private:
             autoReloadOn,                                           // c[43]
             unlimitedAmmoOn,                                        // c[44]
             healerAimOn,                                            // c[45]
-            std::clamp(aim.silentDistMeters, 10.0f, 1000.0f));          // c[46]
+            std::clamp(aim.silentDistMeters, 10.0f, 1000.0f),           // c[46]
+            recoilOn);                                               // c[47]
 
         const std::string tmpPath = cfgPath_ + ".new";
         FILE* fp = std::fopen(tmpPath.c_str(), "wb");
