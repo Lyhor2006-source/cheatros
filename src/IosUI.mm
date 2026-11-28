@@ -710,6 +710,47 @@ void HandleFingerScroll(float* lastScrollY, bool* draggingScroll, bool allow) {
     }
 }
 
+// Keep the swipe decision through the release frame: Selectable activates on
+// release, when IsMouseDragging() has already become false.
+struct PickerFingerScroll {
+    bool tracking = false;
+    bool scrolled = false;
+    bool moved = false;
+    ImVec2 start{}, last{};
+
+    void Reset() { tracking = scrolled = moved = false; }
+
+    bool Update() {
+        const auto& io = ImGui::GetIO();
+        auto* window = ImGui::GetCurrentWindow();
+        if (ImGui::IsWindowAppearing()) Reset();
+        if (ImGui::IsMouseClicked(0)) {
+            Reset();
+            // The native scrollbar retains its own drag behavior.
+            tracking = !ImGui::IsWindowAppearing() &&
+                ImGui::IsWindowHovered(ImGuiHoveredFlags_AllowWhenBlockedByActiveItem) &&
+                io.MousePos.x < window->InnerRect.Max.x;
+            start = last = io.MousePos;
+        }
+        if (!tracking) return false;
+        const float dx = io.MousePos.x - start.x;
+        const float dy = io.MousePos.y - start.y;
+        moved = moved || dx * dx + dy * dy >= 64.0f;
+        if (!scrolled && std::fabs(dy) >= 8.0f && std::fabs(dy) > std::fabs(dx)) {
+            scrolled = true;
+            last = start;
+        }
+        if (scrolled) {
+            ImGui::SetScrollY(std::clamp(ImGui::GetScrollY() - (io.MousePos.y - last.y),
+                                       0.0f, ImGui::GetScrollMaxY()));
+        }
+        last = io.MousePos;
+        const bool suppressTap = moved;
+        if (!io.MouseDown[0]) tracking = false;
+        return suppressTap;
+    }
+};
+
 void HandleWindowDrag(ImVec2 windowSize, bool isHeader, bool allowDrag, ImVec2* pos, float screenW, float screenH, bool clamped) {
     (void)windowSize;
     if (!allowDrag || !isHeader) return;
@@ -888,22 +929,32 @@ void RenderAimTab() {
             ImGui::TextUnformatted("Silent 360: selected player only");
             ImGui::SetNextItemWidth(-1.0f);
             const char* preview = aim.silentTargetId ? aim.silentTargetLabel.c_str() : "Select a player";
-            if (ImGui::BeginCombo("##silent_target_player", preview)) {
-                if (ImGui::Selectable("None", aim.silentTargetId == 0)) {
+            static PickerFingerScroll pickerScroll;
+            ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize, 16.0f);
+            if (ImGui::BeginCombo("##silent_target_player", preview, ImGuiComboFlags_HeightLarge)) {
+                const bool suppressTap = pickerScroll.Update();
+                const float rowHeight = std::max(38.0f, ImGui::GetTextLineHeightWithSpacing());
+                if (ImGui::Selectable("None", aim.silentTargetId == 0, ImGuiSelectableFlags_DontClosePopups, ImVec2(0, rowHeight)) && !suppressTap) {
                     aim.silentTargetId = 0;
                     aim.silentTargetSession = 0;
                     aim.silentTargetLabel.clear();
+                    ImGui::CloseCurrentPopup();
                 }
                 for (const auto& player : players) {
                     const std::string label = player.label + " [" + std::to_string(player.id) + "]";
-                    if (ImGui::Selectable(label.c_str(), aim.silentTargetId == player.id)) {
+                    if (ImGui::Selectable(label.c_str(), aim.silentTargetId == player.id,
+                                          ImGuiSelectableFlags_DontClosePopups, ImVec2(0, rowHeight)) && !suppressTap) {
                         aim.silentTargetId = player.id;
                         aim.silentTargetSession = backend->GetBattleSession();
                         aim.silentTargetLabel = label;
+                        ImGui::CloseCurrentPopup();
                     }
                 }
                 ImGui::EndCombo();
+            } else {
+                pickerScroll.Reset();
             }
+            ImGui::PopStyleVar();
             const bool present = std::any_of(players.begin(), players.end(), [&](const auto& p) { return p.id == aim.silentTargetId; });
             ImGui::TextWrapped("%s", players.empty() ? "Waiting for players in match" :
                 (aim.silentTargetId && !present ? "Selected player unavailable; normal Aim Assist" :
@@ -1234,7 +1285,8 @@ void RenderMainMenu() {
         ImVec2 rem = ImGui::GetContentRegionAvail();
         ImGui::PushID(layout.activeTab);
         if (ImGui::BeginChild("##TabScrollContent", ImVec2(rem.x, std::max(rem.y - 24.0f, 40.0f)), false, ImGuiWindowFlags_AlwaysVerticalScrollbar)) {
-            HandleFingerScroll(&sTabScrollY, &sTabScrolling, true);
+            HandleFingerScroll(&sTabScrollY, &sTabScrolling,
+                !ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel));
             switch (layout.activeTab) {
                 case 0: RenderEspTab(); break;
                 case 1: RenderAimTab(); break;
@@ -1631,6 +1683,13 @@ void RenderFrame() {
 bool IsPointInMenuOrFloatingHUD(float x, float y, float viewW, float viewH) {
     const auto& ctx = IosUIBridge::GetContext();
     const auto& layout = ctx.layout;
+
+    // A combo may extend beyond the main panel. Route its touches (and the
+    // outside tap that dismisses it) to ImGui rather than to the game.
+    if (layout.menuOpen && ImGui::IsPopupOpen(nullptr,
+            ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel)) {
+        return true;
+    }
 
     if (layout.menuOpen &&
         x >= layout.menuPosX && x <= layout.menuPosX + layout.menuWidth &&
