@@ -44,6 +44,7 @@ def check(rows,should_rotate):
     assert bool(rotations) == should_rotate, namespace['_PB_TRG']
     if should_rotate:
         assert namespace['_PB_TRG']['selected'] == 1 and namespace['_PB_TRG']['rotated'] == 1
+        assert namespace['_PB_TRG']['line'][2] == 3  # Aim line follows the healer's teammate target.
 
 check([],False)
 check([candidate(injured)],True)

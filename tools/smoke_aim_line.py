@@ -1,0 +1,59 @@
+"""Check the real aim target, projection, off-screen bearing and toggle isolation."""
+import ast
+import runpy
+import time
+from pathlib import Path
+
+scope = runpy.run_path(str(Path(__file__).with_name('smoke_silent_target.py')))
+env, config, player = scope['env'], scope['config'], scope['player']
+frame, row, selected, other = scope['frame'], scope['row'], scope['selected'], scope['other']
+tree = ast.parse(scope['source'].read_text())
+functions = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == '_pb_aim_line_frame']
+exec(compile(ast.Module(body=functions,type_ignores=[]),str(scope['source']),'exec'),env)
+line = env['_pb_aim_line_frame']
+config.append(1)  # c[50]: visual toggle
+config[0] = 1; config[1] = 0; config[13:15] = [0,0]; config[47] = 1
+config[49] = env['_pb_target_session'](player)
+project = lambda v: (v.x + 50, 50 - v.y) if v.z >= 0 else None
+
+# Camera fallback points to the real camera target without requiring ESP.
+assert frame([]) is None
+assert line(player,config,1,project) == (1,other.id,0.51,0.48,1)
+config[50] = 0
+assert line(player,config,1,project) == (0,0,0,0,0)
+assert env['_PB_AIM']['target'] == other.id  # Visual switch changes no targeting.
+config[50] = 1
+
+# Selected Silent 360 points behind the camera using a bearing, never a fake head point.
+assert frame([row()]) is not None
+kind, entity_id, x, y, on_screen = line(player,config,1,project)
+assert kind == 2 and entity_id == selected.id and not on_screen and x > 0.5 and y > 1
+assert env['_PB_SIL']['entity'] is selected
+
+# An on-screen selected target ends at the actual selected bone projection.
+selected.head.z = 100
+frame([row()])
+assert line(player,config,1,project) == (2,selected.id,0.7,0.48,1)
+assert line(player,config,1,lambda v: (150,50)) == (2,selected.id,1.5,0.5,0)
+selected.head.z = -100
+
+# Match changes, stale silent snapshots and no-target frames hide or replace the line.
+config[49] = 0
+assert frame([row()]) is None
+assert line(player,config,1,project)[1] == other.id
+config[49] = env['_pb_target_session'](player)
+frame([row()])
+env['_PB_SIL']['ts'] = time.monotonic() - 1
+assert line(player,config,1,project) == (0,0,0,0,0)
+config[0] = 0
+frame([])
+assert line(player,config,1,project) == (0,0,0,0,0)
+# Retina framebuffer pixels and normalized projections map to the same UI point.
+screen_function = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == '_pb_aim_screen']
+exec(compile(ast.Module(body=screen_function,type_ignores=[]),str(scope['source']),'exec'),env)
+config[0] = 1; config[16:22] = [300,300,0,0,300,300]
+selected.head.z = 100
+frame([row()])
+assert line(player,config,1,lambda v: (210,144)) == (2,selected.id,0.7,0.48,1)
+assert line(player,config,1,lambda v: (0.7,0.48)) == (2,selected.id,0.7,0.48,1)
+print('aim line: actual camera/silent targets, toggle isolation, normalized projection, off-screen bearing, match changes and expiry passed')

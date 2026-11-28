@@ -118,6 +118,7 @@ void SaveSettings() {
     dict[@"power"] = @(aim.aimPower);
     dict[@"aim_bots"] = @(aim.targetBots);
     dict[@"fov_circle"] = @(aim.showFovCircle);
+    dict[@"aim_line"] = @(aim.showAimLine);
     dict[@"smooth"] = @(aim.smoothness);
 
     // Note: Memory features are strictly session-only (never persisted; always default OFF on app launch)
@@ -209,6 +210,7 @@ void LoadSettings() {
     readFloat(@"power", aim.aimPower);
     readBool(@"aim_bots", aim.targetBots);
     readBool(@"fov_circle", aim.showFovCircle);
+    readBool(@"aim_line", aim.showAimLine);
     readFloat(@"smooth", aim.smoothness);
 
     if (esp.masterEsp || aim.masterAim) {
@@ -912,6 +914,7 @@ void RenderAimTab() {
         ToggleSwitch("Ignore Knocked", &aim.ignoreKnocked, nullptr, IM_COL32(175, 180, 195, 255));
         ToggleSwitch("Target Bots", &aim.targetBots, nullptr, IM_COL32(175, 180, 195, 255));
         ToggleSwitch("FOV Circle", &aim.showFovCircle, nullptr, IM_COL32(175, 180, 195, 255));
+        ToggleSwitch("Aim Line", &aim.showAimLine, nullptr, IM_COL32(175, 180, 195, 255));
         static const char* kBones[] = {"Bone: Head", "Bone: Chest", "Bone: Pelvis"};
         LabeledCombo("Target Bone", "##aim_bone", &aim.targetBone, kBones, 3);
         EndCard();
@@ -1598,6 +1601,27 @@ void RenderEspOverlay(ImDrawList* draw, ImVec2 displaySize) {
 
     if (aim.masterAim && aim.showFovCircle) {
         Aimbot::DrawFovCircle(draw, ImVec2(displaySize.x * 0.5f, displaySize.y * 0.5f));
+    }
+    if (aim.showAimLine && ctx.backend) {
+        const auto target = ctx.backend->GetAimLineTarget();
+        if (target.active && std::isfinite(target.x) && std::isfinite(target.y) &&
+                displaySize.x > 24.0f && displaySize.y > 24.0f) {
+            const ImVec2 center(displaySize.x * 0.5f, displaySize.y * 0.5f);
+            ImVec2 point(target.x * displaySize.x, target.y * displaySize.y);
+            if (!target.onScreen) {
+                const float dx = point.x - center.x, dy = point.y - center.y;
+                const float sx = std::fabs(dx) > 0.001f ? (center.x - 12.0f) / std::fabs(dx) : FLT_MAX;
+                const float sy = std::fabs(dy) > 0.001f ? (center.y - 12.0f) / std::fabs(dy) : FLT_MAX;
+                const float scale = std::min(sx, sy);
+                if (scale == FLT_MAX) return;
+                point = ImVec2(center.x + dx * scale, center.y + dy * scale);
+            }
+            const ImU32 green = IM_COL32(65, 255, 95, 245);
+            draw->AddLine(center, point, IM_COL32(0, 24, 4, 150), 3.0f);
+            draw->AddLine(center, point, green, 1.5f);
+            draw->AddCircleFilled(center, 4.5f, green, 16);
+            draw->AddCircle(point, 4.0f, green, 16, 1.2f);
+        }
     }
 }
 

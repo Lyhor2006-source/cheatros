@@ -425,6 +425,46 @@ def _pb_target_silent_active(me, c):
                 state.get('session') == int(c[49]) and _pb_target_match(me, c, entity) and
                 0 <= getattr(time, 'monotonic', time.time)() - state.get('ts', 0) <= 0.3)
 
+def _pb_aim_line_frame(me, c, mode, w2s):
+    import math, time
+    empty = (0, 0, 0.0, 0.0, 0)
+    if not c or len(c) <= 50 or c[50] < 0.5 or c[8] <= 0 or c[9] <= 0:
+        return empty
+    line = _PB_TRG.get('line')
+    state = _PB_SIL
+    if (_PB_NRS.get('sil') and state.get('t') is not None and state.get('player') is me and
+            0 <= getattr(time, 'monotonic', time.time)() - state.get('ts', 0) <= 0.3):
+        if not _pb_target_mode(c) or _pb_target_silent_active(me, c):
+            line = (getattr(state.get('entity'), 'id', 0), state['t'], 2)
+    if not line or not line[0]:
+        return empty
+    entity_id, point, kind = line
+    try:
+        if not all(math.isfinite(float(value)) for value in point):
+            return empty
+    except AttributeError:
+        if any(math.isnan(value) or math.isinf(value) for value in point):
+            return empty
+    if mode >= 1 and callable(w2s):
+        try:
+            projected = w2s(type(me.position)(*point))
+            if projected is not None:
+                x, y = _pb_aim_screen(projected, c[8], c[9], c[16:22])
+                x, y = x / c[8], y / c[9]
+                if not (math.isnan(x) or math.isnan(y) or math.isinf(x) or math.isinf(y)):
+                    return (kind, int(entity_id), x, y, int(0 <= x <= 1 and 0 <= y <= 1))
+        except Exception:
+            pass
+    # Targets behind the camera have no valid screen projection. Publish a
+    # bearing for the screen-edge endpoint instead of inventing an on-screen point.
+    try:
+        origin = me.getViewPos()
+        direction = me.getViewDirection()
+        angle = math.atan2(point[0] - origin.x, point[2] - origin.z) - math.atan2(direction.x, direction.z)
+        return (kind, int(entity_id), 0.5 + math.sin(angle), 0.5 - math.cos(angle), 0)
+    except Exception:
+        return empty
+
 def _pb_flag(objects, names):
 
     for obj in objects:
@@ -583,7 +623,7 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
 
     import math, time
 
-    _PB_TRG['aim'] = 0; _PB_TRG['selected'] = 0; _PB_TRG['rotated'] = 0
+    _PB_TRG['aim'] = 0; _PB_TRG['selected'] = 0; _PB_TRG['rotated'] = 0; _PB_TRG['line'] = None
 
     c = _pb_aimcfg()
 
@@ -792,6 +832,8 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
     if math.isnan(yaw_error) or math.isnan(pitch_error) or math.isinf(yaw_error) or math.isinf(pitch_error):
 
         return
+
+    _PB_TRG['line'] = (getattr(e, 'id', 0), (tx, ty, tz), 3 if use_healer_aim else 1)
 
 
 
@@ -4757,9 +4799,12 @@ def _pb_esp(g):
 
         trig = 1 if ((_PB_SIL['t'] is not None and _PB_SIL.get('tv') and _PB_SIL.get('dist', 9999) / 10.0 <= 200.0) or _PB_TRG['aim']) else 0
 
-        hdr = '%d %s %d %d %d %d' % (len(lines) - nb, ' '.join(['%.3f' % x for x in me6]), mode, bs, trig, _pb_target_session(me))
-
         globals()['_PB_T'] = globals().get('_PB_T', 0) + 1
+
+        aim_line = _pb_aim_line_frame(me, frame_cfg, mode, w2s)
+        hdr = '%d %s %d %d %d %d %d %d %.6f %.6f %d %d' % (
+            len(lines) - nb, ' '.join(['%.3f' % x for x in me6]), mode, bs, trig,
+            _pb_target_session(me), aim_line[0], aim_line[1], aim_line[2], aim_line[3], aim_line[4], _PB_T)
 
         _pb_publish(_PB_PATH, hdr + '\n' + '\n'.join(lines))
 

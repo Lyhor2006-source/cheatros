@@ -10,6 +10,7 @@
 #include <algorithm>
 #include <atomic>
 #include <cmath>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -101,6 +102,11 @@ public:
 
     const std::vector<IosUIBridge::OverlayEntity>& GetEntities() override {
         return entities_;
+    }
+
+    IosUIBridge::AimLineTarget GetAimLineTarget() override {
+        if (!inBattle_ || std::chrono::steady_clock::now() - lastAimLineFrame_ > std::chrono::milliseconds(300)) return {};
+        return aimLineTarget_;
     }
 
     void SetEngineEnabled(bool enabled) override {
@@ -402,7 +408,7 @@ private:
         char buf[1024];
         std::snprintf(
             buf, sizeof(buf),
-            "%d %d %.2f %.2f %.2f %d %d %d %.2f %.2f %.2f 0 0 %d %d 1 %.2f %.2f 0 0 %.2f %.2f 0 %.2f 1 %d %d %d %.2f %d %.2f 0 %d 0 0 0 %d %d 0 0 0.00 0 0 %d %d %d %.2f %d %llu %llu\n",
+            "%d %d %.2f %.2f %.2f %d %d %d %.2f %.2f %.2f 0 0 %d %d 1 %.2f %.2f 0 0 %.2f %.2f 0 %.2f 1 %d %d %d %.2f %d %.2f 0 %d 0 0 0 %d %d 0 0 0.00 0 0 %d %d %d %.2f %d %llu %llu %d\n",
             aim.masterAim ? 1 : 0,                                  // c[0]
             aim.triggerMode,                                        // c[1]
             aim.fovRadiusPx,                                        // c[2]
@@ -434,7 +440,8 @@ private:
             std::clamp(aim.silentDistMeters, 10.0f, 1000.0f),          // c[46]
             aim.silentTargetOnly ? 1 : 0,                            // c[47]
             static_cast<unsigned long long>(aim.silentTargetId),     // c[48]
-            static_cast<unsigned long long>(aim.silentTargetSession)); // c[49]
+            static_cast<unsigned long long>(aim.silentTargetSession), // c[49]
+            aim.showAimLine ? 1 : 0);                                 // c[50]
 
         const std::string tmpPath = cfgPath_ + ".new";
         FILE* fp = std::fopen(tmpPath.c_str(), "wb");
@@ -477,6 +484,7 @@ private:
     void ParseEspBuffer(const std::string& data, float screenW, float screenH) {
         entities_.clear();
         lockablePlayers_.clear();
+        aimLineTarget_ = {};
 
         const float scale = std::max(1.0f, static_cast<float>([UIScreen mainScreen].scale));
         auto mapPoint = [&](float x, float y) -> std::pair<float, float> {
@@ -513,6 +521,16 @@ private:
         inBattle_ = true;
         uint64_t session = 0;
         hdrStream >> session;
+        int lineKind = 0, lineOnScreen = 0;
+        uint64_t lineId = 0, frameNumber = 0;
+        float lineX = 0, lineY = 0;
+        if ((hdrStream >> lineKind >> lineId >> lineX >> lineY >> lineOnScreen >> frameNumber) &&
+                lineKind >= 1 && lineKind <= 3 && lineId && frameNumber &&
+                std::isfinite(lineX) && std::isfinite(lineY) &&
+                std::fabs(lineX) <= 10000.0f && std::fabs(lineY) <= 10000.0f) {
+            aimLineTarget_ = {true, lineOnScreen != 0, lineX, lineY};
+            lastAimLineFrame_ = std::chrono::steady_clock::now();
+        }
         auto& aim = IosUIBridge::GetContext().aim;
         if (session != battleSession_) {
             aim.silentTargetId = 0;
@@ -620,6 +638,8 @@ private:
 
     std::string baseDir_;
     uint64_t battleSession_ = 0;
+    IosUIBridge::AimLineTarget aimLineTarget_;
+    std::chrono::steady_clock::time_point lastAimLineFrame_{};
     std::string espPath_;
     std::string cfgPath_;
     std::string lastEspData_;

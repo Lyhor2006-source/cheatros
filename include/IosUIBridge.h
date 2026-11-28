@@ -142,6 +142,7 @@ struct AimSettings {
     bool ignoreKnocked = false;
     bool targetBots = true;
     bool showFovCircle = false;
+    bool showAimLine = false;
     int targetBone = 0;       // 0: Head, 1: Chest, 2: Pelvis
 };
 
@@ -214,6 +215,12 @@ struct PlayerTargetEntry {
     std::string label;
 };
 
+struct AimLineTarget {
+    bool active = false;
+    bool onScreen = false;
+    float x = 0.5f, y = 0.5f; // Normalized viewport point or off-screen bearing.
+};
+
 // Host backend adapter interface implemented outside the UI module.
 // When `ctx.backend` is nullptr, all UI menus/tabs render safely with default state.
 struct IHostBackend {
@@ -222,6 +229,7 @@ struct IHostBackend {
     // Engine & State
     virtual void TickFrame(float screenW, float screenH, float dt) = 0;
     virtual const std::vector<OverlayEntity>& GetEntities() = 0;
+    virtual AimLineTarget GetAimLineTarget() { return {}; }
     virtual void SetEngineEnabled(bool enabled) = 0;
     virtual void SetIpadView(bool enabled, float fovDeg) = 0;
     virtual void ResetAllSettings() = 0;
