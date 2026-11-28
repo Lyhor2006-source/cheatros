@@ -133,6 +133,10 @@ struct AimSettings {
     bool silentAim = false;
     bool silentAimV2 = false;
     bool silent360 = false;
+    bool silentTargetOnly = false;
+    uint64_t silentTargetId = 0; // Selection is valid only in its current match.
+    uint64_t silentTargetSession = 0;
+    std::string silentTargetLabel;
     bool instantAim = false;
     bool visibleCheck = false;
     bool ignoreKnocked = false;
@@ -247,6 +251,7 @@ struct IHostBackend {
     virtual bool GetMapTeleportEnabled() = 0;
     virtual void SetMapTeleportEnabled(bool enabled) = 0;
     virtual std::vector<PlayerTargetEntry> GetLockablePlayers() = 0;
+    virtual uint64_t GetBattleSession() { return 0; }
     virtual uint64_t GetLockedPlayerId() = 0;
     virtual void SetLockedPlayerId(uint64_t id) = 0;
     virtual bool IsLockActive(const char* kind) = 0; // "player" or "airplane"

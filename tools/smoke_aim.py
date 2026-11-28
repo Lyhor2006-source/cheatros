@@ -6,7 +6,8 @@ from types import SimpleNamespace as Obj
 
 source = Path(__file__).resolve().parents[1] / 'payload' / 'RosPayload.py'
 tree = ast.parse(source.read_text())
-names = {'_pb_aim', '_pb_aim_trigger', '_pb_aim_response', '_pb_flag'}
+names = {'_pb_aim', '_pb_aim_trigger', '_pb_aim_response', '_pb_flag',
+         '_pb_target_mode', '_pb_target_match', '_pb_target_session', '_pb_target_silent_active'}
 functions = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
 config = [0.0] * 46
 config[:11] = [1, 0, 30, 4, 100, 1, 1, 0, 100, 100, 100]

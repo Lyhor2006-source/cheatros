@@ -109,6 +109,7 @@ void SaveSettings() {
     dict[@"aim_range"] = @(aim.aimRangeMeters);
     dict[@"silent"] = @(aim.silentAim);
     dict[@"silent360"] = @(aim.silent360);
+    dict[@"silent_target_only"] = @(aim.silentTargetOnly);
     dict[@"visible"] = @(aim.visibleCheck);
     dict[@"ignore_knocked"] = @(aim.ignoreKnocked);
     dict[@"instant"] = @(aim.instantAim);
@@ -199,6 +200,7 @@ void LoadSettings() {
     readFloat(@"aim_range", aim.aimRangeMeters);
     readBool(@"silent", aim.silentAim);
     readBool(@"silent360", aim.silent360);
+    readBool(@"silent_target_only", aim.silentTargetOnly);
     readBool(@"visible", aim.visibleCheck);
     readBool(@"ignore_knocked", aim.ignoreKnocked);
     readBool(@"instant", aim.instantAim);
@@ -875,6 +877,38 @@ void RenderAimTab() {
         BeginCard("##aim_silent", "SILENT AIM", 3, false);
         ToggleSwitch("Silent Aim", &aim.silentAim, nullptr, IM_COL32(175, 180, 195, 255));
         ToggleSwitch("360 Silent Aim", &aim.silent360, nullptr, IM_COL32(175, 180, 195, 255));
+        if (ToggleSwitch("Aim Silent 360 Target", &aim.silentTargetOnly, nullptr, IM_COL32(175, 180, 195, 255)) && aim.silentTargetOnly) {
+            aim.masterAim = true;
+            SaveSettings();
+        }
+        if (aim.silentTargetOnly) {
+            auto* backend = IosUIBridge::GetContext().backend;
+            auto players = backend ? backend->GetLockablePlayers() : std::vector<IosUIBridge::PlayerTargetEntry>{};
+            std::sort(players.begin(), players.end(), [](const auto& a, const auto& b) { return a.id < b.id; });
+            ImGui::TextUnformatted("Silent 360: selected player only");
+            ImGui::SetNextItemWidth(-1.0f);
+            const char* preview = aim.silentTargetId ? aim.silentTargetLabel.c_str() : "Select a player";
+            if (ImGui::BeginCombo("##silent_target_player", preview)) {
+                if (ImGui::Selectable("None", aim.silentTargetId == 0)) {
+                    aim.silentTargetId = 0;
+                    aim.silentTargetSession = 0;
+                    aim.silentTargetLabel.clear();
+                }
+                for (const auto& player : players) {
+                    const std::string label = player.label + " [" + std::to_string(player.id) + "]";
+                    if (ImGui::Selectable(label.c_str(), aim.silentTargetId == player.id)) {
+                        aim.silentTargetId = player.id;
+                        aim.silentTargetSession = backend->GetBattleSession();
+                        aim.silentTargetLabel = label;
+                    }
+                }
+                ImGui::EndCombo();
+            }
+            const bool present = std::any_of(players.begin(), players.end(), [&](const auto& p) { return p.id == aim.silentTargetId; });
+            ImGui::TextWrapped("%s", players.empty() ? "Waiting for players in match" :
+                (aim.silentTargetId && !present ? "Selected player unavailable; normal Aim Assist" :
+                 "Normal Aim Assist until the selected player qualifies"));
+        }
         LabeledSlider("##silent_dist", "Silent Aim Distance", &aim.silentDistMeters, 10.0f, 1000.0f, "%.0fm");
         EndCard();
         BeginCard("##aim_weapon", "WEAPON CONTROL", 5, false);

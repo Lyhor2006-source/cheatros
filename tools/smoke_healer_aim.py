@@ -7,7 +7,8 @@ from types import SimpleNamespace as Obj
 source = Path(__file__).resolve().parents[1] / 'payload' / 'RosPayload.py'
 tree = ast.parse(source.read_text())
 names = {'_pb_healer_point', '_pb_healer_visible', '_pb_healer_active', '_pb_aim', '_pb_silent', '_pb_nrs_tick', '_pb_flag',
-         '_pb_enemy', '_pb_team_id', '_pb_squad_member', '_pb_wounded', '_pb_trackable'}
+         '_pb_enemy', '_pb_team_id', '_pb_squad_member', '_pb_wounded', '_pb_trackable',
+         '_pb_target_mode', '_pb_target_match', '_pb_target_session', '_pb_target_silent_active'}
 functions = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
 config = [0.0] * 46
 config[1] = 3  # Enemy scoped+firing mode must not disable healer assistance.

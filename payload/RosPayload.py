@@ -106,6 +106,11 @@ def _pb_empty():
 
     global _PB_EMPTY
 
+    if '_PB_TARGET_SESSION' in globals():
+        _PB_TARGET_SESSION['owner'] = None
+    if '_PB_SIL' in globals():
+        _PB_SIL.update(t=None, tv=0, entity=None, session=None)
+
     if '_PB_AR_STATE' in globals():
         _PB_AR_STATE['unlim_on'] = False
         _pb_ar_restore_local_ammo()
@@ -389,6 +394,36 @@ def _pb_aimcfg():
 _PB_TRG = {'aim': 0, 'selected': 0, 'rotated': 0}
 _PB_HEAL = {'target': None, 'owner': None}
 _PB_AIM = {'target': None, 'owner': None, 'key': None, 'last': None}
+_PB_TARGET_SESSION = {'owner': None, 'token': 0}
+
+def _pb_target_session(me):
+    import time
+    if _PB_TARGET_SESSION['owner'] is not me:
+        _PB_TARGET_SESSION['owner'] = me
+        _PB_TARGET_SESSION['token'] = max(_PB_TARGET_SESSION['token'] + 1, int(time.time() * 1000000))
+    return _PB_TARGET_SESSION['token']
+
+def _pb_target_mode(c):
+    return bool(c and len(c) > 47 and c[47] >= 0.5)
+
+def _pb_target_match(me, c, entity):
+    if not _pb_target_mode(c) or len(c) < 50 or c[48] <= 0 or c[49] <= 0:
+        return False
+    try:
+        return (int(c[49]) == _pb_target_session(me) and
+                int(getattr(entity, 'id', 0)) == int(c[48]))
+    except Exception:
+        return False
+
+def _pb_target_silent_active(me, c):
+    import time
+    if not _pb_target_mode(c) or len(c) < 50:
+        return False
+    state = globals().get('_PB_SIL', {})
+    entity = state.get('entity')
+    return bool(state.get('t') is not None and state.get('player') is me and
+                state.get('session') == int(c[49]) and _pb_target_match(me, c, entity) and
+                0 <= getattr(time, 'monotonic', time.time)() - state.get('ts', 0) <= 0.3)
 
 def _pb_flag(objects, names):
 
@@ -562,8 +597,10 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
 
     if use_healer_aim or c[0] < 0.5 or _PB_AIM.get('owner') is not me:
         _PB_AIM.update(target=None, owner=None, key=None, last=None)
-    if not use_healer_aim and (c[0] < 0.5 or
-            (len(c) > 13 and c[13] >= 0.5) or (len(c) > 14 and c[14] >= 0.5)):
+    target_mode = _pb_target_mode(c)
+    silent_active = (_pb_target_silent_active(me, c) if target_mode else
+                     ((len(c) > 13 and c[13] >= 0.5) or (len(c) > 14 and c[14] >= 0.5)))
+    if not use_healer_aim and (c[0] < 0.5 or silent_active):
         _PB_AIM.update(target=None, owner=None, key=None, last=None)
         return
 
@@ -1590,11 +1627,14 @@ def _pb_ray_result(value, target, camera):
     return value
 
 
-def _pb_silgen(generator, target, camera):
+def _pb_silgen(generator, target, camera, valid=None):
     origin = camera
     first_vector = True
     for item in generator:
         try:
+            if valid is not None and not valid():
+                yield item
+                continue
             if _pb_isvec(item) and first_vector and camera is not None:
                 first_vector = False
                 magnitude = (item.x*item.x+item.y*item.y+item.z*item.z)**0.5
@@ -1619,13 +1659,28 @@ def _pb_wray(original):
             target = _PB_SIL.get('t')
             if not _PB_NRS['sil'] or target is None or not 0 <= now-_PB_SIL['ts'] <= 0.3:
                 return result
+            c = _pb_aimcfg()
             world = globals().get('BigWorld')
+            valid_selected = None
             if world is not None:
                 me = world.player()
                 if me is not _PB_SIL.get('player'):
                     return result
                 if (_pb_ar_active_slot(me),getattr(me,'dtsCurRailID',None)) != _PB_SIL.get('weapon_key'):
                     return result
+                if _pb_target_mode(c) or _PB_SIL.get('session') is not None:
+                    entity = _PB_SIL.get('entity')
+                    def valid_selected():
+                        try:
+                            latest = _pb_aimcfg()
+                            return (world.player() is me and _PB_SIL.get('t') is target and
+                                    _pb_target_silent_active(me, latest) and _pb_trackable(entity) and
+                                    _pb_enemy(me, entity) == 1 and
+                                    _pb_aim_trigger(me, getattr(me,'camCtrlComp',None), latest[1]))
+                        except Exception:
+                            return False
+                    if not valid_selected():
+                        return result
             camera = _PB_SIL.get('cam')
             if isinstance(result,(tuple,list)) or _pb_isvec(result):
                 changed = _pb_ray_result(result,target,camera)
@@ -1633,7 +1688,7 @@ def _pb_wray(original):
                     _PB_SIL['n'] = _PB_SIL.get('n',0)+1
                 return changed
             if result is not None and iter(result) is result:
-                return _pb_silgen(result,target,camera)
+                return _pb_silgen(result,target,camera,valid_selected)
         except Exception:
             pass
         return result
@@ -1646,6 +1701,8 @@ def _pb_silent(me, cands, allc, tm_cands=None):
 
     _PB_SIL['t'] = None
     _PB_SIL['tv'] = 0
+    _PB_SIL['entity'] = None
+    _PB_SIL['session'] = None
 
     if not _PB_NRS['sil']:
 
@@ -1662,8 +1719,9 @@ def _pb_silent(me, cands, allc, tm_cands=None):
         return
 
     # Healer uses native projectiles after teammate camera alignment.
+    target_mode = _pb_target_mode(c)
     if (_pb_healer_active(me, c) or
-            not (c[13] >= 0.5 or (len(c) > 14 and c[14] >= 0.5))):
+            not (target_mode or c[13] >= 0.5 or (len(c) > 14 and c[14] >= 0.5))):
         return
     if not _pb_aim_trigger(me, getattr(me, 'camCtrlComp', None), c[1]):
         return
@@ -1671,7 +1729,7 @@ def _pb_silent(me, cands, allc, tm_cands=None):
     fov, vischk, ignkn, bone, W, H, maxd = c[2], c[5], c[6], c[7], c[8], c[9], c[10]
     maxd = max(10.0, min(1000.0, c[46] if len(c) > 46 else c[10]))
 
-    s360 = len(c) >= 15 and c[14] >= 0.5
+    s360 = target_mode or (len(c) >= 15 and c[14] >= 0.5)
 
     cx = W * 0.5; cy = H * 0.5
 
@@ -1684,6 +1742,9 @@ def _pb_silent(me, cands, allc, tm_cands=None):
         bd2 = 1e18
 
         for (e2, kn2, vis2, p2, dist2) in allc:
+
+            if target_mode and not _pb_target_match(me, c, e2):
+                continue
 
             if _pb_enemy(me, e2) != 1:
 
@@ -1833,6 +1894,8 @@ def _pb_silent(me, cands, allc, tm_cands=None):
     _PB_SIL['t'] = t
 
     _PB_SIL['player'] = me
+    _PB_SIL['entity'] = e
+    _PB_SIL['session'] = int(c[49]) if target_mode and len(c) >= 50 else None
     try:
         _PB_SIL['weapon_key'] = (_pb_ar_active_slot(me), getattr(me,'dtsCurRailID',None))
     except Exception:
@@ -1898,7 +1961,7 @@ def _pb_nrs_tick(me):
     _PB_NRS['ns'] = False
 
     _PB_NRS['sil'] = (not _pb_healer_active(me, c) and
-                      ((len(c) >= 14 and c[13] >= 0.5) or (len(c) >= 15 and c[14] >= 0.5)))
+                      (_pb_target_mode(c) or (len(c) >= 14 and c[13] >= 0.5) or (len(c) >= 15 and c[14] >= 0.5)))
 
     if _PB_NRS['sil']:
         import time
@@ -4694,7 +4757,7 @@ def _pb_esp(g):
 
         trig = 1 if ((_PB_SIL['t'] is not None and _PB_SIL.get('tv') and _PB_SIL.get('dist', 9999) / 10.0 <= 200.0) or _PB_TRG['aim']) else 0
 
-        hdr = '%d %s %d %d %d' % (len(lines) - nb, ' '.join(['%.3f' % x for x in me6]), mode, bs, trig)
+        hdr = '%d %s %d %d %d %d' % (len(lines) - nb, ' '.join(['%.3f' % x for x in me6]), mode, bs, trig, _pb_target_session(me))
 
         globals()['_PB_T'] = globals().get('_PB_T', 0) + 1
 

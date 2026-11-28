@@ -58,7 +58,7 @@ public:
             ctx.layout.engineStarted ||
             ctx.esp.masterEsp ||
             ctx.aim.masterAim ||
-            ctx.aim.silentAim || ctx.aim.silent360 ||
+            ctx.aim.silentAim || ctx.aim.silent360 || ctx.aim.silentTargetOnly ||
             ctx.esp.ipadView ||
             MemoryCheats::GetFlyEnabled() ||
             MemoryCheats::GetUndergroundEnabled() ||
@@ -334,6 +334,8 @@ public:
         return lockablePlayers_;
     }
 
+    uint64_t GetBattleSession() override { return battleSession_; }
+
     uint64_t GetLockedPlayerId() override { return lockedPlayerId_; }
     void SetLockedPlayerId(uint64_t id) override { lockedPlayerId_ = id; }
 
@@ -400,7 +402,7 @@ private:
         char buf[1024];
         std::snprintf(
             buf, sizeof(buf),
-            "%d %d %.2f %.2f %.2f %d %d %d %.2f %.2f %.2f 0 0 %d %d 1 %.2f %.2f 0 0 %.2f %.2f 0 %.2f 1 %d %d %d %.2f %d %.2f 0 %d 0 0 0 %d %d 0 0 0.00 0 0 %d %d %d %.2f\n",
+            "%d %d %.2f %.2f %.2f %d %d %d %.2f %.2f %.2f 0 0 %d %d 1 %.2f %.2f 0 0 %.2f %.2f 0 %.2f 1 %d %d %d %.2f %d %.2f 0 %d 0 0 0 %d %d 0 0 0.00 0 0 %d %d %d %.2f %d %llu %llu\n",
             aim.masterAim ? 1 : 0,                                  // c[0]
             aim.triggerMode,                                        // c[1]
             aim.fovRadiusPx,                                        // c[2]
@@ -429,7 +431,10 @@ private:
             autoReloadOn,                                           // c[43]
             unlimitedAmmoOn,                                        // c[44]
             healerAimOn,                                            // c[45]
-            std::clamp(aim.silentDistMeters, 10.0f, 1000.0f));          // c[46]
+            std::clamp(aim.silentDistMeters, 10.0f, 1000.0f),          // c[46]
+            aim.silentTargetOnly ? 1 : 0,                            // c[47]
+            static_cast<unsigned long long>(aim.silentTargetId),     // c[48]
+            static_cast<unsigned long long>(aim.silentTargetSession)); // c[49]
 
         const std::string tmpPath = cfgPath_ + ".new";
         FILE* fp = std::fopen(tmpPath.c_str(), "wb");
@@ -498,9 +503,23 @@ private:
         }
         if (!(hdrStream >> me6[0] >> me6[1] >> me6[2] >> me6[3] >> me6[4] >> me6[5] >> me6[6] >> me6[7] >> me6[8] >> mode >> bs >> trig)) {
             inBattle_ = false;
+            battleSession_ = 0;
+            auto& aim = IosUIBridge::GetContext().aim;
+            aim.silentTargetId = 0;
+            aim.silentTargetSession = 0;
+            aim.silentTargetLabel.clear();
             return;
         }
         inBattle_ = true;
+        uint64_t session = 0;
+        hdrStream >> session;
+        auto& aim = IosUIBridge::GetContext().aim;
+        if (session != battleSession_) {
+            aim.silentTargetId = 0;
+            aim.silentTargetSession = 0;
+            aim.silentTargetLabel.clear();
+            battleSession_ = session;
+        }
         localX_ = me6[0];
         localY_ = me6[1];
         localZ_ = me6[2];
@@ -600,6 +619,7 @@ private:
     }
 
     std::string baseDir_;
+    uint64_t battleSession_ = 0;
     std::string espPath_;
     std::string cfgPath_;
     std::string lastEspData_;
