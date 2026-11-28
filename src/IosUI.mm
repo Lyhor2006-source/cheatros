@@ -119,6 +119,7 @@ void SaveSettings() {
     dict[@"aim_bots"] = @(aim.targetBots);
     dict[@"fov_circle"] = @(aim.showFovCircle);
     dict[@"aim_line"] = @(aim.showAimLine);
+    dict[@"recoil_level"] = @(aim.recoilLevel);
     dict[@"smooth"] = @(aim.smoothness);
 
     // Note: Memory features are strictly session-only (never persisted; always default OFF on app launch)
@@ -211,6 +212,8 @@ void LoadSettings() {
     readBool(@"aim_bots", aim.targetBots);
     readBool(@"fov_circle", aim.showFovCircle);
     readBool(@"aim_line", aim.showAimLine);
+    readInt(@"recoil_level", aim.recoilLevel);
+    aim.recoilLevel = std::clamp(aim.recoilLevel, 0, 2);
     readFloat(@"smooth", aim.smoothness);
 
     if (esp.masterEsp || aim.masterAim) {
@@ -789,7 +792,7 @@ void RenderFeatureRow(IosUIBridge::MemoryFeature feature, const char* customLabe
     if (ToggleSwitch(name, &val, badge, badgeCol) && be) {
         const float param = (feature == IosUIBridge::MemoryFeature::SpeedHack)
             ? IosUIBridge::GetContext().layout.speedMultiplier
-            : 1.0f;
+            : (feature == IosUIBridge::MemoryFeature::NoRecoil ? IosUIBridge::GetContext().aim.RecoilReduction() : 1.0f);
         bool ok = be->RequestMemoryFeature(feature, val, param);
         if (!ok) {
             PushToast((std::string(name) + ": Request not accepted").c_str());
@@ -967,6 +970,13 @@ void RenderAimTab() {
         EndCard();
         BeginCard("##aim_weapon", "WEAPON CONTROL", 5, false);
         RenderFeatureRow(IosUIBridge::MemoryFeature::NoRecoil, "No Recoil");
+        static const char* kRecoilLevels[] = {"Low", "Normal", "Strong"};
+        if (LabeledCombo("No Recoil Strength", "##recoil_strength", &aim.recoilLevel, kRecoilLevels, 3)) {
+            if (auto* backend = IosUIBridge::GetContext().backend) {
+                if (backend->GetMemoryFeatureStatus(IosUIBridge::MemoryFeature::NoRecoil).enabled)
+                    backend->RequestMemoryFeature(IosUIBridge::MemoryFeature::NoRecoil, true, aim.RecoilReduction());
+            }
+        }
         if (auto* backend = IosUIBridge::GetContext().backend) {
             const auto state = backend->GetMemoryFeatureStatus(IosUIBridge::MemoryFeature::NoRecoil);
             if (!state.detail.empty()) ImGui::TextWrapped("%s", state.detail.c_str());

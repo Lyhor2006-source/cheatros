@@ -138,6 +138,8 @@ public:
         auto& ctx = IosUIBridge::GetContext();
         ctx.esp = IosUIBridge::EspSettings{};
         ctx.aim = IosUIBridge::AimSettings{};
+        if (MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::NoRecoil).enabled)
+            MemoryCheats::RequestFeature(IosUIBridge::MemoryFeature::NoRecoil, true, ctx.aim.RecoilReduction());
         ctx.layout.speedMultiplier = 2.0f;
         MemoryCheats::SetFlyEnabled(false);
         MemoryCheats::SetUndergroundEnabled(false);

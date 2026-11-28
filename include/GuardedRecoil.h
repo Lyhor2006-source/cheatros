@@ -31,7 +31,7 @@ public:
     explicit Controller(Access access = CurrentProcess());
     ~Controller();
     Result Apply(const std::vector<MachMemory::MemoryRegion>& regions,
-                 const std::atomic<bool>& wanted);
+                 const std::atomic<bool>& wanted, double reduction = 1.0);
     Result Restore();
     size_t Count() const;
 private:

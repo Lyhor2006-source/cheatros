@@ -90,6 +90,7 @@ std::vector<Match> Scan(const std::vector<MachMemory::MemoryRegion>& regions,
 struct Controller::Patch {
     Match match{};
     double original = 0;
+    double written = 0;
     bool verified = false;
     MachMemory::ProtectedRange protection;
     Patch() : protection(this, sizeof(*this)) {}
@@ -97,6 +98,8 @@ struct Controller::Patch {
         // Do not leave a floating-point search term behind in freed storage.
         volatile unsigned char* bytes = reinterpret_cast<volatile unsigned char*>(&original);
         for (size_t i = 0; i < sizeof(original); ++i) bytes[i] = 0;
+        bytes = reinterpret_cast<volatile unsigned char*>(&written);
+        for (size_t i = 0; i < sizeof(written); ++i) bytes[i] = 0;
     }
 };
 
@@ -109,17 +112,43 @@ size_t Controller::Count() const {
 }
 
 Result Controller::Apply(const std::vector<MachMemory::MemoryRegion>& regions,
-                          const std::atomic<bool>& wanted) {
+                          const std::atomic<bool>& wanted, double reduction) {
     Result result;
-    const double zero = 0;
+    reduction = std::isfinite(reduction) ? std::clamp(reduction, 0.0, 1.0) : 1.0;
+    auto writePatch = [&](Patch& patch) {
+        patch.verified = false;
+        const double desired = patch.original * (1.0 - reduction);
+        double confirm = 0;
+        if (!Read(access_, patch.match.target, confirm) ||
+                std::memcmp(&confirm, &patch.written, sizeof(confirm)) || !Marker(access_, patch.match) ||
+                !wanted.load(std::memory_order_relaxed)) return false;
+        if (!access_.write || !Allowed(access_, patch.match.target) ||
+                !access_.write(patch.match.target, &desired, sizeof(desired))) {
+            ++result.failed;
+            return false;
+        }
+        patch.written = desired;
+        double readback = 0;
+        if (Read(access_, patch.match.target, readback) &&
+                std::memcmp(&readback, &patch.written, sizeof(readback)) == 0) {
+            patch.verified = true;
+            ++result.applied;
+        } else {
+            ++result.failed;
+        }
+        return true;
+    };
     for (auto it = patches_.begin(); it != patches_.end();) {
+        if (!wanted.load(std::memory_order_relaxed)) break;
         double value = 1;
         if (!Read(access_, (*it)->match.target, value) || !Marker(access_, (*it)->match) ||
-            std::memcmp(&value, &zero, sizeof(zero)) != 0) {
+            std::memcmp(&value, &(*it)->written, sizeof(value)) != 0) {
             ++result.retired;
             it = patches_.erase(it);
         } else {
-            (*it)->verified = true;
+            const double desired = (*it)->original * (1.0 - reduction);
+            if (std::memcmp(&desired, &(*it)->written, sizeof(desired)) == 0) (*it)->verified = true;
+            else writePatch(**it);
             ++it;
         }
     }
@@ -135,24 +164,15 @@ Result Controller::Apply(const std::vector<MachMemory::MemoryRegion>& regions,
         auto patch = std::make_unique<Patch>();
         patch->match = match;
         patch->original = current;
+        patch->written = current;
         // Recheck both the target and the group marker immediately before write.
         double confirm = 0;
         if (!Read(access_, match.target, confirm) || std::memcmp(&current, &confirm, sizeof(current)) ||
             !Marker(access_, match) || !wanted.load(std::memory_order_relaxed)) continue;
         // Track the backup before writing so a failed verification is still restorable.
         patches_.push_back(std::move(patch));
-        if (!Allowed(access_, match.target) || !access_.write ||
-            !access_.write(match.target, &zero, sizeof(zero))) {
+        if (!writePatch(*patches_.back())) {
             patches_.pop_back();
-            ++result.failed;
-            continue;
-        }
-        double readback = 1;
-        if (Read(access_, match.target, readback) && std::memcmp(&readback, &zero, sizeof(zero)) == 0) {
-            patches_.back()->verified = true;
-            ++result.applied;
-        } else {
-            ++result.failed;
         }
     }
     if (!wanted.load(std::memory_order_relaxed)) {
@@ -167,12 +187,11 @@ Result Controller::Apply(const std::vector<MachMemory::MemoryRegion>& regions,
 
 Result Controller::Restore() {
     Result result;
-    const double zero = 0;
     for (auto it = patches_.begin(); it != patches_.end();) {
         const auto& patch = *it;
         double current = 1;
         if (!Read(access_, patch->match.target, current) || !Marker(access_, patch->match) ||
-            std::memcmp(&current, &zero, sizeof(zero)) != 0) {
+            std::memcmp(&current, &patch->written, sizeof(current)) != 0) {
             // A retired/reused/changed address is no longer ours to restore.
             ++result.retired;
             it = patches_.erase(it);

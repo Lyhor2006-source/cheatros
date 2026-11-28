@@ -122,6 +122,38 @@ int main() {
         assert(f.writes==writes);
         wanted.store(true);
     }
+    {
+        Fixture f;
+        const double original=1.0+5e-7;
+        f.put(1000,original); f.put(1024,30000000);
+        GuardedRecoil::Controller controller(f.access());
+        // Retune tracked allocations directly; never multiply an already reduced value.
+        for (int cycle=0;cycle<100;++cycle) {
+            for (double strength : {0.5,0.75,1.0,0.75,0.5}) {
+                controller.Apply(f.regions(),wanted,strength);
+                assert(controller.Count()==1 && f.get(1000)==original*(1-strength));
+                const auto writes=f.writes;
+                controller.Apply(f.regions(),wanted,strength);
+                assert(f.writes==writes); // An unchanged preset needs no rewrite.
+            }
+        }
+        assert(controller.Restore().restored==1 && f.get(1000)==original);
+        controller.Apply(f.regions(),wanted,0.5);
+        f.failWrite=true;
+        assert(controller.Apply(f.regions(),wanted,0.75).failed==1 && f.get(1000)==original*0.5);
+        f.failWrite=false;
+        assert(controller.Restore().restored==1 && f.get(1000)==original);
+        controller.Apply(f.regions(),wanted,0.5);
+        f.put(1000,0.3); // A game-owned change prevents a strength update or restore.
+        assert(controller.Apply(f.regions(),wanted,0.75).retired==1 && f.get(1000)==0.3);
+        assert(controller.Restore().restored==0 && f.get(1000)==0.3);
+        f.put(1000,original);
+        controller.Apply(f.regions(),wanted,0.5);
+        f.cancelOnWrite=&wanted;
+        const auto cancelled=controller.Apply(f.regions(),wanted,0.75);
+        assert(cancelled.cancelled && cancelled.restored==1 && f.get(1000)==original);
+        wanted.store(true);
+    }
 #if defined(__APPLE__)
     {
         Fixture f;
@@ -130,10 +162,14 @@ int main() {
         GuardedRecoil::Controller controller;
         assert(controller.Apply(f.regions(),wanted).applied==1 && f.get(1000)==0);
         assert(controller.Restore().restored==1 && f.get(1000)==1);
+        assert(controller.Apply(f.regions(),wanted,0.5).applied==1 && f.get(1000)==0.5);
+        assert(controller.Apply(f.regions(),wanted,0.75).applied==1 && f.get(1000)==0.25);
+        assert(controller.Apply(f.regions(),wanted,1.0).applied==1 && f.get(1000)==0);
+        assert(controller.Restore().restored==1 && f.get(1000)==1);
         const double zero=0;
         MachMemory::ProtectedRange guard(f.bytes.data()+1000,8);
         assert(!MachMemory::WriteMemory(f.base()+1000,&zero,8) && f.get(1000)==1);
     }
 #endif
-    std::cout << "guarded recoil: strict signature, boundaries, exclusions, 100 cycles, retirement, failures and cancellation passed\n";
+    std::cout << "guarded recoil: strict signature, exclusions, 100 cycles, live Low/Normal/Strong transitions, restoration, failures and cancellation passed\n";
 }

@@ -52,6 +52,7 @@ std::vector<ParachuteCandidate> gParachuteCandidates;
 std::mutex gStateMutex;
 FeatureRuntimeState gFeatures[kFeatureCount];
 std::atomic<bool> gRecoilWanted{false};
+std::atomic<float> gRecoilReduction{1.0f};
 GuardedRecoil::Controller gRecoilController;
 
 std::atomic<bool> gFlyEnabled{false};
@@ -478,10 +479,11 @@ void ExecuteTask(const WorkerTask& task) {
     if (task.feature == MF::NoRecoil) {
         if (task.enable != gRecoilWanted.load(std::memory_order_relaxed)) return;
         GuardedRecoil::Result result;
+        const float reduction = gRecoilReduction.load(std::memory_order_relaxed);
         try {
             if (task.enable) {
                 result = gRecoilController.Apply(
-                    MachMemory::QueryRegions(MachMemory::RegionMode::MallocOnly), gRecoilWanted);
+                    MachMemory::QueryRegions(MachMemory::RegionMode::MallocOnly), gRecoilWanted, reduction);
             } else {
                 result = gRecoilController.Restore();
             }
@@ -497,7 +499,7 @@ void ExecuteTask(const WorkerTask& task) {
                             result.failed ? "Recoil restore pending" : "OFF");
         } else if (active) {
             SetResultLocked(task.feature, true, true, false,
-                            "ACTIVE (Smooth recoil: " + std::to_string(active) + " verified)");
+                            std::string("ACTIVE (Smooth recoil: ") + (reduction < 0.625f ? "Low, " : (reduction < 0.875f ? "Normal, " : "Strong, ")) + std::to_string(active) + " verified)");
         } else if (result.failed) {
             SetResultLocked(task.feature, true, false, true, "Recoil write verification failed");
         } else {
@@ -1015,6 +1017,8 @@ bool RequestFeature(IosUIBridge::MemoryFeature feature, bool enable, float param
     if (idx >= kFeatureCount) return false;
     Initialize();
     if (feature == IosUIBridge::MemoryFeature::NoRecoil) {
+        param = std::isfinite(param) ? std::clamp(param, 0.0f, 1.0f) : 1.0f;
+        gRecoilReduction.store(param, std::memory_order_relaxed);
         gRecoilWanted.store(enable, std::memory_order_relaxed);
     }
 
@@ -1164,7 +1168,7 @@ void Tick() {
             if (!recoil.pending && (recoil.enabled ||
                     (!recoil.enabled && recoil.detail == "Recoil restore pending"))) {
                 retries.push_back(WorkerTask{
-                    IosUIBridge::MemoryFeature::NoRecoil, recoil.enabled, 1.0f, true});
+                    IosUIBridge::MemoryFeature::NoRecoil, recoil.enabled, recoil.param, true});
             }
             const auto& fp = gFeatures[static_cast<size_t>(IosUIBridge::MemoryFeature::FastParachute)];
             if (fp.enabled && !fp.pending && fp.patches.Count() == 0) {
