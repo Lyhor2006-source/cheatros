@@ -106,10 +106,6 @@ def _pb_empty():
 
     global _PB_EMPTY
 
-    if '_PB_RECOIL' in globals():
-        _PB_RECOIL['enabled'] = False
-        _pb_recoil_restore()
-
     if '_PB_AR_STATE' in globals():
         _PB_AR_STATE['unlim_on'] = False
         _pb_ar_restore_local_ammo()
@@ -1451,229 +1447,6 @@ def _pb_joint_screen(e, key, w2s):
     except Exception:
 
         return None
-
-_PB_RECOIL = {'record': None, 'enabled': False, 'active': False, 'detail': 'OFF'}
-
-
-def _pb_recoil_zero(value):
-    import math
-    numeric = (int, type(1 << 64), float)
-    if isinstance(value, numeric) and not isinstance(value, bool):
-        if not math.isnan(float(value)) and not math.isinf(float(value)):
-            return type(value)(0), True
-        return value, False
-    axes = [axis for axis in ('x', 'y', 'z', 'w') if hasattr(value, axis)]
-    if axes in (['x', 'y'], ['x', 'y', 'z'], ['x', 'y', 'z', 'w']):
-        try:
-            values = [0.0] * len(axes)
-            if axes[-1] == 'w':
-                values[-1] = 1.0
-            result = type(value)(*values)
-            if all(abs(float(getattr(result, axis)) - number) < 1e-6
-                   for axis, number in zip(axes, values)):
-                return result, True
-        except Exception:
-            pass
-    if type(value) in (tuple, list) and 1 <= len(value) <= 3:
-        if all(isinstance(x, numeric) and not isinstance(x, bool) and
-               not math.isnan(float(x)) and not math.isinf(float(x)) for x in value):
-            return type(value)(type(x)(0) for x in value), True
-    return value, False
-
-
-def _pb_recoil_restore():
-    record = _PB_RECOIL.get('record')
-    if record is None:
-        return True
-    success = True
-    for obj, name, previous, applied in record['hooks']:
-        try:
-            if vars(obj).get(name) is applied:
-                if previous[0]:
-                    setattr(obj, name, previous[1])
-                else:
-                    delattr(obj, name)
-        except Exception:
-            success = False
-    for entry in record['fields']:
-        obj, name, previous = entry
-        try:
-            if getattr(obj, name) == 0:
-                setattr(obj, name, previous)
-        except Exception:
-            success = False
-    if success:
-        _PB_RECOIL['record'] = None
-    _PB_RECOIL['active'] = False
-    return success
-
-
-def _pb_recoil_owned(record):
-    if not _PB_RECOIL.get('enabled') or _PB_RECOIL.get('record') is not record:
-        return False
-    try:
-        me = record['player']
-        world = globals().get('BigWorld')
-        if world is not None and world.player() is not me:
-            return False
-        return (_pb_ar_active_slot(me), getattr(me, 'dtsCurRailID', None)) == record['key']
-    except Exception:
-        return False
-
-
-def _pb_recoil_tick(me, config):
-    import math, time
-    enabled = bool(config and len(config) > 47 and config[47] >= 0.5)
-    _PB_RECOIL['enabled'] = enabled
-    if not enabled:
-        _PB_RECOIL['detail'] = 'OFF' if _pb_recoil_restore() else 'Recoil restore pending'
-        return
-    key = (_pb_ar_active_slot(me), getattr(me, 'dtsCurRailID', None))
-    camera = getattr(me, 'camCtrlComp', None)
-    record = _PB_RECOIL.get('record')
-    if record is not None and (record['player'] is not me or record['key'] != key or record['camera'] is not camera):
-        if not _pb_recoil_restore():
-            _PB_RECOIL['detail'] = 'Recoil restore pending'
-            return
-        record = None
-    now = getattr(time, 'monotonic', time.time)()
-    if record is None:
-        record = dict(player=me, key=key, camera=camera, hooks=[], fields=[], calls=0,
-                      seen=set(), discovered=-1e9)
-        _PB_RECOIL['record'] = record
-    # Late-created camera/evaluator objects can appear after equipping or ADS.
-    if now - record['discovered'] >= 1.0:
-        record['discovered'] = now
-        result = _pb_ar_probe(me)
-        objects = [camera] + (list(result[4]) if result and result[0] is not None else [])
-        seen = set()
-        record['owners'] = seen
-        for obj in objects:
-            if obj is None or id(obj) in seen:
-                continue
-            seen.add(id(obj))
-            try:
-                for name, child in list(vars(obj).items()):
-                    if len(objects) >= 24:
-                        break
-                    if ('recoil' in name.lower() or 'evaluat' in name.lower()) and not callable(child):
-                        if child is not None and not isinstance(child, (bool, int, float, str, tuple, list, dict)):
-                            objects.append(child)
-            except Exception:
-                pass
-            try:
-                recoil_names = [name for name in dir(obj) if 'recoil' in name.lower() and not name.startswith('__')]
-            except Exception:
-                recoil_names = []
-            factor_names = set(('recoilFactor', '_recoilFactor', 'recoil_factor', '_recoil_factor',
-                                'recoilScale', '_recoilScale', 'recoil_scale', '_recoil_scale', 'recoilMultiplier'))
-            factor_names.update(name for name in recoil_names
-                                if not name.lower().startswith('get') and
-                                any(part in name.lower() for part in ('factor','scale','multiplier')) and
-                                not any(part in name.lower() for part in ('time','speed','duration','count','rate')))
-            for name in sorted(factor_names):
-                token = (id(obj), name)
-                if token in record['seen']:
-                    continue
-                try:
-                    value = getattr(obj, name)
-                    if (isinstance(value, bool) or not isinstance(value, (int, float)) or
-                            math.isnan(float(value)) or math.isinf(float(value)) or not 0 < value <= 100):
-                        continue
-                    setattr(obj, name, type(value)(0))
-                    if getattr(obj, name) == 0:
-                        record['fields'].append([obj, name, value])
-                        record['seen'].add(token)
-                    else:
-                        setattr(obj, name, value)
-                except Exception:
-                    pass
-            getter_names = set(('getRecoil', 'getRecoilQuat', 'getRecoilQuaternion', 'getRecoilOffset',
-                                'getRecoilAngle', 'getRecoilRotation', 'getRecoilVector'))
-            getter_names.update(name for name in recoil_names
-                                if name.lower().startswith('get') and
-                                name.lower().endswith(('recoil','quat','quaternion','offset','angle','rotation','vector','factor','scale')) and
-                                not any(part in name.lower() for part in ('time','speed','duration','count','rate','interval')))
-            for name in sorted(getter_names):
-                token = (id(obj), name)
-                if token in record['seen']:
-                    continue
-                try:
-                    original = getattr(obj, name, None)
-                    if not callable(original):
-                        continue
-                    namespace = vars(obj)
-                    previous = (name in namespace, namespace.get(name))
-                    def make_hook(fn, owner):
-                        def hook(this, *args, **kwargs):
-                            value = fn(*args, **kwargs)
-                            if (this is owner and id(owner) in record.get('owners', ()) and
-                                    _pb_recoil_owned(record)):
-                                try:
-                                    zero, supported = _pb_recoil_zero(value)
-                                except Exception:
-                                    return value
-                                if supported:
-                                    record['calls'] += 1
-                                    _PB_RECOIL['active'] = True
-                                    return zero
-                            return value
-                        return hook
-                    applied = make_hook(original, obj).__get__(obj, type(obj))
-                    setattr(obj, name, applied)
-                    if vars(obj).get(name) is applied:
-                        record['hooks'].append((obj, name, previous, applied))
-                        record['seen'].add(token)
-                except Exception:
-                    pass
-        live_hooks = []
-        for obj, name, previous, applied in record['hooks']:
-            if id(obj) in seen:
-                live_hooks.append((obj,name,previous,applied))
-                continue
-            try:
-                if vars(obj).get(name) is applied:
-                    if previous[0]:
-                        setattr(obj,name,previous[1])
-                    else:
-                        delattr(obj,name)
-            except Exception:
-                live_hooks.append((obj,name,previous,applied))
-        record['hooks'] = live_hooks
-        live_fields = []
-        for entry in record['fields']:
-            obj, name, previous = entry
-            if id(obj) in seen:
-                live_fields.append(entry)
-                continue
-            try:
-                if getattr(obj,name) == 0:
-                    setattr(obj,name,previous)
-            except Exception:
-                live_fields.append(entry)
-        record['fields'] = live_fields
-        record['seen'] = set((id(obj),name) for obj,name,previous,applied in live_hooks)
-        record['seen'].update((id(entry[0]),entry[1]) for entry in live_fields)
-    owned_fields = 0
-    for entry in record['fields']:
-        obj, name, previous = entry
-        try:
-            value = getattr(obj, name)
-            if isinstance(value, (int, float)) and not isinstance(value, bool) and 0 <= value <= 100:
-                if value != 0:
-                    entry[2] = value
-                    setattr(obj, name, type(value)(0))
-                owned_fields += int(getattr(obj, name) == 0)
-        except Exception:
-            pass
-    _PB_RECOIL['active'] = bool(owned_fields or (record['hooks'] and record['calls']))
-    if _PB_RECOIL['active']:
-        _PB_RECOIL['detail'] = 'Owned recoil controls: %d fields, %d getter calls' % (owned_fields, record['calls'])
-    elif record['hooks']:
-        _PB_RECOIL['detail'] = 'Recoil getters armed; fire to check (%d)' % len(record['hooks'])
-    else:
-        _PB_RECOIL['detail'] = 'Waiting for owned recoil controls; no memory writes'
-
 
 _PB_NRS = {'cls': None, 'try': 0, 'nr': False, 'ns': False, 'sil': False, 'idq': None}
 
@@ -4518,11 +4291,6 @@ def _pb_actions(me, cands, allc, tm_cands=None):
         pass
 
     try:
-        _pb_recoil_tick(me, _pb_aimcfg())
-    except Exception as error:
-        _PB_RECOIL['detail'] = 'Recoil control error: ' + type(error).__name__
-
-    try:
 
         _pb_nrs_tick(me)
 
@@ -4955,9 +4723,6 @@ def _pb_esp(g):
             if frame_cfg and len(frame_cfg) > 44 and (frame_cfg[43] >= 0.5 or frame_cfg[44] >= 0.5):
                 _pb_publish(_RYOMENX_DIR + '/ammo_status.txt',
                             _PB_AR_STATE.get('detail', 'Waiting for ammo data'))
-            if frame_cfg and len(frame_cfg) > 47 and frame_cfg[47] >= 0.5:
-                _pb_publish(_RYOMENX_DIR + '/recoil_status.txt',
-                            ('1|' if _PB_RECOIL.get('active') else '0|') + _PB_RECOIL.get('detail', 'Waiting'))
             _pb_diag(me, ents)
 
     except _PBNotBattle:

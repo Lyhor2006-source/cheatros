@@ -12,6 +12,7 @@ enum class RegionMode : int {
     WritableOnly = 1,
     Standard = 2,
     All = 3,
+    MallocOnly = 4,
 };
 
 struct MemoryRegion {
@@ -19,6 +20,20 @@ struct MemoryRegion {
     uintptr_t end = 0;
     int protection = 0;
 };
+
+// Registered buffers cannot be selected or overwritten by memory patches.
+class ProtectedRange {
+public:
+    ProtectedRange(const void* address, size_t size);
+    ~ProtectedRange();
+    ProtectedRange(const ProtectedRange&) = delete;
+    ProtectedRange& operator=(const ProtectedRange&) = delete;
+private:
+    uint64_t id_ = 0;
+};
+
+bool IsRangeProtected(uintptr_t address, size_t size);
+bool IsHeapAddressWritable(uintptr_t address, size_t size);
 
 struct SearchItem {
     enum class Type : uint32_t {

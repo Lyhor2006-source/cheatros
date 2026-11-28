@@ -27,6 +27,7 @@ set(ROSMODV2_UI_SOURCES
     src/RyomenXOverlayView.mm
     src/IosUI.mm
     src/MachMemory.cpp
+    src/GuardedRecoil.cpp
     src/MemoryCheats.cpp
     src/IosPythonRuntime.mm
     src/RosPayloadData.cpp

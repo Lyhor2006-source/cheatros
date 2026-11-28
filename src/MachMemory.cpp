@@ -1,9 +1,12 @@
 #include "MachMemory.h"
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <cmath>
 #include <cstring>
+#include <mutex>
+#include <limits>
 
 #if defined(__APPLE__)
 #include <dlfcn.h>
@@ -22,6 +25,26 @@ namespace {
 std::atomic<int> gRegionMode{static_cast<int>(RegionMode::Auto)};
 constexpr size_t kReadChunkBytes = 65536;
 constexpr size_t kStepBytes = 4;
+
+struct Exclusion { uintptr_t begin, end; uint64_t id; };
+struct Exclusions {
+    std::mutex mutex;
+    std::vector<Exclusion> ranges;
+    uint64_t next = 1;
+};
+Exclusions& ProtectedBuffers() {
+    // Guards may be destroyed during dylib teardown; keep the registry alive.
+    static Exclusions* state = new Exclusions;
+    return *state;
+}
+bool ProtectedLocked(const Exclusions& state, uintptr_t address, size_t size) {
+    if (!address || !size || size > std::numeric_limits<uintptr_t>::max() - address) return true;
+    const uintptr_t end = address + size;
+    for (const auto& range : state.ranges) {
+        if (address < range.end && end > range.begin) return true;
+    }
+    return false;
+}
 
 #if defined(__APPLE__)
 struct ImageSegmentRange {
@@ -78,7 +101,7 @@ inline bool IsMallocUserTag(unsigned int tag) {
     return tag <= 13U && ((0x3bdeU >> tag) & 1U) != 0U;
 }
 
-bool IsAddressSafeToPatch(uintptr_t addr, size_t size) {
+bool IsAddressSafeToPatch(uintptr_t addr, size_t size, bool requireMalloc = false) {
     if (!addr || size == 0 || addr < 0x100000000ULL || addr > 0x700000000000ULL) {
         return false;
     }
@@ -124,7 +147,7 @@ bool IsAddressSafeToPatch(uintptr_t addr, size_t size) {
         (VM_PROT_READ | VM_PROT_WRITE)) {
         return false;
     }
-    if (info.user_tag == 30) {
+    if (info.user_tag == 30 || (requireMalloc && !IsMallocUserTag(info.user_tag))) {
         return false;
     }
     return true;
@@ -186,6 +209,38 @@ inline bool MatchSearchItem(const uint8_t* ptr, size_t availBytes, const SearchI
 
 } // namespace
 
+ProtectedRange::ProtectedRange(const void* address, size_t size) {
+    const uintptr_t begin = reinterpret_cast<uintptr_t>(address);
+    if (!begin || !size || size > std::numeric_limits<uintptr_t>::max() - begin) return;
+    auto& state = ProtectedBuffers();
+    std::lock_guard<std::mutex> lock(state.mutex);
+    id_ = state.next++;
+    state.ranges.push_back({begin, begin + size, id_});
+}
+
+ProtectedRange::~ProtectedRange() {
+    if (!id_) return;
+    auto& state = ProtectedBuffers();
+    std::lock_guard<std::mutex> lock(state.mutex);
+    state.ranges.erase(std::remove_if(state.ranges.begin(), state.ranges.end(),
+        [this](const Exclusion& range) { return range.id == id_; }), state.ranges.end());
+}
+
+bool IsRangeProtected(uintptr_t address, size_t size) {
+    auto& state = ProtectedBuffers();
+    std::lock_guard<std::mutex> lock(state.mutex);
+    return ProtectedLocked(state, address, size);
+}
+
+bool IsHeapAddressWritable(uintptr_t address, size_t size) {
+    if (IsRangeProtected(address, size)) return false;
+#if defined(__APPLE__)
+    return IsAddressSafeToPatch(address, size, true);
+#else
+    return false;
+#endif
+}
+
 RegionMode GetRegionMode() {
     return static_cast<RegionMode>(gRegionMode.load(std::memory_order_relaxed));
 }
@@ -231,7 +286,7 @@ std::vector<MemoryRegion> QueryRegions(RegionMode mode) {
              end > start &&
              end <= 0x700000000000ULL &&
              size >= 4096 &&
-             size <= (256u * 1024u * 1024u));
+             (mode == RegionMode::MallocOnly || size <= (256u * 1024u * 1024u)));
 
         bool inOwn = false;
         bool inSys = false;
@@ -261,11 +316,14 @@ std::vector<MemoryRegion> QueryRegions(RegionMode mode) {
                 case RegionMode::All:
                     include = true;
                     break;
+                case RegionMode::MallocOnly:
+                    include = IsMallocUserTag(info.user_tag);
+                    break;
             }
         }
 
         if (include) {
-            if (!out.empty() && out.back().end == start && out.back().protection == info.protection) {
+            if (mode != RegionMode::MallocOnly && !out.empty() && out.back().end == start && out.back().protection == info.protection) {
                 out.back().end = end;
             } else {
                 out.push_back(MemoryRegion{start, end, info.protection});
@@ -306,6 +364,9 @@ bool ReadMemory(uintptr_t addr, void* out, size_t size) {
 
 bool WriteMemory(uintptr_t addr, const void* data, size_t size) {
     if (!addr || !data || size == 0) return false;
+    auto& state = ProtectedBuffers();
+    std::lock_guard<std::mutex> lock(state.mutex);
+    if (ProtectedLocked(state, addr, size)) return false;
 #if defined(__APPLE__)
     const kern_return_t kr = vm_write(
         mach_task_self(),
@@ -403,7 +464,7 @@ std::vector<uintptr_t> ScanDword(
     uint32_t value,
     size_t maxResults) {
     std::vector<uintptr_t> results;
-    std::vector<uint8_t> buf(kReadChunkBytes);
+    std::array<uint8_t, kReadChunkBytes> buf{};
 
     for (const auto& reg : regions) {
         for (uintptr_t cur = reg.start; cur < reg.end; cur += kReadChunkBytes) {
@@ -429,7 +490,7 @@ std::vector<uintptr_t> ScanQword(
     uint64_t value,
     size_t maxResults) {
     std::vector<uintptr_t> results;
-    std::vector<uint8_t> buf(kReadChunkBytes);
+    std::array<uint8_t, kReadChunkBytes> buf{};
 
     for (const auto& reg : regions) {
         for (uintptr_t cur = reg.start; cur < reg.end; cur += kReadChunkBytes) {
@@ -456,7 +517,7 @@ std::vector<uintptr_t> ScanFloat(
     float tolerance,
     size_t maxResults) {
     std::vector<uintptr_t> results;
-    std::vector<uint8_t> buf(kReadChunkBytes);
+    std::array<uint8_t, kReadChunkBytes> buf{};
 
     for (const auto& reg : regions) {
         for (uintptr_t cur = reg.start; cur < reg.end; cur += kReadChunkBytes) {
@@ -483,7 +544,7 @@ std::vector<uintptr_t> ScanDouble(
     double tolerance,
     size_t maxResults) {
     std::vector<uintptr_t> results;
-    std::vector<uint8_t> buf(kReadChunkBytes);
+    std::array<uint8_t, kReadChunkBytes> buf{};
 
     for (const auto& reg : regions) {
         for (uintptr_t cur = reg.start; cur < reg.end; cur += kReadChunkBytes) {
@@ -541,7 +602,7 @@ std::vector<uintptr_t> GroupScanMany(
     }
 
     const size_t overlap = std::min<size_t>(std::max<size_t>(maxSpanBytes + 16, 64), 4096);
-    std::vector<uint8_t> buf(kReadChunkBytes + overlap);
+    std::array<uint8_t, kReadChunkBytes + 4096> buf{};
     size_t groupsMatched = 0;
 
     for (const auto& reg : regions) {

@@ -1,7 +1,9 @@
 #include "MemoryCheats.h"
 #include "MachMemory.h"
+#include "GuardedRecoil.h"
 
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <chrono>
 #include <cmath>
@@ -9,6 +11,7 @@
 #include <cstdio>
 #include <cstring>
 #include <deque>
+#include <exception>
 #include <mutex>
 #include <thread>
 #include <vector>
@@ -48,6 +51,9 @@ std::vector<ParachuteCandidate> gParachuteCandidates;
 
 std::mutex gStateMutex;
 FeatureRuntimeState gFeatures[kFeatureCount];
+std::atomic<bool> gRecoilWanted{false};
+GuardedRecoil::Controller gRecoilController;
+
 std::atomic<bool> gFlyEnabled{false};
 std::atomic<bool> gUndergroundEnabled{false};
 std::atomic<float> gSpeedMultiplier{2.0f};
@@ -149,7 +155,7 @@ std::vector<uintptr_t> ScanWallV1Addrs() {
 std::vector<uintptr_t> ScanNoGrassAddrs() {
     auto regions = QueryPreferredRegions(MachMemory::GetRegionMode());
     std::vector<uintptr_t> hits;
-    std::vector<uint8_t> buf(65536 + 1024);
+    std::array<uint8_t, 65536 + 1024> buf{};
 
     for (const auto& reg : regions) {
         for (uintptr_t cur = reg.start; cur < reg.end; cur += 65536) {
@@ -198,7 +204,7 @@ std::vector<uintptr_t> ScanNoGrassAddrs() {
 
 std::vector<ParachuteCandidate> ScanFastParachuteInRegions(const std::vector<MachMemory::MemoryRegion>& regions) {
     std::vector<ParachuteCandidate> hits;
-    std::vector<uint8_t> buf(65536 + 256);
+    std::array<uint8_t, 65536 + 256> buf{};
 
     for (const auto& reg : regions) {
         for (uintptr_t cur = reg.start; cur < reg.end; cur += 65536) {
@@ -299,7 +305,7 @@ void ScanAndPatchSpeedInRegions(
 
     // Pass 2: 32-bit float (1.1f near 3.05f and -2000.0f within 0x100 bytes)
     std::vector<uintptr_t> floatHits;
-    std::vector<uint8_t> buf(65536 + 512);
+    std::array<uint8_t, 65536 + 512> buf{};
     for (const auto& reg : regions) {
         for (uintptr_t cur = reg.start; cur < reg.end; cur += 65536) {
             const size_t chunk = static_cast<size_t>(std::min<uintptr_t>(65536 + 256, reg.end - cur));
@@ -339,7 +345,7 @@ void ScanAndPatchSpeedInRegions(
 std::vector<uintptr_t> ScanClearFogAddrs() {
     auto regions = QueryPreferredRegions(MachMemory::GetRegionMode());
     std::vector<uintptr_t> hits;
-    std::vector<uint8_t> buf(65536 + 256);
+    std::array<uint8_t, 65536 + 256> buf{};
 
     for (const auto& reg : regions) {
         for (uintptr_t cur = reg.start; cur < reg.end; cur += 65536) {
@@ -380,7 +386,7 @@ std::vector<uintptr_t> ScanClearFogAddrs() {
 std::vector<uintptr_t> ScanFastShotAddrs() {
     auto regions = QueryPreferredRegions(MachMemory::GetRegionMode());
     std::vector<uintptr_t> hits;
-    std::vector<uint8_t> buf(65536 + 64);
+    std::array<uint8_t, 65536 + 64> buf{};
 
     for (const auto& reg : regions) {
         for (uintptr_t cur = reg.start; cur < reg.end; cur += 65536) {
@@ -424,7 +430,7 @@ std::vector<uintptr_t> ScanCameraWideDoubles() {
     if (!hits.empty()) return hits;
 
     // Fallback: 45.0 double near 5.3 or 58.0
-    std::vector<uint8_t> buf(65536 + 512);
+    std::array<uint8_t, 65536 + 512> buf{};
     for (const auto& reg : regions) {
         for (uintptr_t cur = reg.start; cur < reg.end; cur += 65536) {
             const size_t chunk = static_cast<size_t>(std::min<uintptr_t>(65536 + 512, reg.end - cur));
@@ -469,6 +475,37 @@ void ExecuteTask(const WorkerTask& task) {
         return;
     }
 
+    if (task.feature == MF::NoRecoil) {
+        if (task.enable != gRecoilWanted.load(std::memory_order_relaxed)) return;
+        GuardedRecoil::Result result;
+        try {
+            if (task.enable) {
+                result = gRecoilController.Apply(
+                    MachMemory::QueryRegions(MachMemory::RegionMode::MallocOnly), gRecoilWanted);
+            } else {
+                result = gRecoilController.Restore();
+            }
+        } catch (const std::exception&) {
+            std::lock_guard<std::mutex> lock(gStateMutex);
+            SetResultLocked(task.feature, gRecoilWanted.load(), false, true, "Recoil scan failed");
+            return;
+        }
+        const size_t active = gRecoilController.Count();
+        std::lock_guard<std::mutex> lock(gStateMutex);
+        if (!gRecoilWanted.load(std::memory_order_relaxed)) {
+            SetResultLocked(task.feature, false, false, result.failed != 0,
+                            result.failed ? "Recoil restore pending" : "OFF");
+        } else if (active) {
+            SetResultLocked(task.feature, true, true, false,
+                            "ACTIVE (Smooth recoil: " + std::to_string(active) + " verified)");
+        } else if (result.failed) {
+            SetResultLocked(task.feature, true, false, true, "Recoil write verification failed");
+        } else {
+            SetResultLocked(task.feature, true, false, false, "Waiting for Smooth recoil data (enter match)");
+        }
+        return;
+    }
+
     if (!task.enable) {
         size_t rem = 0;
         MachMemory::PatchState toRestore;
@@ -485,15 +522,6 @@ void ExecuteTask(const WorkerTask& task) {
             gFeatures[idx].patches = std::move(toRestore);
             SetResultLocked(task.feature, false, false, true, "Restore pending: memory changed or inaccessible");
         }
-        return;
-    }
-
-    // A numerical heap match does not identify a recoil allocation. The legacy
-    // scan can target unrelated/freed memory; never issue those writes again.
-    if (task.feature == MF::NoRecoil) {
-        std::lock_guard<std::mutex> lock(gStateMutex);
-        SetResultLocked(task.feature, true, false, false,
-                        "Waiting for owned recoil controls");
         return;
     }
 
@@ -902,7 +930,7 @@ void ScanAndApplyUnderground(bool enable) {
 
     // Double scan (450.0 near 13.5 & 20.0 -> 135.0)
     auto wr = QueryPreferredRegions(MachMemory::GetRegionMode());
-    std::vector<uint8_t> buf(65536 + 128);
+    std::array<uint8_t, 65536 + 128> buf{};
     std::vector<uintptr_t> depthAddrs;
     for (const auto& reg : wr) {
         for (uintptr_t cur = reg.start; cur < reg.end; cur += 65536) {
@@ -953,6 +981,7 @@ void Initialize() {
 }
 
 void Shutdown() {
+    gRecoilWanted.store(false, std::memory_order_relaxed);
     {
         std::lock_guard<std::mutex> lock(gWorkerMutex);
         if (!gInitialized) return;
@@ -963,6 +992,7 @@ void Shutdown() {
     if (gWorkerThread.joinable()) {
         gWorkerThread.join();
     }
+    gRecoilController.Restore();
     gInitialized = false;
 }
 
@@ -984,6 +1014,9 @@ bool RequestFeature(IosUIBridge::MemoryFeature feature, bool enable, float param
     const size_t idx = static_cast<size_t>(feature);
     if (idx >= kFeatureCount) return false;
     Initialize();
+    if (feature == IosUIBridge::MemoryFeature::NoRecoil) {
+        gRecoilWanted.store(enable, std::memory_order_relaxed);
+    }
 
     {
         std::lock_guard<std::mutex> lock(gStateMutex);
@@ -1126,6 +1159,12 @@ void Tick() {
                 retries.push_back(WorkerTask{
                     IosUIBridge::MemoryFeature::SpeedHack, true,
                     gSpeedMultiplier.load(std::memory_order_relaxed), true});
+            }
+            const auto& recoil = gFeatures[static_cast<size_t>(IosUIBridge::MemoryFeature::NoRecoil)];
+            if (!recoil.pending && (recoil.enabled ||
+                    (!recoil.enabled && recoil.detail == "Recoil restore pending"))) {
+                retries.push_back(WorkerTask{
+                    IosUIBridge::MemoryFeature::NoRecoil, recoil.enabled, 1.0f, true});
             }
             const auto& fp = gFeatures[static_cast<size_t>(IosUIBridge::MemoryFeature::FastParachute)];
             if (fp.enabled && !fp.pending && fp.patches.Count() == 0) {

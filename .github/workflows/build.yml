@@ -29,6 +29,11 @@ jobs:
         run: |
           brew install ninja ldid || true
 
+      - name: Verify guarded recoil memory lifecycle
+        run: |
+          c++ -std=c++17 -O2 -pthread -Iinclude src/MachMemory.cpp src/GuardedRecoil.cpp tools/smoke_guarded_recoil.cpp -o /tmp/guarded_recoil_checks
+          /tmp/guarded_recoil_checks
+
       - name: Fetch Dear ImGui v1.85
         run: |
           git clone --depth 1 --branch v1.85 https://github.com/ocornut/imgui.git third_party/imgui
