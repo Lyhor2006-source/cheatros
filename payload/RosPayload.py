@@ -430,6 +430,13 @@ def _pb_aim_line_frame(me, c, mode, w2s):
     empty = (0, 0, 0.0, 0.0, 0)
     if not c or len(c) <= 50 or c[50] < 0.5 or c[8] <= 0 or c[9] <= 0:
         return empty
+    line_mode = int(c[51]) if len(c) > 51 else 0
+    if line_mode not in (0, 1, 2):
+        return empty
+    # Visual trigger is independent of the aiming trigger. Firing Only includes
+    # scoped firing; Firing or Scoped accepts either action.
+    if not _pb_aim_trigger(me, getattr(me, 'camCtrlComp', None), (0, 4, 3)[line_mode]):
+        return empty
     line = _PB_TRG.get('line')
     state = _PB_SIL
     if (_PB_NRS.get('sil') and state.get('t') is not None and state.get('player') is me and
@@ -517,6 +524,8 @@ def _pb_aim_trigger(me, camera, mode):
         return firing and not scoped
     if mode == 3:
         return firing or scoped
+    if mode == 4:
+        return firing
     return False
 
 

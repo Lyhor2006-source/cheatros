@@ -12,6 +12,7 @@ functions = [node for node in tree.body if isinstance(node, ast.FunctionDef) and
 exec(compile(ast.Module(body=functions,type_ignores=[]),str(scope['source']),'exec'),env)
 line = env['_pb_aim_line_frame']
 config.append(1)  # c[50]: visual toggle
+config.append(0)  # c[51]: line display mode
 config[0] = 1; config[1] = 0; config[13:15] = [0,0]; config[47] = 1
 config[49] = env['_pb_target_session'](player)
 project = lambda v: (v.x + 50, 50 - v.y) if v.z >= 0 else None
@@ -56,4 +57,18 @@ selected.head.z = 100
 frame([row()])
 assert line(player,config,1,lambda v: (210,144)) == (2,selected.id,0.7,0.48,1)
 assert line(player,config,1,lambda v: (0.7,0.48)) == (2,selected.id,0.7,0.48,1)
+# Line conditions never change the aim trigger or target. Scoped firing also
+# counts as Firing Only, and Firing or Scoped is an OR rather than an AND.
+for line_mode in (0,1,2):
+    config[51] = line_mode
+    for scoped in (False,True):
+        for firing in (False,True):
+            scope['camera']._gunSightOpened = scoped
+            scope['rail']._isFiring = firing
+            result = line(player,config,1,lambda v: (0.7,0.48))
+            assert bool(result[0]) == (True,firing,firing or scoped)[line_mode]
+            assert config[1] == 0 and env['_PB_SIL']['entity'] is selected
+config[50] = 0
+assert line(player,config,1,project) == (0,0,0,0,0)
 print('aim line: actual camera/silent targets, toggle isolation, normalized projection, off-screen bearing, match changes and expiry passed')
+print('aim line modes: Always, Firing Only including scoped fire, and Firing or Scoped truth tables passed')

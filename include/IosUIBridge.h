@@ -143,6 +143,7 @@ struct AimSettings {
     bool targetBots = true;
     bool showFovCircle = false;
     bool showAimLine = false;
+    int aimLineMode = 0; // 0: Always while targeting, 1: Firing, 2: Firing or Scoped.
     int recoilLevel = 2; // 0: Low, 1: Normal, 2: Strong (existing full reduction).
     float RecoilReduction() const { return recoilLevel == 0 ? 0.5f : (recoilLevel == 1 ? 0.75f : 1.0f); }
     int targetBone = 0;       // 0: Head, 1: Chest, 2: Pelvis

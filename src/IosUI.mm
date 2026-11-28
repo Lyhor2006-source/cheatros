@@ -119,6 +119,7 @@ void SaveSettings() {
     dict[@"aim_bots"] = @(aim.targetBots);
     dict[@"fov_circle"] = @(aim.showFovCircle);
     dict[@"aim_line"] = @(aim.showAimLine);
+    dict[@"aim_line_mode"] = @(aim.aimLineMode);
     dict[@"recoil_level"] = @(aim.recoilLevel);
     dict[@"smooth"] = @(aim.smoothness);
 
@@ -212,6 +213,8 @@ void LoadSettings() {
     readBool(@"aim_bots", aim.targetBots);
     readBool(@"fov_circle", aim.showFovCircle);
     readBool(@"aim_line", aim.showAimLine);
+    readInt(@"aim_line_mode", aim.aimLineMode);
+    aim.aimLineMode = std::clamp(aim.aimLineMode, 0, 2);
     readInt(@"recoil_level", aim.recoilLevel);
     aim.recoilLevel = std::clamp(aim.recoilLevel, 0, 2);
     readFloat(@"smooth", aim.smoothness);
@@ -918,6 +921,10 @@ void RenderAimTab() {
         ToggleSwitch("Target Bots", &aim.targetBots, nullptr, IM_COL32(175, 180, 195, 255));
         ToggleSwitch("FOV Circle", &aim.showFovCircle, nullptr, IM_COL32(175, 180, 195, 255));
         ToggleSwitch("Aim Line", &aim.showAimLine, nullptr, IM_COL32(175, 180, 195, 255));
+        if (aim.showAimLine) {
+            static const char* kAimLineModes[] = {"Always (while targeting)", "Firing Only", "Firing or Scoped"};
+            LabeledCombo("Aim Line Mode", "##aim_line_mode", &aim.aimLineMode, kAimLineModes, 3);
+        }
         static const char* kBones[] = {"Bone: Head", "Bone: Chest", "Bone: Pelvis"};
         LabeledCombo("Target Bone", "##aim_bone", &aim.targetBone, kBones, 3);
         EndCard();
