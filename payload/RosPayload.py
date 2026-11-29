@@ -4572,6 +4572,7 @@ def _pb_inc_trace_call(me, magazine, record, phase, callback):
     except Exception: package = None
     try: cell = getattr(me, 'cell', None)
     except Exception: cell = None
+    record['cell_type'] = type(cell).__name__
     names = {'getDtsItemCnt', 'getItemCnt', '_getItemById', 'fillUpMagazine',
              'fillUpMagazineAndAmmoBox', 'refreshPackageBulletCount',
              'recycleOverFlowBullet', 'syncBullet', 'getWeaponIdxByMagazine',
@@ -4585,18 +4586,40 @@ def _pb_inc_trace_call(me, magazine, record, phase, callback):
                 record['event_limit_reached'] = True
                 return
             owner = frame.f_locals.get('self')
-            if not any(owner is item for item in (me, magazine, package, cell, getattr(magazine, '_bag', None)) if item is not None):
+            parent = frame.f_back
+            direct = (event in ('call', 'return') and parent is not None and
+                      parent.f_locals.get('self') is magazine and
+                      parent.f_code.co_name in ('recycleOverFlowBullet', 'syncBullet'))
+            owned = any(owner is item for item in (me, magazine, package, cell, getattr(magazine, '_bag', None)) if item is not None)
+            if not owned and not direct:
                 return
             caller = frame.f_code.co_name
             method = getattr(argument, '__name__', '') if event.startswith('c_') else caller
-            if method not in names:
+            if method not in names and not direct:
                 return
             locals_read = {}
-            for key, value in list(frame.f_locals.items())[:20]:
+            values = list(frame.f_locals.items())[:20]
+            if direct and method not in names:
+                # Unknown mailbox wrappers expose their call arguments, not
+                # internal return-frame state or connection/authentication data.
+                argc = frame.f_code.co_argcount
+                argnames = list(frame.f_code.co_varnames[:argc])
+                if frame.f_code.co_flags & 4: argnames.append(frame.f_code.co_varnames[argc])
+                values = [(key, frame.f_locals.get(key)) for key in argnames] if event == 'call' else []
+            for key, value in values:
+                if any(token in key.lower() for token in ('token', 'secret', 'password', 'authorization', 'cookie')):
+                    continue
                 if key != 'self' and (value is None or isinstance(value, (bool, int, float, str, unicode))):
                     locals_read[key] = value[:96] if isinstance(value, (str, unicode)) else value
+                elif key != 'self' and isinstance(value, (tuple, list)) and len(value) <= 8 and all(
+                        item is None or isinstance(item, (bool, int, float)) for item in value):
+                    locals_read[key] = list(value)
             row = dict(phase=phase, event=event, method=method, caller=caller, locals=locals_read,
                        magazine=getattr(magazine, 'bullet_count', None), capacity=getattr(magazine, 'magazine_capacity', None))
+            row['owner_type'] = type(owner).__name__
+            if direct:
+                row['called_from'] = parent.f_code.co_name
+                row['source'] = frame.f_code.co_filename
             if event == 'return' and (argument is None or isinstance(argument, (bool, int, float, str, unicode))):
                 row['result'] = argument[:96] if isinstance(argument, (str, unicode)) else argument
             events.append(row)
@@ -4664,6 +4687,19 @@ def _pb_inc_inventory_snapshot(me, record):
                     result['items'][str(item_id)] = bounded(mapping.get(item_id))
             except Exception as error:
                 result['items'][str(item_id)] = '<%s>' % type(error).__name__
+    try:
+        check = getattr(package, 'canAddItem', None)
+        function = getattr(check, '__func__', getattr(check, 'im_func', check))
+        code = getattr(function, '__code__', getattr(function, 'func_code', None))
+        owner = getattr(check, '__self__', getattr(check, 'im_self', None))
+        amount = record.get('requested_gain') or 2 * record.get('before', {}).get('capacity', 0)
+        if owner is package and code is not None and code.co_argcount == 3 and amount > 0 and {'getItemCnt', 'getDtsPackageLeftCapacity'}.issubset(set(code.co_names)):
+            result['can_add'] = {}
+            for item_id in record.get('ammo_ids', []):
+                if item_id is not None:
+                    result['can_add'][str(item_id)] = bounded(check(item_id, amount))
+    except Exception as error:
+        result['capacity_check_error'] = type(error).__name__
     return result
 
 def _pb_inc_trace_report():
@@ -4680,6 +4716,95 @@ def _pb_inc_trace_report():
     text = note + json.dumps(report, sort_keys=True, ensure_ascii=True, indent=1,
                              default=lambda value: '<%s>' % type(value).__name__)
     return text if len(text) <= 48000 else text[:48000] + '\n[trace report truncated at 48000 characters]'
+
+def _pb_mode_inventory_catalog(me):
+    # Read loaded implementation metadata only. Discovering a command never
+    # authorizes invoking it or inventing its arguments.
+    import sys, time, json, binascii, re
+    now = getattr(time, 'monotonic', time.time)()
+    package = getattr(me, 'dtsItemPackage', None)
+    key = (type(me), type(package), getattr(me, 'spaceID', None))
+    cache = globals().get('_PB_MODE_CATALOG_CACHE', {})
+    if cache.get('key') == key and now - cache.get('at', 0) < 30:
+        return cache['text']
+    terms = ('item', 'prop', 'ammo', 'bullet', 'package', 'bag', 'inventory', 'pickup', 'drop', 'grant', 'give', 'spawn', 'weapon')
+    rows = []; seen = set(); seen_types = set()
+    def collect(owner_type, label):
+        if id(owner_type) in seen_types or len(seen_types)>=64:
+            return
+        seen_types.add(id(owner_type))
+        for cls in getattr(owner_type, '__mro__', (owner_type,))[:16]:
+            try: members = list(vars(cls).items())
+            except Exception: continue
+            for name, value in members[:2048]:
+                function = getattr(value, '__func__', getattr(value, 'im_func', value))
+                code = getattr(function, '__code__', getattr(function, 'func_code', None))
+                if code is None or id(function) in seen:
+                    continue
+                seen.add(id(function))
+                refs = tuple(code.co_names)
+                lower = name.lower()
+                if not any(term in lower or any(term in ref.lower() for ref in refs) for term in terms):
+                    continue
+                mode = any(word in (code.co_filename + str(getattr(function, '__module__', ''))).lower() for word in ('freeparadise', 'rostopia'))
+                score = (50 if mode else 0) + sum(3 for term in terms if term in lower)
+                score += sum(8 for term in ('add', 'give', 'grant', 'request', 'spawn') if term in lower)
+                score += 6 if ('cell' in refs or 'base' in refs) else 0
+                score -= 15 if lower.startswith('get') else 0
+                rows.append((score, label+'.'+name, function, code))
+    collect(type(me), 'PLAYER')
+    if package is not None: collect(type(package), 'PACKAGE')
+    for name, module in list(sys.modules.items()):
+        if not any(word in name.lower() for word in ('freeparadise', 'rostopia')) or module is None:
+            continue
+        try: values = list(vars(module).items())
+        except Exception: continue
+        for member, value in values[:2048]:
+            if isinstance(value, type): collect(value, name+'.'+member)
+    rows.sort(key=lambda row: (-row[0], row[1]))
+    methods = []
+    for index, (score, label, function, code) in enumerate(rows[:32]):
+        item = dict(method=label, source=code.co_filename, args=list(code.co_varnames[:code.co_argcount]),
+                    refs=list(code.co_names[:72]), refs_truncated=len(code.co_names)>72, bytecode_size=len(code.co_code))
+        if index < 6:
+            item['code'] = binascii.hexlify(code.co_code[:1280]).decode('ascii')
+            item['code_truncated'] = len(code.co_code)>1280
+            constants = []
+            for value in code.co_consts[:32]:
+                if value is None or isinstance(value, (bool, int, float)):
+                    constants.append(value)
+                elif isinstance(value, (str, unicode)) and len(value)<=48 and not re.match(r'^[0-9a-fA-F]{24,}$',value) and not any(
+                        token in value.lower() for token in ('bearer ', 'password', 'authorization', 'secret', 'token')):
+                    constants.append(value)
+                else: constants.append('<%s>' % type(value).__name__)
+            item['constants'] = constants
+        methods.append(item)
+    bindings = {}
+    try:
+        cell = getattr(me, 'cell', None)
+        for name in ('requestRecycleBullet', 'syncDtsWeaponMagazineBullet'):
+            method = getattr(cell, name, None)
+            function = getattr(method, '__func__', getattr(method, 'im_func', method))
+            code = getattr(function, '__code__', getattr(function, 'func_code', None))
+            if code is None:
+                call = getattr(method, '__call__', None)
+                function = getattr(call, '__func__', getattr(call, 'im_func', call))
+                code = getattr(function, '__code__', getattr(function, 'func_code', None))
+            bindings[name] = dict(cell_type=type(cell).__name__, callable_type=type(method).__name__,
+                                  callable=callable(method), source=code.co_filename if code else None,
+                                  args=list(code.co_varnames[:code.co_argcount]) if code else [],
+                                  refs=list(code.co_names[:72]) if code else [],
+                                  limitation=None if code else 'Opaque callable: no Python argument frame available')
+    except Exception as error:
+        bindings['error'] = type(error).__name__
+    report = dict(player_class=type(me).__module__+'.'+type(me).__name__, package_class=type(package).__name__, mailbox_bindings=bindings,
+                  classes_examined=len(seen_types), class_limit_reached=len(seen_types)>=64,
+                  generated_at=now, discovered_methods=len(rows), selected_methods=methods,
+                  limitation='Read-only implementation catalog. No discovered command was invoked; no server acceptance established.')
+    text = 'MODE INVENTORY CATALOG\n' + json.dumps(report, ensure_ascii=True, sort_keys=True, indent=1)
+    if len(text)>28000: text=text[:28000]+'\n[catalog truncated at 28000 characters]'
+    globals()['_PB_MODE_CATALOG_CACHE'] = dict(key=key, at=now, text=text)
+    return text
 
 def _pb_inc_status(me):
     slot = _pb_ar_active_slot(me)
@@ -5349,6 +5474,10 @@ def _pb_esp(g):
             if frame_cfg and len(frame_cfg) > 52 and frame_cfg[52] >= 0.5:
                 _pb_publish(_RYOMENX_DIR + '/increase_ammo_status.txt', _pb_inc_status(me))
                 _pb_publish(_RYOMENX_DIR + '/increase_ammo_trace.txt', _pb_inc_trace_report())
+                try:
+                    _pb_publish(_RYOMENX_DIR + '/mode_inventory_catalog.txt', _pb_mode_inventory_catalog(me))
+                except Exception as error:
+                    _pb_publish(_RYOMENX_DIR + '/mode_inventory_catalog.txt', 'Mode inventory catalog unavailable: '+type(error).__name__)
 
             if frame_cfg and len(frame_cfg) > 45 and frame_cfg[45] >= 0.5:
                 slot = _pb_ar_active_slot(me)

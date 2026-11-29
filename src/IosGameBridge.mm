@@ -197,7 +197,7 @@ public:
 
     std::string GetAmmoDiagnosticReport() override {
         std::string report;
-        for (const char* name : {"runtime_context.txt", "increase_ammo_trace.txt", "ros_ammo_diag.txt"}) {
+        for (const char* name : {"runtime_context.txt", "mode_inventory_catalog.txt", "increase_ammo_trace.txt", "ros_ammo_diag.txt"}) {
             const std::string path = baseDir_ + "/" + name;
             FILE* fp = std::fopen(path.c_str(), "rb");
             if (!fp) continue;
