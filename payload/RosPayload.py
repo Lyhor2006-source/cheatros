@@ -4801,8 +4801,13 @@ def _pb_mode_inventory_catalog(me):
                   classes_examined=len(seen_types), class_limit_reached=len(seen_types)>=64,
                   generated_at=now, discovered_methods=len(rows), selected_methods=methods,
                   limitation='Read-only implementation catalog. No discovered command was invoked; no server acceptance established.')
+    report['omitted_methods'] = len(rows)-len(methods)
     text = 'MODE INVENTORY CATALOG\n' + json.dumps(report, ensure_ascii=True, sort_keys=True, indent=1)
-    if len(text)>28000: text=text[:28000]+'\n[catalog truncated at 28000 characters]'
+    while len(text)>28000 and methods:
+        methods.pop()
+        report['omitted_methods'] = len(rows)-len(methods)
+        report['size_limited'] = True
+        text = 'MODE INVENTORY CATALOG\n' + json.dumps(report, ensure_ascii=True, sort_keys=True, indent=1)
     globals()['_PB_MODE_CATALOG_CACHE'] = dict(key=key, at=now, text=text)
     return text
 
