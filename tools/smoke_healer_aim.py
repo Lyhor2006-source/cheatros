@@ -112,3 +112,19 @@ assert frame([candidate()]) is injured  # Selected enemy cannot replace the heal
 for roster in ([22],['22'],[Obj(id=22)],[{'id':'22'}],{'22':Obj()}):
     assert state['_pb_squad_member'](Obj(validBattleTeammates=roster),Obj(id=22))
 print('healer: independent silent 360, offscreen teammate line, downed priority, visibility/range, no camera rotation, MP7 exclusion and immediate/lazy/same-slot swap resets passed')
+
+# The native position wrapper may not be constructible from three floats.
+# Drawing must still project the fresh healer target using native Math.Vector3.
+player.dtsWeapon0={'weaponID':4011,'data':{'MODEL_PATH':'weapons/wp_healer'}}
+config[45]=1;config[50:52]=[1,0]
+assert frame([candidate()]) is injured
+class ReadOnlyPosition:
+    def __init__(self):self.x=self.y=self.z=0
+player.position=ReadOnlyPosition()
+state['_PB_NRS']['sil']=False
+with patch.dict(sys.modules, {'Math':Obj(Vector3=Vec)}):
+    result=state['_pb_aim_line_frame'](player,config,1,lambda point:(.6,.4))
+    assert result==(3,injured.id,.6,.4,1)
+player.dtsCurWeapon=1
+assert state['_pb_aim_line_frame'](player,config,1,lambda point:(.6,.4))[0]==0
+print('healer line regression: read-only position wrapper, native vector projection, fresh snapshot without hook gating and swap invalidation passed')

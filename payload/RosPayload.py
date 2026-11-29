@@ -620,7 +620,7 @@ def _pb_aim_line_preview(me, c, cands, allc, tm_cands):
     return None
 
 def _pb_aim_line_frame(me, c, mode, w2s, cands=None, allc=None, tm_cands=None):
-    import math, time
+    import math, time, sys
     empty = (0, 0, 0.0, 0.0, 0)
     if not c or len(c) <= 50 or c[50] < 0.5 or c[8] <= 0 or c[9] <= 0:
         return empty
@@ -637,8 +637,11 @@ def _pb_aim_line_frame(me, c, mode, w2s, cands=None, allc=None, tm_cands=None):
     if line and ((line[2] == 3) != healer or (line[2] == 3 and
             state.get('weapon_key') != _pb_aim_weapon_key(me))):
         line = None
-    if (_PB_NRS.get('sil') and state.get('t') is not None and state.get('player') is me and
-            bool(state.get('healer')) == healer and
+    # Drawing consumes a fresh target snapshot, not ray-hook installation state.
+    silent_enabled = healer or _pb_target_mode(c) or c[13] >= 0.5 or c[14] >= 0.5
+    healer_snapshot = bool(state.get('healer')) and len(c)>45 and c[45]>=0.5
+    if ((silent_enabled or healer_snapshot) and state.get('t') is not None and state.get('player') is me and
+            (bool(state.get('healer')) == healer or healer_snapshot) and
             0 <= getattr(time, 'monotonic', time.time)() - state.get('ts', 0) <= 0.3):
         if state.get('weapon_key') == _pb_aim_weapon_key(me) and (
                 state.get('healer') or not _pb_target_mode(c) or _pb_target_silent_active(me, c)):
@@ -656,7 +659,19 @@ def _pb_aim_line_frame(me, c, mode, w2s, cands=None, allc=None, tm_cands=None):
             return empty
     if mode >= 1 and callable(w2s):
         try:
-            projected = w2s(type(me.position)(*point))
+            vectors = []
+            try: vectors.append(type(me.position)(*point))
+            except Exception: pass
+            for module_name, constructor in (('Math', 'Vector3'), ('math3d', 'vector')):
+                create = getattr(sys.modules.get(module_name), constructor, None)
+                if callable(create):
+                    try: vectors.append(create(*point))
+                    except Exception: pass
+            projected = None
+            for vector in vectors:
+                try: projected = w2s(vector)
+                except Exception: continue
+                if projected is not None: break
             if projected is not None:
                 x, y = _pb_aim_screen(projected, c[8], c[9], c[16:22])
                 x, y = x / c[8], y / c[9]
@@ -5183,7 +5198,7 @@ def _pb_loot_value(obj, names):
 
 
 def _pb_loot_kind(text):
-    text = str(text).lower().replace('_', ' ')
+    text = (text if isinstance(text, (str, unicode)) else str(text)).lower().replace('_', ' ')
     if any(word in text for word in ('component', 'attachment', 'scope', 'telescope', 'muzzle', 'silencer', 'suppressor', 'stock', 'grip', 'magazine', 'barrel', 'compensator', 'flash hider', 'red dot', 'holographic')):
         return 2
     if any(word in text for word in ('ammo', 'bullet', 'cartridge', 'shell', '5.56', '7.62', '9mm', '.300', '12 gauge', '.45 acp')):
@@ -5198,24 +5213,32 @@ def _pb_healer_gun(item_id, record=None):
     objects = [record]
     getter = getattr(sys.modules.get('legacyProperties'), 'getBattleGroundPropData', None)
     if callable(getter) and item_id:
-        try:
-            objects.insert(0, getter(item_id))
-        except Exception:
-            pass
-    positive = False
-    for obj in objects:
-        if obj is None:
-            continue
-        for key in ('NAME', 'name', 'weaponName', 'itemName', 'propName', 'displayName', 'MODEL', 'modelPath'):
-            value = _pb_loot_value(obj, (key,))
-            if not isinstance(value, (str, unicode)):
-                continue
-            text = value.lower().replace('_', ' ')
-            # Real native names/models take precedence over old inferred IDs.
-            if any(word in text for word in ('mp7', 'mp5', 'smg', 'submachine', 'vector', 'thompson', 'p90')):
-                return False
-            if any(word in text for word in ('healer', 'shenshang', 'hormone')) and _pb_loot_kind(text) != 1:
-                positive = True
+        try: objects.insert(0, getter(item_id))
+        except Exception: pass
+    positive = False; seen = set()
+    # NeoX records can keep the resource name on nested data/model objects.
+    # Keep the ordinary-gun veto, and never infer a healer from a numeric ID.
+    for depth in range(3):
+        children = []
+        for obj in objects[:24]:
+            if obj is None or id(obj) in seen: continue
+            seen.add(id(obj))
+            values = [obj] if isinstance(obj, (str, unicode)) else []
+            if not values:
+                for key in ('NAME', 'name', 'weaponName', 'itemName', 'propName', 'displayName',
+                            'MODEL', 'MODEL_PATH', 'modelPath', 'model_path', 'modelName', 'resourceID'):
+                    values.append(_pb_loot_value(obj, (key,)))
+                for key in ('itemData', 'propData', 'data', 'railData', 'model', 'appearance', '_curRail', 'curRail'):
+                    value = _pb_loot_value(obj, (key,))
+                    if value is not None: children.append(value)
+            for value in values:
+                if not isinstance(value, (str, unicode)): continue
+                text = value.lower().replace('_', ' ')
+                if any(word in text for word in ('mp7', 'mp5', 'smg', 'submachine', 'vector', 'thompson', 'p90')):
+                    return False
+                if any(word in text for word in ('healer', 'shenshang', 'hormone')) and _pb_loot_kind(text) != 1:
+                    positive = True
+        objects = children
     return positive
 
 
@@ -5287,6 +5310,8 @@ def _pb_loot_record(entity):
     if item_id in verified:
         kind = verified[item_id][0]
         if label is None: label = verified[item_id][1]
+    if kind is None and _pb_healer_gun(item_id, entity):
+        kind = 0
     if kind is None and item_id in globals().get('_PB_LOOT', {}).get('healer_ammo', set()):
         kind = 1
         if label is None: label = 'Healer Ammo'
@@ -5315,6 +5340,32 @@ def _pb_loot_healer_ammo(gun_ids):
             except Exception:
                 pass
     return result
+
+
+def _pb_loot_healer_mag_ammo(me):
+    # Read the selected healer's native rail-to-bag mapping, exactly as native
+    # Magazine.refreshPackageBulletCount does. No refill or mailbox is called.
+    import sys
+    probe = globals().get('_pb_ar_probe')
+    if not callable(probe): return set()
+    try:
+        slot = _pb_ar_active_slot(me)
+        weapon = getattr(me, 'dtsWeapon%d' % slot, None) if slot is not None else None
+        gun_id = _pb_loot_value(weapon, ('weaponID', 'weaponId', 'itemID'))
+        if not _pb_healer_gun(gun_id, weapon): return set()
+        current = probe(me)
+        if not current or current[0] is None or current[0][0] != slot or current[0][1] != gun_id or current[6] is None: return set()
+        magazine = current[6]
+        bullet = _pb_loot_value(getattr(magazine, 'railData', None), ('BULLET_ID',))
+        getter = getattr(sys.modules.get('legacyProperties'), 'getGunBulletData', None)
+        if callable(getter) and bullet is not None:
+            item_id = _pb_loot_value(getter(bullet), ('BATTLE_GROUND_PROP_ID',))
+            if isinstance(item_id, int) and not isinstance(item_id, bool) and 0<item_id<99999901:
+                return set([item_id])
+        native_id = _pb_loot_value(magazine, ('_dtsItemID',))
+        return _pb_loot_healer_ammo(set([native_id])) if isinstance(native_id, int) and not isinstance(native_id, bool) else set()
+    except Exception:
+        return set()
 
 
 def _pb_visual_gun(me, entities, w2s, config):
@@ -5366,6 +5417,7 @@ def _pb_visual_gun(me, entities, w2s, config):
             if gun_id and _pb_healer_gun(gun_id, weapon):
                 state['healer_guns'].add(gun_id)
         state['healer_ammo'] = _pb_loot_healer_ammo(state['healer_guns'])
+        state['healer_ammo'].update(_pb_loot_healer_mag_ammo(me))
         # A native ammo family shared with an ordinary gun cannot serve as a
         # healer-only filter. Keep it selectable under its actual ammo ID.
         ordinary = set(item_id for category, item_id in state['catalog']

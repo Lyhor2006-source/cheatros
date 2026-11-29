@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 source = Path(__file__).resolve().parents[1] / 'payload' / 'RosPayload.py'
 tree = ast.parse(source.read_text())
-names = {'_pb_healer_gun','_pb_loot_value', '_pb_loot_kind', '_pb_loot_record', '_pb_loot_healer_ammo', '_pb_visual_gun', '_pb_aim_screen'}
+names = {'_pb_healer_gun','_pb_loot_value', '_pb_loot_kind', '_pb_loot_record', '_pb_loot_healer_ammo', '_pb_loot_healer_mag_ammo', '_pb_visual_gun', '_pb_aim_screen'}
 env = {'unicode': str}
 exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names], type_ignores=[]), str(source), 'exec'), env)
 class GroundItem:
@@ -121,3 +121,37 @@ with tempfile.TemporaryDirectory() as directory, patch.dict(sys.modules, {'legac
 print('visual gun: native labels/enums, category-specific selection, empty/off, counts/range, despawn/scene cleanup and projection rejection passed')
 print('healer catalog: pinned choices, native gun identity, native ammo resolution, exact/family selection and unavailable resolver passed')
 print('healer/SMG regression: MP7 native catalog identity, exclusive gun/ammo filters, explicit SMG selection, ammo after gun pickup and shared-ammo rejection passed')
+
+# Native metadata may be localized, with the model nested in a PyFixedDict.
+record=env['_pb_loot_record'];identify=env['_pb_healer_gun']
+with patch.dict(sys.modules, {'legacyProperties':Obj(getBattleGroundPropData=lambda item:Obj(NAME='localized'))}):
+    nested=GroundItem(90,90411,itemData={'model':{'MODEL_PATH':'weapons/wp_healer.gim'}})
+    assert identify(90411,nested) and record(nested)[0]==0
+    assert not identify(1011,Obj(data=Obj(modelPath='weapons/smg_mp7'),name='Healer Gun'))
+    me.dtsCurWeapon=0;me.dtsWeapon0={'weaponID':90411,'data':{'modelPath':'weapons/wp_healer'}}
+    magazine=Obj(railData=Obj(BULLET_ID=22055))
+    env.update(_pb_ar_active_slot=lambda player:0,
+               _pb_ar_probe=lambda player:((0,90411,20055),0,1,[],[],90411,magazine))
+    with patch.dict(sys.modules, {'legacyProperties':Obj(getBattleGroundPropData=lambda item:None,
+                    getGunBulletData=lambda bullet:Obj(BATTLE_GROUND_PROP_ID=45055))}):
+        assert env['_pb_loot_healer_mag_ammo'](me)=={45055}
+        env['_pb_ar_probe']=lambda player:((1,90411,20055),0,1,[],[],90411,magazine)
+        assert env['_pb_loot_healer_mag_ammo'](me)==set()
+print('healer loot regression: nested native model identity, MP7 veto and current-slot magazine ammo mapping passed')
+
+with tempfile.TemporaryDirectory() as directory, patch.dict(sys.modules, {
+        'legacyProperties':Obj(getBattleGroundPropData=lambda item:None,
+                               getGunBulletData=lambda bullet:Obj(BATTLE_GROUND_PROP_ID=45055)),
+        'dts_utils':Obj()}):
+    env['_RYOMENX_DIR']=directory
+    env['_pb_ar_probe']=lambda player:((0,90411,20055),0,1,[],[],90411,magazine)
+    me.spaceID=705
+    entities.clear();entities.update({90:nested,91:GroundItem(91,45055,number=6)})
+    Path(directory,'visual_gun_cfg.txt').write_text('1 200\n1 99999901\n1 99999902\n0\n')
+    rows=env['_pb_visual_gun'](me,entities,lambda point:(.5,.5),c)
+    loot=[row.split('\t') for row in rows if row.startswith('L\t')]
+    assert {row[-1] for row in loot}=={'Healer Gun','Healer Ammo'}
+    assert len(loot)==2 and next(row for row in loot if row[1]=='1')[6]=='6'
+    env['_pb_ar_probe']=lambda player:((0,1002,20002),0,30,[],[],1002,magazine)
+    assert env['_pb_loot_healer_mag_ammo'](me)==set()
+print('healer ESP integration: nested gun plus native magazine ammo without dts_utils and same-slot ownership rejection passed')
