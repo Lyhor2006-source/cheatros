@@ -78,3 +78,52 @@ with patch('time.monotonic',lambda:clock[0]):
     slot[0]=1; mags[1].refreshPackageBulletCount=lambda:None; settle()
     assert mags[1].fills==0 and 'contract' in state['detail']
 print('increase ammo: slot-only native fill, settled ownership, real bag readback, cancellation, reload/Unlimited isolation and rejected methods passed')
+
+# Reproduce the phone report: reserve is read through BigWorld.getDtsItemCnt,
+# fill writes local counters only, and sync resolves the slot through _bag.
+class ReportedMagazine:
+    def __init__(self, slot, bag):
+        self.slot=slot; self._bag=bag; self.railData=Obj(BULLET_ID=22003)
+        self.bullet_count=2; self.magazine_capacity=5; self.ammo_box_capacity=500
+        self.ammo_box_bullet_count=0; self.enable_ammo=True; self.fills=0; self.refreshes=0
+    def refreshPackageBulletCount(self):
+        self.refreshes+=1
+        self.ammo_box_bullet_count=BigWorld.player().getDtsItemCnt(self.railData.BULLET_ID)
+    def fillUpMagazineAndAmmoBox(self):
+        self.fills+=1
+        self.bullet_count=self.magazine_capacity
+        if self.enable_ammo: self.ammo_box_bullet_count=self.ammo_box_capacity
+    def syncBullet(self):
+        slot=self._bag.getWeaponIdxByMagazine(self)
+        if slot is not None:
+            BigWorld.player().cell.syncDtsWeaponMagazineBullet(slot,self.bullet_count)
+
+for delayed_gain in (False,True):
+    config,player,slot,clock,loading,mags,state,tick,settle=fixture()
+    inventory={22003:0}; sync_calls=[]
+    player.getDtsItemCnt=lambda item_id:inventory.get(item_id,0)
+    player.cell=Obj(syncDtsWeaponMagazineBullet=lambda index,count:sync_calls.append((index,count)))
+    BigWorld=Obj(player=lambda:player)
+    bag=Obj(getWeaponIdxByMagazine=lambda mag:mag.slot)
+    mags[:]=[ReportedMagazine(0,bag),ReportedMagazine(1,bag)]
+    with patch('time.monotonic',lambda:clock[0]):
+        tick();slot[0]=1;settle()
+        assert mags[1].fills==1 and sync_calls==[(1,5)]
+        assert mags[1].ammo_box_bullet_count==0 and not state['detail'].startswith('Applied')
+        assert len(state['observations'])==1
+        if delayed_gain: inventory[22003]=15
+        clock[0]+=.2;tick()
+        if delayed_gain:
+            assert state['detail'].startswith('Applied') and not state['observations']
+        else:
+            clock[0]+=2;tick()
+            assert 'bag reserve unchanged (0)' in state['detail'] and not state['observations']
+        assert sync_calls==[(1,5)] and mags[1].fills==1  # Readback never resends a refill/RPC.
+        report_function=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='_pb_ammo_method_report')
+        namespace={}
+        exec(compile(ast.Module(body=[report_function],type_ignores=[]),str(source),'exec'),namespace)
+        before=(mags[1].fills,mags[1].refreshes,len(sync_calls))
+        report='\n'.join(namespace['_pb_ammo_method_report'](mags[1],player))
+        assert 'PLAYER.getDtsItemCnt' in report and 'recycleBullet' in report
+        assert before==(mags[1].fills,mags[1].refreshes,len(sync_calls))
+print('phone report regression: DTS-backed refresh without _bag, owned native sync, delayed reserve readback, no fake bag gain, read-only diagnostics passed')

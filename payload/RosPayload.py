@@ -107,7 +107,7 @@ def _pb_empty():
     global _PB_EMPTY
 
     if '_PB_INC' in globals():
-        _PB_INC.update(owner=None, last_slot=None, pending=None, since=0.0)
+        _PB_INC.update(owner=None, last_slot=None, pending=None, since=0.0, observations=[])
 
     if '_PB_TARGET_SESSION' in globals():
         _PB_TARGET_SESSION['owner'] = None
@@ -4258,29 +4258,38 @@ def _pb_ar_trigger_reload(me, objs):
 
 
 
-def _pb_ammo_method_report(magazine):
+def _pb_ammo_method_report(magazine, player=None):
     # Read implementation metadata only. Never invoke a refill method while
     # discovering it: it may consume inventory or bypass an animation.
     import binascii
     lines = []
-    for name in ('fillUpMagazineAndAmmoBox', 'fillUpMagazine',
+    methods = [(magazine, name, name) for name in ('fillUpMagazineAndAmmoBox', 'fillUpMagazine',
                  'refreshPackageBulletCount', 'getCountOfBulletToReload',
                  'addBulletToMagazine', 'addCurrentBullet', 'syncBullet',
-                 '_bulletInfinite', 'decBulletFromMagazine'):
+                 '_bulletInfinite', 'decBulletFromMagazine', 'recycleBullet',
+                 'recycleOverFlowBullet', 'refreshCapacity')]
+    if player is not None:
+        methods.extend((player, name, 'PLAYER.' + name) for name in
+                       ('getDtsItemCnt', 'getDtsItem', 'useProp', 'getGunBulletData'))
+    bag = getattr(magazine, '_bag', None)
+    if bag is not None:
+        methods.extend((bag, name, 'BAG.' + name) for name in
+                       ('getWeaponIdxByMagazine', 'notifyBulletChange', 'recycleBullet', '_notifyUIChange'))
+    for owner, name, label in methods:
         try:
-            method = getattr(magazine, name, None)
+            method = getattr(owner, name, None)
             function = getattr(method, '__func__', None) or getattr(method, 'im_func', None) or method
             code = getattr(function, '__code__', None) or getattr(function, 'func_code', None)
             if code is None:
-                lines.append('METHOD %s: native or unavailable' % name)
+                lines.append('METHOD %s: native or unavailable' % label)
                 continue
             lines.append('METHOD %s args=%r defaults=%r names=%r constants=%r code=%s' % (
-                name, code.co_varnames[:code.co_argcount],
+                label, code.co_varnames[:code.co_argcount],
                 getattr(function, '__defaults__', getattr(function, 'func_defaults', None)),
                 code.co_names, code.co_consts,
                 binascii.hexlify(code.co_code).decode('ascii')))
         except Exception as error:
-            lines.append('METHOD %s: %s' % (name, type(error).__name__))
+            lines.append('METHOD %s: %s' % (label, type(error).__name__))
     return lines
 
 
@@ -4488,18 +4497,40 @@ def _pb_increase_ammo(me, c):
     import time
     state = _PB_INC
     if not c or len(c) <= 52 or c[52] < 0.5:
-        state.update(enabled=False, owner=None, last_slot=None, pending=None, detail='OFF')
+        state.update(enabled=False, owner=None, last_slot=None, pending=None, observations=[], detail='OFF')
         return
     slot = _pb_ar_active_slot(me)
     if not state.get('enabled') or state.get('owner') is not me:
-        state.update(enabled=True, owner=me, last_slot=slot if slot in _PB_GUN_SLOTS else None, pending=None,
+        state.update(enabled=True, owner=me, last_slot=slot if slot in _PB_GUN_SLOTS else None, pending=None, observations=[],
                      detail='Armed: swap weapon slots for native ammo fill')
         return
     # Unlimited Ammo owns its magazine transfer methods. Do not refresh or
     # overwrite its virtual reserve; the two toggles remain independent.
     if c[44] >= 0.5 or globals().get('_PB_AR_STATE', {}).get('local_ammo') is not None:
-        state.update(last_slot=slot, pending=None, detail='Native fill deferred while Unlimited Ammo is active')
+        state.update(last_slot=slot, pending=None, observations=[], detail='Native fill deferred while Unlimited Ammo is active')
         return
+    now = getattr(time, 'monotonic', time.time)()
+    remaining = []
+    for observation in state.get('observations', []):
+        if now < observation['next']:
+            remaining.append(observation)
+            continue
+        try:
+            observation['refresh']()
+            reserve = getattr(observation['magazine'], 'ammo_box_bullet_count', None)
+            if isinstance(reserve, bool) or not isinstance(reserve, (int, float)) or not 0 <= reserve <= 1000000:
+                raise ValueError('Invalid refreshed reserve')
+            if reserve > observation['before']:
+                state['detail'] = 'Applied: bag reserve %d -> %d after native refill' % (observation['before'], reserve)
+                continue
+            if now >= observation['until']:
+                state['detail'] = 'Native magazine refill requested; bag reserve unchanged (%d)' % reserve
+                continue
+            observation['next'] = now + 0.1
+            remaining.append(observation)
+        except Exception:
+            state['detail'] = 'Bag readback unavailable after weapon change'
+    state['observations'] = remaining
     if slot not in _PB_GUN_SLOTS or slot == state.get('last_slot'):
         state['pending'] = None
         return
@@ -4511,7 +4542,6 @@ def _pb_increase_ammo(me, c):
         state['detail'] = 'Waiting for selected weapon magazine'
         return
     key, magazine = probe[0][:3], probe[6]
-    now = getattr(time, 'monotonic', time.time)()
     if state.get('pending') != key:
         state.update(pending=key, since=now, detail='Waiting for weapon swap to settle')
         return
@@ -4526,7 +4556,7 @@ def _pb_increase_ammo(me, c):
             return
         fill = getattr(magazine, 'fillUpMagazineAndAmmoBox', None)
         refresh = getattr(magazine, 'refreshPackageBulletCount', None)
-        if not callable(fill) or not callable(refresh) or getattr(magazine, '_bag', None) is None:
+        if not callable(fill) or not callable(refresh):
             state['detail'] = 'Native magazine/bag refill unavailable on this weapon'
             return
         for method in (fill, refresh):
@@ -4539,9 +4569,20 @@ def _pb_increase_ammo(me, c):
                 return
         refresh_function = getattr(refresh, '__func__', getattr(refresh, 'im_func', refresh))
         refresh_code = getattr(refresh_function, '__code__', getattr(refresh_function, 'func_code', None))
-        if refresh_code is None or '_bag' not in refresh_code.co_names:
+        source_names = set(refresh_code.co_names) if refresh_code is not None else set()
+        dts_source = {'BigWorld', 'player', 'getDtsItemCnt', 'ammo_box_bullet_count'}.issubset(source_names)
+        if refresh_code is None or not (dts_source or '_bag' in source_names):
             state['detail'] = 'Bag-backed reserve refresh could not be verified'
             return
+        sync = getattr(magazine, 'syncBullet', None)
+        if dts_source:
+            sync_function = getattr(sync, '__func__', getattr(sync, 'im_func', sync))
+            sync_code = getattr(sync_function, '__code__', getattr(sync_function, 'func_code', None))
+            sync_owner = getattr(sync, '__self__', getattr(sync, 'im_self', None))
+            if (not callable(sync) or sync_owner is not magazine or sync_code is None or
+                    sync_code.co_argcount != 1 or not {'getWeaponIdxByMagazine', 'syncDtsWeaponMagazineBullet', 'bullet_count'}.issubset(set(sync_code.co_names))):
+                state['detail'] = 'Native magazine sync contract unavailable'
+                return
         def counts():
             values = [getattr(magazine, name, None) for name in
                       ('bullet_count', 'ammo_box_bullet_count', 'magazine_capacity')]
@@ -4560,6 +4601,10 @@ def _pb_increase_ammo(me, c):
         if fill() is False:
             state['detail'] = 'Native ammo fill was not accepted'
             return
+        if dts_source:
+            # The reported native fill assigns counters only. Use the original
+            # slot-resolving sync method; never construct an RPC or guess its args.
+            sync()
         refresh()  # Pull reserve from the bag again; a visual-only bump is insufficient.
         after = counts()
         if after[1] > before[1] and after[0] >= before[0]:
@@ -4568,6 +4613,11 @@ def _pb_increase_ammo(me, c):
             state['detail'] = 'Magazine refill only; bag reserve did not increase (%d)' % after[1]
         else:
             state['detail'] = 'Native fill produced no ammo gain (capacity or game restriction)'
+        if dts_source and after[1] <= before[1]:
+            observations = [item for item in state.get('observations', []) if item['key'] != key]
+            observations.append(dict(key=key, magazine=magazine, refresh=refresh, before=before[1], next=now+0.1, until=now+1.5))
+            state['observations'] = observations[-3:]
+            state['detail'] = 'Native refill requested; checking bag reserve'
     except Exception as error:
         state['detail'] = 'Native ammo fill failed: %s' % type(error).__name__
 
@@ -5335,8 +5385,10 @@ def _pb_diag(me, ents):
             open(_RYOMENX_DIR + '/ros_feature_diag.txt', 'w').write('\n'.join(f_out))
             ammo_lines = [line for line in f_out if line.startswith(('AR_', 'MAG_', 'MAG ', 'DTS_WEP', 'RAIL_DIR', 'mags='))]
             if res_ar and res_ar[0] is not None and res_ar[6] is not None:
-                ammo_lines.extend(_pb_ammo_method_report(res_ar[6]))
-            _pb_publish(_RYOMENX_DIR + '/ros_ammo_diag.txt', _PB_AR_STATE.get('detail', '') + '\n' + '\n'.join(ammo_lines))
+                ammo_lines.extend(_pb_ammo_method_report(res_ar[6], me))
+            header = 'Auto Reload / Unlimited: %s\nIncrease Ammo %s: %s\n' % (
+                _PB_AR_STATE.get('detail', ''), 'ON' if _PB_INC.get('enabled') else 'OFF', _PB_INC.get('detail', 'OFF'))
+            _pb_publish(_RYOMENX_DIR + '/ros_ammo_diag.txt', header + '\n'.join(ammo_lines))
 
         except Exception as fex:
 
