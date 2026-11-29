@@ -106,13 +106,15 @@ assert frame([row()]) is None and rotations
 config[49] = env['_pb_target_session'](player)
 assert frame([row()]) is not None
 
-# Healer enables its independent silent path and never selects an enemy.
+# Healer disables enemy silent modes and leaves shots native.
 env['_pb_healer_active'] = lambda *args: True
+env['_pb_healer_equipped'] = lambda *args: True
 env['_pb_healer_select'] = lambda *args: None
 env['_pb_nrs_tick'](player)
 env['_pb_silent'](player,[],[row()])
-assert env['_PB_NRS']['sil'] and env['_PB_SIL']['t'] is None
+assert not env['_PB_NRS']['sil'] and env['_PB_SIL']['t'] is None
 env['_pb_healer_active'] = lambda *args: False
+env['_pb_healer_equipped'] = lambda *args: False
 
 # Turning the new mode off restores the existing global silent behavior.
 config[47] = 0; config[13:15] = [0,1]

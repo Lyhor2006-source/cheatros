@@ -639,12 +639,12 @@ def _pb_aim_line_frame(me, c, mode, w2s, cands=None, allc=None, tm_cands=None):
     if _pb_healer_equipped(me) and not healer:
         return empty
     if line and ((line[2] == 3) != healer or (line[2] == 3 and
-            state.get('weapon_key') != _pb_aim_weapon_key(me))):
+            _PB_HEAL.get('weapon_key') != _pb_aim_weapon_key(me))):
         line = None
     # Drawing consumes a fresh target snapshot, not ray-hook installation state.
-    silent_enabled = healer or _pb_target_mode(c) or c[13] >= 0.5 or c[14] >= 0.5
-    healer_snapshot = bool(state.get('healer')) and len(c)>45 and c[45]>=0.5
-    if ((silent_enabled or healer_snapshot) and state.get('t') is not None and state.get('player') is me and
+    silent_enabled = not healer and (_pb_target_mode(c) or c[13] >= 0.5 or c[14] >= 0.5)
+    healer_snapshot = False
+    if ((silent_enabled or healer_snapshot) and not state.get('healer') and state.get('t') is not None and state.get('player') is me and
             (bool(state.get('healer')) == healer or healer_snapshot) and
             0 <= getattr(time, 'monotonic', time.time)() - state.get('ts', 0) <= 0.3):
         if state.get('weapon_key') == _pb_aim_weapon_key(me) and (
@@ -903,6 +903,56 @@ def _pb_healer_visible(me, entity, origin, point, head_visible=False):
     return False if checked else bool(head_visible)
 
 
+def _pb_healer_lock(me, c, tm_cands):
+    import math
+    if _PB_HEAL.get('owner') is not me: _PB_HEAL['target'] = None
+    chosen = _pb_healer_select(me, c, tm_cands)
+    _PB_HEAL.update(target=None, owner=me, weapon_key=_pb_aim_weapon_key(me))
+    _PB_AIM.update(target=None, owner=me, key=None, last=None)
+    cc = getattr(me, 'camCtrlComp', None)
+    if chosen is None or cc is None: return
+    rank, entity, point, distance = chosen
+    try:
+        origin = _pb_cam_pos(me)
+    except Exception:
+        origin = me.getViewPos()
+    try:
+        dx, dy, dz = point.x-origin.x, point.y-origin.y, point.z-origin.z
+        length = math.sqrt(dx*dx+dy*dy+dz*dz)
+        if length<.001: return
+        direction = me.getViewDirection()
+        yaw = math.atan2(dx,dz)-math.atan2(direction.x,direction.z)
+        pitch = math.asin(max(-1.0,min(1.0,dy/length)))-math.asin(max(-1.0,min(1.0,direction.y)))
+        yaw = (yaw+math.pi)%(2*math.pi)-math.pi
+        pitch = (pitch+math.pi)%(2*math.pi)-math.pi
+        if any(math.isnan(v) or math.isinf(v) for v in (yaw,pitch)): return
+        factor_x = max(.001,abs(float(getattr(cc,'_rotate_factor_x',.2) or .2)))
+        factor_y = max(.001,abs(float(getattr(cc,'_rotate_factor_y',factor_x) or factor_x)))
+        # Full correction, independent of the enemy Aim Assist percentage.
+        ux = max(-45.0,min(45.0,math.degrees(yaw)))/factor_x
+        uy = -max(-45.0,min(45.0,math.degrees(pitch)))/factor_y
+    except Exception:
+        return
+    target_id = getattr(entity,'id',0)
+    _PB_HEAL['target'] = target_id
+    _PB_AIM['target'] = target_id
+    _PB_TRG.update(selected=1, aim=1, line=(target_id,(point.x,point.y,point.z),3))
+    if abs(ux)+abs(uy)<.005: return
+    calls = [lambda:cc.onRotateCameraFromUser((ux,uy)),
+             lambda:cc.onRotateCameraFromUser((ux,uy),0),
+             lambda:cc.onRotateCameraFromUser(ux,uy)]
+    try:
+        import math3d
+        calls.append(lambda:cc.onRotateCameraFromUser(math3d.vector2(ux,uy)))
+    except Exception:
+        pass
+    for call in calls:
+        try:
+            call(); _PB_TRG['rotated']=1; break
+        except Exception:
+            pass
+
+
 def _pb_aim(me, cands, allc=None, tm_cands=None):
 
     import math, time
@@ -916,11 +966,7 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
         return
 
     if _pb_healer_active(me, c):
-        # Teammates use the independent, FOV-limited healer ray path.
-        _PB_AIM.update(target=None, owner=None, key=None, last=None)
-        if _PB_SIL.get('healer') and _PB_SIL.get('t') is not None:
-            _PB_TRG.update(selected=1, aim=_PB_SIL.get('tv', 0),
-                           line=(getattr(_PB_SIL.get('entity'), 'id', 0), _PB_SIL['t'], 3))
+        _pb_healer_lock(me, c, tm_cands)
         return
     _PB_HEAL.update(target=None, owner=None)
     if _pb_healer_equipped(me):
@@ -1956,6 +2002,7 @@ def _pb_wray(original):
             world = globals().get('BigWorld')
             me = world.player() if world is not None else None
             healer = bool(_PB_SIL.get('healer'))
+            if healer: return result  # Reject legacy healer ray snapshots.
             def valid_snapshot():
                 try:
                     valid = (_PB_NRS.get('sil') and _PB_SIL.get('t') is target and
@@ -2015,36 +2062,11 @@ def _pb_silent(me, cands, allc, tm_cands=None):
     _PB_SIL['healer'] = False
 
     c = _pb_aimcfg()
-    healer = _pb_healer_active(me, c)
-    if _pb_healer_equipped(me) and not healer:
-        _PB_HEAL.update(target=None, owner=None)
+    # Healer uses camera aimlock and native shots, never ray redirection.
+    if _pb_healer_equipped(me):
         return
-    if not healer or _PB_HEAL.get('owner') is not me:
-        _PB_HEAL.update(target=None, owner=me if healer else None)
-
-    if not _PB_NRS['sil']:
-
-        _PB_SIL['t'] = None
-
-        _PB_SIL['tv'] = 0
-
-        return
-
-    if not c or len(c) < 14:
-
-        return
-
-    if healer:
-        chosen = _pb_healer_select(me, c, tm_cands)
-        if chosen is None:
-            _PB_HEAL['target'] = None
-            return
-        rank, entity, point, distance = chosen
-        origin = me.getViewPos()
-        _PB_HEAL.update(target=getattr(entity, 'id', None), owner=me)
-        _PB_SIL.update(t=(point.x, point.y, point.z), tv=1, entity=entity, player=me,
-                       cam=(origin.x, origin.y, origin.z), dist=distance, healer=True,
-                       weapon_key=_pb_aim_weapon_key(me), ts=getattr(time, 'monotonic', time.time)())
+    _PB_HEAL.update(target=None, owner=None)
+    if not _PB_NRS['sil'] or not c or len(c)<14:
         return
 
     target_mode = _pb_target_mode(c)
@@ -2299,7 +2321,7 @@ def _pb_nrs_tick(me):
 
     _PB_NRS['ns'] = False
 
-    _PB_NRS['sil'] = (_pb_healer_active(me, c) if _pb_healer_equipped(me) else
+    _PB_NRS['sil'] = (False if _pb_healer_equipped(me) else
                       (_pb_target_mode(c) or (len(c) >= 14 and c[13] >= 0.5) or
                        (len(c) >= 15 and c[14] >= 0.5)))
 
@@ -5925,10 +5947,10 @@ def _pb_esp(g):
                 slot = _pb_ar_active_slot(me)
                 gun_id = _pb_ar_slot_gun_id(me, slot) if slot is not None else 0
                 _pb_publish(_RYOMENX_DIR + '/healer_status.txt',
-                            'Gun %s held %d | team %d selected %d\nHealer target %d | rays %d' %
+                            'Gun %s held %d | team %d selected %d\nAimlock 100%% | rotated %d | target %d' %
                             (gun_id, int(_pb_healer_active(me, frame_cfg)), len(tm_cands),
-                             int(_PB_TRG.get('selected', 0)), int(_PB_SIL.get('healer', False)),
-                             int(_PB_SIL.get('n', 0))))
+                             int(_PB_TRG.get('selected', 0)), int(_PB_TRG.get('rotated', 0)),
+                             int(_PB_HEAL.get('target') or 0)))
             if frame_cfg and len(frame_cfg) > 44 and (frame_cfg[43] >= 0.5 or frame_cfg[44] >= 0.5):
                 _pb_publish(_RYOMENX_DIR + '/ammo_status.txt',
                             _PB_AR_STATE.get('detail', 'Waiting for ammo data'))

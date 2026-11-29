@@ -11,10 +11,7 @@ native vehicle flags. Local rider wrappers are excluded using native identities
 before team/visibility/aim collection. Other players sharing a nickname or
 vehicle remain eligible. Healer collection retains teammates, while selection rejects targets outside the on-screen FOV.
 
-Healer Aim now owns an independent teammate-only, FOV-limited silent snapshot and never rotates the
-camera. Slot, rail and weapon ID changes invalidate it, including same-slot
-replacement and swaps during native lazy ray iteration. Its independent mode
-takes precedence over enemy silent switches and selected-enemy targeting.
+Healer Aim now uses 100% teammate camera aimlock inside the shared FOV. It remains independent of enemy master/strength/silent/360/selected-target settings. The matching Aim Line points to its selected chest point. Native healer rays and projectiles pass through unchanged, including rejection of legacy healer silent snapshots. Switching away restores the ordinary weapon modes.
 
 ## Artifact evidence and limits
 
@@ -28,16 +25,14 @@ These establish field names, not their runtime values or class behavior.
 
 The existing `analysis_v146/scripts/npkdump-*` files remain encoded. The user-device capture now confirms the base healer as weaponID 90050, railID 90050, slot 2, with a one-round native magazine. Its unnamed weapon record previously produced held=0, which explains the enemy-aim fallback and missing teammate line. This confirmed ID is recognized without requiring an English model/name. Other skin IDs, MP7 numeric identity, localized metadata, exact vehicle subclasses and rider aliases remain unverified on a phone; no other numeric healer mapping is invented. A healer gun must be
 identified in the scene or local weapon data before unknown ammo can be mapped.
-Server acceptance of redirected healer shots remains unverified.
+Native healer projectile behavior and camera locking still require phone verification.
 
 ## Verification
 
 `tools/smoke_visual_gun.py` exercises native MP7 labels, exact versus logical
 selection, exclusive healer ammo, shared-ammo rejection and ammo after gun pickup.
 `tools/smoke_rostopia.py` runs actual ESP collection with vehicle and rider aliases.
-`tools/smoke_healer_aim.py` exercises FOV entry/exit, matching teammate aim/lines, no camera
-rotation, disabled enemy toggles, priority/visibility/range, and immediate,
-same-slot and lazy-iterator swap invalidation. Existing enemy aim, line, weapon,
+`tools/smoke_healer_aim.py` exercises full camera correction independent of normal strength, FOV boundaries, matching teammate lines, priority/visibility/range, native projectile identity, legacy silent rejection and weapon transitions. Existing enemy aim, line, weapon,
 ammo, reload and consumable probe checks remain part of the workflow.
 
 The native loot protocol check can run with a C++17 compiler. Building the iOS
