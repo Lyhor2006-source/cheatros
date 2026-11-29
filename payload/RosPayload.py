@@ -800,12 +800,35 @@ def _pb_healer_select(me, c, tm_cands):
     eligible = []
     origin = me.getViewPos()
     maxd = max(10.0, min(1000.0, c[46] if len(c) > 46 else c[10]))
+    width, height, radius = c[8], c[9], c[2]
+    if any(math.isnan(v) or math.isinf(v) or v<=0 for v in (width, height, radius)):
+        return None
+    project = globals().get('_PB_FRAME_W2S')
     for entity, feet, head, knocked, visible, position, distance, hp, maximum in (tm_cands or []):
         if (_pb_local_entity(me, entity) or _pb_enemy(me, entity) != 0 or
                 not _pb_trackable(entity) or distance < 0 or distance / 10.0 > maxd):
             continue
         point = _pb_healer_point(entity, position)
         if point is None or any(math.isnan(v) or math.isinf(v) for v in (point.x, point.y, point.z, distance)):
+            continue
+        # The same chest point drives healer selection, the shot and Aim Line.
+        # Healer stays independent of enemy Silent Aim, but never targets outside FOV.
+        try:
+            if callable(project):
+                projected = project(point)
+                if projected is None: continue
+                x, y = _pb_aim_screen(projected, width, height, c[16:22])
+            elif feet is not None and head is not None:
+                fx, fy = _pb_aim_screen(feet, width, height, c[16:22])
+                hx, hy = _pb_aim_screen(head, width, height, c[16:22])
+                x, y = hx + .35*(fx-hx), hy + .35*(fy-hy)
+            else:
+                continue
+            if (math.isnan(x) or math.isnan(y) or math.isinf(x) or math.isinf(y) or
+                    not (0<=x<=width and 0<=y<=height) or
+                    (x-width*.5)**2+(y-height*.5)**2>radius*radius):
+                continue
+        except Exception:
             continue
         if not _pb_healer_visible(me, entity, origin, point, visible):
             continue
@@ -815,7 +838,7 @@ def _pb_healer_select(me, c, tm_cands):
         return None
     chosen = min(eligible, key=lambda row: row[0])
     # Retain an eligible teammate of the same health priority through small
-    # distance jitter. Projection and camera FOV never restrict healer 360.
+    # distance jitter. Only teammates still inside FOV remain eligible.
     for row in eligible:
         if (getattr(row[1], 'id', None) == _PB_HEAL.get('target') and
                 row[0][0] == chosen[0][0] and row[3] <= chosen[3] + 24.0):
@@ -885,7 +908,7 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
         return
 
     if _pb_healer_active(me, c):
-        # Teammates are handled exclusively by the silent 360 path.
+        # Teammates use the independent, FOV-limited healer ray path.
         _PB_AIM.update(target=None, owner=None, key=None, last=None)
         if _PB_SIL.get('healer') and _PB_SIL.get('t') is not None:
             _PB_TRG.update(selected=1, aim=_PB_SIL.get('tv', 0),
@@ -5881,7 +5904,7 @@ def _pb_esp(g):
                 slot = _pb_ar_active_slot(me)
                 gun_id = _pb_ar_slot_gun_id(me, slot) if slot is not None else 0
                 _pb_publish(_RYOMENX_DIR + '/healer_status.txt',
-                            'Gun %s held %d | team %d selected %d\nSilent 360 %d | rays %d' %
+                            'Gun %s held %d | team %d selected %d\nHealer target %d | rays %d' %
                             (gun_id, int(_pb_healer_active(me, frame_cfg)), len(tm_cands),
                              int(_PB_TRG.get('selected', 0)), int(_PB_SIL.get('healer', False)),
                              int(_PB_SIL.get('n', 0))))

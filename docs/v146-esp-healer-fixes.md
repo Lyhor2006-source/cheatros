@@ -9,9 +9,9 @@ migrates once, while future MP7 selections retain their native ID and label.
 Player collection rejects vehicle classes, inherited vehicle identities and
 native vehicle flags. Local rider wrappers are excluded using native identities
 before team/visibility/aim collection. Other players sharing a nickname or
-vehicle remain eligible. Healer candidates include off-screen teammates.
+vehicle remain eligible. Healer collection retains teammates, while selection rejects targets outside the on-screen FOV.
 
-Healer Aim now owns a teammate-only silent 360 snapshot and never rotates the
+Healer Aim now owns an independent teammate-only, FOV-limited silent snapshot and never rotates the
 camera. Slot, rail and weapon ID changes invalidate it, including same-slot
 replacement and swaps during native lazy ray iteration. Its independent mode
 takes precedence over enemy silent switches and selected-enemy targeting.
@@ -38,7 +38,7 @@ Server acceptance of redirected healer shots remains unverified.
 `tools/smoke_visual_gun.py` exercises native MP7 labels, exact versus logical
 selection, exclusive healer ammo, shared-ammo rejection and ammo after gun pickup.
 `tools/smoke_rostopia.py` runs actual ESP collection with vehicle and rider aliases.
-`tools/smoke_healer_aim.py` exercises off-screen teammate aim/lines, no camera
+`tools/smoke_healer_aim.py` exercises FOV entry/exit, matching teammate aim/lines, no camera
 rotation, disabled enemy toggles, priority/visibility/range, and immediate,
 same-slot and lazy-iterator swap invalidation. Existing enemy aim, line, weapon,
 ammo, reload and consumable probe checks remain part of the workflow.

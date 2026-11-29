@@ -24,7 +24,8 @@ namespace Aimbot {
 void DrawFovCircle(ImDrawList* draw, ImVec2 center) {
     if (!draw) return;
     const auto& aim = IosUIBridge::GetContext().aim;
-    if (!aim.masterAim || !aim.showFovCircle) return;
+    const bool healer = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::HealerAim).enabled;
+    if ((!aim.masterAim && !healer) || !aim.showFovCircle) return;
 
     float r = aim.fovRadiusPx;
     draw->AddCircle(center, r, IM_COL32(155, 95, 255, 24), 128, 7.0f);
@@ -1743,7 +1744,7 @@ void RenderEspOverlay(ImDrawList* draw, ImVec2 displaySize) {
         draw->AddLine(ImVec2(c.x, c.y - 7.0f), ImVec2(c.x, c.y + 7.0f), crossCol, 1.5f);
     }
 
-    if (aim.masterAim && aim.showFovCircle) {
+    if (aim.showFovCircle) {
         Aimbot::DrawFovCircle(draw, ImVec2(displaySize.x * 0.5f, displaySize.y * 0.5f));
     }
     if (aim.showAimLine && ctx.backend) {

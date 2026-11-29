@@ -1,4 +1,4 @@
-"""Exercise healer-only silent 360, teammate lines and immediate swap invalidation."""
+"""Exercise independent FOV-limited healer shots, matching lines and swap invalidation."""
 import ast
 import sys
 import time
@@ -19,7 +19,7 @@ class Vec:
     def __init__(self, x=0, y=0, z=0): self.x,self.y,self.z=x,y,z
 config = [0.0] * 53
 config[1] = 3  # Enemy trigger mode does not gate healer assistance.
-config[2] = 1  # Camera FOV does not gate healer 360.
+config[2] = 10  # Teammates must be inside the shared on-screen FOV.
 config[8:11] = [100,100,5]
 config[45:47] = [1,100]
 config[50] = 1
@@ -31,6 +31,7 @@ player = Obj(id=1,teamID=1,position=Vec(),dtsCurWeapon=0,dtsCurRailID=20011,
              getViewPos=lambda:Vec(),getViewDirection=lambda:Vec(0,0,1))
 state = dict(_PB_AIM={},_PB_HEAL={},_PB_TRG={},_PB_NRS={},_PB_SIL={},unicode=str,
              _pb_space=lambda:None,_pb_aimcfg=lambda:config,_pb_nrs_install=lambda:None,
+             _PB_FRAME_W2S=lambda point:(.5+point.x/100.0,.5-point.y/100.0) if point.z>=0 else None,
              _pb_ar_active_slot=lambda me:me.dtsCurWeapon,
              _pb_ar_read=lambda obj,key:obj.get(key) if isinstance(obj,dict) else getattr(obj,key,None),
              _pb_boneworld=lambda e,key:e.chest,_pb_vis=lambda *_:True,
@@ -52,10 +53,15 @@ assert frame([candidate()]) is injured
 assert state['_PB_SIL']['healer'] and state['_PB_NRS']['sil']
 assert config[13:15]==[0,0] and state['_PB_AIM']['target'] is None
 assert state['_PB_TRG']['line'][2]==3
-# A target behind the camera still gets silent targeting and an edge aim line.
+# A teammate behind the camera or outside FOV cannot receive a shot/line.
 injured.position.z=injured.chest.z=-100
+assert frame([candidate()]) is None
+assert state['_pb_aim_line_frame'](player,config,1,lambda p:None,[],[],[candidate()])[0]==0
+injured.position.z=injured.chest.z=100
+injured.position.x=injured.chest.x=20
+assert frame([candidate()]) is None
+injured.position.x=injured.chest.x=1
 assert frame([candidate()]) is injured
-assert state['_pb_aim_line_frame'](player,config,1,lambda p:None)[0:2]==(3,injured.id)
 assert frame([candidate(),candidate(downed,knocked=True)]) is downed
 for rows in ([],[candidate(enemy)],[candidate(visible=False)],[candidate(distance=1001)],
              [candidate(distance=float('nan'))],[candidate(player)]):
@@ -111,7 +117,7 @@ config[47:50]=[1,enemy.id,999]
 assert frame([candidate()]) is injured  # Selected enemy cannot replace the healer target.
 for roster in ([22],['22'],[Obj(id=22)],[{'id':'22'}],{'22':Obj()}):
     assert state['_pb_squad_member'](Obj(validBattleTeammates=roster),Obj(id=22))
-print('healer: independent silent 360, offscreen teammate line, downed priority, visibility/range, no camera rotation, MP7 exclusion and immediate/lazy/same-slot swap resets passed')
+print('healer: independent FOV-limited silent shots, matching teammate line, downed priority, visibility/range, no camera rotation, MP7 exclusion and immediate/lazy/same-slot swap resets passed')
 
 # The native position wrapper may not be constructible from three floats.
 # Drawing must still project the fresh healer target using native Math.Vector3.
@@ -128,3 +134,26 @@ with patch.dict(sys.modules, {'Math':Obj(Vector3=Vec)}):
 player.dtsCurWeapon=1
 assert state['_pb_aim_line_frame'](player,config,1,lambda point:(.6,.4))[0]==0
 print('healer line regression: read-only position wrapper, native vector projection, fresh snapshot without hook gating and swap invalidation passed')
+
+# Moving out of FOV clears both the selected ray target and the matching line;
+# moving back in acquires it with enemy Master/Silent/360 all still disabled.
+player.dtsCurWeapon=0;player.position=Vec()
+config[0]=config[13]=config[14]=config[47]=0
+assert frame([candidate()]) is injured
+assert state['_PB_TRG']['line'][0]==injured.id
+injured.chest.x=30
+assert frame([candidate()]) is None
+assert state['_pb_aim_line_frame'](player,config,1,lambda point:(.8,.5),[],[],[candidate()])[0]==0
+assert wrapped(Obj()) is native
+injured.chest.x=1
+assert frame([candidate()]) is injured and state['_PB_TRG']['line'][0]==injured.id
+assert wrapped(Obj())[1].x>0
+# Framebuffer projection uses the same UI-pixel circle as normalized projection.
+state['_PB_FRAME_W2S']=lambda point:(180,150)
+config[16:22]=[300,300,0,0,300,300]
+assert frame([candidate()]) is injured  # Exactly on the 10px FOV boundary.
+state['_PB_FRAME_W2S']=lambda point:(181,150)
+assert frame([candidate()]) is None
+state['_PB_FRAME_W2S']=lambda point:(float('nan'),.5)
+assert frame([candidate()]) is None
+print('healer FOV: independent toggles, boundary/pixel scaling, exit/reentry, shot-line agreement and invalid/behind projection rejection passed')
