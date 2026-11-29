@@ -163,6 +163,7 @@ def _pb_publish(path, text):
 def _pb_empty():
 
     global _PB_EMPTY
+    globals().pop('_PB_LOOT', None)
 
     if '_PB_INC' in globals():
         _PB_INC.update(owner=None, last_slot=None, pending=None, since=0.0, observations=[])
@@ -5096,6 +5097,169 @@ def _pb_actions(me, cands, allc, tm_cands=None):
 
 
 
+def _pb_loot_value(obj, names):
+    for name in names:
+        try:
+            value = obj.get(name) if isinstance(obj, dict) else getattr(obj, name, None)
+            if value is not None and not callable(value):
+                return value
+        except Exception:
+            pass
+    return None
+
+
+def _pb_loot_kind(text):
+    text = str(text).lower().replace('_', ' ')
+    if any(word in text for word in ('component', 'attachment', 'scope', 'telescope', 'muzzle', 'silencer', 'suppressor', 'stock', 'grip', 'magazine', 'barrel', 'compensator', 'flash hider', 'red dot', 'holographic')):
+        return 2
+    if any(word in text for word in ('ammo', 'bullet', 'cartridge', 'shell', '5.56', '7.62', '9mm', '.300', '12 gauge', '.45 acp')):
+        return 1
+    if any(word in text for word in ('weapon', 'rifle', 'shotgun', 'sniper', 'pistol', 'smg', 'machinegun', 'akm', 'awm', 'm4a1', 'mp5', 'vector', 'healer gun', 'crossbow', 'barrett', 'scar', 'm870')):
+        return 0
+    return None
+
+
+def _pb_loot_record(entity):
+    import sys
+    # World pickups only: never interpret a player's equipped gun as loot.
+    typename = type(entity).__name__.lower()
+    if not any(word in typename for word in ('item', 'drop', 'pickup', 'prop', 'weapon')) or any(
+            word in typename for word in ('avatar', 'player', 'space', 'projectile', 'controller', 'controler')):
+        return None
+    if _pb_loot_value(entity, ('ownerID', 'ownerId', 'carrierID')) not in (None, 0, -1):
+        return None
+    position = getattr(entity, 'position', None)
+    if position is None:
+        return None
+    objects = [entity]
+    for field in ('itemData', 'propData', 'data'):
+        child = _pb_loot_value(entity, (field,))
+        if child is not None: objects.append(child)
+    item_id = None
+    for obj in objects:
+        value = _pb_loot_value(obj, ('itemID', 'itemId', 'propID', 'propId', 'dtsItemID', '_dtsItemID'))
+        if isinstance(value, int) and not isinstance(value, bool) and 0 < value <= 100000000:
+            item_id = value
+            break
+    if item_id is None:
+        return None
+    # This getter is present in the supplied native magazine/inventory code.
+    # Its record supplies the ground item's own name/type, not a guessed rail map.
+    module = sys.modules.get('legacyProperties')
+    getter = getattr(module, 'getBattleGroundPropData', None)
+    if callable(getter):
+        try:
+            metadata = getter(item_id)
+            if metadata is not None: objects.insert(0, metadata)
+        except Exception:
+            pass
+    label = None; kind = None; numeric_types = []
+    for obj in objects:
+        if label is None:
+            value = _pb_loot_value(obj, ('NAME', 'name', 'itemName', 'propName', 'displayName'))
+            if isinstance(value, (str, unicode)) and value.strip(): label = value.strip()
+        for field in ('category', 'itemCategory', 'propType', 'PROP_TYPE', 'TYPE', 'SUB_TYPE', 'MODEL', 'modelPath'):
+            value = _pb_loot_value(obj, (field,))
+            if isinstance(value, (str, unicode)):
+                classified = _pb_loot_kind(value)
+                if kind is None and classified is not None: kind = classified
+            elif isinstance(value, int) and not isinstance(value, bool) and 'TYPE' in field.upper():
+                numeric_types.append(value)
+    if kind is None and numeric_types:
+        # Resolve numeric enums by their loaded symbolic names. Never assume
+        # that a particular numeric PROP_TYPE has the same meaning in all modes.
+        for module_name in ('dts_const', 'const'):
+            module = sys.modules.get(module_name)
+            if module is None: continue
+            for name, enum in list(vars(module).items())[:2048]:
+                if not ('prop' in name.lower() or 'item' in name.lower()) or 'type' not in name.lower(): continue
+                try: members = list(vars(enum).items())[:128]
+                except Exception: continue
+                for symbol, value in members:
+                    if isinstance(value, int) and not isinstance(value, bool) and value in numeric_types:
+                        classified = _pb_loot_kind(symbol)
+                        if classified is not None: kind = classified; break
+                if kind is not None: break
+            if kind is not None: break
+    if kind is None and label is not None: kind = _pb_loot_kind(label)
+    # Only these mappings are established by the actual phone reports.
+    verified = {1102: (1, '7.62mm'), 1103: (1, '.300 Magnum')}
+    if item_id in verified:
+        kind = verified[item_id][0]
+        if label is None: label = verified[item_id][1]
+    if kind is None:
+        return None
+    if label is None: label = ('Gun', 'Ammo', 'Component')[kind] + ' #%d' % item_id
+    label = ''.join(ch for ch in label if ord(ch) >= 32 and ord(ch) != 127)[:64]
+    if sys.version_info[0] < 3 and isinstance(label, unicode): label = label.encode('utf-8')
+    count = _pb_loot_value(entity, ('number', 'count', 'itemCount', 'stackCount'))
+    count = int(count) if isinstance(count, (int, float)) and not isinstance(count, bool) and 1 <= count <= 1000000 else 1
+    return kind, item_id, label, count, position
+
+
+def _pb_visual_gun(me, entities, w2s, config):
+    import time, math
+    now = getattr(time, 'monotonic', time.time)()
+    key = (id(me), getattr(me, 'spaceID', None))
+    state = globals().get('_PB_LOOT', {})
+    if state.get('key') != key:
+        state = dict(key=key, next=0.0, records=[], catalog={})
+        globals()['_PB_LOOT'] = state
+    enabled = False; distance_limit = 200.0; selected = [set(), set(), set()]
+    try:
+        with open(_RYOMENX_DIR + '/visual_gun_cfg.txt', 'r') as stream:
+            rows = stream.read(16000).splitlines()
+        header = rows[0].split()
+        enabled = header[0] == '1'
+        distance_limit = max(10.0, min(1000.0, float(header[1])))
+        for category in range(3):
+            values = rows[category+1].split()
+            if values[0] == '1': selected[category] = set(int(v) for v in values[1:385] if v.isdigit() and int(v)>0)
+    except Exception:
+        enabled = False
+    if now >= state['next']:
+        state['next'] = now + 0.5
+        records = []
+        for entity in list(entities.values())[:4096]:
+            if entity is me: continue
+            try:
+                record = _pb_loot_record(entity)
+                if record is not None:
+                    category, item_id, label, count, position = record
+                    if len(state['catalog']) < 384 or (category, item_id) in state['catalog']:
+                        state['catalog'][(category, item_id)] = label
+                    records.append((entity, record))
+            except Exception:
+                continue
+        state['records'] = records[:512]
+    lines = ['C\t%d\t%d\t%s' % (category, item_id, label)
+             for (category, item_id), label in sorted(state['catalog'].items())]
+    if not enabled or not callable(w2s) or not config or len(config)<22:
+        return lines
+    W, H = config[8:10]
+    if W <= 0 or H <= 0: return lines
+    position = me.position
+    for entity, record in state['records']:
+        try:
+            # A destroyed/despawned entity must not leave a ghost label.
+            if entities.get(getattr(entity, 'id', None)) is not entity: continue
+            category, item_id, label, count, ignored = record
+            if item_id not in selected[category]: continue
+            p = entity.position
+            distance = math.sqrt((p.x-position.x)**2+(p.y-position.y)**2+(p.z-position.z)**2)/10.0
+            if math.isnan(distance) or math.isinf(distance): continue
+            if distance > distance_limit: continue
+            projected = w2s(p)
+            if projected is None: continue
+            x, y = _pb_aim_screen(projected, W, H, config[16:22])
+            x, y = x/W, y/H
+            if not (0 <= x <= 1 and 0 <= y <= 1): continue
+            lines.append('L\t%d\t%d\t%.6f\t%.6f\t%.1f\t%d\t%s' % (category, item_id, x, y, distance, count, label))
+        except Exception:
+            continue
+    return lines
+
+
 def _pb_esp(g):
 
     if g != _PB_GEN:
@@ -5474,7 +5638,11 @@ def _pb_esp(g):
             len(lines) - nb, ' '.join(['%.3f' % x for x in me6]), mode, bs, trig,
             _pb_target_session(me), aim_line[0], aim_line[1], aim_line[2], aim_line[3], aim_line[4], _PB_T)
 
-        _pb_publish(_PB_PATH, hdr + '\n' + '\n'.join(lines))
+        try:
+            loot_lines = _pb_visual_gun(me, ents, w2s, frame_cfg)
+        except Exception:
+            loot_lines = []
+        _pb_publish(_PB_PATH, hdr + '\n' + '\n'.join(lines + loot_lines))
 
         global _PB_EMPTY
 

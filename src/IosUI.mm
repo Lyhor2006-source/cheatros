@@ -67,6 +67,15 @@ void SaveSettings() {
     const auto& layout = ctx.layout;
 
     NSMutableDictionary* dict = [NSMutableDictionary dictionaryWithCapacity:64];
+    const auto& visual = ctx.visualGun;
+    dict[@"visual_gun"] = @(visual.enabled);
+    dict[@"visual_gun_range"] = @(visual.rangeMeters);
+    for (int category = 0; category < 3; ++category) {
+        NSMutableArray* ids = [NSMutableArray array];
+        for (int value : visual.selected[category]) [ids addObject:@(value)];
+        dict[[NSString stringWithFormat:@"visual_gun_ids_%d", category]] = ids;
+        dict[[NSString stringWithFormat:@"visual_gun_category_%d", category]] = @(visual.categories[category]);
+    }
 
     // ESP settings
     dict[@"esp"] = @(esp.masterEsp);
@@ -165,6 +174,23 @@ void LoadSettings() {
     };
 
     readBool(@"esp", esp.masterEsp);
+    auto& visual = ctx.visualGun;
+    readBool(@"visual_gun", visual.enabled);
+    readFloat(@"visual_gun_range", visual.rangeMeters);
+    visual.rangeMeters = std::isfinite(visual.rangeMeters) ? std::clamp(visual.rangeMeters, 10.0f, 1000.0f) : 200.0f;
+    for (int category = 0; category < 3; ++category) {
+        readBool([NSString stringWithFormat:@"visual_gun_category_%d", category], visual.categories[category]);
+        id values = dict[[NSString stringWithFormat:@"visual_gun_ids_%d", category]];
+        visual.selected[category].clear();
+        if ([values isKindOfClass:[NSArray class]]) {
+            for (id value in values) {
+                if (![value isKindOfClass:[NSNumber class]]) continue;
+                const int itemId = [value intValue];
+                auto& ids = visual.selected[category];
+                if (itemId > 0 && itemId <= 100000000 && ids.size() < 384 && std::find(ids.begin(), ids.end(), itemId) == ids.end()) ids.push_back(itemId);
+            }
+        }
+    }
     readInt(@"style", esp.style);
     readInt(@"box_style", esp.boxStyle);
     readBool(@"box", esp.boxes);
@@ -218,7 +244,7 @@ void LoadSettings() {
     aim.recoilLevel = std::clamp(aim.recoilLevel, 0, 2);
     aim.targetBone = std::clamp(aim.targetBone, 0, 3);
 
-    if (esp.masterEsp || aim.masterAim) {
+    if (esp.masterEsp || aim.masterAim || visual.enabled) {
         layout.engineStarted = true;
     }
 
@@ -992,6 +1018,57 @@ void RenderAimTab() {
     ImGui::PopStyleVar(1);
 }
 
+void RenderVisualGunTab() {
+    auto& ctx = IosUIBridge::GetContext();
+    auto& visual = ctx.visualGun;
+    BeginCard("##visual_gun_master", "VISUAL GUN", 0, true);
+    ToggleSwitch("Item ESP", &visual.enabled, nullptr, IM_COL32(175, 180, 195, 255));
+    LabeledSlider("##loot_range", "Item Range", &visual.rangeMeters, 10.0f, 1000.0f, "%.0fm");
+    ImGui::TextWrapped("Choose ground items below. Only selected items are shown.");
+    EndCard();
+    const auto catalog = ctx.backend ? ctx.backend->GetLootEntries(true) : std::vector<IosUIBridge::LootEntry>{};
+    static const char* names[] = {"Gun", "Ammo", "Component"};
+    static PickerFingerScroll scrolling[3];
+    for (int category = 0; category < 3; ++category) {
+        ImGui::PushID(category);
+        BeginCard("##loot_category", names[category], 0, true);
+        ToggleSwitch((std::string(names[category]) + " ESP").c_str(), &visual.categories[category], nullptr, IM_COL32(175, 180, 195, 255));
+        auto& selected = visual.selected[category];
+        std::vector<IosUIBridge::LootEntry> choices;
+        for (const auto& row : catalog) if (row.category == category) choices.push_back(row);
+        for (int id : selected) if (std::none_of(choices.begin(), choices.end(), [&](const auto& row) { return row.id == id; })) {
+            IosUIBridge::LootEntry row; row.id = id; row.category = category;
+            row.label = "Saved item #" + std::to_string(id); choices.push_back(row);
+        }
+        std::sort(choices.begin(), choices.end(), [](const auto& a, const auto& b) { return a.label < b.label; });
+        const std::string preview = selected.empty() ? "Choose items (none selected)" : std::to_string(selected.size()) + " selected";
+        ImGui::Text("Choose %s", names[category]);
+        ImGui::SetNextItemWidth(-1.0f);
+        ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize, 16.0f);
+        if (ImGui::BeginCombo("##loot_choices", preview.c_str(), ImGuiComboFlags_HeightLarge)) {
+            const bool suppressTap = scrolling[category].Update();
+            if (ImGui::Selectable("Clear selection", false, ImGuiSelectableFlags_DontClosePopups, ImVec2(0, 38)) && !suppressTap) {
+                selected.clear(); SaveSettings();
+            }
+            for (const auto& choice : choices) {
+                const auto found = std::find(selected.begin(), selected.end(), choice.id);
+                const std::string label = choice.label + " [" + std::to_string(choice.id) + "]";
+                if (ImGui::Selectable(label.c_str(), found != selected.end(), ImGuiSelectableFlags_DontClosePopups, ImVec2(0, 38)) && !suppressTap) {
+                    if (found != selected.end()) selected.erase(found);
+                    else if (selected.size() < 384) selected.push_back(choice.id);
+                    SaveSettings();
+                }
+            }
+            if (choices.empty()) ImGui::TextWrapped("Waiting for loaded ground items in this scene.");
+            ImGui::EndCombo();
+        } else scrolling[category].Reset();
+        ImGui::PopStyleVar();
+        if (choices.empty()) ImGui::TextWrapped("Items appear here when loaded by the game.");
+        EndCard();
+        ImGui::PopID();
+    }
+}
+
 void RenderMemoryTab() {
     auto& ctx = IosUIBridge::GetContext();
     auto* be = ctx.backend;
@@ -1275,20 +1352,20 @@ void RenderMainMenu() {
         layout.menuPosX = winPosTmp.x;
         layout.menuPosY = winPosTmp.y;
 
-        // 4-tab bar (Teleport and Hand tabs hidden)
+        // Five tabs; loot filters have their own page.
         ImGui::SetCursorScreenPos(ImVec2(headerPos.x, headerPos.y + 44.0f));
         ImVec2 tabBarPos = ImGui::GetCursorScreenPos();
         float tabW = std::max(availW, 60.0f);
         dl->AddRectFilled(tabBarPos, ImVec2(tabBarPos.x + tabW, tabBarPos.y + 32.0f), IM_COL32(10, 14, 22, 58), 9.0f);
 
         bool compactTabs = (tabW < 340.0f);
-        static const char* kFullTabs[4] = {"ESP", "Aim", "Memory", "Settings"};
-        static const char* kCompactTabs[4] = {"ESP", "Aim", "Mem", "Set"};
-        float btnW = tabW / 4.0f;
-        layout.activeTab = std::clamp(layout.activeTab, 0, 3);
+        static const char* kFullTabs[5] = {"ESP", "Aim", "Memory", "Visual Gun", "Settings"};
+        static const char* kCompactTabs[5] = {"ESP", "Aim", "Mem", "Gun", "Set"};
+        float btnW = tabW / 5.0f;
+        layout.activeTab = std::clamp(layout.activeTab, 0, 4);
 
         ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(4.0f, 6.0f));
-        for (int i = 0; i < 4; ++i) {
+        for (int i = 0; i < 5; ++i) {
             if (i > 0) ImGui::SameLine(0.0f, 0.0f);
             bool sel = (layout.activeTab == i);
             ImGui::PushStyleColor(ImGuiCol_Button, sel ? ImVec4(0.16f, 0.69f, 0.72f, 0.32f) : ImVec4(0, 0, 0, 0));
@@ -1314,7 +1391,8 @@ void RenderMainMenu() {
                 case 0: RenderEspTab(); break;
                 case 1: RenderAimTab(); break;
                 case 2: RenderMemoryTab(); break;
-                case 3: RenderSettingsTab(); break;
+                case 3: RenderVisualGunTab(); break;
+                case 4: RenderSettingsTab(); break;
             }
         }
         ImGui::EndChild();
@@ -1452,6 +1530,21 @@ void RenderEspOverlay(ImDrawList* draw, ImVec2 displaySize) {
     auto& ctx = IosUIBridge::GetContext();
     const auto& esp = ctx.esp;
     const auto& aim = ctx.aim;
+
+    if (ctx.visualGun.enabled && ctx.backend) {
+        const ImU32 colors[] = {IM_COL32(255, 205, 110, 255), IM_COL32(105, 230, 180, 255), IM_COL32(130, 185, 255, 255)};
+        for (const auto& row : ctx.backend->GetLootEntries(false)) {
+            if (row.category < 0 || row.category > 2 || !ctx.visualGun.categories[row.category] || row.distance > ctx.visualGun.rangeMeters) continue;
+            const auto& selected = ctx.visualGun.selected[row.category];
+            if (std::find(selected.begin(), selected.end(), row.id) == selected.end()) continue;
+            char suffix[64]; std::snprintf(suffix, sizeof(suffix), " x%d  %.0fm", row.count, row.distance);
+            const std::string text = row.label + suffix;
+            ImVec2 size = ImGui::CalcTextSize(text.c_str());
+            ImVec2 p(row.x * displaySize.x - size.x * 0.5f, row.y * displaySize.y);
+            draw->AddRectFilled(ImVec2(p.x-4, p.y-2), ImVec2(p.x+size.x+4, p.y+size.y+2), IM_COL32(8, 12, 18, 185), 4.0f);
+            draw->AddText(p, colors[row.category], text.c_str());
+        }
+    }
 
     if (esp.masterEsp && ctx.backend) {
         static const int kBonePairs[][2] = {

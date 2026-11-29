@@ -3,6 +3,7 @@
 #import "IosUI.h"
 #import "MemoryCheats.h"
 #import "RosPayloadData.h"
+#include "LootProtocol.h"
 
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
@@ -58,6 +59,7 @@ public:
         const bool wantRuntime =
             ctx.layout.engineStarted ||
             ctx.esp.masterEsp ||
+            ctx.visualGun.enabled || (ctx.layout.activeTab == 3 && ctx.layout.menuOpen) ||
             ctx.aim.masterAim ||
             ctx.aim.silentAim || ctx.aim.silent360 || ctx.aim.silentTargetOnly ||
             ctx.esp.ipadView ||
@@ -105,6 +107,11 @@ public:
         return entities_;
     }
 
+    std::vector<IosUIBridge::LootEntry> GetLootEntries(bool catalog) override {
+        if (!inBattle_ || std::chrono::steady_clock::now() - lastLootFrame_ > std::chrono::milliseconds(500)) return {};
+        return catalog ? lootCatalog_ : lootEntries_;
+    }
+
     IosUIBridge::AimLineTarget GetAimLineTarget() override {
         if (!inBattle_ || std::chrono::steady_clock::now() - lastAimLineFrame_ > std::chrono::milliseconds(300)) return {};
         return aimLineTarget_;
@@ -139,6 +146,7 @@ public:
         auto& ctx = IosUIBridge::GetContext();
         ctx.esp = IosUIBridge::EspSettings{};
         ctx.aim = IosUIBridge::AimSettings{};
+        ctx.visualGun = IosUIBridge::VisualGunSettings{};
         if (MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::NoRecoil).enabled)
             MemoryCheats::RequestFeature(IosUIBridge::MemoryFeature::NoRecoil, true, ctx.aim.RecoilReduction());
         ctx.layout.speedMultiplier = 2.0f;
@@ -483,6 +491,24 @@ private:
             std::fclose(fp);
             std::rename(tmpPath.c_str(), cfgPath_.c_str());
         }
+        const auto& visual = ctx.visualGun;
+        std::ostringstream loot;
+        loot << (visual.enabled ? 1 : 0) << ' ' << std::clamp(visual.rangeMeters, 10.0f, 1000.0f) << '\n';
+        for (int category = 0; category < 3; ++category) {
+            loot << (visual.categories[category] ? 1 : 0);
+            for (int id : visual.selected[category]) if (id > 0) loot << ' ' << id;
+            loot << '\n';
+        }
+        const std::string lootText = loot.str();
+        if (lootText != lastLootConfig_) {
+            const std::string path = baseDir_ + "/visual_gun_cfg.txt", temp = path + ".new";
+            FILE* output = std::fopen(temp.c_str(), "wb");
+            if (output) {
+                const bool written = std::fwrite(lootText.data(), 1, lootText.size(), output) == lootText.size();
+                const bool closed = std::fclose(output) == 0;
+                if (written && closed && std::rename(temp.c_str(), path.c_str()) == 0) lastLootConfig_ = lootText;
+            }
+        }
     }
 
     void RefreshEspFrame(float screenW, float screenH) {
@@ -516,6 +542,8 @@ private:
 
     void ParseEspBuffer(const std::string& data, float screenW, float screenH) {
         entities_.clear();
+        lootEntries_.clear();
+        lootCatalog_.clear();
         lockablePlayers_.clear();
         aimLineTarget_ = {};
 
@@ -552,6 +580,7 @@ private:
             return;
         }
         inBattle_ = true;
+        lastLootFrame_ = std::chrono::steady_clock::now();
         uint64_t session = 0;
         hdrStream >> session;
         int lineKind = 0, lineOnScreen = 0;
@@ -579,6 +608,15 @@ private:
 
         while (std::getline(stream, line)) {
             if (line.empty()) continue;
+            if (line[0] == 'C' || line[0] == 'L') {
+                IosUIBridge::LootEntry row;
+                bool catalog = false;
+                if (LootProtocol::Parse(line, row, catalog)) {
+                    auto& entries = catalog ? lootCatalog_ : lootEntries_;
+                    if (entries.size() < 512) entries.push_back(std::move(row));
+                }
+                continue;
+            }
             const size_t sep1 = line.find('|');
             if (sep1 == std::string::npos) continue;
             const size_t sep2 = line.find('|', sep1 + 1);
@@ -670,6 +708,9 @@ private:
     }
 
     std::string baseDir_;
+    std::vector<IosUIBridge::LootEntry> lootEntries_, lootCatalog_;
+    std::string lastLootConfig_;
+    std::chrono::steady_clock::time_point lastLootFrame_{};
     uint64_t battleSession_ = 0;
     IosUIBridge::AimLineTarget aimLineTarget_;
     std::chrono::steady_clock::time_point lastAimLineFrame_{};

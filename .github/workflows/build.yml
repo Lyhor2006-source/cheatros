@@ -33,6 +33,8 @@ jobs:
         run: |
           c++ -std=c++17 -O2 -pthread -Iinclude src/MachMemory.cpp src/GuardedRecoil.cpp tools/smoke_guarded_recoil.cpp -o /tmp/guarded_recoil_checks
           /tmp/guarded_recoil_checks
+          c++ -std=c++17 -O2 -Iinclude tools/smoke_loot_protocol.cpp -o /tmp/loot_protocol_checks
+          /tmp/loot_protocol_checks
 
       - name: Verify aim modes and native reload behavior
         run: |
@@ -48,6 +50,7 @@ jobs:
           python3 tools/smoke_local_ammo_cycle.py
           python3 tools/smoke_reload.py
           python3 tools/smoke_weapon_probe.py
+          python3 tools/smoke_visual_gun.py
 
       - name: Fetch Dear ImGui v1.85
         run: |

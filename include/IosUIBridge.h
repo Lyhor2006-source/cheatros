@@ -149,10 +149,23 @@ struct AimSettings {
     int targetBone = 0;       // 0: Head, 1: Chest, 2: Pelvis, 3: Dynamic Crosshair
 };
 
+struct VisualGunSettings {
+    bool enabled = false;
+    bool categories[3] = {true, true, true}; // Gun, Ammo, Component.
+    float rangeMeters = 200.0f;
+    std::vector<int> selected[3]; // Empty means none, never all.
+};
+
+struct LootEntry {
+    int category = 0, id = 0, count = 1;
+    float x = 0, y = 0, distance = 0;
+    std::string label;
+};
+
 struct UiLayoutState {
     bool menuOpen = false;
     bool menuVisible = true;
-    int activeTab = 0;        // 0..5 (ESP, Aim, Memory, Teleport, Hand, Settings)
+    int activeTab = 0;        // ESP, Aim, Memory, Visual Gun, Settings.
     float uiScale = 1.0f;     // [0.70 .. 1.20]
 
     bool crosshair = false;
@@ -232,6 +245,7 @@ struct IHostBackend {
     // Engine & State
     virtual void TickFrame(float screenW, float screenH, float dt) = 0;
     virtual const std::vector<OverlayEntity>& GetEntities() = 0;
+    virtual std::vector<LootEntry> GetLootEntries(bool catalog) { (void)catalog; return {}; }
     virtual AimLineTarget GetAimLineTarget() { return {}; }
     virtual void SetEngineEnabled(bool enabled) = 0;
     virtual void SetIpadView(bool enabled, float fovDeg) = 0;
@@ -281,6 +295,7 @@ struct UiContext {
     UiLayoutState layout;
     EspSettings esp;
     AimSettings aim;
+    VisualGunSettings visualGun;
     void* brandTextureId = nullptr; // id<MTLTexture> cast for ImGui::Image
 
     std::string toastText;
