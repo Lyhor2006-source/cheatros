@@ -4524,7 +4524,7 @@ def _pb_increase_ammo(me, c):
                 state['detail'] = 'Applied: bag reserve %d -> %d after native refill' % (observation['before'], reserve)
                 continue
             if now >= observation['until']:
-                state['detail'] = 'Native magazine refill requested; bag reserve unchanged (%d)' % reserve
+                state['detail'] = 'Requested +%d via native overflow; bag reserve unchanged (%d)' % (observation['gain'], reserve)
                 continue
             observation['next'] = now + 0.1
             remaining.append(observation)
@@ -4575,6 +4575,7 @@ def _pb_increase_ammo(me, c):
             state['detail'] = 'Bag-backed reserve refresh could not be verified'
             return
         sync = getattr(magazine, 'syncBullet', None)
+        fill_increment = None
         if dts_source:
             sync_function = getattr(sync, '__func__', getattr(sync, 'im_func', sync))
             sync_code = getattr(sync_function, '__code__', getattr(sync_function, 'func_code', None))
@@ -4582,6 +4583,20 @@ def _pb_increase_ammo(me, c):
             if (not callable(sync) or sync_owner is not magazine or sync_code is None or
                     sync_code.co_argcount != 1 or not {'getWeaponIdxByMagazine', 'syncDtsWeaponMagazineBullet', 'bullet_count'}.issubset(set(sync_code.co_names))):
                 state['detail'] = 'Native magazine sync contract unavailable'
+                return
+            fill_increment = getattr(magazine, 'fillUpMagazine', None)
+            recycle_overflow = getattr(magazine, 'recycleOverFlowBullet', None)
+            for method, argc, required_names in (
+                    (fill_increment, 2, {'bullet_count', 'recycleOverFlowBullet', 'syncBullet'}),
+                    (recycle_overflow, 1, {'bullet_count', 'magazine_capacity', 'BigWorld', 'player', 'cell', 'requestRecycleBullet', 'syncBullet'})):
+                function = getattr(method, '__func__', getattr(method, 'im_func', method))
+                code = getattr(function, '__code__', getattr(function, 'func_code', None))
+                owner = getattr(method, '__self__', getattr(method, 'im_self', None))
+                if not callable(method) or owner is not magazine or code is None or code.co_argcount != argc or not required_names.issubset(set(code.co_names)):
+                    state['detail'] = 'Native overflow/recycle contract unavailable'
+                    return
+            if not getattr(magazine, 'enable_ammo', False):
+                state['detail'] = 'Selected weapon does not consume reserve ammo'
                 return
         def counts():
             values = [getattr(magazine, name, None) for name in
@@ -4598,13 +4613,33 @@ def _pb_increase_ammo(me, c):
         if not current or current[0] is None or current[0][:3] != key or current[6] is not magazine:
             state['detail'] = 'Weapon changed before native refill'
             return
-        if fill() is False:
+        if dts_source:
+            # Native fillUpMagazine adds this amount, recycles the excess into
+            # the bag using its own ammo-ID resolver, clamps to capacity, and
+            # synchronizes. Two magazines per swap scales to every firearm.
+            gain = before[2] * 2
+            amount = max(0, before[2] - before[0]) + gain
+            temporary_count = before[0] + amount
+            try:
+                accepted = fill_increment(amount)
+                if getattr(magazine, 'bullet_count', None) == temporary_count:
+                    raise ValueError('Native overflow did not clamp magazine')
+            except Exception:
+                # A native call can fail before clamping. Restore only the
+                # exact temporary count created by this attempt on this owner.
+                current = _pb_ar_probe(me)
+                if (current and current[0] is not None and current[0][:3] == key and current[6] is magazine and
+                        getattr(magazine, 'magazine_capacity', None) == before[2] and
+                        getattr(magazine, 'bullet_count', None) == temporary_count):
+                    magazine.bullet_count = before[0]
+                raise
+            if accepted is False:
+                state['detail'] = 'Native overflow refill was not accepted'
+                return
+            state['requested_gain'] = gain
+        elif fill() is False:
             state['detail'] = 'Native ammo fill was not accepted'
             return
-        if dts_source:
-            # The reported native fill assigns counters only. Use the original
-            # slot-resolving sync method; never construct an RPC or guess its args.
-            sync()
         refresh()  # Pull reserve from the bag again; a visual-only bump is insufficient.
         after = counts()
         if after[1] > before[1] and after[0] >= before[0]:
@@ -4615,9 +4650,9 @@ def _pb_increase_ammo(me, c):
             state['detail'] = 'Native fill produced no ammo gain (capacity or game restriction)'
         if dts_source and after[1] <= before[1]:
             observations = [item for item in state.get('observations', []) if item['key'] != key]
-            observations.append(dict(key=key, magazine=magazine, refresh=refresh, before=before[1], next=now+0.1, until=now+1.5))
+            observations.append(dict(key=key, magazine=magazine, refresh=refresh, before=before[1], gain=state['requested_gain'], next=now+0.1, until=now+1.5))
             state['observations'] = observations[-3:]
-            state['detail'] = 'Native refill requested; checking bag reserve'
+            state['detail'] = 'Requested +%d reserve via native overflow; checking bag' % state['requested_gain']
     except Exception as error:
         state['detail'] = 'Native ammo fill failed: %s' % type(error).__name__
 
