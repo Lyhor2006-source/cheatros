@@ -40,6 +40,8 @@ jobs:
           python3 tools/smoke_silent_aim.py
           python3 tools/smoke_silent_target.py
           python3 tools/smoke_aim_line.py
+          python3 tools/smoke_dynamic_bone.py
+          python3 tools/smoke_increase_ammo.py
           python3 tools/smoke_healer_aim.py
           python3 tools/smoke_local_ammo_cycle.py
           python3 tools/smoke_reload.py

@@ -89,7 +89,8 @@ enum class MemoryFeature : int {
     AutoReload      = 0x25,
     UnlimitedAmmo   = 0x26,
     HealerAim       = 0x27,
-    Count           = 0x28,
+    IncreaseAmmo    = 0x28,
+    Count           = 0x29,
 };
 
 struct FeatureStatus {
@@ -124,7 +125,6 @@ struct EspSettings {
 struct AimSettings {
     bool masterAim = false;
     int triggerMode = 0;      // AimTriggerMode
-    float smoothness = 4.0f;  // [1.0 .. 20.0]
     float fovRadiusPx = 120.0f; // [30.0 .. 450.0]
     float aimRangeMeters = 250.0f; // [10.0 .. 1000.0]
     float aimPower = 100.0f;  // [10.0 .. 100.0] Aim Assist %
@@ -146,7 +146,7 @@ struct AimSettings {
     int aimLineMode = 0; // 0: Always while targeting, 1: Firing, 2: Firing or Scoped.
     int recoilLevel = 2; // 0: Low, 1: Normal, 2: Strong (existing full reduction).
     float RecoilReduction() const { return recoilLevel == 0 ? 0.5f : (recoilLevel == 1 ? 0.75f : 1.0f); }
-    int targetBone = 0;       // 0: Head, 1: Chest, 2: Pelvis
+    int targetBone = 0;       // 0: Head, 1: Chest, 2: Pelvis, 3: Dynamic Crosshair
 };
 
 struct UiLayoutState {

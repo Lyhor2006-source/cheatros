@@ -8,7 +8,8 @@ scope = runpy.run_path(str(Path(__file__).with_name('smoke_silent_target.py')))
 env, config, player = scope['env'], scope['config'], scope['player']
 frame, row, selected, other = scope['frame'], scope['row'], scope['selected'], scope['other']
 tree = ast.parse(scope['source'].read_text())
-functions = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == '_pb_aim_line_frame']
+functions = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in
+             {'_pb_aim_line_frame', '_pb_aim_line_preview', '_pb_choose_bone'}]
 exec(compile(ast.Module(body=functions,type_ignores=[]),str(scope['source']),'exec'),env)
 line = env['_pb_aim_line_frame']
 config.append(1)  # c[50]: visual toggle
@@ -72,3 +73,26 @@ config[50] = 0
 assert line(player,config,1,project) == (0,0,0,0,0)
 print('aim line: actual camera/silent targets, toggle isolation, normalized projection, off-screen bearing, match changes and expiry passed')
 print('aim line modes: Always, Firing Only including scoped fire, and Firing or Scoped truth tables passed')
+
+# Always previews an eligible enemy before the aim trigger activates.
+config[50:52] = [1,0]; config[0] = 1; config[1] = 3
+config[47] = 0; config[13:15] = [0,0]; config[16:22] = [0]*6
+scope['camera']._gunSightOpened = False; scope['rail']._isFiring = False
+frame([])
+rows = [(other,(50,60),(50,40),False,True,other.position,100)]
+world_rows = [row(other,100)]
+assert not scope['rotations'] and env['_PB_SIL']['t'] is None
+assert line(player,config,1,project,rows,world_rows)[0] == 1
+assert not scope['rotations'] and env['_PB_SIL']['t'] is None
+config[51] = 1
+assert line(player,config,1,project,rows,world_rows)[0] == 0
+config[51] = 2; scope['camera']._gunSightOpened = True
+assert line(player,config,1,project,rows,world_rows)[0] == 1
+scope['camera']._gunSightOpened = False
+config[51] = 0; config[47] = 1; config[48] = selected.id
+selected.head.z = -100
+frame([row()])
+assert env['_PB_SIL']['t'] is None
+assert line(player,config,1,project,rows,[row(),row(other,100)])[0:2] == (2,selected.id)
+assert env['_PB_SIL']['t'] is None and not scope['rotations']
+print('aim line idle preview: Always before firing, scoped display, selected 360 and no camera/ray side effects passed')

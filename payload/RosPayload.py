@@ -106,6 +106,9 @@ def _pb_empty():
 
     global _PB_EMPTY
 
+    if '_PB_INC' in globals():
+        _PB_INC.update(owner=None, last_slot=None, pending=None, since=0.0)
+
     if '_PB_TARGET_SESSION' in globals():
         _PB_TARGET_SESSION['owner'] = None
     if '_PB_SIL' in globals():
@@ -425,7 +428,111 @@ def _pb_target_silent_active(me, c):
                 state.get('session') == int(c[49]) and _pb_target_match(me, c, entity) and
                 0 <= getattr(time, 'monotonic', time.time)() - state.get('ts', 0) <= 0.3)
 
-def _pb_aim_line_frame(me, c, mode, w2s):
+def _pb_choose_bone(entity, feet, head, position, c):
+    import math
+    # Dynamic Crosshair compares projected bone points, without changing the
+    # player's input or snapping every target to a fixed body part.
+    W, H = c[8], c[9]
+    dynamic = int(c[7]) == 3
+    indices = (0, 1, 2) if dynamic else (min(2, max(0, int(c[7]))),)
+    choices = []
+    for index in indices:
+        try:
+            point = _pb_boneworld(entity, ('head', 'chest', 'pelvis')[index])
+        except Exception:
+            point = None
+        if point is None:
+            try:
+                point = type(position)(position.x, position.y + (17.2, 11.0, 7.5)[index], position.z)
+            except Exception:
+                continue
+        try:
+            if any(math.isnan(v) or math.isinf(v) for v in (point.x, point.y, point.z)):
+                continue
+        except Exception:
+            continue
+        screen = None
+        project = globals().get('_PB_FRAME_W2S')
+        if dynamic and callable(project):
+            try:
+                projected = project(point)
+                if projected is not None:
+                    screen = _pb_aim_screen(projected, W, H, c[16:22])
+                    if any(math.isnan(v) or math.isinf(v) for v in screen):
+                        screen = None
+            except Exception:
+                pass
+        if screen is None and feet is not None and head is not None:
+            fx, fy = _pb_aim_screen(feet, W, H, c[16:22])
+            hx, hy = _pb_aim_screen(head, W, H, c[16:22])
+            screen = (hx, hy + (0.0, 0.30, 0.55)[index] * (fy - hy))
+        distance = ((screen[0] - W * 0.5)**2 + (screen[1] - H * 0.5)**2) if screen else float(index)
+        choices.append((distance, index, point, screen))
+    if not choices:
+        return None, None, 0
+    distance, index, point, screen = min(choices, key=lambda row: (row[0], row[1]))
+    return point, screen, index
+
+def _pb_aim_line_preview(me, c, cands, allc, tm_cands):
+    # Preview eligibility is separate from firing/scoping. It never writes
+    # camera angles, firing flags, target locks or the silent ray snapshot.
+    if _pb_healer_active(me, c):
+        candidates = []
+        for e, fs, hs, kn, vis, p, dist, hp, mhp in (tm_cands or []):
+            if _pb_enemy(me, e) != 0 or dist / 10.0 > c[10]:
+                continue
+            point = _pb_healer_point(e, p)
+            if point is None or not _pb_healer_visible(me, e, me.getViewPos(), point, vis):
+                continue
+            x, y = _pb_aim_screen(hs, c[8], c[9], c[16:22])
+            if 0 <= x <= c[8] and 0 <= y <= c[9]:
+                candidates.append(((0 if kn else (1 if hp < mhp else 2), (x-c[8]/2)**2+(y-c[9]/2)**2), e, point))
+        if candidates:
+            rank, e, point = min(candidates, key=lambda item: item[0])
+            return (getattr(e, 'id', 0), (point.x, point.y, point.z), 3)
+        return None
+    target_mode = _pb_target_mode(c)
+    silent = target_mode or (len(c) > 14 and (c[13] >= 0.5 or c[14] >= 0.5))
+    maxd = c[46] if silent and len(c) > 46 else c[10]
+    candidates = []
+    if target_mode or (len(c) > 14 and c[14] >= 0.5):
+        for e, kn, vis, p, dist in (allc or []):
+            if target_mode and not _pb_target_match(me, c, e):
+                continue
+            if _pb_enemy(me, e) != 1 or dist / 10.0 > maxd or (c[6] >= 0.5 and kn):
+                continue
+            row = next((row for row in (cands or []) if row[0] is e), None)
+            point, screen, bone = _pb_choose_bone(e, row[1] if row else None, row[2] if row else None, p, c)
+            if point is not None and (c[5] < 0.5 or _pb_healer_visible(me, e, me.getViewPos(), point, vis)):
+                candidates.append((dist, e, point, 2))
+        if candidates:
+            rank, e, point, kind = min(candidates, key=lambda item: item[0])
+            return (getattr(e, 'id', 0), (point.x, point.y, point.z), kind)
+        if not target_mode:
+            return None
+    if c[0] < 0.5 and not (silent and not target_mode):
+        return None
+    # No selected silent target: use the normal camera candidate for preview.
+    maxd = c[10] if target_mode or not silent else maxd
+    for e, fs, hs, kn, vis, p, dist in (cands or []):
+        if _pb_enemy(me, e) != 1 or dist / 10.0 > maxd or (c[6] >= 0.5 and kn):
+            continue
+        point, screen, bone = _pb_choose_bone(e, fs, hs, p, c)
+        if point is None or screen is None:
+            continue
+        x, y = screen
+        d = ((x-c[8]/2)**2 + (y-c[9]/2)**2)**0.5
+        if not (0 <= x <= c[8] and 0 <= y <= c[9] and d <= c[2]):
+            continue
+        if c[5] >= 0.5 and not _pb_healer_visible(me, e, me.getViewPos(), point, vis):
+            continue
+        candidates.append((d, e, point, 2 if silent and not target_mode else 1))
+    if candidates:
+        rank, e, point, kind = min(candidates, key=lambda item: item[0])
+        return (getattr(e, 'id', 0), (point.x, point.y, point.z), kind)
+    return None
+
+def _pb_aim_line_frame(me, c, mode, w2s, cands=None, allc=None, tm_cands=None):
     import math, time
     empty = (0, 0, 0.0, 0.0, 0)
     if not c or len(c) <= 50 or c[50] < 0.5 or c[8] <= 0 or c[9] <= 0:
@@ -443,6 +550,8 @@ def _pb_aim_line_frame(me, c, mode, w2s):
             0 <= getattr(time, 'monotonic', time.time)() - state.get('ts', 0) <= 0.3):
         if not _pb_target_mode(c) or _pb_target_silent_active(me, c):
             line = (getattr(state.get('entity'), 'id', 0), state['t'], 2)
+    if not line:
+        line = _pb_aim_line_preview(me, c, cands, allc, tm_cands)
     if not line or not line[0]:
         return empty
     entity_id, point, kind = line
@@ -527,14 +636,6 @@ def _pb_aim_trigger(me, camera, mode):
     if mode == 4:
         return firing
     return False
-
-
-def _pb_aim_response(smoothness, dt):
-    import math
-    smoothness = max(1.0, min(20.0, float(smoothness)))
-    if smoothness <= 1.0:
-        return 1.0
-    return 1.0 - math.exp(-max(0.001, min(0.1, dt)) * 50.0 / smoothness)
 
 
 def _pb_aim_screen(pt, W, H, metrics):
@@ -728,11 +829,17 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
             fx, fy = _pb_aim_screen(fs, W, H, metrics)
             hx, hy = _pb_aim_screen(hs, W, H, metrics)
             ax, ay = hx, hy + fr * (fy - hy)
+            dynamic_point = None
+            if int(bone) == 3:
+                dynamic_point, dynamic_screen, chosen_bone = _pb_choose_bone(e, fs, hs, p, c)
+                if dynamic_point is None or dynamic_screen is None:
+                    continue
+                ax, ay = dynamic_screen
             d = ((ax - cx) ** 2 + (ay - cy) ** 2) ** 0.5
             if not (0.0 <= ax <= W and 0.0 <= ay <= H and d <= fov):
                 continue
             try:
-                point = _pb_boneworld(e, aim_key)
+                point = dynamic_point if int(bone) == 3 else _pb_boneworld(e, aim_key)
             except Exception:
                 point = None
             visible = vis
@@ -859,13 +966,6 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
 
             assist_ratio = max(0.10, min(1.0, raw_p))
 
-    if not use_healer_aim:
-        now = getattr(time, 'monotonic', time.time)()
-        previous = _PB_AIM.get('last')
-        dt = now - previous if previous is not None else 0.02
-        _PB_AIM['last'] = now
-        assist_ratio *= _pb_aim_response(smooth, dt)
-
     factor_x = abs(float(getattr(cc, '_rotate_factor_x', 0.2) or 0.2))
 
     factor_y = abs(float(getattr(cc, '_rotate_factor_y', factor_x) or factor_x))
@@ -874,7 +974,7 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
 
 
 
-    # Apply aim power and smoothing to the shortest camera-angle error.
+    # Aim Assist percentage is the only strength multiplier.
 
     ux = (math.degrees(yaw_error) / factor_x) * assist_ratio
 
@@ -1842,6 +1942,11 @@ def _pb_silent(me, cands, allc, tm_cands=None):
         hx, hy = _pb_aim_screen(hs, W, H, metrics)
 
         ax = hx; ay = hy + fr * (fy - hy)
+        if int(bone) == 3:
+            dynamic_point, dynamic_screen, chosen_bone = _pb_choose_bone(e, fs, hs, p, c)
+            if dynamic_point is None or dynamic_screen is None:
+                continue
+            ax, ay = dynamic_screen
 
         d = ((ax - cx) ** 2 + (ay - cy) ** 2) ** 0.5
 
@@ -1870,7 +1975,13 @@ def _pb_silent(me, cands, allc, tm_cands=None):
     if vischk >= 0.5 and not _PB_SIL['tv']:
         return
 
-    if int(bone) == 0:
+    if int(bone) == 3:
+        row = next((row for row in cands if row[0] is e), None)
+        point, screen, chosen_bone = _pb_choose_bone(e, row[1] if row else None, row[2] if row else None, p, c)
+        if point is None:
+            return
+        t = (point.x, point.y, point.z)
+    elif int(bone) == 0:
 
         hp = _pb_head_pos(e, 1.0)
 
@@ -4370,6 +4481,96 @@ def _pb_auto_reload(me, c):
         _PB_AR_STATE['state'] = 'failed'
 
 
+_PB_INC = {'enabled': False, 'owner': None, 'last_slot': None, 'pending': None,
+           'since': 0.0, 'detail': 'OFF'}
+
+def _pb_increase_ammo(me, c):
+    import time
+    state = _PB_INC
+    if not c or len(c) <= 52 or c[52] < 0.5:
+        state.update(enabled=False, owner=None, last_slot=None, pending=None, detail='OFF')
+        return
+    slot = _pb_ar_active_slot(me)
+    if not state.get('enabled') or state.get('owner') is not me:
+        state.update(enabled=True, owner=me, last_slot=slot if slot in _PB_GUN_SLOTS else None, pending=None,
+                     detail='Armed: swap weapon slots for native ammo fill')
+        return
+    # Unlimited Ammo owns its magazine transfer methods. Do not refresh or
+    # overwrite its virtual reserve; the two toggles remain independent.
+    if c[44] >= 0.5 or globals().get('_PB_AR_STATE', {}).get('local_ammo') is not None:
+        state.update(last_slot=slot, pending=None, detail='Native fill deferred while Unlimited Ammo is active')
+        return
+    if slot not in _PB_GUN_SLOTS or slot == state.get('last_slot'):
+        state['pending'] = None
+        return
+    if state.get('last_slot') is None:
+        state.update(last_slot=slot, pending=None)
+        return
+    probe = _pb_ar_probe(me)
+    if not probe or probe[0] is None or probe[6] is None or probe[0][0] != slot:
+        state['detail'] = 'Waiting for selected weapon magazine'
+        return
+    key, magazine = probe[0][:3], probe[6]
+    now = getattr(time, 'monotonic', time.time)()
+    if state.get('pending') != key:
+        state.update(pending=key, since=now, detail='Waiting for weapon swap to settle')
+        return
+    if now - state['since'] < 0.060:
+        return
+    # One attempt per actual slot change, including failures. Never refill on
+    # every frame, on enable, on holster, or repeatedly during reload.
+    state.update(last_slot=slot, pending=None)
+    try:
+        if _pb_ar_is_reloading(me, probe[4]):
+            state['detail'] = 'Swap skipped during reload; swap again when ready'
+            return
+        fill = getattr(magazine, 'fillUpMagazineAndAmmoBox', None)
+        refresh = getattr(magazine, 'refreshPackageBulletCount', None)
+        if not callable(fill) or not callable(refresh) or getattr(magazine, '_bag', None) is None:
+            state['detail'] = 'Native magazine/bag refill unavailable on this weapon'
+            return
+        for method in (fill, refresh):
+            owner = getattr(method, '__self__', getattr(method, 'im_self', None))
+            function = getattr(method, '__func__', getattr(method, 'im_func', method))
+            code = getattr(function, '__code__', getattr(function, 'func_code', None))
+            defaults = getattr(function, '__defaults__', getattr(function, 'func_defaults', None)) or ()
+            if owner is not magazine or (code is not None and code.co_argcount - len(defaults) > 1):
+                state['detail'] = 'Native refill method contract unavailable'
+                return
+        refresh_function = getattr(refresh, '__func__', getattr(refresh, 'im_func', refresh))
+        refresh_code = getattr(refresh_function, '__code__', getattr(refresh_function, 'func_code', None))
+        if refresh_code is None or '_bag' not in refresh_code.co_names:
+            state['detail'] = 'Bag-backed reserve refresh could not be verified'
+            return
+        def counts():
+            values = [getattr(magazine, name, None) for name in
+                      ('bullet_count', 'ammo_box_bullet_count', 'magazine_capacity')]
+            if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= 1000000 for v in values):
+                raise ValueError('Invalid native ammo counters')
+            if not 1 <= values[2] <= 400 or values[0] > values[2]:
+                raise ValueError('Invalid native magazine capacity')
+            return tuple(int(v) for v in values)
+        refresh()
+        before = counts()
+        # Revalidate slot ownership immediately before calling the native method.
+        current = _pb_ar_probe(me)
+        if not current or current[0] is None or current[0][:3] != key or current[6] is not magazine:
+            state['detail'] = 'Weapon changed before native refill'
+            return
+        if fill() is False:
+            state['detail'] = 'Native ammo fill was not accepted'
+            return
+        refresh()  # Pull reserve from the bag again; a visual-only bump is insufficient.
+        after = counts()
+        if after[1] > before[1] and after[0] >= before[0]:
+            state['detail'] = 'Applied native fill: mag %d/%d | bag reserve %d -> %d' % (after[0], after[2], before[1], after[1])
+        elif after[0] > before[0]:
+            state['detail'] = 'Magazine refill only; bag reserve did not increase (%d)' % after[1]
+        else:
+            state['detail'] = 'Native fill produced no ammo gain (capacity or game restriction)'
+    except Exception as error:
+        state['detail'] = 'Native ammo fill failed: %s' % type(error).__name__
+
 def _pb_actions(me, cands, allc, tm_cands=None):
 
     import time
@@ -4383,6 +4584,11 @@ def _pb_actions(me, cands, allc, tm_cands=None):
         return
 
     _PB_ACTION_TS = now
+
+    try:
+        _pb_increase_ammo(me, _pb_aimcfg())
+    except Exception as error:
+        _PB_INC['detail'] = 'Increase Ammo waiting: %s' % type(error).__name__
 
     try:
 
@@ -4802,6 +5008,7 @@ def _pb_esp(g):
 
                 _PB_BMAP.pop(cached_id, None)
 
+        globals()['_PB_FRAME_W2S'] = w2s
         _pb_actions(me, cands, allc, tm_cands)
 
         bs = _PB_BS['s'] if _PB_BS['s'] is not None else -2
@@ -4810,7 +5017,7 @@ def _pb_esp(g):
 
         globals()['_PB_T'] = globals().get('_PB_T', 0) + 1
 
-        aim_line = _pb_aim_line_frame(me, frame_cfg, mode, w2s)
+        aim_line = _pb_aim_line_frame(me, frame_cfg, mode, w2s, cands, allc, tm_cands)
         hdr = '%d %s %d %d %d %d %d %d %.6f %.6f %d %d' % (
             len(lines) - nb, ' '.join(['%.3f' % x for x in me6]), mode, bs, trig,
             _pb_target_session(me), aim_line[0], aim_line[1], aim_line[2], aim_line[3], aim_line[4], _PB_T)
@@ -4828,6 +5035,9 @@ def _pb_esp(g):
         if time.time() - _PB_DIAG_TS >= 1.0:
 
             _PB_DIAG_TS = time.time()
+
+            if frame_cfg and len(frame_cfg) > 52 and frame_cfg[52] >= 0.5:
+                _pb_publish(_RYOMENX_DIR + '/increase_ammo_status.txt', _PB_INC['detail'])
 
             if frame_cfg and len(frame_cfg) > 45 and frame_cfg[45] >= 0.5:
                 slot = _pb_ar_active_slot(me)

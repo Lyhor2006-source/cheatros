@@ -121,7 +121,6 @@ void SaveSettings() {
     dict[@"aim_line"] = @(aim.showAimLine);
     dict[@"aim_line_mode"] = @(aim.aimLineMode);
     dict[@"recoil_level"] = @(aim.recoilLevel);
-    dict[@"smooth"] = @(aim.smoothness);
 
     // Note: Memory features are strictly session-only (never persisted; always default OFF on app launch)
 
@@ -217,7 +216,7 @@ void LoadSettings() {
     aim.aimLineMode = std::clamp(aim.aimLineMode, 0, 2);
     readInt(@"recoil_level", aim.recoilLevel);
     aim.recoilLevel = std::clamp(aim.recoilLevel, 0, 2);
-    readFloat(@"smooth", aim.smoothness);
+    aim.targetBone = std::clamp(aim.targetBone, 0, 3);
 
     if (esp.masterEsp || aim.masterAim) {
         layout.engineStarted = true;
@@ -907,7 +906,6 @@ void RenderAimTab() {
         EndCard();
 
         BeginCard("##aim_tuning", "AIM TUNING", 2, false);
-        LabeledSlider("##aim_smooth", "Smoothness", &aim.smoothness, 1.0f, 20.0f, "%.1f");
         LabeledSlider("##fov_radius", "FOV", &aim.fovRadiusPx, 30.0f, 450.0f, "%.0f px");
         LabeledSlider("##aim_dist", "Aim Range", &aim.aimRangeMeters, 10.0f, 1000.0f, "%.0fm");
         aim.aimPower = std::clamp(aim.aimPower, 10.0f, 100.0f);
@@ -922,11 +920,11 @@ void RenderAimTab() {
         ToggleSwitch("FOV Circle", &aim.showFovCircle, nullptr, IM_COL32(175, 180, 195, 255));
         ToggleSwitch("Aim Line", &aim.showAimLine, nullptr, IM_COL32(175, 180, 195, 255));
         if (aim.showAimLine) {
-            static const char* kAimLineModes[] = {"Always (while targeting)", "Firing Only", "Firing or Scoped"};
+            static const char* kAimLineModes[] = {"Always", "Firing Only", "Firing or Scoped"};
             LabeledCombo("Aim Line Mode", "##aim_line_mode", &aim.aimLineMode, kAimLineModes, 3);
         }
-        static const char* kBones[] = {"Bone: Head", "Bone: Chest", "Bone: Pelvis"};
-        LabeledCombo("Target Bone", "##aim_bone", &aim.targetBone, kBones, 3);
+        static const char* kBones[] = {"Bone: Head", "Bone: Chest", "Bone: Pelvis", "Dynamic Crosshair"};
+        LabeledCombo("Target Bone", "##aim_bone", &aim.targetBone, kBones, 4);
         EndCard();
         BeginCard("##aim_silent", "SILENT AIM", 3, false);
         ToggleSwitch("Silent Aim", &aim.silentAim, nullptr, IM_COL32(175, 180, 195, 255));
@@ -1045,6 +1043,11 @@ void RenderMemoryTab() {
         BeginCard("##unlimited", "UNLIMITED", 1, false);
         static bool unlimAmmo = false;
         RenderFeatureToggle("Unlimited Ammo", &unlimAmmo, IosUIBridge::MemoryFeature::UnlimitedAmmo);
+        RenderFeatureRow(IosUIBridge::MemoryFeature::IncreaseAmmo, "Increase Ammo");
+        if (auto* backend = IosUIBridge::GetContext().backend) {
+            const auto state = backend->GetMemoryFeatureStatus(IosUIBridge::MemoryFeature::IncreaseAmmo);
+            if (state.enabled && !state.detail.empty()) ImGui::TextWrapped("%s", state.detail.c_str());
+        }
         if (IosUIBridge::GetContext().backend) {
             auto st = IosUIBridge::GetContext().backend->GetMemoryFeatureStatus(
                 IosUIBridge::MemoryFeature::UnlimitedAmmo);

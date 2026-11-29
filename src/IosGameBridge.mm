@@ -75,6 +75,7 @@ public:
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::ZeroGravity).enabled ||
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::AutoReload).enabled ||
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::UnlimitedAmmo).enabled ||
+            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::IncreaseAmmo).enabled ||
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::HealerAim).enabled;
 
         if (!wantRuntime) {
@@ -154,6 +155,25 @@ public:
 
     IosUIBridge::FeatureStatus GetMemoryFeatureStatus(IosUIBridge::MemoryFeature feature) override {
         auto status = MemoryCheats::GetStatus(feature);
+        if (feature == IosUIBridge::MemoryFeature::IncreaseAmmo && status.enabled) {
+            if (!inBattle_) {
+                status.active = false;
+                status.detail = "Waiting for match";
+                return status;
+            }
+            const std::string path = baseDir_ + "/increase_ammo_status.txt";
+            struct stat info{};
+            if (stat(path.c_str(), &info) == 0 && std::time(nullptr) - info.st_mtime <= 3) {
+                FILE* fp = std::fopen(path.c_str(), "rb");
+                if (fp) {
+                    char buf[512]{};
+                    const size_t n = std::fread(buf, 1, sizeof(buf)-1, fp);
+                    std::fclose(fp);
+                    status.detail.assign(buf,n);
+                    status.active = status.detail.rfind("Applied",0) == 0;
+                }
+            }
+        }
         if ((feature == IosUIBridge::MemoryFeature::HealerAim ||
              feature == IosUIBridge::MemoryFeature::UnlimitedAmmo ||
              feature == IosUIBridge::MemoryFeature::AutoReload) && status.enabled) {
@@ -406,15 +426,16 @@ private:
         const int autoReloadOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::AutoReload).enabled ? 1 : 0;
         const int unlimitedAmmoOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::UnlimitedAmmo).enabled ? 1 : 0;
         const int healerAimOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::HealerAim).enabled ? 1 : 0;
+        const int increaseAmmoOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::IncreaseAmmo).enabled ? 1 : 0;
 
         char buf[1024];
         std::snprintf(
             buf, sizeof(buf),
-            "%d %d %.2f %.2f %.2f %d %d %d %.2f %.2f %.2f 0 0 %d %d 1 %.2f %.2f 0 0 %.2f %.2f 0 %.2f 1 %d %d %d %.2f %d %.2f 0 %d 0 0 0 %d %d 0 0 0.00 0 0 %d %d %d %.2f %d %llu %llu %d %d\n",
+            "%d %d %.2f %.2f %.2f %d %d %d %.2f %.2f %.2f 0 0 %d %d 1 %.2f %.2f 0 0 %.2f %.2f 0 %.2f 1 %d %d %d %.2f %d %.2f 0 %d 0 0 0 %d %d 0 0 0.00 0 0 %d %d %d %.2f %d %llu %llu %d %d %d\n",
             aim.masterAim ? 1 : 0,                                  // c[0]
             aim.triggerMode,                                        // c[1]
             aim.fovRadiusPx,                                        // c[2]
-            aim.smoothness,                                         // c[3]
+            1.0,                                                    // c[3] reserved, no extra smoothing
             assistPct,                                              // c[4] Aim Assist 10..100%
             aim.visibleCheck ? 1 : 0,                               // c[5]
             aim.ignoreKnocked ? 1 : 0,                              // c[6]
@@ -444,7 +465,8 @@ private:
             static_cast<unsigned long long>(aim.silentTargetId),     // c[48]
             static_cast<unsigned long long>(aim.silentTargetSession), // c[49]
             aim.showAimLine ? 1 : 0,                                  // c[50]
-            aim.aimLineMode);                                         // c[51]
+            aim.aimLineMode,                                          // c[51]
+            increaseAmmoOn);                                         // c[52]
 
         const std::string tmpPath = cfgPath_ + ".new";
         FILE* fp = std::fopen(tmpPath.c_str(), "wb");

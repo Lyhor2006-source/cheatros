@@ -1,4 +1,4 @@
-"""Trigger truth table, equipped-rail firing, target stability and smoothing."""
+"""Trigger truth table, equipped-rail firing, target stability and assist power."""
 import ast
 import math
 from pathlib import Path
@@ -6,7 +6,7 @@ from types import SimpleNamespace as Obj
 
 source = Path(__file__).resolve().parents[1] / 'payload' / 'RosPayload.py'
 tree = ast.parse(source.read_text())
-names = {'_pb_aim', '_pb_aim_trigger', '_pb_aim_response', '_pb_flag',
+names = {'_pb_aim', '_pb_aim_trigger', '_pb_flag', '_pb_choose_bone',
          '_pb_target_mode', '_pb_target_match', '_pb_target_session', '_pb_target_silent_active'}
 functions = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
 config = [0.0] * 46
@@ -77,9 +77,14 @@ config[0] = 0
 check([candidate(enemy)],False)
 assert env['_PB_AIM']['target'] is None
 
-response = env['_pb_aim_response']
-assert response(1,0.02)==1
-assert 0 < response(20,0.02) < response(4,0.02) < 1
-# Equal time at 25 and 50 updates per second yields equal remaining error.
-assert math.isclose((1-response(4,0.04))**25,(1-response(4,0.02))**50,rel_tol=1e-12)
-print('aim: all trigger combinations, equipped rail, FOV/team/range filters, stable targets and frame-independent smoothing passed')
+config[0] = 1; config[4] = 100
+check([candidate(enemy)],True)
+full = rotations[-1]
+config[4] = 40; config[3] = 20  # Obsolete saved smoothness cannot weaken the assist.
+check([candidate(enemy)],True)
+partial = rotations[-1]
+assert all(math.isclose(v, f*0.4, rel_tol=1e-12) for v,f in zip(partial,full))
+config[3] = 1
+check([candidate(enemy)],True)
+assert rotations[-1] == partial
+print('aim: triggers, rail, filters, stable targets and direct 40-percent power without smoothness passed')
