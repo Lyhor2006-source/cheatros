@@ -155,3 +155,21 @@ with tempfile.TemporaryDirectory() as directory, patch.dict(sys.modules, {
     env['_pb_ar_probe']=lambda player:((0,1002,20002),0,30,[],[],1002,magazine)
     assert env['_pb_loot_healer_mag_ammo'](me)==set()
 print('healer ESP integration: nested gun plus native magazine ammo without dts_utils and same-slot ownership rejection passed')
+
+# Use the exact gun identity observed on the user's phone, without depending
+# on English property labels or the dts_utils resolver being available.
+with tempfile.TemporaryDirectory() as directory, patch.dict(sys.modules, {
+        'legacyProperties':Obj(getBattleGroundPropData=lambda item:None,
+                               getGunBulletData=lambda bullet:Obj(BATTLE_GROUND_PROP_ID=45055)),
+        'dts_utils':Obj()}):
+    env['_RYOMENX_DIR']=directory
+    me.spaceID=706;me.dtsCurWeapon=2;me.dtsWeapon2={'weaponID':90050}
+    env['_pb_ar_active_slot']=lambda player:2
+    env['_pb_ar_probe']=lambda player:((2,90050,90050),0,1,[],[],90050,magazine)
+    entities.clear();entities.update({92:GroundItem(92,90050),93:GroundItem(93,45055,number=5)})
+    Path(directory,'visual_gun_cfg.txt').write_text('1 200\n1 99999901\n1 99999902\n0\n')
+    loot=[row.split('\t') for row in env['_pb_visual_gun'](me,entities,lambda point:(.5,.5),c) if row.startswith('L\t')]
+    assert len(loot)==2 and {row[-1] for row in loot}=={'Healer Gun','Healer Ammo'}
+    assert env['_pb_loot_record'](entities[92])[2]=='Healer Gun'
+    assert next(row for row in loot if row[1]=='1')[6]=='5'
+print('device healer loot regression: confirmed gun 90050 and native magazine ammo lookup passed')

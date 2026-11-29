@@ -26,10 +26,7 @@ but do not establish item or rail IDs. Native client string inspection found
 `getBattleGroundPropData`, `isVehicle`, `vehicleEnt` and `vehicleEntID`.
 These establish field names, not their runtime values or class behavior.
 
-The existing `analysis_v146/scripts/npkdump-*` files remain encoded. Numeric
-healer/MP7 IDs, localized native metadata, exact vehicle subclasses and rider
-alias fields are not verified on a phone. No numeric healer mapping is invented;
-unknown item metadata cannot activate healer assistance. A healer gun must be
+The existing `analysis_v146/scripts/npkdump-*` files remain encoded. The user-device capture now confirms the base healer as weaponID 90050, railID 90050, slot 2, with a one-round native magazine. Its unnamed weapon record previously produced held=0, which explains the enemy-aim fallback and missing teammate line. This confirmed ID is recognized without requiring an English model/name. Other skin IDs, MP7 numeric identity, localized metadata, exact vehicle subclasses and rider aliases remain unverified on a phone; no other numeric healer mapping is invented. A healer gun must be
 identified in the scene or local weapon data before unknown ammo can be mapped.
 Server acceptance of redirected healer shots remains unverified.
 

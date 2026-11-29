@@ -195,3 +195,19 @@ state['_PB_SIL'].update(t=(1,2,100),tv=1,entity=enemy,player=player,healer=False
 assert wrapped(Obj()) is native
 assert state['_pb_aim_line_frame'](player,config,1,lambda point:(.51,.48))[0]==0
 print('healer enemy guard: camera-only mode and pre-tick stale enemy ray/line snapshots rejected')
+
+# Exact on-phone reproduction: no English name/model in dtsWeapon2, native
+# healer weapon and rail both 90050. This previously reported held=0.
+player.dtsCurWeapon=2;player.dtsCurRailID=90050;player.dtsWeapon2={'weaponID':90050}
+config[45]=1;config[0]=config[13]=config[14]=1;config[47]=0
+state['_PB_FRAME_W2S']=lambda point:(.51,.48)
+assert state['_pb_healer_equipped'](player) and state['_pb_healer_active'](player,config)
+assert frame([candidate()]) is injured
+assert state['_pb_aim_line_frame'](player,config,1,lambda point:(.51,.48))[0:2]==(3,injured.id)
+assert not rotations
+config[45]=0
+assert frame([candidate()]) is None and not state['_PB_NRS']['sil']
+assert state['_pb_aim_line_frame'](player,config,1,lambda point:(.51,.48))[0]==0
+player.dtsCurWeapon=1
+assert not state['_pb_healer_equipped'](player)
+print('device healer identity regression: slot 2, weaponID/railID 90050, unnamed native record, teammate line and enemy exclusion passed')

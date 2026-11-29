@@ -5250,6 +5250,10 @@ def _pb_loot_kind(text):
 
 def _pb_healer_gun(item_id, record=None):
     import sys
+    # Confirmed on ROS Hariki v146 while the user held the healer: both the
+    # equipped weaponID and native railID are 90050 (slot 2, one-round mag).
+    if item_id == 90050:
+        return True
     objects = [record]
     getter = getattr(sys.modules.get('legacyProperties'), 'getBattleGroundPropData', None)
     if callable(getter) and item_id:
@@ -5346,10 +5350,10 @@ def _pb_loot_record(entity):
             if kind is not None: break
     if kind is None and label is not None: kind = _pb_loot_kind(label)
     # Only these mappings are established by the actual phone reports.
-    verified = {1102: (1, '7.62mm'), 1103: (1, '.300 Magnum')}
+    verified = {90050: (0, 'Healer Gun'), 1102: (1, '7.62mm'), 1103: (1, '.300 Magnum')}
     if item_id in verified:
         kind = verified[item_id][0]
-        if label is None: label = verified[item_id][1]
+        if label is None or item_id == 90050: label = verified[item_id][1]
     if kind is None and _pb_healer_gun(item_id, entity):
         kind = 0
     if kind is None and item_id in globals().get('_PB_LOOT', {}).get('healer_ammo', set()):
