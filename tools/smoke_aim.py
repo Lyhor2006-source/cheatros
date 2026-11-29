@@ -19,7 +19,7 @@ player = Obj(id=1, camCtrlComp=camera, dtsCurRailID=20003, position=Obj(x=0,y=0,
 world_visible = [True]
 env = dict(_PB_TRG={}, _PB_AIM=dict(target=None,owner=None,key=None,last=None),
            _PB_HEAL=dict(target=None,owner=None), _pb_aimcfg=lambda: config,
-           _pb_healer_active=lambda *args: False, _pb_ar_active_slot=lambda me: 0,
+           _pb_healer_active=lambda *args: False, _pb_healer_equipped=lambda *args: False, _pb_ar_active_slot=lambda me: 0,
            _pb_ar_probe=lambda me: ((0,1003,20003),30,30,[],[rail],1003,Obj()),
            _pb_enemy=lambda me,e: e.team,
            _pb_aim_screen=lambda point,*args: point,

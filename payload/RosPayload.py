@@ -578,6 +578,8 @@ def _pb_aim_line_preview(me, c, cands, allc, tm_cands):
             rank, entity, point, distance = chosen
             return (getattr(entity, 'id', 0), (point.x, point.y, point.z), 3)
         return None
+    if _pb_healer_equipped(me):
+        return None  # A healer never previews an enemy, even with assistance off.
     target_mode = _pb_target_mode(c)
     silent = target_mode or (len(c) > 14 and (c[13] >= 0.5 or c[14] >= 0.5))
     maxd = c[46] if silent and len(c) > 46 else c[10]
@@ -634,6 +636,8 @@ def _pb_aim_line_frame(me, c, mode, w2s, cands=None, allc=None, tm_cands=None):
     line = _PB_TRG.get('line')
     state = _PB_SIL
     healer = _pb_healer_active(me, c)
+    if _pb_healer_equipped(me) and not healer:
+        return empty
     if line and ((line[2] == 3) != healer or (line[2] == 3 and
             state.get('weapon_key') != _pb_aim_weapon_key(me))):
         line = None
@@ -766,6 +770,16 @@ def _pb_aim_screen(pt, W, H, metrics):
 
     return x, y
 
+def _pb_healer_equipped(me):
+    # Weapon role is independent of feature toggles and rail-settle timing.
+    slot = _pb_ar_active_slot(me)
+    weapon = getattr(me, 'dtsWeapon%d' % slot, None) if slot is not None else None
+    if weapon is None: return False
+    wid = (_pb_ar_read(weapon, 'weaponID') or _pb_ar_read(weapon, 'weaponId') or
+           _pb_ar_read(weapon, 'itemID'))
+    return _pb_healer_gun(wid, weapon)
+
+
 def _pb_healer_active(me, c):
     if not c or len(c) <= 45 or c[45] < 0.5:
         return False
@@ -777,13 +791,7 @@ def _pb_healer_active(me, c):
                 return False
         except (KeyError, IndexError, TypeError):
             return False
-    weapon = getattr(me, 'dtsWeapon%d' % slot, None) if slot is not None else None
-    if weapon is None:
-        return False
-    wid = (_pb_ar_read(weapon, 'weaponID') or _pb_ar_read(weapon, 'weaponId') or
-           _pb_ar_read(weapon, 'itemID'))
-    # Current-slot identity wins over the previous rail during a swap.
-    return _pb_healer_gun(wid, weapon)
+    return _pb_healer_equipped(me)
 
 
 def _pb_aim_weapon_key(me):
@@ -915,6 +923,9 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
                            line=(getattr(_PB_SIL.get('entity'), 'id', 0), _PB_SIL['t'], 3))
         return
     _PB_HEAL.update(target=None, owner=None)
+    if _pb_healer_equipped(me):
+        _PB_AIM.update(target=None, owner=None, key=None, last=None)
+        return
     if c[0] < 0.5 or _PB_AIM.get('owner') is not me:
         _PB_AIM.update(target=None, owner=None, key=None, last=None)
     target_mode = _pb_target_mode(c)
@@ -1955,6 +1966,8 @@ def _pb_wray(original):
                         valid = (world.player() is me and me is _PB_SIL.get('player') and
                                  _pb_aim_weapon_key(me) == _PB_SIL.get('weapon_key') and
                                  bool(_pb_healer_active(me, latest)) == healer)
+                        if valid and not healer and _pb_healer_equipped(me):
+                            valid = False
                         if valid and healer:
                             valid = (_pb_local_entity(me, entity) is False and _pb_trackable(entity) and
                                      _pb_enemy(me, entity) == 0 and
@@ -2003,6 +2016,9 @@ def _pb_silent(me, cands, allc, tm_cands=None):
 
     c = _pb_aimcfg()
     healer = _pb_healer_active(me, c)
+    if _pb_healer_equipped(me) and not healer:
+        _PB_HEAL.update(target=None, owner=None)
+        return
     if not healer or _PB_HEAL.get('owner') is not me:
         _PB_HEAL.update(target=None, owner=me if healer else None)
 
@@ -2283,8 +2299,9 @@ def _pb_nrs_tick(me):
 
     _PB_NRS['ns'] = False
 
-    _PB_NRS['sil'] = (_pb_healer_active(me, c) or _pb_target_mode(c) or
-                      (len(c) >= 14 and c[13] >= 0.5) or (len(c) >= 15 and c[14] >= 0.5))
+    _PB_NRS['sil'] = (_pb_healer_active(me, c) if _pb_healer_equipped(me) else
+                      (_pb_target_mode(c) or (len(c) >= 14 and c[13] >= 0.5) or
+                       (len(c) >= 15 and c[14] >= 0.5)))
 
     if _PB_NRS['sil']:
         import time

@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 source = Path(__file__).resolve().parents[1] / 'payload' / 'RosPayload.py'
 tree = ast.parse(source.read_text())
-names = {'_pb_healer_point', '_pb_healer_visible', '_pb_healer_active', '_pb_healer_gun',
+names = {'_pb_healer_point', '_pb_healer_visible', '_pb_healer_active', '_pb_healer_equipped', '_pb_healer_gun',
          '_pb_healer_select', '_pb_aim_weapon_key', '_pb_local_entity', '_pb_loot_value', '_pb_loot_kind',
          '_pb_aim', '_pb_silent', '_pb_nrs_tick', '_pb_flag', '_pb_aim_trigger', '_pb_aim_screen',
          '_pb_enemy', '_pb_team_id', '_pb_squad_member', '_pb_wounded', '_pb_trackable',
@@ -157,3 +157,41 @@ assert frame([candidate()]) is None
 state['_PB_FRAME_W2S']=lambda point:(float('nan'),.5)
 assert frame([candidate()]) is None
 print('healer FOV: independent toggles, boundary/pixel scaling, exit/reentry, shot-line agreement and invalid/behind projection rejection passed')
+
+# All enemy camera/silent/360/selected-target modes stay blocked on a healer,
+# including when healer assistance is off or its rail is still transitioning.
+state['_PB_FRAME_W2S']=lambda point:(.51,.48)
+config[16:22]=[0]*6;config[0]=1;config[13]=config[14]=1;config[47]=1
+config[48]=enemy.id;config[49]=999
+player.dtsCurWeapon=0
+config[45]=0
+for pending in (False,True):
+    if pending:player.slot2CurRailID={0:99999}
+    else:player.__dict__.pop('slot2CurRailID',None)
+    state['_pb_nrs_tick'](player)
+    state['_pb_silent'](player,[],[(enemy,False,True,enemy.position,100)],[candidate()])
+    state['_pb_aim'](player,[],[(enemy,False,True,enemy.position,100)],[candidate()])
+    assert not state['_PB_NRS']['sil'] and state['_PB_SIL']['t'] is None and not rotations
+    assert state['_pb_aim_line_frame'](player,config,1,lambda point:(.51,.48),[],[(enemy,False,True,enemy.position,100)],[candidate()])[0]==0
+player.__dict__.pop('slot2CurRailID',None)
+config[45]=1
+assert frame([candidate()]) is injured and not rotations
+assert state['_pb_aim_line_frame'](player,config,1,lambda point:(.51,.48))[0:2]==(3,injured.id)
+# An ordinary gun still enables the user's normal enemy silent modes.
+player.dtsCurWeapon=1
+state['_pb_nrs_tick'](player)
+assert state['_PB_NRS']['sil'] and not state['_pb_healer_equipped'](player)
+print('healer role isolation: enemy Aim Assist/Silent/360/selected-target and enemy lines blocked on healer, assistance-off/rail-transition cases, ordinary-gun modes preserved')
+
+# Camera-only enemy Aim Assist also stays off while holding a healer.
+player.dtsCurWeapon=0;config[45]=0;config[13]=config[14]=config[47]=0;config[1]=0
+state['_pb_aim'](player,[(enemy,(51,60),(51,40),False,True,enemy.position,100)],[],[candidate()])
+assert state['_PB_AIM']['target'] is None and state['_PB_TRG']['line'] is None and not rotations
+# Reject an old enemy snapshot immediately, before the next native tick.
+config[13]=config[14]=1
+state['_PB_NRS']['sil']=True
+state['_PB_SIL'].update(t=(1,2,100),tv=1,entity=enemy,player=player,healer=False,
+                        weapon_key=state['_pb_aim_weapon_key'](player),ts=time.monotonic())
+assert wrapped(Obj()) is native
+assert state['_pb_aim_line_frame'](player,config,1,lambda point:(.51,.48))[0]==0
+print('healer enemy guard: camera-only mode and pre-tick stale enemy ray/line snapshots rejected')

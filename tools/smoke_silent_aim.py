@@ -29,7 +29,7 @@ enemy = Obj(team=1)
 friend = Obj(team=0)
 visible = [True]
 env = dict(_PB_NRS=dict(sil=True), _PB_SIL=dict(t=None,tv=0,n=0), _PB_TRG={}, _PB_HEAL={}, _pb_ar_active_slot=lambda me:0,
-           _pb_aimcfg=lambda: config, _pb_healer_active=lambda *args: False,
+           _pb_aimcfg=lambda: config, _pb_healer_active=lambda *args: False, _pb_healer_equipped=lambda *args: False,
            _pb_ar_probe=lambda me: ((0,42,1),1,30,[],[rail],42,Obj()),
            _pb_enemy=lambda me,e: e.team, _pb_vis=lambda *args: visible[0],
            _pb_aim_screen=lambda point,*args: point,
