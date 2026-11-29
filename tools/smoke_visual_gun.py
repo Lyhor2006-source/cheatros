@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 source = Path(__file__).resolve().parents[1] / 'payload' / 'RosPayload.py'
 tree = ast.parse(source.read_text())
-names = {'_pb_loot_value', '_pb_loot_kind', '_pb_loot_record', '_pb_visual_gun', '_pb_aim_screen'}
+names = {'_pb_loot_value', '_pb_loot_kind', '_pb_loot_record', '_pb_loot_healer_ammo', '_pb_visual_gun', '_pb_aim_screen'}
 env = {'unicode': str}
 exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names], type_ignores=[]), str(source), 'exec'), env)
 class GroundItem:
@@ -45,9 +45,10 @@ with tempfile.TemporaryDirectory() as directory, patch.dict(sys.modules, {'legac
     cfg.write_text('1 200\n1\n1\n1\n')
     original = {key: dict(vars(entity)) for key, entity in entities.items()}
     rows=tick()
-    assert len(rows)==6 and all(row.startswith('C\t') for row in rows) # Empty never means all.
+    assert len(rows)==8 and all(row.startswith('C\t') for row in rows) # Empty never means all.
+    assert 'C\t0\t1011\tHealer Gun' in rows and 'C\t1\t99999902\tHealer Ammo' in rows
     assert any('Actual engine name' in row for row in rows)
-    assert not any('99999' in row for row in rows)
+    assert not any(row.split('\t')[2]=='99999' for row in rows)
     reads=props.reads
     cfg.write_text('1 200\n1 1002\n1 1102\n1 3107\n')
     rows=tick();loot=[row.split('\t') for row in rows if row.startswith('L\t')]
@@ -71,5 +72,30 @@ with tempfile.TemporaryDirectory() as directory, patch.dict(sys.modules, {'legac
     cfg.write_text('broken')
     assert not any(row.startswith('L\t') for row in tick())
     me.spaceID=701;entities.clear();clock[0]+=.6
-    assert tick()==[] # No old scene catalog or labels.
+    assert tick()==['C\t0\t1011\tHealer Gun','C\t1\t99999902\tHealer Ammo'] # Only pinned choices survive a scene change.
+
+    # A localized/unknown ammo label is identified by the native gun-to-ammo
+    # resolver. The family choice uses a UI key, never a fabricated game ID.
+    ammo_id=45123
+    calls=[]
+    def resolve(gun):
+        calls.append(gun)
+        if gun==1011:return ammo_id
+        raise KeyError(gun)
+    with patch.dict(sys.modules, {'dts_utils':Obj(getDtsGunBullet=resolve)}):
+        entities.update({10:GroundItem(10,1011),11:GroundItem(11,ammo_id,number=8)})
+        cfg.write_text('1 200\n1 1011\n1 99999902\n0\n')
+        clock[0]+=.6
+        rows=tick();loot=[row.split('\t') for row in rows if row.startswith('L\t')]
+        assert len(loot)==2
+        assert next(row for row in loot if row[1]=='1')[2:3]==['99999902']
+        assert next(row for row in loot if row[1]=='1')[6:]==['8','Healer Ammo']
+        assert any(row[-1]=='Healer Gun' and row[2]=='1011' for row in loot)
+        assert calls==[1011]
+        cfg.write_text('1 200\n0\n1 45123\n0\n')
+        assert len([row for row in tick() if row.startswith('L\t1\t45123\t')])==1
+    clock[0]+=.6;cfg.write_text('1 200\n0\n1 99999902\n0\n')
+    assert not any(row.startswith('L\t') for row in tick()) # Missing resolver cannot invent ammo IDs.
+    assert env['_pb_loot_kind']('healer ammo')==1 and env['_pb_loot_kind']('shenshang')==0
 print('visual gun: native labels/enums, category-specific selection, empty/off, counts/range, despawn/scene cleanup and projection rejection passed')
+print('healer catalog: pinned choices, observed gun 1011, native ammo resolution, exact/family selection and unavailable resolver passed')

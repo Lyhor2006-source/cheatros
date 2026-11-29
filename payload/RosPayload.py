@@ -5114,7 +5114,7 @@ def _pb_loot_kind(text):
         return 2
     if any(word in text for word in ('ammo', 'bullet', 'cartridge', 'shell', '5.56', '7.62', '9mm', '.300', '12 gauge', '.45 acp')):
         return 1
-    if any(word in text for word in ('weapon', 'rifle', 'shotgun', 'sniper', 'pistol', 'smg', 'machinegun', 'akm', 'awm', 'm4a1', 'mp5', 'vector', 'healer gun', 'crossbow', 'barrett', 'scar', 'm870')):
+    if any(word in text for word in ('weapon', 'rifle', 'shotgun', 'sniper', 'pistol', 'smg', 'machinegun', 'akm', 'awm', 'm4a1', 'mp5', 'vector', 'healer', 'shenshang', 'hormone gun', 'crossbow', 'barrett', 'scar', 'm870')):
         return 0
     return None
 
@@ -5183,10 +5183,12 @@ def _pb_loot_record(entity):
             if kind is not None: break
     if kind is None and label is not None: kind = _pb_loot_kind(label)
     # Only these mappings are established by the actual phone reports.
-    verified = {1102: (1, '7.62mm'), 1103: (1, '.300 Magnum')}
+    verified = {1011: (0, 'Healer Gun'), 1102: (1, '7.62mm'), 1103: (1, '.300 Magnum')}
     if item_id in verified:
         kind = verified[item_id][0]
         if label is None: label = verified[item_id][1]
+    if item_id in globals().get('_PB_LOOT', {}).get('healer_ammo', set()):
+        kind, label = 1, 'Healer Ammo'
     if kind is None:
         return None
     if label is None: label = ('Gun', 'Ammo', 'Component')[kind] + ' #%d' % item_id
@@ -5197,13 +5199,30 @@ def _pb_loot_record(entity):
     return kind, item_id, label, count, position
 
 
+def _pb_loot_healer_ammo(gun_ids):
+    # This is the same read-only gun-to-ammo resolver used by the supplied
+    # native Magazine code. Missing mappings remain unavailable, never guessed.
+    import sys
+    resolver = getattr(sys.modules.get('dts_utils'), 'getDtsGunBullet', None)
+    result = set()
+    if callable(resolver):
+        for gun_id in sorted(set(gun_ids))[:16]:
+            try:
+                item_id = resolver(gun_id)
+                if isinstance(item_id, int) and not isinstance(item_id, bool) and 0 < item_id < 99999902 and item_id not in gun_ids:
+                    result.add(item_id)
+            except Exception:
+                pass
+    return result
+
+
 def _pb_visual_gun(me, entities, w2s, config):
     import time, math
     now = getattr(time, 'monotonic', time.time)()
     key = (id(me), getattr(me, 'spaceID', None))
     state = globals().get('_PB_LOOT', {})
     if state.get('key') != key:
-        state = dict(key=key, next=0.0, records=[], catalog={})
+        state = dict(key=key, next=0.0, records=[], catalog={}, healer_guns=set([1011]), healer_ammo=set())
         globals()['_PB_LOOT'] = state
     enabled = False; distance_limit = 200.0; selected = [set(), set(), set()]
     try:
@@ -5219,19 +5238,27 @@ def _pb_visual_gun(me, entities, w2s, config):
         enabled = False
     if now >= state['next']:
         state['next'] = now + 0.5
+        state['healer_ammo'] = _pb_loot_healer_ammo(state['healer_guns'])
         records = []
-        for entity in list(entities.values())[:4096]:
+        for entity_id in list(entities.keys())[:4096]:
+            entity = entities[entity_id]
             if entity is me: continue
             try:
                 record = _pb_loot_record(entity)
                 if record is not None:
                     category, item_id, label, count, position = record
+                    if category == 0 and (item_id == 1011 or any(word in label.lower() for word in ('healer', 'shenshang', 'hormone gun'))):
+                        state['healer_guns'].add(item_id)
                     if len(state['catalog']) < 384 or (category, item_id) in state['catalog']:
                         state['catalog'][(category, item_id)] = label
                     records.append((entity, record))
             except Exception:
                 continue
         state['records'] = records[:512]
+    # Pin the two family choices even when no matching pickup is currently
+    # nearby. The ammo filter is logical and is never sent to an inventory API.
+    state['catalog'][(0, 1011)] = 'Healer Gun'
+    state['catalog'][(1, 99999902)] = 'Healer Ammo'
     lines = ['C\t%d\t%d\t%s' % (category, item_id, label)
              for (category, item_id), label in sorted(state['catalog'].items())]
     if not enabled or not callable(w2s) or not config or len(config)<22:
@@ -5244,7 +5271,10 @@ def _pb_visual_gun(me, entities, w2s, config):
             # A destroyed/despawned entity must not leave a ghost label.
             if entities.get(getattr(entity, 'id', None)) is not entity: continue
             category, item_id, label, count, ignored = record
-            if item_id not in selected[category]: continue
+            selected_id = item_id
+            if category == 1 and item_id in state['healer_ammo'] and 99999902 in selected[1]:
+                selected_id, label = 99999902, 'Healer Ammo'
+            if selected_id not in selected[category]: continue
             p = entity.position
             distance = math.sqrt((p.x-position.x)**2+(p.y-position.y)**2+(p.z-position.z)**2)/10.0
             if math.isnan(distance) or math.isinf(distance): continue
@@ -5254,7 +5284,7 @@ def _pb_visual_gun(me, entities, w2s, config):
             x, y = _pb_aim_screen(projected, W, H, config[16:22])
             x, y = x/W, y/H
             if not (0 <= x <= 1 and 0 <= y <= 1): continue
-            lines.append('L\t%d\t%d\t%.6f\t%.6f\t%.1f\t%d\t%s' % (category, item_id, x, y, distance, count, label))
+            lines.append('L\t%d\t%d\t%.6f\t%.6f\t%.1f\t%d\t%s' % (category, selected_id, x, y, distance, count, label))
         except Exception:
             continue
     return lines

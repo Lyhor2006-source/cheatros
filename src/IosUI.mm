@@ -1021,52 +1021,72 @@ void RenderAimTab() {
 void RenderVisualGunTab() {
     auto& ctx = IosUIBridge::GetContext();
     auto& visual = ctx.visualGun;
-    BeginCard("##visual_gun_master", "VISUAL GUN", 0, true);
-    ToggleSwitch("Item ESP", &visual.enabled, nullptr, IM_COL32(175, 180, 195, 255));
-    LabeledSlider("##loot_range", "Item Range", &visual.rangeMeters, 10.0f, 1000.0f, "%.0fm");
-    ImGui::TextWrapped("Choose ground items below. Only selected items are shown.");
+    BeginCard("##visual_gun_master", "VISUAL GUN", 5, true);
+    ToggleSwitch("Ground Item ESP", &visual.enabled, nullptr, IM_COL32(175, 180, 195, 255));
+    LabeledSlider("##loot_range", "Display Distance", &visual.rangeMeters, 10.0f, 1000.0f, "%.0fm");
     EndCard();
-    const auto catalog = ctx.backend ? ctx.backend->GetLootEntries(true) : std::vector<IosUIBridge::LootEntry>{};
-    static const char* names[] = {"Gun", "Ammo", "Component"};
+
+    static int category = 0;
+    static const char* names[] = {"Guns", "Ammo", "Components"};
     static PickerFingerScroll scrolling[3];
-    for (int category = 0; category < 3; ++category) {
-        ImGui::PushID(category);
-        BeginCard("##loot_category", names[category], 0, true);
-        ToggleSwitch((std::string(names[category]) + " ESP").c_str(), &visual.categories[category], nullptr, IM_COL32(175, 180, 195, 255));
-        auto& selected = visual.selected[category];
-        std::vector<IosUIBridge::LootEntry> choices;
-        for (const auto& row : catalog) if (row.category == category) choices.push_back(row);
-        for (int id : selected) if (std::none_of(choices.begin(), choices.end(), [&](const auto& row) { return row.id == id; })) {
-            IosUIBridge::LootEntry row; row.id = id; row.category = category;
-            row.label = "Saved item #" + std::to_string(id); choices.push_back(row);
-        }
-        std::sort(choices.begin(), choices.end(), [](const auto& a, const auto& b) { return a.label < b.label; });
-        const std::string preview = selected.empty() ? "Choose items (none selected)" : std::to_string(selected.size()) + " selected";
-        ImGui::Text("Choose %s", names[category]);
-        ImGui::SetNextItemWidth(-1.0f);
-        ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize, 16.0f);
-        if (ImGui::BeginCombo("##loot_choices", preview.c_str(), ImGuiComboFlags_HeightLarge)) {
-            const bool suppressTap = scrolling[category].Update();
-            if (ImGui::Selectable("Clear selection", false, ImGuiSelectableFlags_DontClosePopups, ImVec2(0, 38)) && !suppressTap) {
-                selected.clear(); SaveSettings();
-            }
-            for (const auto& choice : choices) {
-                const auto found = std::find(selected.begin(), selected.end(), choice.id);
-                const std::string label = choice.label + " [" + std::to_string(choice.id) + "]";
-                if (ImGui::Selectable(label.c_str(), found != selected.end(), ImGuiSelectableFlags_DontClosePopups, ImVec2(0, 38)) && !suppressTap) {
-                    if (found != selected.end()) selected.erase(found);
-                    else if (selected.size() < 384) selected.push_back(choice.id);
-                    SaveSettings();
-                }
-            }
-            if (choices.empty()) ImGui::TextWrapped("Waiting for loaded ground items in this scene.");
-            ImGui::EndCombo();
-        } else scrolling[category].Reset();
-        ImGui::PopStyleVar();
-        if (choices.empty()) ImGui::TextWrapped("Items appear here when loaded by the game.");
-        EndCard();
-        ImGui::PopID();
+    const float buttonWidth = std::max(1.0f, (ImGui::GetContentRegionAvail().x - 8.0f) / 3.0f);
+    for (int i = 0; i < 3; ++i) {
+        if (i) ImGui::SameLine(0, 4);
+        ImGui::PushStyleColor(ImGuiCol_Button, i == category ? ImVec4(.10f,.42f,.44f,.95f) : ImVec4(.12f,.16f,.21f,.8f));
+        if (ImGui::Button(names[i], ImVec2(buttonWidth, 36))) category = i;
+        ImGui::PopStyleColor();
     }
+    ImGui::Spacing();
+    ImGui::PushID(category);
+    BeginCard("##loot_selection", "ITEM FILTER", 5, false);
+    ToggleSwitch((std::string("Show ") + names[category]).c_str(), &visual.categories[category], nullptr, IM_COL32(175, 180, 195, 255));
+    auto& selected = visual.selected[category];
+    const auto catalog = ctx.backend ? ctx.backend->GetLootEntries(true) : std::vector<IosUIBridge::LootEntry>{};
+    std::vector<IosUIBridge::LootEntry> choices;
+    for (const auto& row : catalog) if (row.category == category) choices.push_back(row);
+    const int pinned = category == 0 ? 1011 : (category == 1 ? IosUIBridge::VisualGunSettings::HealerAmmoFilter : 0);
+    if (pinned) {
+        auto found = std::find_if(choices.begin(), choices.end(), [&](const auto& row) { return row.id == pinned; });
+        if (found == choices.end()) {
+            IosUIBridge::LootEntry row; row.id = pinned; row.category = category;
+            row.label = category == 0 ? "Healer Gun" : "Healer Ammo"; choices.push_back(row);
+        } else found->label = category == 0 ? "Healer Gun" : "Healer Ammo";
+    }
+    for (int id : selected) if (std::none_of(choices.begin(), choices.end(), [&](const auto& row) { return row.id == id; })) {
+        IosUIBridge::LootEntry row; row.id = id; row.category = category;
+        row.label = "Saved item #" + std::to_string(id); choices.push_back(row);
+    }
+    std::sort(choices.begin(), choices.end(), [pinned](const auto& a, const auto& b) {
+        if ((a.id == pinned) != (b.id == pinned)) return a.id == pinned;
+        return a.label < b.label;
+    });
+    ImGui::TextColored(ImVec4(.35f,.87f,.82f,1), "%zu selected", selected.size());
+    ImGui::SameLine();
+    if (ImGui::SmallButton("Clear")) { selected.clear(); SaveSettings(); }
+    ImGui::TextDisabled("Swipe to browse. Tap a row to select.");
+    ImGui::PushStyleVar(ImGuiStyleVar_ScrollbarSize, 18.0f);
+    const float listHeight = std::clamp(ImGui::GetContentRegionAvail().y - 12.0f, 150.0f, 280.0f);
+    if (ImGui::BeginChild("##loot_items", ImVec2(0, listHeight), true, ImGuiWindowFlags_AlwaysVerticalScrollbar)) {
+        const bool suppressTap = scrolling[category].Update();
+        for (const auto& choice : choices) {
+            const auto found = std::find(selected.begin(), selected.end(), choice.id);
+            const bool chosen = found != selected.end();
+            ImGui::PushID(choice.id);
+            const std::string label = std::string(chosen ? "[x]  " : "[ ]  ") + choice.label;
+            if (ImGui::Selectable(label.c_str(), chosen, 0, ImVec2(0, 44)) && !suppressTap) {
+                if (chosen) selected.erase(found);
+                else if (selected.size() < 384) selected.push_back(choice.id);
+                SaveSettings();
+            }
+            ImGui::PopID();
+        }
+        if (choices.empty()) ImGui::TextWrapped("No recognized ground items loaded yet.");
+    }
+    ImGui::EndChild();
+    ImGui::PopStyleVar();
+    ImGui::TextDisabled("Only selected items are displayed.");
+    EndCard();
+    ImGui::PopID();
 }
 
 void RenderMemoryTab() {

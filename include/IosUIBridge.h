@@ -150,6 +150,7 @@ struct AimSettings {
 };
 
 struct VisualGunSettings {
+    static constexpr int HealerAmmoFilter = 99999902; // UI family filter, never a game item ID.
     bool enabled = false;
     bool categories[3] = {true, true, true}; // Gun, Ammo, Component.
     float rangeMeters = 200.0f;
