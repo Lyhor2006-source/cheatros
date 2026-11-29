@@ -6,7 +6,8 @@ from unittest.mock import patch
 
 source = Path(__file__).resolve().parents[1] / 'payload' / 'RosPayload.py'
 tree = ast.parse(source.read_text())
-function = next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='_pb_increase_ammo')
+functions = [n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in
+             {'_pb_increase_ammo', '_pb_inc_trace_call', '_pb_inc_inventory_snapshot', '_pb_inc_trace_report'}]
 class Magazine:
     def __init__(self, bag_gain=True):
         self.bullet_count=5; self.ammo_box_bullet_count=10; self.magazine_capacity=30
@@ -35,7 +36,8 @@ def fixture():
         return ((slot[0],1003,20003,id(mag),id(mag)),mag.bullet_count,30,[],[mag],1003,mag)
     env=dict(_PB_INC=state,_PB_GUN_SLOTS=(0,1),_pb_ar_active_slot=lambda me:slot[0],
              _pb_ar_probe=probe,_pb_ar_is_reloading=lambda *args:loading[0])
-    exec(compile(ast.Module(body=[function],type_ignores=[]),str(source),'exec'),env)
+    env['unicode']=str
+    exec(compile(ast.Module(body=functions,type_ignores=[]),str(source),'exec'),env)
     tick=lambda:env['_pb_increase_ammo'](player,config)
     def settle():
         tick(); clock[0]+=.1; tick()

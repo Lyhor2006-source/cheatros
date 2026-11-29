@@ -28,6 +28,64 @@ _PB_DIAG_TS = 0.0
 
 _PB_EMPTY = False
 
+def _pb_world_position(entity):
+    import math
+    try:
+        point = entity.position
+        return all(not math.isnan(v) and not math.isinf(v) for v in (point.x, point.y, point.z))
+    except Exception:
+        return False
+
+def _pb_gameplay_player(entity):
+    if entity is None or not _pb_world_position(entity):
+        return False
+    name = type(entity).__name__.lower()
+    if 'battleground' in name:
+        return True
+    if any(word in name for word in ('account', 'login', 'lobby', 'preview', 'selection')):
+        return False
+    view = callable(getattr(entity, 'getViewPos', None))
+    camera = getattr(entity, 'camCtrlComp', None) is not None
+    weapons = (hasattr(entity, 'dtsCurWeapon') and hasattr(entity, 'dtsWeaponMagazineBullets')) or any(
+        getattr(entity, key, None) is not None for key in ('weapon_mgr', 'weapon_bag', 'weaponManager'))
+    space = getattr(entity, 'space', None)
+    space_id = getattr(entity, 'spaceID', None)
+    world = space is not None or space_id not in (None, 0)
+    mode_name = name + ' ' + type(space).__name__.lower()
+    training = any(word in mode_name for word in ('rostopia', 'rostopt', 'training', 'sandbox', 'ugc', 'playground'))
+    return bool(world and ((weapons and camera) or (training and (camera or weapons or view))))
+
+def _pb_combat_entity(entity):
+    if entity is None or not _pb_world_position(entity):
+        return False
+    name = type(entity).__name__.lower()
+    if any(word in name for word in ('space', 'projectile', 'vehicle', 'dropitem', 'pickup', 'trigger', 'camera', 'account')):
+        return False
+    if 'battleground' in name:
+        return True
+    health = any(hasattr(entity, key) for key in ('hp', 'health', 'isAlive', 'isWounded', 'maxHp'))
+    body = getattr(entity, 'model', None) is not None or any(callable(getattr(entity, key, None)) for key in ('getModelCenter', 'getViewPos'))
+    return bool(health and body)
+
+def _pb_runtime_context(me):
+    import time
+    now = getattr(time, 'monotonic', time.time)()
+    if now - globals().get('_PB_CONTEXT_TS', -100) < 1.0:
+        return
+    globals()['_PB_CONTEXT_TS'] = now
+    fields = ['Runtime entity=%s.%s | gameplay=%d' % (type(me).__module__, type(me).__name__, int(_pb_gameplay_player(me)))]
+    for key in ('spaceID', 'space', 'isEditMode', 'isEditor', 'isPlayMode', 'gameMode', 'playMode', 'mode', 'sceneType', 'dtsCurWeapon'):
+        try:
+            value = getattr(me, key, None)
+            text = repr(value)[:96] if value is None or isinstance(value, (bool, int, float, str, unicode)) else '<%s>' % type(value).__name__
+            fields.append('%s=%s' % (key, text))
+        except Exception:
+            fields.append('%s=<unavailable>' % key)
+    fields.append('capabilities position=%d camera=%d view=%d magazineSlots=%d' % (
+        int(_pb_world_position(me)), int(getattr(me, 'camCtrlComp', None) is not None),
+        int(callable(getattr(me, 'getViewPos', None))), int(hasattr(me, 'dtsWeaponMagazineBullets'))))
+    _pb_publish(_RYOMENX_DIR + '/runtime_context.txt', '\n'.join(fields))
+
 def _pb_health_value(entity, fields):
 
     import math
@@ -401,8 +459,14 @@ _PB_TARGET_SESSION = {'owner': None, 'token': 0}
 
 def _pb_target_session(me):
     import time
-    if _PB_TARGET_SESSION['owner'] is not me:
+    space_id = getattr(me, 'spaceID', None)
+    edit = getattr(me, 'isEditMode', None)
+    play = getattr(me, 'isPlayMode', None)
+    scene = (space_id if isinstance(space_id, (int, str)) else None,
+             edit if isinstance(edit, bool) else None, play if isinstance(play, bool) else None)
+    if _PB_TARGET_SESSION['owner'] is not me or _PB_TARGET_SESSION.get('scene') != scene:
         _PB_TARGET_SESSION['owner'] = me
+        _PB_TARGET_SESSION['scene'] = scene
         _PB_TARGET_SESSION['token'] = max(_PB_TARGET_SESSION['token'] + 1, int(time.time() * 1000000))
     return _PB_TARGET_SESSION['token']
 
@@ -2482,6 +2546,11 @@ def _pb_enemy(me, entity):
 
         return 1
 
+    if method_enemy is None:
+        for field in ('isEnemy', 'isHostile', 'isTrainingTarget'):
+            if getattr(entity, field, None) is True:
+                return 1
+
     return method_enemy if method_enemy is not None else -1
 
 
@@ -3428,7 +3497,7 @@ def _pb_movement_world(me, c):
 
             for e in list(ents.values()):
 
-                if e is me or 'BattleGround' not in type(e).__name__:
+                if e is me or not _pb_combat_entity(e):
 
                     continue
 
@@ -4270,7 +4339,11 @@ def _pb_ammo_method_report(magazine, player=None):
                  'recycleOverFlowBullet', 'refreshCapacity')]
     if player is not None:
         methods.extend((player, name, 'PLAYER.' + name) for name in
-                       ('getDtsItemCnt', 'getDtsItem', 'useProp', 'getGunBulletData'))
+                       ('getDtsItemCnt', 'getDtsItem', 'useProp', 'getGunBulletData', 'getDtsPackageLeftCapacity'))
+        package = getattr(player, 'dtsItemPackage', None)
+        if package is not None:
+            methods.extend((package, name, 'PACKAGE.' + name) for name in
+                           ('getItemCnt', '_getItemById', 'updateItemNumber', 'onAddItem', 'canAddItem'))
     bag = getattr(magazine, '_bag', None)
     if bag is not None:
         methods.extend((bag, name, 'BAG.' + name) for name in
@@ -4493,6 +4566,112 @@ def _pb_auto_reload(me, c):
 _PB_INC = {'enabled': False, 'owner': None, 'last_slot': None, 'pending': None,
            'since': 0.0, 'detail': 'OFF'}
 
+def _pb_inc_trace_call(me, magazine, record, phase, callback):
+    import sys
+    package = getattr(me, 'dtsItemPackage', None)
+    cell = getattr(me, 'cell', None)
+    names = {'getDtsItemCnt', 'getItemCnt', '_getItemById', 'fillUpMagazine',
+             'fillUpMagazineAndAmmoBox', 'refreshPackageBulletCount',
+             'recycleOverFlowBullet', 'syncBullet', 'getWeaponIdxByMagazine',
+             'requestRecycleBullet', 'syncDtsWeaponMagazineBullet'}
+    events = record.setdefault('events', [])
+    def profile(frame, event, argument):
+        try:
+            if event not in ('call', 'return', 'c_call', 'c_return', 'c_exception'):
+                return
+            if len(events) >= 32:
+                record['event_limit_reached'] = True
+                return
+            owner = frame.f_locals.get('self')
+            if not any(owner is item for item in (me, magazine, package, cell, getattr(magazine, '_bag', None)) if item is not None):
+                return
+            caller = frame.f_code.co_name
+            method = getattr(argument, '__name__', '') if event.startswith('c_') else caller
+            if method not in names:
+                return
+            locals_read = {}
+            for key, value in list(frame.f_locals.items())[:20]:
+                if key != 'self' and (value is None or isinstance(value, (bool, int, float, str, unicode))):
+                    locals_read[key] = value[:96] if isinstance(value, (str, unicode)) else value
+            row = dict(phase=phase, event=event, method=method, caller=caller, locals=locals_read,
+                       magazine=getattr(magazine, 'bullet_count', None), capacity=getattr(magazine, 'magazine_capacity', None))
+            if event == 'return' and (argument is None or isinstance(argument, (bool, int, float, str, unicode))):
+                row['result'] = argument[:96] if isinstance(argument, (str, unicode)) else argument
+            events.append(row)
+            if event == 'call' and caller in ('getDtsItemCnt', 'getItemCnt') and frame.f_code.co_argcount >= 2:
+                item_id = frame.f_locals.get(frame.f_code.co_varnames[1])
+                ids = record.setdefault('ammo_ids', [])
+                if (item_id is None or isinstance(item_id, (int, str, unicode))) and item_id not in ids and len(ids) < 4:
+                    ids.append(item_id)
+        except Exception:
+            pass
+    previous = sys.getprofile() if hasattr(sys, 'getprofile') else None
+    if previous is not None or not callable(getattr(sys, 'setprofile', None)):
+        record['trace_limit'] = 'Existing profiler retained or profiling unavailable'
+        return callback()
+    try:
+        sys.setprofile(profile)
+    except Exception as error:
+        record['trace_limit'] = 'Profiling unavailable: ' + type(error).__name__
+        return callback()
+    try:
+        return callback()
+    finally:
+        if not hasattr(sys, 'getprofile') or sys.getprofile() is profile:
+            sys.setprofile(previous)
+
+def _pb_inc_inventory_snapshot(me, record):
+    package = getattr(me, 'dtsItemPackage', None)
+    result = {'package_type': type(package).__name__, 'items': {}}
+    try:
+        magazines = getattr(me, 'dtsWeaponMagazineBullets', ())
+        result['client_weapon_magazines'] = [magazines[i] for i in range(min(len(magazines), 10))]
+    except Exception:
+        result['client_weapon_magazines'] = '<unavailable>'
+    def bounded(value, depth=0):
+        if value is None or isinstance(value, (bool, int, float)):
+            return value
+        if isinstance(value, (str, unicode)):
+            return value[:96]
+        if depth >= 3:
+            return '<%s>' % type(value).__name__
+        if isinstance(value, (list, tuple)):
+            return [bounded(item, depth+1) for item in value[:8]]
+        if callable(getattr(value, 'keys', None)):
+            return {str(key): bounded(value[key], depth+1) for key in list(value.keys())[:8]}
+        return '<%s>' % type(value).__name__
+    mapping = getattr(package, 'itemList', None)
+    if mapping is not None and callable(getattr(mapping, 'get', None)):
+        for item_id in record.get('ammo_ids', []):
+            try:
+                if item_id is not None:
+                    result['items'][str(item_id)] = bounded(mapping.get(item_id))
+            except Exception as error:
+                result['items'][str(item_id)] = '<%s>' % type(error).__name__
+    return result
+
+def _pb_inc_trace_report():
+    import json
+    state = _PB_INC
+    slots = state.get('slot_results', {})
+    summaries = {key: {name: value for name, value in row.items() if name not in
+                      ('events', 'inventory_before', 'inventory_after', 'readbacks')}
+                 for key, row in slots.items()}
+    report = dict(version=1, current_status=state.get('detail'), slot_results=summaries,
+                  recent_attempts=state.get('history', []))
+    note = ('INCREASE AMMO TRACE\nLocal Python/C function entry events and inventory readback only; '
+            'no network packet or server acknowledgement capture.\n')
+    text = note + json.dumps(report, sort_keys=True, ensure_ascii=True, indent=1,
+                             default=lambda value: '<%s>' % type(value).__name__)
+    return text if len(text) <= 48000 else text[:48000] + '\n[trace report truncated at 48000 characters]'
+
+def _pb_inc_status(me):
+    slot = _pb_ar_active_slot(me)
+    weapon = _pb_ar_slot_gun_id(me, slot) if slot is not None else 0
+    row = _PB_INC.get('slot_results', {}).get(str(slot), {})
+    detail = row.get('result') if row.get('weapon') == weapon else None
+    return '%s\nSlot %s | Weapon %s' % (detail or _PB_INC.get('detail', 'OFF'), slot, weapon)
+
 def _pb_increase_ammo(me, c):
     import time
     state = _PB_INC
@@ -4501,7 +4680,7 @@ def _pb_increase_ammo(me, c):
         return
     slot = _pb_ar_active_slot(me)
     if not state.get('enabled') or state.get('owner') is not me:
-        state.update(enabled=True, owner=me, last_slot=slot if slot in _PB_GUN_SLOTS else None, pending=None, observations=[],
+        state.update(enabled=True, owner=me, last_slot=slot if slot in _PB_GUN_SLOTS else None, pending=None, observations=[], history=[], slot_results={}, sequence=0,
                      detail='Armed: swap weapon slots for native ammo fill')
         return
     # Unlimited Ammo owns its magazine transfer methods. Do not refresh or
@@ -4518,13 +4697,22 @@ def _pb_increase_ammo(me, c):
         try:
             observation['refresh']()
             reserve = getattr(observation['magazine'], 'ammo_box_bullet_count', None)
+            record = observation.get('record')
+            if record is not None:
+                polls = record.setdefault('readbacks', [])
+                if len(polls) < 16:
+                    polls.append(dict(after_ms=int((now-record['started'])*1000), reserve=reserve,
+                                      magazine=getattr(observation['magazine'], 'bullet_count', None)))
+                record['inventory_after'] = _pb_inc_inventory_snapshot(me, record)
             if isinstance(reserve, bool) or not isinstance(reserve, (int, float)) or not 0 <= reserve <= 1000000:
                 raise ValueError('Invalid refreshed reserve')
             if reserve > observation['before']:
                 state['detail'] = 'Applied: bag reserve %d -> %d after native refill' % (observation['before'], reserve)
+                if record is not None: record['result'] = state['detail']
                 continue
             if now >= observation['until']:
                 state['detail'] = 'Requested +%d via native overflow; bag reserve unchanged (%d)' % (observation['gain'], reserve)
+                if record is not None: record['result'] = state['detail']
                 continue
             observation['next'] = now + 0.1
             remaining.append(observation)
@@ -4550,6 +4738,13 @@ def _pb_increase_ammo(me, c):
     # One attempt per actual slot change, including failures. Never refill on
     # every frame, on enable, on holster, or repeatedly during reload.
     state.update(last_slot=slot, pending=None)
+    state['sequence'] = state.get('sequence', 0) + 1
+    record = dict(sequence=state['sequence'], slot=key[0], weapon=key[1], rail=key[2],
+                  started=now, player_class=type(me).__name__, magazine_class=type(magazine).__name__, events=[])
+    history = state.setdefault('history', [])
+    history.append(record)
+    del history[:-4]
+    state.setdefault('slot_results', {})[str(slot)] = record
     try:
         if _pb_ar_is_reloading(me, probe[4]):
             state['detail'] = 'Swap skipped during reload; swap again when ready'
@@ -4606,8 +4801,12 @@ def _pb_increase_ammo(me, c):
             if not 1 <= values[2] <= 400 or values[0] > values[2]:
                 raise ValueError('Invalid native magazine capacity')
             return tuple(int(v) for v in values)
-        refresh()
+        _pb_inc_trace_call(me, magazine, record, 'before-read', refresh)
         before = counts()
+        record['before'] = dict(magazine=before[0], reserve=before[1], capacity=before[2])
+        record['raw_bullet_id'] = getattr(getattr(magazine, 'railData', None), 'BULLET_ID', None)
+        record['native_item_id'] = getattr(magazine, '_dtsItemID', None)
+        record['inventory_before'] = _pb_inc_inventory_snapshot(me, record)
         # Revalidate slot ownership immediately before calling the native method.
         current = _pb_ar_probe(me)
         if not current or current[0] is None or current[0][:3] != key or current[6] is not magazine:
@@ -4620,8 +4819,9 @@ def _pb_increase_ammo(me, c):
             gain = before[2] * 2
             amount = max(0, before[2] - before[0]) + gain
             temporary_count = before[0] + amount
+            record.update(requested_gain=gain, supplied_count=amount)
             try:
-                accepted = fill_increment(amount)
+                accepted = _pb_inc_trace_call(me, magazine, record, 'native-overflow', lambda: fill_increment(amount))
                 if getattr(magazine, 'bullet_count', None) == temporary_count:
                     raise ValueError('Native overflow did not clamp magazine')
             except Exception:
@@ -4637,11 +4837,13 @@ def _pb_increase_ammo(me, c):
                 state['detail'] = 'Native overflow refill was not accepted'
                 return
             state['requested_gain'] = gain
-        elif fill() is False:
+        elif _pb_inc_trace_call(me, magazine, record, 'native-fill', fill) is False:
             state['detail'] = 'Native ammo fill was not accepted'
             return
-        refresh()  # Pull reserve from the bag again; a visual-only bump is insufficient.
+        _pb_inc_trace_call(me, magazine, record, 'after-read', refresh)
         after = counts()
+        record['after'] = dict(magazine=after[0], reserve=after[1], capacity=after[2])
+        record['inventory_after'] = _pb_inc_inventory_snapshot(me, record)
         if after[1] > before[1] and after[0] >= before[0]:
             state['detail'] = 'Applied native fill: mag %d/%d | bag reserve %d -> %d' % (after[0], after[2], before[1], after[1])
         elif after[0] > before[0]:
@@ -4650,11 +4852,14 @@ def _pb_increase_ammo(me, c):
             state['detail'] = 'Native fill produced no ammo gain (capacity or game restriction)'
         if dts_source and after[1] <= before[1]:
             observations = [item for item in state.get('observations', []) if item['key'] != key]
-            observations.append(dict(key=key, magazine=magazine, refresh=refresh, before=before[1], gain=state['requested_gain'], next=now+0.1, until=now+1.5))
+            observations.append(dict(key=key, magazine=magazine, refresh=refresh, before=before[1], gain=state['requested_gain'], record=record, next=now+0.1, until=now+1.5))
             state['observations'] = observations[-3:]
             state['detail'] = 'Requested +%d reserve via native overflow; checking bag' % state['requested_gain']
     except Exception as error:
         state['detail'] = 'Native ammo fill failed: %s' % type(error).__name__
+        record['error'] = type(error).__name__
+    finally:
+        record['result'] = state['detail']
 
 def _pb_actions(me, cands, allc, tm_cands=None):
 
@@ -4751,9 +4956,13 @@ def _pb_esp(g):
 
         tn0 = type(me).__name__ if me is not None else 'None'
 
-        if me is None or 'BattleGround' not in tn0:
+        try:
+            _pb_runtime_context(me)
+        except Exception:
+            pass
+        if not _pb_gameplay_player(me):
 
-            raise _PBNotBattle('not battle')
+            raise _PBNotBattle('not playable scene')
 
         delay = 0.020
 
@@ -4825,7 +5034,7 @@ def _pb_esp(g):
 
             tn = type(e).__name__
 
-            if 'BattleGround' not in tn or e is me:
+            if not _pb_combat_entity(e) or e is me:
 
                 continue
 
@@ -5122,7 +5331,8 @@ def _pb_esp(g):
             _PB_DIAG_TS = time.time()
 
             if frame_cfg and len(frame_cfg) > 52 and frame_cfg[52] >= 0.5:
-                _pb_publish(_RYOMENX_DIR + '/increase_ammo_status.txt', _PB_INC['detail'])
+                _pb_publish(_RYOMENX_DIR + '/increase_ammo_status.txt', _pb_inc_status(me))
+                _pb_publish(_RYOMENX_DIR + '/increase_ammo_trace.txt', _pb_inc_trace_report())
 
             if frame_cfg and len(frame_cfg) > 45 and frame_cfg[45] >= 0.5:
                 slot = _pb_ar_active_slot(me)
@@ -5263,7 +5473,7 @@ def _pb_team_diag(me, ents):
 
     for entity in list(ents.values()):
 
-        if entity is me or 'BattleGround' not in type(entity).__name__:
+        if entity is me or not _pb_combat_entity(entity):
 
             continue
 
@@ -5315,7 +5525,7 @@ def _pb_diag(me, ents):
 
         out = ['ESP DIAG (compare which position is real)']
 
-        for tag, e in [('ME', me)] + [('E', ents[k]) for k in list(ents.keys()) if 'BattleGround' in type(ents[k]).__name__ and ents[k] is not me][:6]:
+        for tag, e in [('ME', me)] + [('E', ents[k]) for k in list(ents.keys()) if _pb_combat_entity(ents[k]) and ents[k] is not me][:6]:
 
             out.append('%s %s' % (tag, (getattr(e, 'nickname', '') or getattr(e, 'playerName', '') or '')[:16]))
 
@@ -5422,7 +5632,7 @@ def _pb_diag(me, ents):
             if res_ar and res_ar[0] is not None and res_ar[6] is not None:
                 ammo_lines.extend(_pb_ammo_method_report(res_ar[6], me))
             header = 'Auto Reload / Unlimited: %s\nIncrease Ammo %s: %s\n' % (
-                _PB_AR_STATE.get('detail', ''), 'ON' if _PB_INC.get('enabled') else 'OFF', _PB_INC.get('detail', 'OFF'))
+                _PB_AR_STATE.get('detail', ''), 'ON' if _PB_INC.get('enabled') else 'OFF', _pb_inc_status(me))
             _pb_publish(_RYOMENX_DIR + '/ros_ammo_diag.txt', header + '\n'.join(ammo_lines))
 
         except Exception as fex:

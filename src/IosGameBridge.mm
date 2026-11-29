@@ -158,7 +158,7 @@ public:
         if (feature == IosUIBridge::MemoryFeature::IncreaseAmmo && status.enabled) {
             if (!inBattle_) {
                 status.active = false;
-                status.detail = "Waiting for match";
+                status.detail = "Waiting for playable scene (match or Rostopia)";
                 return status;
             }
             const std::string path = baseDir_ + "/increase_ammo_status.txt";
@@ -196,13 +196,21 @@ public:
     }
 
     std::string GetAmmoDiagnosticReport() override {
-        const std::string path = baseDir_ + "/ros_ammo_diag.txt";
-        FILE* fp = std::fopen(path.c_str(), "rb");
-        if (!fp) return std::string();
-        char buf[65536] = {};
-        const size_t count = std::fread(buf, 1, sizeof(buf) - 1, fp);
-        std::fclose(fp);
-        return std::string(buf, count);
+        std::string report;
+        for (const char* name : {"runtime_context.txt", "increase_ammo_trace.txt", "ros_ammo_diag.txt"}) {
+            const std::string path = baseDir_ + "/" + name;
+            FILE* fp = std::fopen(path.c_str(), "rb");
+            if (!fp) continue;
+            char buf[65536]{};
+            const size_t count = std::fread(buf, 1, sizeof(buf)-1, fp);
+            std::fclose(fp);
+            if (!count) continue;
+            struct stat info{};
+            const long age = stat(path.c_str(), &info) == 0 ? static_cast<long>(std::time(nullptr)-info.st_mtime) : -1;
+            report += "\n=== " + std::string(name) + " (age " + std::to_string(age) + "s) ===\n";
+            report.append(buf,count);
+        }
+        return report;
     }
 
     bool RequestMemoryFeature(IosUIBridge::MemoryFeature feature, bool enable, float param) override {
@@ -265,7 +273,7 @@ public:
 
         if (act == "save") {
             if (!inBattle_) {
-                IosUI::PushToast("Enter match to save location");
+                IosUI::PushToast("Enter match or Rostopia to save location");
                 return false;
             }
             savedX_ = localX_;

@@ -122,3 +122,12 @@ config[47] = 1; config[49] = 0
 assert frame([row()]) is None and rotations
 assert not env['_pb_target_silent_active'](player,config[:48])
 print('silent target: ID selection, 360, global override, camera fallback, triggers, visibility, range, match reset and healer isolation passed')
+
+# A world/mode transition can retain the same Python player instance.
+first=env['_pb_target_session'](player)
+player.spaceID=42
+second=env['_pb_target_session'](player)
+assert second>first and env['_pb_target_session'](player)==second
+player.isEditMode=True
+assert env['_pb_target_session'](player)>second
+print('silent target: same-player world and Rostopia edit transitions invalidate old selection sessions')
