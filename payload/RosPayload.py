@@ -4822,17 +4822,21 @@ def _pb_increase_ammo(me, c):
     import time
     state = _PB_INC
     if not c or len(c) <= 52 or c[52] < 0.5:
-        state.update(enabled=False, owner=None, last_slot=None, pending=None, observations=[], detail='OFF')
+        state.update(enabled=False, owner=None, last_slot=None, last_weapon=None, pending=None, observations=[], detail='OFF')
         return
     slot = _pb_ar_active_slot(me)
     if not state.get('enabled') or state.get('owner') is not me:
-        state.update(enabled=True, owner=me, last_slot=slot if slot in _PB_GUN_SLOTS else None, pending=None, observations=[], history=[], slot_results={}, sequence=0,
-                     detail='Armed: swap weapon slots for native ammo fill')
+        initial = _pb_ar_probe(me) if slot in _PB_GUN_SLOTS else None
+        initial_key = initial[0][:3] if initial and initial[0] is not None else None
+        state.update(enabled=True, owner=me, last_slot=slot, last_weapon=initial_key, pending=None, observations=[], history=[], slot_results={}, sequence=0,
+                     detail='Armed: swap guns or holster and re-equip')
         return
     # Unlimited Ammo owns its magazine transfer methods. Do not refresh or
     # overwrite its virtual reserve; the two toggles remain independent.
     if c[44] >= 0.5 or globals().get('_PB_AR_STATE', {}).get('local_ammo') is not None:
-        state.update(last_slot=slot, pending=None, observations=[], detail='Native fill deferred while Unlimited Ammo is active')
+        current = _pb_ar_probe(me) if slot in _PB_GUN_SLOTS else None
+        state.update(last_slot=slot, last_weapon=current[0][:3] if current and current[0] is not None else None,
+                     pending=None, observations=[], detail='Native fill deferred while Unlimited Ammo is active')
         return
     now = getattr(time, 'monotonic', time.time)()
     remaining = []
@@ -4865,25 +4869,33 @@ def _pb_increase_ammo(me, c):
         except Exception:
             state['detail'] = 'Bag readback unavailable after weapon change'
     state['observations'] = remaining
-    if slot not in _PB_GUN_SLOTS or slot == state.get('last_slot'):
+    if slot not in _PB_GUN_SLOTS:
+        # A real holster/fist selection must survive until the gun is selected
+        # again. Unknown transient slots only cancel an unsettled attempt.
+        if slot is not None:
+            state.update(last_slot=slot, last_weapon=None)
         state['pending'] = None
-        return
-    if state.get('last_slot') is None:
-        state.update(last_slot=slot, pending=None)
         return
     probe = _pb_ar_probe(me)
     if not probe or probe[0] is None or probe[6] is None or probe[0][0] != slot:
         state['detail'] = 'Waiting for selected weapon magazine'
         return
     key, magazine = probe[0][:3], probe[6]
+    if slot == state.get('last_slot') and key == state.get('last_weapon'):
+        state['pending'] = None
+        return
+    if state.get('last_slot') is None:
+        state.update(last_slot=slot, last_weapon=key, pending=None)
+        return
     if state.get('pending') != key:
         state.update(pending=key, since=now, detail='Waiting for weapon swap to settle')
         return
     if now - state['since'] < 0.060:
         return
     # One attempt per actual slot change, including failures. Never refill on
-    # every frame, on enable, on holster, or repeatedly during reload.
-    state.update(last_slot=slot, pending=None)
+    # every frame, on enable, while holstered, or repeatedly during reload.
+    # Replacing a gun in the same slot is also a new selection.
+    state.update(last_slot=slot, last_weapon=key, pending=None)
     state['sequence'] = state.get('sequence', 0) + 1
     record = dict(sequence=state['sequence'], slot=key[0], weapon=key[1], rail=key[2],
                   started=now, player_class=type(me).__name__, magazine_class=type(magazine).__name__, events=[])

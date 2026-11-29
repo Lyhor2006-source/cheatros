@@ -33,7 +33,8 @@ def fixture():
     def probe(me):
         if slot[0] not in (0,1): return (None,None,None,None,None,0,None)
         mag=mags[slot[0]]
-        return ((slot[0],1003,20003,id(mag),id(mag)),mag.bullet_count,30,[],[mag],1003,mag)
+        gun=getattr(mag,'weapon_id',1003)
+        return ((slot[0],gun,20003,id(mag),id(mag)),mag.bullet_count,30,[],[mag],gun,mag)
     env=dict(_PB_INC=state,_PB_GUN_SLOTS=(0,1),_pb_ar_active_slot=lambda me:slot[0],
              _pb_ar_probe=probe,_pb_ar_is_reloading=lambda *args:loading[0])
     env['unicode']=str
@@ -80,6 +81,26 @@ with patch('time.monotonic',lambda:clock[0]):
     slot[0]=1; mags[1].refreshPackageBulletCount=lambda:None; settle()
     assert mags[1].fills==0 and 'contract' in state['detail']
 print('increase ammo: slot-only native fill, settled ownership, real bag readback, cancellation, reload/Unlimited isolation and rejected methods passed')
+
+# A single-gun player can select fists and return to the same slot. Previously
+# the non-gun selection was discarded and this stayed Armed forever.
+config,player,slot,clock,loading,mags,state,tick,settle=fixture()
+with patch('time.monotonic',lambda:clock[0]):
+    tick(); slot[0]=3; settle()
+    assert sum(m.fills for m in mags)==0
+    slot[0]=0; settle()
+    assert mags[0].fills==1
+    settle(); assert mags[0].fills==1
+    slot[0]=None; tick(); slot[0]=0; settle()
+    assert mags[0].fills==1  # Unknown transition is not a real holster.
+    mags[0].weapon_id=1013; settle()
+    assert mags[0].fills==2  # Different gun, same slot.
+    mags[0]=Magazine(); mags[0].weapon_id=1013; settle()
+    assert mags[0].fills==0  # Object recreation alone is not another grant.
+    config[44]=1; slot[0]=3; settle(); slot[0]=0; settle()
+    config[44]=0; settle()
+    assert mags[0].fills==0  # No deferred grant from Unlimited Ammo transitions.
+print('single-gun holster/re-equip, same-slot weapon replacement, transient slot and object recreation regressions passed')
 
 # Reproduce the phone report: reserve is read through BigWorld.getDtsItemCnt,
 # fill writes local counters only, and sync resolves the slot through _bag.
