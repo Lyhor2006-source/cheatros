@@ -66,4 +66,12 @@ try:
     assert env['_pb_inc_trace_call'](player,mags[0],skipped,'read',lambda:42)==42
     assert sys.getprofile() is existing_profiler and 'trace_limit' in skipped
 finally:sys.setprofile(before_profile)
+class UnavailableInventory:
+    @property
+    def dtsItemPackage(self):raise RuntimeError('scene transitioning')
+    @property
+    def cell(self):raise RuntimeError('scene transitioning')
+assert env['_pb_inc_trace_call'](UnavailableInventory(),mags[0],{},'read',lambda:42)==42
+assert sys.getprofile() is before_profile
+assert env['_pb_inc_inventory_snapshot'](UnavailableInventory(),{})['package_type']=='<unavailable>'
 print('ammo trace: all slots retained, real ammo ID/count arguments, bounded inventory snapshots, exception/profiler restoration and evidence limits passed')

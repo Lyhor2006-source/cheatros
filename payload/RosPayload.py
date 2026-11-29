@@ -4568,8 +4568,10 @@ _PB_INC = {'enabled': False, 'owner': None, 'last_slot': None, 'pending': None,
 
 def _pb_inc_trace_call(me, magazine, record, phase, callback):
     import sys
-    package = getattr(me, 'dtsItemPackage', None)
-    cell = getattr(me, 'cell', None)
+    try: package = getattr(me, 'dtsItemPackage', None)
+    except Exception: package = None
+    try: cell = getattr(me, 'cell', None)
+    except Exception: cell = None
     names = {'getDtsItemCnt', 'getItemCnt', '_getItemById', 'fillUpMagazine',
              'fillUpMagazineAndAmmoBox', 'refreshPackageBulletCount',
              'recycleOverFlowBullet', 'syncBullet', 'getWeaponIdxByMagazine',
@@ -4605,7 +4607,14 @@ def _pb_inc_trace_call(me, magazine, record, phase, callback):
                     ids.append(item_id)
         except Exception:
             pass
-    previous = sys.getprofile() if hasattr(sys, 'getprofile') else None
+    if not callable(getattr(sys, 'getprofile', None)):
+        record['trace_limit'] = 'Profiler ownership API unavailable'
+        return callback()
+    try:
+        previous = sys.getprofile()
+    except Exception:
+        record['trace_limit'] = 'Profiler ownership could not be read'
+        return callback()
     if previous is not None or not callable(getattr(sys, 'setprofile', None)):
         record['trace_limit'] = 'Existing profiler retained or profiling unavailable'
         return callback()
@@ -4621,7 +4630,10 @@ def _pb_inc_trace_call(me, magazine, record, phase, callback):
             sys.setprofile(previous)
 
 def _pb_inc_inventory_snapshot(me, record):
-    package = getattr(me, 'dtsItemPackage', None)
+    try:
+        package = getattr(me, 'dtsItemPackage', None)
+    except Exception as error:
+        return {'package_type': '<unavailable>', 'items': {}, 'error': type(error).__name__}
     result = {'package_type': type(package).__name__, 'items': {}}
     try:
         magazines = getattr(me, 'dtsWeaponMagazineBullets', ())
@@ -4640,7 +4652,11 @@ def _pb_inc_inventory_snapshot(me, record):
         if callable(getattr(value, 'keys', None)):
             return {str(key): bounded(value[key], depth+1) for key in list(value.keys())[:8]}
         return '<%s>' % type(value).__name__
-    mapping = getattr(package, 'itemList', None)
+    try:
+        mapping = getattr(package, 'itemList', None)
+    except Exception as error:
+        result['error'] = type(error).__name__
+        return result
     if mapping is not None and callable(getattr(mapping, 'get', None)):
         for item_id in record.get('ammo_ids', []):
             try:
