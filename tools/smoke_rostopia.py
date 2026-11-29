@@ -6,7 +6,7 @@ from types import SimpleNamespace as Obj
 
 source=Path(__file__).resolve().parents[1]/'payload'/'RosPayload.py'
 tree=ast.parse(source.read_text())
-names={'_pb_world_position','_pb_gameplay_player','_pb_combat_entity','_pb_runtime_context','_pb_esp'}
+names={'_pb_local_entity','_pb_flag','_pb_world_position','_pb_gameplay_player','_pb_combat_entity','_pb_runtime_context','_pb_esp'}
 functions=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in names]
 class Vec:
     def __init__(self,x=0,y=0,z=0): self.x,self.y,self.z=x,y,z
@@ -61,3 +61,30 @@ assert env['_pb_combat_entity'](TrainingDummy())
 editor=RostopiaEditAvatar();del editor.dtsCurWeapon;del editor.dtsWeaponMagazineBullets
 assert env['_pb_gameplay_player'](editor)
 print('Rostopia: Play/Edit runtime dispatch, training entities, generic avatar, editor camera, lobby/invalid-object rejection passed')
+
+# Run real collection, not just a class-name predicate: vehicles, duplicate
+# local wrappers and same-name passengers must be separated before ESP/aim.
+class BattleGroundCar(TrainingDummy): pass
+class BattleGroundBicycle(TrainingDummy): pass
+class BattleGroundTruck(TrainingDummy): pass
+class BattleGroundVehicle(TrainingDummy): pass
+class UnnamedChassis(BattleGroundVehicle): pass
+player=RostopiaPlayAvatar();player.roleID=987;player.vehicleEntID=44
+vehicles=[]
+for index,cls in enumerate((BattleGroundCar,BattleGroundBicycle,BattleGroundTruck,UnnamedChassis),40):
+    vehicle=cls();vehicle.id=index;vehicle.nickname='Local name';vehicles.append(vehicle)
+marked=TrainingDummy();marked.id=46;marked.isVehicle=lambda:True;vehicles.append(marked)
+local_alias=TrainingDummy();local_alias.id='1'
+rider_alias=TrainingDummy();rider_alias.id=18;rider_alias.roleID='987'
+passenger=TrainingDummy();passenger.id=19;passenger.nickname='Local name';passenger.vehicleEntID=44
+env['BigWorld']=Obj(player=lambda:player,
+    entities={entity.id:entity for entity in [player,local_alias,rider_alias,passenger]+vehicles},
+    callback=lambda *args:callbacks.append(args))
+published.clear();actions.clear()
+env['_pb_esp'](1)
+assert len(published['esp'].splitlines())==2, published.get('esp')
+assert len(actions[0][1])==1 and actions[0][1][0][0] is passenger
+for vehicle in vehicles:
+    assert not env['_pb_combat_entity'](vehicle),type(vehicle).__name__
+assert env['_pb_combat_entity'](passenger)  # Riding does not make a player a vehicle.
+print('ESP collection: cars/bicycles/trucks/inherited vehicles/native markers excluded, local rider aliases rejected, same-name passenger retained')

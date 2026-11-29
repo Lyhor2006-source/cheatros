@@ -1,106 +1,114 @@
-"""Verify healer teammate camera alignment without redirecting native shots."""
+"""Exercise healer-only silent 360, teammate lines and immediate swap invalidation."""
 import ast
 import sys
+import time
 from pathlib import Path
 from types import SimpleNamespace as Obj
+from unittest.mock import patch
 
 source = Path(__file__).resolve().parents[1] / 'payload' / 'RosPayload.py'
 tree = ast.parse(source.read_text())
-names = {'_pb_healer_point', '_pb_healer_visible', '_pb_healer_active', '_pb_aim', '_pb_silent', '_pb_nrs_tick', '_pb_flag',
+names = {'_pb_healer_point', '_pb_healer_visible', '_pb_healer_active', '_pb_healer_gun',
+         '_pb_healer_select', '_pb_aim_weapon_key', '_pb_local_entity', '_pb_loot_value', '_pb_loot_kind',
+         '_pb_aim', '_pb_silent', '_pb_nrs_tick', '_pb_flag', '_pb_aim_trigger', '_pb_aim_screen',
          '_pb_enemy', '_pb_team_id', '_pb_squad_member', '_pb_wounded', '_pb_trackable',
-         '_pb_target_mode', '_pb_target_match', '_pb_target_session', '_pb_target_silent_active'}
-functions = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
-config = [0.0] * 46
-config[1] = 3  # Enemy scoped+firing mode must not disable healer assistance.
-config[2] = 30
-config[8:11] = [100, 100, 100]
-config[13:15] = [1, 1]  # Enemy ray modes must not redirect healer shots.
-config[45] = 1
+         '_pb_target_mode', '_pb_target_match', '_pb_target_session', '_pb_target_silent_active',
+         '_pb_wray', '_pb_silgen', '_pb_ray_result', '_pb_ray_pack', '_pb_ray_changed', '_pb_origin',
+         '_pb_redir', '_pb_isvec', '_pb_aim_line_preview', '_pb_aim_line_frame', '_pb_actions'}
+class Vec:
+    def __init__(self, x=0, y=0, z=0): self.x,self.y,self.z=x,y,z
+config = [0.0] * 53
+config[1] = 3  # Enemy trigger mode does not gate healer assistance.
+config[2] = 1  # Camera FOV does not gate healer 360.
+config[8:11] = [100,100,5]
+config[45:47] = [1,100]
+config[50] = 1
 rotations = []
-camera = Obj(onRotateCameraFromUser=lambda value: rotations.append(value))
-player = Obj(id=1, teamID=1, dtsCurWeapon=0, dtsWeapon0={'weaponID': 1011},
-             dtsCurRailID=20011, camCtrlComp=camera,
-             position=Obj(x=0,y=0,z=0), getViewPos=lambda: Obj(x=0,y=0,z=0),
-             getViewDirection=lambda: Obj(x=0,y=0,z=1))
-namespace = dict(_PB_AIM=dict(target=None,owner=None,key=None,last=None), _PB_HEAL=dict(target=None,owner=None), _pb_space=lambda: None, _PB_TRG={}, _PB_NRS=dict(sil=True,cls=Obj(),nr=False,ns=False),
-                 _PB_SIL=dict(t=(1,2,3),tv=1), unicode=str,
-                 _pb_nrs_install=lambda: None, _pb_aimcfg=lambda: config, _pb_vis=lambda *_: 1,
-                 _pb_aim_screen=lambda point,*_: point,
-                 _pb_ar_read=lambda obj,name: obj.get(name) if isinstance(obj,dict) else getattr(obj,name,None),
-                 _pb_is_mapping=lambda obj: isinstance(obj,dict),
-                 _pb_boneworld=lambda entity,bone: entity.bones.get(bone),
-                 _pb_health=lambda e: (e.hp,100))
-exec(compile(ast.Module(body=functions,type_ignores=[]),str(source),'exec'),namespace)
-aim = namespace['_pb_aim']
-silent = namespace['_pb_silent']
-injured = Obj(id=2,teamID=1,bones={'chest':Obj(x=1,y=2,z=10)})
-downed = Obj(id=4,teamID=1,bones={'chest':Obj(x=-1,y=2,z=10)})
-enemy = Obj(id=3,teamID=2,bones={'chest':Obj(x=-5,y=2,z=10)})
-def candidate(entity,feet=(50,60),head=(50,40),knocked=False,visible=True,dist=10,hp=50):
-    return (entity,feet,head,knocked,visible,Obj(x=0,y=0,z=10),dist,hp,100)
-def check(rows,should_rotate):
-    rotations.clear()
-    aim(player,[(enemy,(50,60),(50,40),False,True,Obj(x=0,y=0,z=10),10)],tm_cands=rows)
-    assert bool(rotations) == should_rotate, namespace['_PB_TRG']
-    if should_rotate:
-        assert namespace['_PB_TRG']['selected'] == 1 and namespace['_PB_TRG']['rotated'] == 1
-        assert namespace['_PB_TRG']['line'][2] == 3  # Aim line follows the healer's teammate target.
-
-check([],False)
-check([candidate(injured)],True)
-assert rotations[0][0] > 0
-check([candidate(injured),candidate(downed,knocked=True,hp=0)],True)
-assert rotations[0][0] < 0  # Downed teammate takes priority.
-check([candidate(enemy)],False)  # Reject an enemy in a malformed teammate list.
-check([candidate(injured,visible=False)],False)
-check([candidate(injured,feet=(150,60),head=(150,40))],False)
-check([candidate(injured,dist=1001)],False)
-native_visibility = [False]
-saved_utils = sys.modules.get('shoot_utils')
-sys.modules['shoot_utils'] = Obj(isCanBeShot=lambda origin,point: native_visibility[0])
-check([candidate(injured)],False)  # Torso blocked despite a visible head.
-native_visibility[0] = True
-check([candidate(injured,visible=False)],True)  # Torso visible despite a blocked head.
-if saved_utils is None:
-    del sys.modules['shoot_utils']
-else:
-    sys.modules['shoot_utils'] = saved_utils
-check([candidate(injured,feet=(95,60),head=(95,40))],True)
-# Keep an equally eligible target through small pixel movements, then release it
-# for a much more central target or a newly downed teammate.
-other = Obj(id=5,teamID=1,bones={'chest':Obj(x=-2,y=2,z=10)})
-check([candidate(injured)],True)
-check([candidate(other),candidate(injured,feet=(55,60),head=(55,40))],True)
-assert namespace['_PB_HEAL']['target'] == injured.id
-check([candidate(other),candidate(injured,feet=(95,60),head=(95,40))],True)
-assert namespace['_PB_HEAL']['target'] == other.id
-check([candidate(other),candidate(downed,knocked=True,hp=0)],True)
-assert namespace['_PB_HEAL']['target'] == downed.id
-check([],False)
-assert namespace['_PB_HEAL']['target'] is None
-# Native healer shots must not be rewritten by either enemy ray mode.
-namespace['_PB_NRS']['sil'] = True
-silent(player,[],[],[candidate(injured)])
-assert namespace['_PB_SIL']['t'] is None
-namespace['_pb_nrs_tick'](player)
-assert not namespace['_PB_NRS']['sil']
-for weapon in ({'weaponID':1011},Obj(weaponID=1011),{'weaponID':90050}):
-    player.dtsWeapon0 = weapon
-    assert namespace['_pb_healer_active'](player,config)
-    check([candidate(injured)],True)
-config[45] = 0
-check([candidate(injured)],False)
-config[45] = 1
-player.dtsWeapon0 = {'weaponID':42}
-assert not namespace['_pb_healer_active'](player,config)
-check([candidate(injured)],False)
-namespace['_pb_nrs_tick'](player)
-assert namespace['_PB_NRS']['sil']  # Ordinary weapon's configured mode is preserved.
-# Candidate collection retains revivable players and supports roster ID formats.
-for wounded in (True,lambda:True):
-    assert namespace['_pb_trackable'](Obj(isAlive=False,hp=0,isWounded=wounded))
-assert not namespace['_pb_trackable'](Obj(isAlive=False,hp=0,isWounded=False))
+player = Obj(id=1,teamID=1,position=Vec(),dtsCurWeapon=0,dtsCurRailID=20011,
+             dtsWeapon0={'weaponID':1011,'name':'Healer Gun'},
+             dtsWeapon1={'weaponID':1012,'name':'MP7'},
+             camCtrlComp=Obj(onRotateCameraFromUser=rotations.append),
+             getViewPos=lambda:Vec(),getViewDirection=lambda:Vec(0,0,1))
+state = dict(_PB_AIM={},_PB_HEAL={},_PB_TRG={},_PB_NRS={},_PB_SIL={},unicode=str,
+             _pb_space=lambda:None,_pb_aimcfg=lambda:config,_pb_nrs_install=lambda:None,
+             _pb_ar_active_slot=lambda me:me.dtsCurWeapon,
+             _pb_ar_read=lambda obj,key:obj.get(key) if isinstance(obj,dict) else getattr(obj,key,None),
+             _pb_boneworld=lambda e,key:e.chest,_pb_vis=lambda *_:True,
+             _pb_health=lambda e:(e.hp,100),BigWorld=Obj(player=lambda:player))
+exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in names],type_ignores=[]),str(source),'exec'),state)
+def teammate(eid=2,team=1,x=1,z=100,hp=50):
+    return Obj(id=eid,teamID=team,position=Vec(x,0,z),chest=Vec(x,2,z),hp=hp,isAlive=True)
+injured=teammate();downed=teammate(4,x=-1,hp=0);downed.isAlive=False;downed.isWounded=True
+enemy=teammate(3,team=2)
+def candidate(entity=injured,visible=True,distance=500,knocked=False):
+    return entity,None,None,knocked,visible,entity.position,distance,getattr(entity, 'hp', 100),100
+def frame(rows):
+    state['_pb_nrs_tick'](player)
+    state['_pb_silent'](player,[],[],rows)
+    state['_pb_aim'](player,[],[],rows)
+    assert not rotations, 'Healer must never rotate the camera'
+    return state['_PB_SIL'].get('entity')
+assert frame([candidate()]) is injured
+assert state['_PB_SIL']['healer'] and state['_PB_NRS']['sil']
+assert config[13:15]==[0,0] and state['_PB_AIM']['target'] is None
+assert state['_PB_TRG']['line'][2]==3
+# A target behind the camera still gets silent targeting and an edge aim line.
+injured.position.z=injured.chest.z=-100
+assert frame([candidate()]) is injured
+assert state['_pb_aim_line_frame'](player,config,1,lambda p:None)[0:2]==(3,injured.id)
+assert frame([candidate(),candidate(downed,knocked=True)]) is downed
+for rows in ([],[candidate(enemy)],[candidate(visible=False)],[candidate(distance=1001)],
+             [candidate(distance=float('nan'))],[candidate(player)]):
+    assert frame(rows) is None
+with patch.dict(sys.modules,{'shoot_utils':Obj(isCanBeShot=lambda *_:False)}):
+    assert frame([candidate()]) is None
+with patch.dict(sys.modules,{'shoot_utils':Obj(isCanBeShot=lambda *_:True)}):
+    assert frame([candidate(visible=False)]) is injured
+native=(Vec(),Vec(0,0,1))
+wrapped=state['_pb_wray'](lambda self:native)
+assert frame([candidate()]) is injured
+assert wrapped(Obj())[1].x>0
+# Swap before the next frame: stale rail and old slot data cannot retain healer.
+player.dtsCurWeapon=1
+assert state['_pb_aim_line_frame'](player,config,1,lambda p:None)[0]==0
+assert wrapped(Obj()) is native
+assert state['_PB_HEAL']['target'] is None and state['_PB_SIL']['t'] is None
+assert frame([candidate()]) is None and not state['_PB_NRS']['sil']
+# Same-slot replacement with an unchanged rail must also invalidate.
+player.dtsCurWeapon=0
+assert frame([candidate()]) is injured
+player.dtsWeapon0={'weaponID':1012,'name':'MP7'}
+assert wrapped(Obj()) is native
+# Re-equipping, disabling healer and switching with a lazy native iterator.
+player.dtsWeapon0={'weaponID':1011,'name':'Healer Gun'}
+assert frame([candidate()]) is injured
+lazy=state['_pb_wray'](lambda self:iter([native,native]))(Obj())
+assert next(lazy)[1].x>0
+player.dtsCurWeapon=1
+assert next(lazy) is native
+player.dtsCurWeapon=0
+assert frame([candidate()]) is injured
+# State cleanup runs even if action processing is within its throttle window.
+player.dtsCurWeapon=1
+state['_PB_ACTION_TS']=10.0
+with patch('time.time',lambda:10.0):
+    state['_pb_actions'](player,[],[],[candidate()])
+assert state['_PB_SIL']['t'] is None and state['_PB_HEAL']['target'] is None
+player.dtsCurWeapon=0
+assert frame([candidate()]) is injured
+config[45]=0
+assert wrapped(Obj()) is native and frame([candidate()]) is None
+config[45]=1
+# Native MP7 metadata overrides an obsolete healer assumption for ID 1011.
+with patch.dict(sys.modules,{'legacyProperties':Obj(getBattleGroundPropData=lambda wid:Obj(NAME='MP7',MODEL='weapons/smg_mp7'))}):
+    assert not state['_pb_healer_active'](player,config)
+# Missing metadata and ambiguous rail alone cannot assert healer identity.
+player.dtsWeapon0={'weaponID':1011};player.dtsCurRailID=90050
+assert not state['_pb_healer_active'](player,config)
+player.dtsWeapon0={'weaponID':4011,'NAME':'localized name','MODEL':'weapons/wp_healer'}
+assert state['_pb_healer_active'](player,config)
+config[47:50]=[1,enemy.id,999]
+assert frame([candidate()]) is injured  # Selected enemy cannot replace the healer target.
 for roster in ([22],['22'],[Obj(id=22)],[{'id':'22'}],{'22':Obj()}):
-    assert namespace['_pb_squad_member'](Obj(validBattleTeammates=roster),Obj(id=22))
-    assert not namespace['_pb_squad_member'](Obj(validBattleTeammates=roster),Obj(id=23))
-print('healer camera: native firing preserved, teammate-only rotation, downed priority, visibility/range, IDs and toggle isolation passed')
+    assert state['_pb_squad_member'](Obj(validBattleTeammates=roster),Obj(id=22))
+print('healer: independent silent 360, offscreen teammate line, downed priority, visibility/range, no camera rotation, MP7 exclusion and immediate/lazy/same-slot swap resets passed')

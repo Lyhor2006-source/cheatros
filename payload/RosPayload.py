@@ -58,14 +58,38 @@ def _pb_gameplay_player(entity):
 def _pb_combat_entity(entity):
     if entity is None or not _pb_world_position(entity):
         return False
-    name = type(entity).__name__.lower()
-    if any(word in name for word in ('space', 'projectile', 'vehicle', 'dropitem', 'pickup', 'trigger', 'camera', 'account')):
+    classes = [cls.__name__.lower() for cls in type(entity).__mro__]
+    name = ' '.join(classes)
+    if any(word in name for word in ('space', 'projectile', 'vehicle', 'bicycle', 'bike', 'motorcycle',
+                                     'boat', 'helicopter', 'aircraft', 'truck', 'jeep', 'buggy', 'sedan',
+                                     'dropitem', 'pickup', 'trigger', 'camera', 'account')):
         return False
-    if 'battleground' in name:
-        return True
+    if any(cls.endswith(('car', 'bus', 'suv', 'van', 'kart', 'plane')) or
+           cls.startswith(('car', 'battlegroundcar', 'dtscar')) for cls in classes):
+        return False
+    if _pb_flag((entity,), ('isVehicle', 'isCar', 'isBike', 'isBoat')):
+        return False
     health = any(hasattr(entity, key) for key in ('hp', 'health', 'isAlive', 'isWounded', 'maxHp'))
     body = getattr(entity, 'model', None) is not None or any(callable(getattr(entity, key, None)) for key in ('getModelCenter', 'getViewPos'))
-    return bool(health and body)
+    avatar = any(word in name for word in ('player', 'avatar', 'character', 'robot', 'dummy'))
+    return bool(health and body and (avatar or _pb_flag((entity,), ('isPlayer', 'isTrainingTarget'))))
+
+
+def _pb_local_entity(me, entity):
+    if entity is me:
+        return True
+    if me is None or entity is None:
+        return False
+    # Entity wrappers can differ while referring to the same local rider.
+    # Never use nickname, team or vehicleEntID: those are shared by other players.
+    for key in ('id', 'playerID', 'playerId', 'roleID', 'roleId', 'accountID', 'accountId'):
+        try:
+            mine, other = getattr(me, key, None), getattr(entity, key, None)
+            if mine not in (None, '', 0, -1) and other not in (None, '', 0, -1) and str(mine) == str(other):
+                return True
+        except Exception:
+            pass
+    return False
 
 def _pb_runtime_context(me):
     import time
@@ -164,6 +188,7 @@ def _pb_empty():
 
     global _PB_EMPTY
     globals().pop('_PB_LOOT', None)
+    globals().pop('_PB_CONSUMABLES', None)
 
     if '_PB_INC' in globals():
         _PB_INC.update(owner=None, last_slot=None, pending=None, since=0.0, observations=[])
@@ -171,7 +196,13 @@ def _pb_empty():
     if '_PB_TARGET_SESSION' in globals():
         _PB_TARGET_SESSION['owner'] = None
     if '_PB_SIL' in globals():
-        _PB_SIL.update(t=None, tv=0, entity=None, session=None)
+        _PB_SIL.update(t=None, tv=0, entity=None, session=None, healer=False)
+    if '_PB_HEAL' in globals():
+        _PB_HEAL.update(target=None, owner=None)
+    if '_PB_AIM' in globals():
+        _PB_AIM.update(target=None, owner=None, key=None, last=None)
+    if '_PB_TRG' in globals():
+        _PB_TRG.update(aim=0, selected=0, rotated=0, line=None)
 
     if '_PB_AR_STATE' in globals():
         _PB_AR_STATE['unlim_on'] = False
@@ -542,19 +573,10 @@ def _pb_aim_line_preview(me, c, cands, allc, tm_cands):
     # Preview eligibility is separate from firing/scoping. It never writes
     # camera angles, firing flags, target locks or the silent ray snapshot.
     if _pb_healer_active(me, c):
-        candidates = []
-        for e, fs, hs, kn, vis, p, dist, hp, mhp in (tm_cands or []):
-            if _pb_enemy(me, e) != 0 or dist / 10.0 > c[10]:
-                continue
-            point = _pb_healer_point(e, p)
-            if point is None or not _pb_healer_visible(me, e, me.getViewPos(), point, vis):
-                continue
-            x, y = _pb_aim_screen(hs, c[8], c[9], c[16:22])
-            if 0 <= x <= c[8] and 0 <= y <= c[9]:
-                candidates.append(((0 if kn else (1 if hp < mhp else 2), (x-c[8]/2)**2+(y-c[9]/2)**2), e, point))
-        if candidates:
-            rank, e, point = min(candidates, key=lambda item: item[0])
-            return (getattr(e, 'id', 0), (point.x, point.y, point.z), 3)
+        chosen = _pb_healer_select(me, c, tm_cands)
+        if chosen:
+            rank, entity, point, distance = chosen
+            return (getattr(entity, 'id', 0), (point.x, point.y, point.z), 3)
         return None
     target_mode = _pb_target_mode(c)
     silent = target_mode or (len(c) > 14 and (c[13] >= 0.5 or c[14] >= 0.5))
@@ -611,10 +633,16 @@ def _pb_aim_line_frame(me, c, mode, w2s, cands=None, allc=None, tm_cands=None):
         return empty
     line = _PB_TRG.get('line')
     state = _PB_SIL
+    healer = _pb_healer_active(me, c)
+    if line and ((line[2] == 3) != healer or (line[2] == 3 and
+            state.get('weapon_key') != _pb_aim_weapon_key(me))):
+        line = None
     if (_PB_NRS.get('sil') and state.get('t') is not None and state.get('player') is me and
+            bool(state.get('healer')) == healer and
             0 <= getattr(time, 'monotonic', time.time)() - state.get('ts', 0) <= 0.3):
-        if not _pb_target_mode(c) or _pb_target_silent_active(me, c):
-            line = (getattr(state.get('entity'), 'id', 0), state['t'], 2)
+        if state.get('weapon_key') == _pb_aim_weapon_key(me) and (
+                state.get('healer') or not _pb_target_mode(c) or _pb_target_silent_active(me, c)):
+            line = (getattr(state.get('entity'), 'id', 0), state['t'], 3 if state.get('healer') else 2)
     if not line:
         line = _pb_aim_line_preview(me, c, cands, allc, tm_cands)
     if not line or not line[0]:
@@ -726,23 +754,58 @@ def _pb_aim_screen(pt, W, H, metrics):
 def _pb_healer_active(me, c):
     if not c or len(c) <= 45 or c[45] < 0.5:
         return False
-    if getattr(me, 'dtsCurRailID', None) == 90050:
-        return True
-    slot = getattr(me, 'dtsCurWeapon', None)
-    weapon = getattr(me, 'dtsWeapon%d' % slot, None) if isinstance(slot, int) else None
+    slot = _pb_ar_active_slot(me)
+    rails = getattr(me, 'slot2CurRailID', None)
+    if rails is not None:
+        try:
+            if rails[slot] != getattr(me, 'dtsCurRailID', None):
+                return False
+        except (KeyError, IndexError, TypeError):
+            return False
+    weapon = getattr(me, 'dtsWeapon%d' % slot, None) if slot is not None else None
     if weapon is None:
         return False
     wid = (_pb_ar_read(weapon, 'weaponID') or _pb_ar_read(weapon, 'weaponId') or
            _pb_ar_read(weapon, 'itemID'))
-    # This remake reports equipped healer weaponID 1011 (observed in game).
-    if wid in (1011, 90050, 90205, 90265):
-        return True
-    if _pb_is_mapping(weapon):
-        try: name = str(weapon.get('name', '') or weapon.get('weaponName', '')).lower()
-        except Exception: name = ''
-    else:
-        name = str(getattr(weapon, 'name', '') or getattr(weapon, 'weaponName', '')).lower()
-    return 'healer' in name or 'shenshang' in name
+    # Current-slot identity wins over the previous rail during a swap.
+    return _pb_healer_gun(wid, weapon)
+
+
+def _pb_aim_weapon_key(me):
+    slot = _pb_ar_active_slot(me)
+    weapon = getattr(me, 'dtsWeapon%d' % slot, None) if slot is not None else None
+    getter = getattr(weapon, 'get', None)
+    values = tuple(getter(key) if callable(getter) else getattr(weapon, key, None)
+                   for key in ('weaponID', 'weaponId', 'itemID'))
+    return slot, getattr(me, 'dtsCurRailID', None), next((value for value in values if value), None)
+
+
+def _pb_healer_select(me, c, tm_cands):
+    import math
+    eligible = []
+    origin = me.getViewPos()
+    maxd = max(10.0, min(1000.0, c[46] if len(c) > 46 else c[10]))
+    for entity, feet, head, knocked, visible, position, distance, hp, maximum in (tm_cands or []):
+        if (_pb_local_entity(me, entity) or _pb_enemy(me, entity) != 0 or
+                not _pb_trackable(entity) or distance < 0 or distance / 10.0 > maxd):
+            continue
+        point = _pb_healer_point(entity, position)
+        if point is None or any(math.isnan(v) or math.isinf(v) for v in (point.x, point.y, point.z, distance)):
+            continue
+        if not _pb_healer_visible(me, entity, origin, point, visible):
+            continue
+        priority = 0 if knocked else (1 if 0 <= hp < maximum else 2)
+        eligible.append(((priority, distance), entity, point, distance))
+    if not eligible:
+        return None
+    chosen = min(eligible, key=lambda row: row[0])
+    # Retain an eligible teammate of the same health priority through small
+    # distance jitter. Projection and camera FOV never restrict healer 360.
+    for row in eligible:
+        if (getattr(row[1], 'id', None) == _PB_HEAL.get('target') and
+                row[0][0] == chosen[0][0] and row[3] <= chosen[3] + 24.0):
+            return row
+    return chosen
 
 
 def _pb_healer_point(entity, position):
@@ -806,16 +869,20 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
         _PB_AIM.update(target=None, owner=None, key=None, last=None)
         return
 
-    use_healer_aim = _pb_healer_active(me, c)
-    if not use_healer_aim or _PB_HEAL.get('owner') is not me:
-        _PB_HEAL.update(target=None, owner=me if use_healer_aim else None)
-
-    if use_healer_aim or c[0] < 0.5 or _PB_AIM.get('owner') is not me:
+    if _pb_healer_active(me, c):
+        # Teammates are handled exclusively by the silent 360 path.
+        _PB_AIM.update(target=None, owner=None, key=None, last=None)
+        if _PB_SIL.get('healer') and _PB_SIL.get('t') is not None:
+            _PB_TRG.update(selected=1, aim=_PB_SIL.get('tv', 0),
+                           line=(getattr(_PB_SIL.get('entity'), 'id', 0), _PB_SIL['t'], 3))
+        return
+    _PB_HEAL.update(target=None, owner=None)
+    if c[0] < 0.5 or _PB_AIM.get('owner') is not me:
         _PB_AIM.update(target=None, owner=None, key=None, last=None)
     target_mode = _pb_target_mode(c)
     silent_active = (_pb_target_silent_active(me, c) if target_mode else
                      ((len(c) > 13 and c[13] >= 0.5) or (len(c) > 14 and c[14] >= 0.5)))
-    if not use_healer_aim and (c[0] < 0.5 or silent_active):
+    if c[0] < 0.5 or silent_active:
         _PB_AIM.update(target=None, owner=None, key=None, last=None)
         return
 
@@ -829,18 +896,17 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
 
         return
 
-    if not use_healer_aim:
-        if not _pb_aim_trigger(me, cc, mode):
-            _PB_AIM.update(target=None, key=None, last=None)
-            return
-        weapon_key = (_pb_ar_active_slot(me), getattr(me, 'dtsCurRailID', None), int(bone), int(mode))
-        if _PB_AIM.get('key') != weapon_key:
-            _PB_AIM.update(target=None, last=None, key=weapon_key)
-        _PB_AIM['owner'] = me
+    if not _pb_aim_trigger(me, cc, mode):
+        _PB_AIM.update(target=None, key=None, last=None)
+        return
+    weapon_key = (_pb_ar_active_slot(me), getattr(me, 'dtsCurRailID', None), int(bone), int(mode))
+    if _PB_AIM.get('key') != weapon_key:
+        _PB_AIM.update(target=None, last=None, key=weapon_key)
+    _PB_AIM['owner'] = me
 
     cx = W * 0.5; cy = H * 0.5
 
-    fr = 0.35 if use_healer_aim else (0.0 if int(bone) == 0 else (0.30 if int(bone) == 1 else 0.55))
+    fr = 0.0 if int(bone) == 0 else (0.30 if int(bone) == 1 else 0.55)
 
     best = None; bd = fov
 
@@ -852,80 +918,46 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
 
         cam = me.position
 
-    if use_healer_aim:
-        eligible = []
-        for te, tfs, ths, tkn, tvis, tp, tdist, thp, tmhp in (tm_cands or []):
-            if te is me or _pb_enemy(me, te) != 0 or tdist / 10.0 > maxd:
+    eligible = []
+    aim_key = ['head', 'chest', 'pelvis'][min(2, max(0, int(bone)))]
+    for e, fs, hs, kn, vis, p, dist in cands:
+        if _pb_enemy(me, e) != 1 or (ignkn >= 0.5 and kn) or dist / 10.0 > maxd:
+            continue
+        fx, fy = _pb_aim_screen(fs, W, H, metrics)
+        hx, hy = _pb_aim_screen(hs, W, H, metrics)
+        ax, ay = hx, hy + fr * (fy - hy)
+        dynamic_point = None
+        if int(bone) == 3:
+            dynamic_point, dynamic_screen, chosen_bone = _pb_choose_bone(e, fs, hs, p, c)
+            if dynamic_point is None or dynamic_screen is None:
                 continue
-            point = _pb_healer_point(te, tp)
-            if point is None:
+            ax, ay = dynamic_screen
+        d = ((ax - cx) ** 2 + (ay - cy) ** 2) ** 0.5
+        if not (0.0 <= ax <= W and 0.0 <= ay <= H and d <= fov):
+            continue
+        try:
+            point = dynamic_point if int(bone) == 3 else _pb_boneworld(e, aim_key)
+        except Exception:
+            point = None
+        visible = vis
+        if vischk >= 0.5:
+            if point is not None:
+                visible = _pb_healer_visible(me, e, cam, point, vis)
+            if not visible:
                 continue
-            tfx, tfy = _pb_aim_screen(tfs, W, H, metrics)
-            thx, thy = _pb_aim_screen(ths, W, H, metrics)
-            tax, tay = thx, thy + 0.35 * (tfy - thy)
-            if not (0.0 <= tax <= W and 0.0 <= tay <= H):
-                continue
-            if not _pb_healer_visible(me, te, cam, point, tvis):
-                continue
-            screen_distance = ((tax - cx) ** 2 + (tay - cy) ** 2) ** 0.5
-            priority = 0 if tkn else (1 if thp < tmhp else 2)
-            eligible.append(((priority, screen_distance, tdist), te, tp, point, tvis))
-        if eligible:
-            chosen = min(eligible, key=lambda item: item[0])
-            # Retain a valid equal-priority teammate through small screen jitter.
-            # Higher priority, occlusion, range and team changes release it now.
-            for item in eligible:
-                token = getattr(item[1], 'id', id(item[1]))
-                if (token == _PB_HEAL.get('target') and item[0][0] == chosen[0][0] and
-                        item[0][1] <= chosen[0][1] + 24.0):
-                    chosen = item
-                    break
-            rank, te, tp, point, tvis = chosen
-            best = (te, tp, point, tvis)
-            _PB_HEAL['target'] = getattr(te, 'id', id(te))
-        else:
-            _PB_HEAL['target'] = None
+        eligible.append((d, e, p, point, visible))
+    if eligible:
+        chosen = min(eligible, key=lambda item: item[0])
+        for item in eligible:
+            if (getattr(item[1], 'id', id(item[1])) == _PB_AIM.get('target') and
+                    item[0] <= chosen[0] + min(16.0, fov * 0.1)):
+                chosen = item
+                break
+        d, e, p, point, visible = chosen
+        best = (e, p, point, visible)
+        _PB_AIM['target'] = getattr(e, 'id', id(e))
     else:
-        eligible = []
-        aim_key = ['head', 'chest', 'pelvis'][min(2, max(0, int(bone)))]
-        for e, fs, hs, kn, vis, p, dist in cands:
-            if _pb_enemy(me, e) != 1 or (ignkn >= 0.5 and kn) or dist / 10.0 > maxd:
-                continue
-            fx, fy = _pb_aim_screen(fs, W, H, metrics)
-            hx, hy = _pb_aim_screen(hs, W, H, metrics)
-            ax, ay = hx, hy + fr * (fy - hy)
-            dynamic_point = None
-            if int(bone) == 3:
-                dynamic_point, dynamic_screen, chosen_bone = _pb_choose_bone(e, fs, hs, p, c)
-                if dynamic_point is None or dynamic_screen is None:
-                    continue
-                ax, ay = dynamic_screen
-            d = ((ax - cx) ** 2 + (ay - cy) ** 2) ** 0.5
-            if not (0.0 <= ax <= W and 0.0 <= ay <= H and d <= fov):
-                continue
-            try:
-                point = dynamic_point if int(bone) == 3 else _pb_boneworld(e, aim_key)
-            except Exception:
-                point = None
-            visible = vis
-            if vischk >= 0.5:
-                if point is not None:
-                    visible = _pb_healer_visible(me, e, cam, point, vis)
-                if not visible:
-                    continue
-            eligible.append((d, e, p, point, visible))
-        if eligible:
-            chosen = min(eligible, key=lambda item: item[0])
-            for item in eligible:
-                if (getattr(item[1], 'id', id(item[1])) == _PB_AIM.get('target') and
-                        item[0] <= chosen[0] + min(16.0, fov * 0.1)):
-                    chosen = item
-                    break
-            d, e, p, point, visible = chosen
-            best = (e, p, point, visible)
-            _PB_AIM['target'] = getattr(e, 'id', id(e))
-        else:
-            _PB_AIM.update(target=None, last=None)
+        _PB_AIM.update(target=None, last=None)
 
     if best is None:
 
@@ -938,19 +970,19 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
     try:
 
         _PB_TRG['aim'] = (_pb_healer_visible(me, e, cam, best[2], best[3])
-                          if (use_healer_aim or (vischk >= 0.5 and best[2] is not None))
+                          if (vischk >= 0.5 and best[2] is not None)
                           else _pb_vis(me, e, cam))
 
     except Exception:
 
-        _PB_TRG['aim'] = 0 if (use_healer_aim or vischk >= 0.5) else 1
+        _PB_TRG['aim'] = 0 if (vischk >= 0.5) else 1
 
 
 
-    if (use_healer_aim or vischk >= 0.5) and not _PB_TRG['aim']:
+    if (vischk >= 0.5) and not _PB_TRG['aim']:
         return
 
-    key = 'chest' if use_healer_aim else ['head', 'chest', 'pelvis'][min(2, max(0, int(bone)))]
+    key = ['head', 'chest', 'pelvis'][min(2, max(0, int(bone)))]
 
     target = best[2]
 
@@ -1014,22 +1046,19 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
 
         return
 
-    _PB_TRG['line'] = (getattr(e, 'id', 0), (tx, ty, tz), 3 if use_healer_aim else 1)
+    _PB_TRG['line'] = (getattr(e, 'id', 0), (tx, ty, tz), 1)
 
 
 
-    if use_healer_aim:
-        assist_ratio = 1.0
+    raw_p = float(power) if power is not None else 100.0
+
+    if raw_p > 1.0:
+
+        assist_ratio = max(10.0, min(100.0, raw_p)) / 100.0
+
     else:
-        raw_p = float(power) if power is not None else 100.0
 
-        if raw_p > 1.0:
-
-            assist_ratio = max(10.0, min(100.0, raw_p)) / 100.0
-
-        else:
-
-            assist_ratio = max(0.10, min(1.0, raw_p))
+        assist_ratio = max(0.10, min(1.0, raw_p))
 
     factor_x = abs(float(getattr(cc, '_rotate_factor_x', 0.2) or 0.2))
 
@@ -1875,28 +1904,41 @@ def _pb_wray(original):
             target = _PB_SIL.get('t')
             if not _PB_NRS['sil'] or target is None or not 0 <= now-_PB_SIL['ts'] <= 0.3:
                 return result
-            c = _pb_aimcfg()
             world = globals().get('BigWorld')
-            valid_selected = None
-            if world is not None:
-                me = world.player()
-                if me is not _PB_SIL.get('player'):
-                    return result
-                if (_pb_ar_active_slot(me),getattr(me,'dtsCurRailID',None)) != _PB_SIL.get('weapon_key'):
-                    return result
-                if _pb_target_mode(c) or _PB_SIL.get('session') is not None:
-                    entity = _PB_SIL.get('entity')
-                    def valid_selected():
-                        try:
-                            latest = _pb_aimcfg()
-                            return (world.player() is me and _PB_SIL.get('t') is target and
-                                    _pb_target_silent_active(me, latest) and _pb_trackable(entity) and
-                                    _pb_enemy(me, entity) == 1 and
-                                    _pb_aim_trigger(me, getattr(me,'camCtrlComp',None), latest[1]))
-                        except Exception:
-                            return False
-                    if not valid_selected():
-                        return result
+            me = world.player() if world is not None else None
+            healer = bool(_PB_SIL.get('healer'))
+            def valid_snapshot():
+                try:
+                    valid = (_PB_NRS.get('sil') and _PB_SIL.get('t') is target and
+                             0 <= getattr(time, 'monotonic', time.time)() - _PB_SIL.get('ts', 0) <= 0.3)
+                    if valid and world is not None:
+                        latest = _pb_aimcfg()
+                        entity = _PB_SIL.get('entity')
+                        valid = (world.player() is me and me is _PB_SIL.get('player') and
+                                 _pb_aim_weapon_key(me) == _PB_SIL.get('weapon_key') and
+                                 bool(_pb_healer_active(me, latest)) == healer)
+                        if valid and healer:
+                            valid = (_pb_local_entity(me, entity) is False and _pb_trackable(entity) and
+                                     _pb_enemy(me, entity) == 0 and
+                                     _pb_healer_select(me, latest, [(entity, None, None, _pb_wounded(entity),
+                                         _PB_SIL.get('tv', 0), entity.position,
+                                         ((entity.position.x-me.position.x)**2 + (entity.position.y-me.position.y)**2 +
+                                          (entity.position.z-me.position.z)**2)**0.5, 0, 100)]) is not None)
+                        elif valid:
+                            valid = (latest and (_pb_target_mode(latest) or latest[13] >= 0.5 or latest[14] >= 0.5) and
+                                     _pb_trackable(entity) and _pb_enemy(me, entity) == 1 and
+                                     _pb_aim_trigger(me, getattr(me, 'camCtrlComp', None), latest[1]))
+                            if valid and (_pb_target_mode(latest) or _PB_SIL.get('session') is not None):
+                                valid = _pb_target_silent_active(me, latest)
+                    if not valid and healer and _PB_SIL.get('t') is target:
+                        _PB_SIL.update(t=None, tv=0, entity=None, healer=False)
+                        _PB_HEAL.update(target=None, owner=None)
+                        _PB_TRG.update(aim=0, selected=0, rotated=0, line=None)
+                    return bool(valid)
+                except Exception:
+                    return False
+            if not valid_snapshot():
+                return result
             camera = _PB_SIL.get('cam')
             if isinstance(result,(tuple,list)) or _pb_isvec(result):
                 changed = _pb_ray_result(result,target,camera)
@@ -1904,7 +1946,7 @@ def _pb_wray(original):
                     _PB_SIL['n'] = _PB_SIL.get('n',0)+1
                 return changed
             if result is not None and iter(result) is result:
-                return _pb_silgen(result,target,camera,valid_selected)
+                return _pb_silgen(result,target,camera,valid_snapshot)
         except Exception:
             pass
         return result
@@ -1919,6 +1961,12 @@ def _pb_silent(me, cands, allc, tm_cands=None):
     _PB_SIL['tv'] = 0
     _PB_SIL['entity'] = None
     _PB_SIL['session'] = None
+    _PB_SIL['healer'] = False
+
+    c = _pb_aimcfg()
+    healer = _pb_healer_active(me, c)
+    if not healer or _PB_HEAL.get('owner') is not me:
+        _PB_HEAL.update(target=None, owner=me if healer else None)
 
     if not _PB_NRS['sil']:
 
@@ -1928,16 +1976,25 @@ def _pb_silent(me, cands, allc, tm_cands=None):
 
         return
 
-    c = _pb_aimcfg()
-
     if not c or len(c) < 14:
 
         return
 
-    # Healer uses native projectiles after teammate camera alignment.
+    if healer:
+        chosen = _pb_healer_select(me, c, tm_cands)
+        if chosen is None:
+            _PB_HEAL['target'] = None
+            return
+        rank, entity, point, distance = chosen
+        origin = me.getViewPos()
+        _PB_HEAL.update(target=getattr(entity, 'id', None), owner=me)
+        _PB_SIL.update(t=(point.x, point.y, point.z), tv=1, entity=entity, player=me,
+                       cam=(origin.x, origin.y, origin.z), dist=distance, healer=True,
+                       weapon_key=_pb_aim_weapon_key(me), ts=getattr(time, 'monotonic', time.time)())
+        return
+
     target_mode = _pb_target_mode(c)
-    if (_pb_healer_active(me, c) or
-            not (target_mode or c[13] >= 0.5 or (len(c) > 14 and c[14] >= 0.5))):
+    if not (target_mode or c[13] >= 0.5 or (len(c) > 14 and c[14] >= 0.5)):
         return
     if not _pb_aim_trigger(me, getattr(me, 'camCtrlComp', None), c[1]):
         return
@@ -2124,7 +2181,7 @@ def _pb_silent(me, cands, allc, tm_cands=None):
     _PB_SIL['entity'] = e
     _PB_SIL['session'] = int(c[49]) if target_mode and len(c) >= 50 else None
     try:
-        _PB_SIL['weapon_key'] = (_pb_ar_active_slot(me), getattr(me,'dtsCurRailID',None))
+        _PB_SIL['weapon_key'] = _pb_aim_weapon_key(me)
     except Exception:
         _PB_SIL['weapon_key'] = None
     _PB_SIL['ts'] = getattr(time,'monotonic',time.time)()
@@ -2151,9 +2208,10 @@ def _pb_nrs_install():
                     ray = getattr(cls,'getRayTrajectory',None)
                     if not callable(ray):
                         continue
-                    if not getattr(ray,'_pb_silent_wrapped',False):
+                    if getattr(ray, '_pb_silent_version', 0) != 2:
                         wrapped = _pb_wray(ray)
                         wrapped._pb_silent_wrapped = True
+                        wrapped._pb_silent_version = 2
                         setattr(cls,'getRayTrajectory',wrapped)
                     installed.append(cls)
                 except Exception:
@@ -2187,13 +2245,13 @@ def _pb_nrs_tick(me):
 
     _PB_NRS['ns'] = False
 
-    _PB_NRS['sil'] = (not _pb_healer_active(me, c) and
-                      (_pb_target_mode(c) or (len(c) >= 14 and c[13] >= 0.5) or (len(c) >= 15 and c[14] >= 0.5)))
+    _PB_NRS['sil'] = (_pb_healer_active(me, c) or _pb_target_mode(c) or
+                      (len(c) >= 14 and c[13] >= 0.5) or (len(c) >= 15 and c[14] >= 0.5))
 
     if _PB_NRS['sil']:
         import time
         try:
-            install_key = (_pb_ar_active_slot(me), getattr(me,'dtsCurRailID',None))
+            install_key = _pb_aim_weapon_key(me)
         except Exception:
             install_key = (None,getattr(me,'dtsCurRailID',None))
         if _PB_NRS.get('install_key') != install_key:
@@ -2501,7 +2559,7 @@ def _pb_enemy(me, entity):
 
     try:
 
-        if me.id == entity.id:
+        if _pb_local_entity(me, entity):
 
             return 0
 
@@ -5026,6 +5084,16 @@ def _pb_actions(me, cands, allc, tm_cands=None):
 
     global _PB_ACTION_TS
 
+    # A weapon transition invalidates healer state even when this frame's
+    # action work is throttled. Native ray iterators perform the same check.
+    if _PB_SIL.get('healer') and (_PB_SIL.get('player') is not me or
+            _PB_SIL.get('weapon_key') != _pb_aim_weapon_key(me) or
+            not _pb_healer_active(me, _pb_aimcfg())):
+        _PB_SIL.update(t=None, tv=0, entity=None, session=None, healer=False)
+        _PB_HEAL.update(target=None, owner=None)
+        _PB_AIM.update(target=None, owner=None, key=None, last=None)
+        _PB_TRG.update(aim=0, selected=0, rotated=0, line=None)
+
     now = time.time()
 
     if now - _PB_ACTION_TS < 0.020:
@@ -5100,7 +5168,13 @@ def _pb_actions(me, cands, allc, tm_cands=None):
 def _pb_loot_value(obj, names):
     for name in names:
         try:
-            value = obj.get(name) if isinstance(obj, dict) else getattr(obj, name, None)
+            value = getattr(obj, name, None)
+            if value is None:
+                getter = getattr(obj, 'get', None)
+                if callable(getter):
+                    value = getter(name)
+                elif hasattr(obj, 'keys') and hasattr(obj, '__getitem__'):
+                    value = obj[name]
             if value is not None and not callable(value):
                 return value
         except Exception:
@@ -5114,9 +5188,35 @@ def _pb_loot_kind(text):
         return 2
     if any(word in text for word in ('ammo', 'bullet', 'cartridge', 'shell', '5.56', '7.62', '9mm', '.300', '12 gauge', '.45 acp')):
         return 1
-    if any(word in text for word in ('weapon', 'rifle', 'shotgun', 'sniper', 'pistol', 'smg', 'machinegun', 'akm', 'awm', 'm4a1', 'mp5', 'vector', 'healer', 'shenshang', 'hormone gun', 'crossbow', 'barrett', 'scar', 'm870')):
+    if any(word in text for word in ('weapon', 'rifle', 'shotgun', 'sniper', 'pistol', 'smg', 'machinegun', 'akm', 'awm', 'm4a1', 'mp5', 'mp7', 'vector', 'healer', 'shenshang', 'hormone gun', 'crossbow', 'barrett', 'scar', 'm870')):
         return 0
     return None
+
+
+def _pb_healer_gun(item_id, record=None):
+    import sys
+    objects = [record]
+    getter = getattr(sys.modules.get('legacyProperties'), 'getBattleGroundPropData', None)
+    if callable(getter) and item_id:
+        try:
+            objects.insert(0, getter(item_id))
+        except Exception:
+            pass
+    positive = False
+    for obj in objects:
+        if obj is None:
+            continue
+        for key in ('NAME', 'name', 'weaponName', 'itemName', 'propName', 'displayName', 'MODEL', 'modelPath'):
+            value = _pb_loot_value(obj, (key,))
+            if not isinstance(value, (str, unicode)):
+                continue
+            text = value.lower().replace('_', ' ')
+            # Real native names/models take precedence over old inferred IDs.
+            if any(word in text for word in ('mp7', 'mp5', 'smg', 'submachine', 'vector', 'thompson', 'p90')):
+                return False
+            if any(word in text for word in ('healer', 'shenshang', 'hormone')) and _pb_loot_kind(text) != 1:
+                positive = True
+    return positive
 
 
 def _pb_loot_record(entity):
@@ -5183,12 +5283,13 @@ def _pb_loot_record(entity):
             if kind is not None: break
     if kind is None and label is not None: kind = _pb_loot_kind(label)
     # Only these mappings are established by the actual phone reports.
-    verified = {1011: (0, 'Healer Gun'), 1102: (1, '7.62mm'), 1103: (1, '.300 Magnum')}
+    verified = {1102: (1, '7.62mm'), 1103: (1, '.300 Magnum')}
     if item_id in verified:
         kind = verified[item_id][0]
         if label is None: label = verified[item_id][1]
-    if item_id in globals().get('_PB_LOOT', {}).get('healer_ammo', set()):
-        kind, label = 1, 'Healer Ammo'
+    if kind is None and item_id in globals().get('_PB_LOOT', {}).get('healer_ammo', set()):
+        kind = 1
+        if label is None: label = 'Healer Ammo'
     if kind is None:
         return None
     if label is None: label = ('Gun', 'Ammo', 'Component')[kind] + ' #%d' % item_id
@@ -5206,7 +5307,7 @@ def _pb_loot_healer_ammo(gun_ids):
     resolver = getattr(sys.modules.get('dts_utils'), 'getDtsGunBullet', None)
     result = set()
     if callable(resolver):
-        for gun_id in sorted(set(gun_ids))[:16]:
+        for gun_id in sorted(set(gun_ids))[:512]:
             try:
                 item_id = resolver(gun_id)
                 if isinstance(item_id, int) and not isinstance(item_id, bool) and 0 < item_id < 99999902 and item_id not in gun_ids:
@@ -5221,8 +5322,8 @@ def _pb_visual_gun(me, entities, w2s, config):
     now = getattr(time, 'monotonic', time.time)()
     key = (id(me), getattr(me, 'spaceID', None))
     state = globals().get('_PB_LOOT', {})
-    if state.get('key') != key:
-        state = dict(key=key, next=0.0, records=[], catalog={}, healer_guns=set([1011]), healer_ammo=set())
+    if state.get('key') != key or state.get('version') != 2:
+        state = dict(key=key, version=2, next=0.0, records=[], catalog={}, healer_guns=set(), healer_ammo=set())
         globals()['_PB_LOOT'] = state
     enabled = False; distance_limit = 200.0; selected = [set(), set(), set()]
     try:
@@ -5238,8 +5339,8 @@ def _pb_visual_gun(me, entities, w2s, config):
         enabled = False
     if now >= state['next']:
         state['next'] = now + 0.5
-        state['healer_ammo'] = _pb_loot_healer_ammo(state['healer_guns'])
         records = []
+        deferred = []
         for entity_id in list(entities.keys())[:4096]:
             entity = entities[entity_id]
             if entity is me: continue
@@ -5247,17 +5348,45 @@ def _pb_visual_gun(me, entities, w2s, config):
                 record = _pb_loot_record(entity)
                 if record is not None:
                     category, item_id, label, count, position = record
-                    if category == 0 and (item_id == 1011 or any(word in label.lower() for word in ('healer', 'shenshang', 'hormone gun'))):
-                        state['healer_guns'].add(item_id)
+                    if category == 0:
+                        if _pb_healer_gun(item_id, entity):
+                            state['healer_guns'].add(item_id)
+                        else:
+                            state['healer_guns'].discard(item_id)
                     if len(state['catalog']) < 384 or (category, item_id) in state['catalog']:
                         state['catalog'][(category, item_id)] = label
                     records.append((entity, record))
+                else:
+                    deferred.append(entity)
             except Exception:
                 continue
+        for slot in (0, 1, 2, 6, 8, 9):
+            weapon = getattr(me, 'dtsWeapon%d' % slot, None)
+            gun_id = _pb_loot_value(weapon, ('weaponID', 'weaponId', 'itemID'))
+            if gun_id and _pb_healer_gun(gun_id, weapon):
+                state['healer_guns'].add(gun_id)
+        state['healer_ammo'] = _pb_loot_healer_ammo(state['healer_guns'])
+        # A native ammo family shared with an ordinary gun cannot serve as a
+        # healer-only filter. Keep it selectable under its actual ammo ID.
+        ordinary = set(item_id for category, item_id in state['catalog']
+                       if category == 0 and item_id != 99999901 and item_id not in state['healer_guns'])
+        state['healer_ammo'].difference_update(_pb_loot_healer_ammo(ordinary))
+        # Resolve unknown/localized ammo after the same scan has discovered its
+        # actual healer gun; do not require another half-second or entity order.
+        for entity in deferred:
+            try:
+                record = _pb_loot_record(entity)
+                if record is not None:
+                    records.append((entity, record))
+                    category, item_id, label = record[:3]
+                    if len(state['catalog']) < 384 or (category, item_id) in state['catalog']:
+                        state['catalog'][(category, item_id)] = label
+            except Exception:
+                pass
         state['records'] = records[:512]
     # Pin the two family choices even when no matching pickup is currently
     # nearby. The ammo filter is logical and is never sent to an inventory API.
-    state['catalog'][(0, 1011)] = 'Healer Gun'
+    state['catalog'][(0, 99999901)] = 'Healer Gun'
     state['catalog'][(1, 99999902)] = 'Healer Ammo'
     lines = ['C\t%d\t%d\t%s' % (category, item_id, label)
              for (category, item_id), label in sorted(state['catalog'].items())]
@@ -5272,6 +5401,8 @@ def _pb_visual_gun(me, entities, w2s, config):
             if entities.get(getattr(entity, 'id', None)) is not entity: continue
             category, item_id, label, count, ignored = record
             selected_id = item_id
+            if category == 0 and item_id in state['healer_guns'] and 99999901 in selected[0]:
+                selected_id, label = 99999901, 'Healer Gun'
             if category == 1 and item_id in state['healer_ammo'] and 99999902 in selected[1]:
                 selected_id, label = 99999902, 'Healer Ammo'
             if selected_id not in selected[category]: continue
@@ -5386,7 +5517,7 @@ def _pb_esp(g):
 
             tn = type(e).__name__
 
-            if not _pb_combat_entity(e) or e is me:
+            if _pb_local_entity(me, e) or not _pb_combat_entity(e):
 
                 continue
 
@@ -5638,7 +5769,7 @@ def _pb_esp(g):
 
                     allc.append((e, kn, vis, p, dist))
 
-                if on and enemy == 0:
+                if enemy == 0:
 
                     tm_cands.append((e, fs, hs, kn, vis, p, dist, hp, mhp))
 
@@ -5698,10 +5829,10 @@ def _pb_esp(g):
                 slot = _pb_ar_active_slot(me)
                 gun_id = _pb_ar_slot_gun_id(me, slot) if slot is not None else 0
                 _pb_publish(_RYOMENX_DIR + '/healer_status.txt',
-                            'Gun %s held %d | team %d selected %d\nCamera ready %d rotated %d' %
+                            'Gun %s held %d | team %d selected %d\nSilent 360 %d | rays %d' %
                             (gun_id, int(_pb_healer_active(me, frame_cfg)), len(tm_cands),
-                             int(_PB_TRG.get('selected', 0)), int(getattr(me, 'camCtrlComp', None) is not None),
-                             int(_PB_TRG.get('rotated', 0))))
+                             int(_PB_TRG.get('selected', 0)), int(_PB_SIL.get('healer', False)),
+                             int(_PB_SIL.get('n', 0))))
             if frame_cfg and len(frame_cfg) > 44 and (frame_cfg[43] >= 0.5 or frame_cfg[44] >= 0.5):
                 _pb_publish(_RYOMENX_DIR + '/ammo_status.txt',
                             _PB_AR_STATE.get('detail', 'Waiting for ammo data'))
@@ -5871,7 +6002,134 @@ def _pb_team_diag(me, ents):
 
 
 
+def _pb_probe_consumables(me):
+    # Implementation metadata and passive state only: never invoke a use,
+    # completion, removal, healing, or mailbox method from this probe.
+    import time, json, binascii, types, re
+    package = getattr(me, 'dtsItemPackage', None)
+    cell = getattr(me, 'cell', None)
+    key = (id(me), getattr(me, 'spaceID', None))
+    state = globals().get('_PB_CONSUMABLES', {})
+    if state.get('key') != key:
+        state = dict(key=key, history=[], previous=None, catalog=None)
+        globals()['_PB_CONSUMABLES'] = state
+    terms = ('use', 'item', 'drug', 'med', 'heal', 'consume', 'prop', 'sing', 'remove', 'decrement', 'cost')
+    def members(obj):
+        result = {}
+        if obj is None: return result
+        for cls in reversed(getattr(type(obj), '__mro__', (type(obj),))[:16]):
+            try: result.update(vars(cls))
+            except Exception: pass
+        try: result.update(vars(obj))
+        except Exception: pass
+        return result
+    def function(value):
+        if isinstance(value, (staticmethod, classmethod)): value = getattr(value, '__func__', value)
+        return getattr(value, '__func__', getattr(value, 'im_func', value))
+    def codeof(value):
+        value = function(value)
+        return getattr(value, '__code__', getattr(value, 'func_code', None))
+    if state['catalog'] is None:
+        owners = [('PLAYER', members(me)), ('PACKAGE', members(package))]
+        queue = []; seen = set(); methods = []; symbols = {}
+        # Start at the confirmed path, ahead of broader name matches.
+        for label, table in owners:
+            priorities = ('useProp', 'doUseProp', 'startPropSing', 'cancelOtherSingProcess', 'useHormoneGun',
+                          'updateItemNumber', 'onAddItem', 'getItemCnt', '_getItemById')
+            names = list(priorities) + sorted(name for name in table if name not in priorities and any(term in name.lower() for term in terms))
+            for name in names:
+                if name in table and codeof(table[name]) is not None:
+                    queue.append((label+'.'+name, table[name], table))
+        while queue and len(methods)<28:
+            label, value, table = queue.pop(0)
+            value = function(value); code = codeof(value)
+            if code is None or id(value) in seen: continue
+            seen.add(id(value))
+            def describe(code, depth=0):
+                constants = []
+                for constant in code.co_consts[:48]:
+                    if constant is None or isinstance(constant, (bool, int, float)): constants.append(constant)
+                    elif isinstance(constant, (str, unicode)) and len(constant)<=48 and not re.match(r'^[0-9a-fA-F]{24,}$',constant) and not any(
+                            word in constant.lower() for word in ('password', 'secret', 'token', 'authorization', 'bearer ')):
+                        constants.append(constant)
+                    elif isinstance(constant, types.CodeType) and depth<1: constants.append(describe(constant, depth+1))
+                    else: constants.append('<%s>' % type(constant).__name__)
+                return dict(name=code.co_name, source=code.co_filename, args=list(code.co_varnames[:code.co_argcount]),
+                            refs=list(code.co_names[:96]), refs_truncated=len(code.co_names)>96,
+                            code=binascii.hexlify(code.co_code[:4096]).decode('ascii'),
+                            code_truncated=len(code.co_code)>4096, constants=constants,
+                            freevars=list(code.co_freevars), flags=code.co_flags)
+            item = describe(code); item['method'] = label; methods.append(item)
+            scope = getattr(value, '__globals__', getattr(value, 'func_globals', {}))
+            for name in code.co_names:
+                if name in table and codeof(table[name]) is not None and id(function(table[name])) not in seen:
+                    queue.insert(0, (label.split('.')[0]+'.'+name, table[name], table))
+                helper = scope.get(name)
+                if name == 'DtsItemProxy' and isinstance(helper, (type, getattr(types, 'ClassType', type))):
+                    # Inspect the exact class referenced by the original useProp,
+                    # without constructing the proxy or calling checkUsable.
+                    proxy_members = {}
+                    for cls in reversed(getattr(helper, '__mro__', (helper,))[:16]): proxy_members.update(vars(cls))
+                    for method in ('__init__', 'checkUsable', 'use', 'doUse', 'consume', 'remove'):
+                        if method in proxy_members: queue.insert(0, ('DtsItemProxy.'+method, proxy_members[method], proxy_members))
+                elif codeof(helper) is not None and id(function(helper)) not in seen:
+                    queue.insert(0, ('HELPER.'+name, helper, {}))
+                if name == 'const' and helper is not None:
+                    try: constants = list(vars(helper).items())[:4096]
+                    except Exception: constants = []
+                    for symbol, number in constants:
+                        if any(word in symbol.lower() for word in ('bandage', 'medkit', 'first_aid', 'firstaid', 'drink', 'coca', 'coke', 'hormone')) and isinstance(number, int) and not isinstance(number, bool):
+                            if len(symbols)<64: symbols[symbol] = number
+        try: cell_names = sorted(name for name in dir(cell) if any(term in name.lower() for term in terms))[:128]
+        except Exception: cell_names = []
+        state['catalog'] = dict(methods=methods, item_symbols=symbols, cell_class=type(cell).__name__, cell_names=cell_names,
+                                pending_methods=len(queue), cell_limitation='Mailbox enumeration may be incomplete; no RPC invoked or acknowledged.')
+    counts = {}
+    inventory_error = None
+    try:
+        item_list = getattr(package, 'itemList', None)
+        for item_id in list(item_list.keys())[:256]:
+            if not isinstance(item_id, int) or isinstance(item_id, bool): continue
+            rows = item_list[item_id]
+            total = 0
+            for uuid in list(rows.keys())[:128]:
+                number = rows[uuid]['number']
+                if isinstance(number, (int, float)) and not isinstance(number, bool) and 0<=number<=1000000: total+=number
+            counts[str(item_id)] = total
+    except Exception as error:
+        inventory_error = type(error).__name__
+    snapshot = dict(items=counts, inventory_error=inventory_error)
+    for name in ('hp', 'maxHp', 'energy', 'curSingItemID'):
+        try:
+            value = getattr(me, name, None)
+            if value is None or isinstance(value, (bool, int, float)): snapshot[name] = value
+        except Exception: pass
+    if snapshot != state['previous']:
+        state['history'].append(dict(at=time.time(), state=snapshot))
+        del state['history'][:-12]
+        state['previous'] = snapshot
+    report = dict(version=1, player_class=type(me).__module__+'.'+type(me).__name__, package_class=type(package).__name__,
+                  generated_at=time.time(), catalog=state['catalog'], observations=state['history'],
+                  limitation='Read-only metadata and sampled inventory/HP. Changes do not prove a causal relation or server acceptance. No gameplay method was called or replaced.')
+    text = json.dumps(report, sort_keys=True, ensure_ascii=True, separators=(',', ':'))
+    # Keep valid JSON instead of cutting the bytecode or a JSON string mid-way.
+    report['catalog'] = dict(state['catalog'])
+    report['catalog']['methods'] = list(state['catalog']['methods'])
+    report['observations'] = list(state['history'])
+    while len(text)>56000 and report['catalog']['methods']:
+        report['catalog']['methods'].pop(); report['size_limited'] = True
+        text = json.dumps(report, sort_keys=True, ensure_ascii=True, separators=(',', ':'))
+    while len(text)>56000 and len(report['observations'])>1:
+        report['observations'].pop(0); report['size_limited'] = True
+        text = json.dumps(report, sort_keys=True, ensure_ascii=True, separators=(',', ':'))
+    return 'CONSUMABLES PROBE\n' + text
+
+
 def _pb_diag(me, ents):
+    try:
+        _pb_publish(_RYOMENX_DIR + '/consumables_diag.txt', _pb_probe_consumables(me))
+    except Exception:
+        pass
 
     try:
 

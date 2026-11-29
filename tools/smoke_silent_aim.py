@@ -5,7 +5,7 @@ from types import SimpleNamespace as Obj
 
 source = Path(__file__).resolve().parents[1] / 'payload' / 'RosPayload.py'
 tree = ast.parse(source.read_text())
-names = {'_pb_silent', '_pb_aim_trigger', '_pb_flag', '_pb_wray', '_pb_silgen',
+names = {'_pb_aim_weapon_key', '_pb_local_entity', '_pb_silent', '_pb_aim_trigger', '_pb_flag', '_pb_wray', '_pb_silgen',
          '_pb_origin', '_pb_redir', '_pb_isvec', '_pb_ray_pack', '_pb_ray_changed', '_pb_ray_result', '_pb_nrs_install',
          '_pb_target_mode', '_pb_target_match', '_pb_target_session', '_pb_target_silent_active', '_pb_choose_bone'}
 functions = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
@@ -28,7 +28,7 @@ player = Obj(camCtrlComp=camera, getViewPos=lambda: Vec(0,0,0))
 enemy = Obj(team=1)
 friend = Obj(team=0)
 visible = [True]
-env = dict(_PB_NRS=dict(sil=True), _PB_SIL=dict(t=None,tv=0,n=0), _PB_TRG={},
+env = dict(_PB_NRS=dict(sil=True), _PB_SIL=dict(t=None,tv=0,n=0), _PB_TRG={}, _PB_HEAL={}, _pb_ar_active_slot=lambda me:0,
            _pb_aimcfg=lambda: config, _pb_healer_active=lambda *args: False,
            _pb_ar_probe=lambda me: ((0,42,1),1,30,[],[rail],42,Obj()),
            _pb_enemy=lambda me,e: e.team, _pb_vis=lambda *args: visible[0],

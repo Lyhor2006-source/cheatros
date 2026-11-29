@@ -150,6 +150,7 @@ struct AimSettings {
 };
 
 struct VisualGunSettings {
+    static constexpr int HealerGunFilter = 99999901; // Logical family, separate from native item IDs.
     static constexpr int HealerAmmoFilter = 99999902; // UI family filter, never a game item ID.
     bool enabled = false;
     bool categories[3] = {true, true, true}; // Gun, Ammo, Component.
@@ -257,6 +258,7 @@ struct IHostBackend {
     virtual bool RequestMemoryFeature(MemoryFeature feature, bool enable, float param = 1.0f) = 0;
     virtual void SetSpeedMultiplier(float multiplier) = 0;
     virtual std::string GetAmmoDiagnosticReport() { return std::string(); }
+    virtual std::string GetConsumableDiagnosticReport() { return std::string(); }
     virtual const char* GetMemoryFeatureName(MemoryFeature feature) = 0;
 
     // Custom toggles not indexed directly via MemoryFeature enum (Fly/Underground/PlaneFire)

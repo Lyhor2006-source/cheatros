@@ -221,6 +221,18 @@ public:
         return report;
     }
 
+    std::string GetConsumableDiagnosticReport() override {
+        const std::string path = baseDir_ + "/consumables_diag.txt";
+        FILE* fp = std::fopen(path.c_str(), "rb");
+        if (!fp) return "Waiting for consumables report. Enter a playable scene with the engine running.";
+        std::string data(60000, '\0');
+        data.resize(std::fread(&data[0], 1, data.size(), fp));
+        std::fclose(fp);
+        struct stat info{};
+        const long age = stat(path.c_str(), &info) == 0 ? static_cast<long>(std::time(nullptr)-info.st_mtime) : -1;
+        return "Consumables report (age " + std::to_string(age) + "s)\n" + data;
+    }
+
     bool RequestMemoryFeature(IosUIBridge::MemoryFeature feature, bool enable, float param) override {
         const bool ok = MemoryCheats::RequestFeature(feature, enable, param);
         WriteAimConfig(lastW_, lastH_);

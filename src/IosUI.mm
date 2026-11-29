@@ -70,6 +70,7 @@ void SaveSettings() {
     const auto& visual = ctx.visualGun;
     dict[@"visual_gun"] = @(visual.enabled);
     dict[@"visual_gun_range"] = @(visual.rangeMeters);
+    dict[@"visual_gun_filter_version"] = @2;
     for (int category = 0; category < 3; ++category) {
         NSMutableArray* ids = [NSMutableArray array];
         for (int value : visual.selected[category]) [ids addObject:@(value)];
@@ -176,6 +177,8 @@ void LoadSettings() {
     readBool(@"esp", esp.masterEsp);
     auto& visual = ctx.visualGun;
     readBool(@"visual_gun", visual.enabled);
+    int visualFilterVersion = 0;
+    readInt(@"visual_gun_filter_version", visualFilterVersion);
     readFloat(@"visual_gun_range", visual.rangeMeters);
     visual.rangeMeters = std::isfinite(visual.rangeMeters) ? std::clamp(visual.rangeMeters, 10.0f, 1000.0f) : 200.0f;
     for (int category = 0; category < 3; ++category) {
@@ -185,7 +188,9 @@ void LoadSettings() {
         if ([values isKindOfClass:[NSArray class]]) {
             for (id value in values) {
                 if (![value isKindOfClass:[NSNumber class]]) continue;
-                const int itemId = [value intValue];
+                int itemId = [value intValue];
+                if (category == 0 && itemId == 1011 && visualFilterVersion < 2)
+                    itemId = IosUIBridge::VisualGunSettings::HealerGunFilter;
                 auto& ids = visual.selected[category];
                 if (itemId > 0 && itemId <= 100000000 && ids.size() < 384 && std::find(ids.begin(), ids.end(), itemId) == ids.end()) ids.push_back(itemId);
             }
@@ -1044,7 +1049,7 @@ void RenderVisualGunTab() {
     const auto catalog = ctx.backend ? ctx.backend->GetLootEntries(true) : std::vector<IosUIBridge::LootEntry>{};
     std::vector<IosUIBridge::LootEntry> choices;
     for (const auto& row : catalog) if (row.category == category) choices.push_back(row);
-    const int pinned = category == 0 ? 1011 : (category == 1 ? IosUIBridge::VisualGunSettings::HealerAmmoFilter : 0);
+    const int pinned = category == 0 ? IosUIBridge::VisualGunSettings::HealerGunFilter : (category == 1 ? IosUIBridge::VisualGunSettings::HealerAmmoFilter : 0);
     if (pinned) {
         auto found = std::find_if(choices.begin(), choices.end(), [&](const auto& row) { return row.id == pinned; });
         if (found == choices.end()) {
@@ -1246,6 +1251,12 @@ void RenderSettingsTab() {
         ImGui::TextColored(ImVec4(0.45f, 0.90f, 0.88f, 1.00f), "Status: Standalone Overlay Active");
         ImGui::Spacing();
         float bw2 = std::max(ImGui::GetContentRegionAvail().x - 4.0f, 1.0f);
+        if (ImGui::Button("Copy consumables report", ImVec2(bw2, 36.0f))) {
+            const std::string report = ctx.backend ? ctx.backend->GetConsumableDiagnosticReport() : "Engine unavailable";
+            [UIPasteboard generalPasteboard].string = [NSString stringWithUTF8String:report.c_str()];
+            PushToast("Consumables report copied");
+        }
+        ImGui::Spacing();
         if (ImGui::Button("Save Settings Now", ImVec2(bw2, 32.0f))) {
             SaveSettings();
             PushToast("Settings saved successfully");

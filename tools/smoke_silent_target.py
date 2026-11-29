@@ -6,7 +6,7 @@ from types import SimpleNamespace as Obj
 
 source = Path(__file__).resolve().parents[1] / 'payload' / 'RosPayload.py'
 tree = ast.parse(source.read_text())
-names = {'_pb_target_mode', '_pb_target_match', '_pb_target_session', '_pb_target_silent_active',
+names = {'_pb_aim_weapon_key', '_pb_local_entity', '_pb_target_mode', '_pb_target_match', '_pb_target_session', '_pb_target_silent_active',
          '_pb_silent', '_pb_nrs_tick', '_pb_aim', '_pb_choose_bone', '_pb_aim_trigger', '_pb_flag',
          '_pb_wray', '_pb_silgen', '_pb_origin', '_pb_redir', '_pb_isvec', '_pb_ray_pack',
          '_pb_ray_changed', '_pb_ray_result', '_pb_trackable', '_pb_wounded', '_pb_empty'}
@@ -106,11 +106,12 @@ assert frame([row()]) is None and rotations
 config[49] = env['_pb_target_session'](player)
 assert frame([row()]) is not None
 
-# Healer assistance retains its independent native projectile path.
+# Healer enables its independent silent path and never selects an enemy.
 env['_pb_healer_active'] = lambda *args: True
+env['_pb_healer_select'] = lambda *args: None
 env['_pb_nrs_tick'](player)
 env['_pb_silent'](player,[],[row()])
-assert not env['_PB_NRS']['sil'] and env['_PB_SIL']['t'] is None
+assert env['_PB_NRS']['sil'] and env['_PB_SIL']['t'] is None
 env['_pb_healer_active'] = lambda *args: False
 
 # Turning the new mode off restores the existing global silent behavior.
