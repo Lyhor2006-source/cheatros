@@ -1007,6 +1007,8 @@ void RenderAimTab() {
         LabeledSlider("##silent_dist", "Silent Aim Distance", &aim.silentDistMeters, 10.0f, 1000.0f, "%.0fm");
         EndCard();
         BeginCard("##aim_weapon", "WEAPON CONTROL", 5, false);
+        ToggleSwitch("Rapid Fire", &aim.rapidFire, nullptr, IM_COL32(175, 180, 195, 255));
+        LabeledSlider("##rapid_fire_speed", "Rapid Fire Speed", &aim.rapidFireMultiplier, 1.0f, 5.0f, "%.1fx");
         RenderFeatureRow(IosUIBridge::MemoryFeature::NoRecoil, "No Recoil");
         static const char* kRecoilLevels[] = {"Low", "Normal", "Strong"};
         if (LabeledCombo("No Recoil Strength", "##recoil_strength", &aim.recoilLevel, kRecoilLevels, 3)) {
@@ -1183,7 +1185,7 @@ void RenderMemoryTab() {
             }
         }
         ImGui::Spacing();
-        RenderFeatureRow(IosUIBridge::MemoryFeature::UnlimitedConsumables, "Unlimited Consumables (Test)");
+        RenderFeatureRow(IosUIBridge::MemoryFeature::UnlimitedConsumables, "Unlimited Consumables (Diagnostic Only)");
         if (ctx.backend) {
             const auto state = ctx.backend->GetMemoryFeatureStatus(IosUIBridge::MemoryFeature::UnlimitedConsumables);
             if (state.enabled && !state.detail.empty()) {

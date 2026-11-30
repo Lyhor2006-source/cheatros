@@ -187,6 +187,8 @@ def _pb_publish(path, text):
 def _pb_empty():
 
     global _PB_EMPTY
+    if '_pb_rf_restore' in globals():
+        _pb_rf_restore()
     globals().pop('_PB_LOOT', None)
     globals().pop('_PB_CONSUMABLES', None)
     if '_PB_UC_TEST' in globals():
@@ -4627,6 +4629,99 @@ def _pb_ar_local_ammo(me, key, magazine):
         return False
 
 
+# Restore the previous payload's binding before replacing its controller state.
+if '_pb_rf_restore' in globals():
+    _pb_rf_restore()
+_PB_RF_STATE = globals().get('_PB_RF_STATE', {'record': None})
+
+
+def _pb_rf_restore():
+    record = _PB_RF_STATE.get('record')
+    if record is None:
+        return True
+    try:
+        rail = record['rail']
+        if vars(rail).get('getShootInterval') is record['applied']:
+            if record['present']:
+                rail.getShootInterval = record['previous']
+            else:
+                delattr(rail, 'getShootInterval')
+        _PB_RF_STATE['record'] = None
+        return True
+    except Exception:
+        return False
+
+
+def _pb_rf_config():
+    import time
+    try:
+        # Stop applying timing changes if the UI/config producer stops updating.
+        age = time.time() - os.path.getmtime(_PB_CFG)
+        return _pb_aimcfg() if 0 <= age <= 2.0 else None
+    except Exception:
+        return None
+
+
+def _pb_rf_tick(me, config):
+    import math
+    try:
+        enabled = bool(config and len(config) > 54 and config[53] >= 0.5)
+        if not enabled or not _pb_gameplay_player(me):
+            _pb_rf_restore()
+            return
+        probe = _pb_ar_probe(me)
+        rails = [obj for obj in (probe[4] or []) if
+                 type(obj).__name__ == 'GunRail' and
+                 type(obj).__module__.split('.')[-1] == 'DtsRail'] if probe and probe[0] else []
+        if len(rails) != 1:
+            _pb_rf_restore()
+            return
+        rail = rails[0]
+        record = _PB_RF_STATE.get('record')
+        if record and record['rail'] is rail and record['player'] is me:
+            if vars(rail).get('getShootInterval') is record['applied']:
+                return
+            _pb_rf_restore()
+            return
+        if not _pb_rf_restore():
+            return
+        original = getattr(rail, 'getShootInterval', None)
+        if not callable(original):
+            return
+        namespace = vars(rail)
+        record = dict(rail=rail, player=me, original=original,
+                      present='getShootInterval' in namespace,
+                      previous=namespace.get('getShootInterval'))
+
+        def interval(this, *args, **kwargs):
+            value = original(*args, **kwargs)
+            try:
+                current = _pb_rf_config()
+                if (_PB_RF_STATE.get('record') is not record or BigWorld.player() is not me or
+                        not _pb_gameplay_player(me) or not current or len(current) <= 54 or
+                        current[53] < 0.5):
+                    return value
+                selected = _pb_ar_probe(me)
+                if not selected or not selected[0] or not any(obj is this for obj in (selected[4] or [])):
+                    return value
+                multiplier = float(current[54])
+                if (isinstance(value, bool) or not isinstance(value, (int, float)) or
+                        not 0 < value <= 60 or math.isnan(multiplier) or math.isinf(multiplier)):
+                    return value
+                # Keep native attachment/buff calculations; scale only their result.
+                return max(min(value, 0.02), value / max(1.0, min(5.0, multiplier)))
+            except Exception:
+                return value
+
+        record['applied'] = interval.__get__(rail, type(rail))
+        _PB_RF_STATE['record'] = record
+        rail.getShootInterval = record['applied']
+        if vars(rail).get('getShootInterval') is not record['applied']:
+            _pb_rf_restore()
+    except Exception:
+        _pb_rf_restore()
+
+
 def _pb_auto_reload(me, c):
     import time
     ar_on = bool(c and len(c) > 43 and c[43] >= 0.5)
@@ -5238,7 +5333,7 @@ def _pb_uc_catalog_tick(me):
 
 # Experimental request instrumentation only. No inventory or health writes.
 _PB_UC_TEST = globals().get('_PB_UC_TEST', {
-    'version': 2, 'enabled': False, 'record': None, 'detail': 'EXPERIMENTAL: off; unverified',
+    'version': 4, 'enabled': False, 'record': None, 'detail': 'DIAGNOSTIC: off; unlimited unavailable',
     'events': [], 'attempts': [], 'serial': 0, 'catalog': None,
     'verified': False, 'event_serial': 0,
 })
@@ -5386,7 +5481,7 @@ def _pb_uc_restore():
         state['detail'] = 'EXPERIMENTAL: off; healing acceptance unverified'
         return True
     for attempt in record.get('pending', []):
-        if attempt.get('phase') in ('starting', 'waiting_finish', 'observing'):
+        if attempt.get('phase') in ('starting', 'waiting_finish', 'using', 'use_sent', 'observing'):
             attempt['phase'] = 'observation_stopped'
             attempt['stop_reason'] = 'controller disabled or native owner changed'
     pending = record.get('pending', [])
@@ -5428,6 +5523,29 @@ def _pb_uc_contract(method, owner, start=False):
         return (callable(method) and bound is owner and code is not None and
                 code.co_argcount == 4 and not (code.co_flags & 12) and
                 tuple(code.co_varnames[:4]) == args and all(name in code.co_names for name in names))
+    except Exception:
+        return False
+
+
+def _pb_uc_use_arguments(args, kwargs):
+    names = ('itemID', 'number', 'info')
+    if len(args) > 3 or any(key not in names for key in kwargs):
+        return None
+    if any(names[index] in kwargs for index in range(len(args))):
+        return None
+    if any(index >= len(args) and name not in kwargs
+           for index, name in enumerate(names[:2])):
+        return None
+    return tuple(args[index] if index < len(args) else kwargs.get(names[index])
+                 for index in range(3))
+
+
+def _pb_uc_supported(item_id):
+    try:
+        item = _pb_uc_item(item_id)
+        return (isinstance(item, dict) and item.get('id') == item_id and
+                item.get('supported') is True and item.get('type') in
+                ('InstantMedicine', 'GentleMedicine', 'BoostRecover'))
     except Exception:
         return False
 
@@ -5480,7 +5598,7 @@ def _pb_uc_arguments(args, kwargs):
 
 
 def _pb_uc_match(record, item_id, finish=False):
-    candidates = [attempt for attempt in record['pending'] if attempt['item']['id'] == item_id]
+    candidates = [attempt for attempt in record['pending'] if attempt.get('item_id') == item_id]
     if record['contexts']:
         current = [attempt for attempt in candidates if attempt['id'] == record['contexts'][-1]]
         if len(current) == 1:
@@ -5508,9 +5626,11 @@ def _pb_uc_refresh_detail_value():
     if not state['enabled'] or not state['attempts']:
         return
     attempt = state['attempts'][-1]
+    if 'item_id' not in attempt:
+        return
     before = attempt['pre_start']
     samples = [attempt.get(name) for name in ('post_start', 'before_finish', 'after_finish')]
-    samples.extend(row.get('state') for row in attempt['observations'])
+    samples.extend(row.get('state') for row in attempt.get('observations', ()))
     for after in samples:
         if (isinstance(after, dict) and before.get('count_complete') and after.get('count_complete') and
                 after['count'] < before['count']):
@@ -5519,7 +5639,7 @@ def _pb_uc_refresh_detail_value():
             return
     phase = attempt.get('phase')
     if phase in ('starting', 'waiting_finish'):
-        state['detail'] = 'TEST: zero-quantity start sent; waiting for native finish'
+        state['detail'] = 'DIAGNOSTIC: native quantity unchanged; waiting for native finish'
     elif phase == 'observing':
         state['detail'] = 'TEST: native finish observed; checking count and healing'
     elif phase == 'observations_complete':
@@ -5527,7 +5647,7 @@ def _pb_uc_refresh_detail_value():
     elif phase == 'cancelled':
         state['detail'] = 'TEST: native use cancelled; no successful use established'
     elif phase == 'no_finish_observed':
-        state['detail'] = 'TEST: no native finish observed; start may have been rejected'
+        state['detail'] = 'TEST: no native finish observed; acceptance remains unverified'
     elif phase in ('start_raised', 'finish_raised'):
         state['detail'] = 'TEST: native method raised; inspect report'
 
@@ -5594,7 +5714,7 @@ def _pb_uc_observer(record, obj, name, original):
 
 
 def _pb_uc_consumer(record, original):
-    def start(this, *args, **kwargs):
+    def use(this, *args, **kwargs):
         if not _pb_uc_live(record) or this is not record['player'] or record['contexts']:
             return original(*args, **kwargs)
         parsed = _pb_uc_arguments(args, kwargs)
@@ -5611,29 +5731,18 @@ def _pb_uc_consumer(record, original):
                 not 0 < amount <= 2147483647 or duration is None or isinstance(duration, str) or
                 not 0 <= duration <= 3600):
             return original(*args, **kwargs)
-        try:
-            item = _pb_uc_item(item_id)
-            supported = (isinstance(item, dict) and item.get('id') == item_id and
-                item.get('supported') is True and item.get('type') in
-                ('InstantMedicine', 'GentleMedicine', 'BoostRecover'))
-        except Exception:
-            supported = False
-        if not supported:
+        if not _pb_uc_supported(item_id):
             return original(*args, **kwargs)
         before = _pb_uc_snapshot(this, record['package'], item_id)
         if not before['count_complete'] or before['count'] < amount:
-            _pb_uc_event('start_unmodified', {'itemID': item_id, 'reason': 'no confirmed positive inventory amount'})
+            _pb_uc_event('use_unmodified', {'itemID': item_id, 'reason': 'no confirmed positive inventory amount'})
             return original(*args, **kwargs)
-        sent_args, sent_kwargs = args, kwargs
-        if len(args) > 2:
-            values = list(args); values[2] = 0; sent_args = tuple(values)
-        else:
-            sent_kwargs = dict(kwargs); sent_kwargs['number'] = 0
+        # Observe before the server can delete inventory; do not fabricate retained stock.
         state = _PB_UC_TEST
         state['serial'] += 1
-        attempt = {'id': state['serial'], 'at': _pb_uc_clock(), 'item': _pb_uc_safe(item),
+        attempt = {'id': state['serial'], 'at': _pb_uc_clock(), 'item_id': item_id,
             'boundary': 'startPropSing -> PropSingInfo.num -> base.onStartPropSing',
-            'original_amount': amount, 'transmitted_amount': 0, 'cast_seconds': duration,
+            'original_amount': amount, 'transmitted_amount': amount, 'cast_seconds': duration,
             'experimental': True, 'verified': False, 'healing_acceptance': 'unverified',
             'pre_start': before, 'observations': [], 'phase': 'starting'}
         state['attempts'].append(attempt); del state['attempts'][:-16]
@@ -5641,43 +5750,42 @@ def _pb_uc_consumer(record, original):
         if len(record['pending']) > 16:
             dropped = record['pending'].pop(0)
             dropped['phase'] = 'observation_stopped'; dropped['stop_reason'] = 'pending history limit'
-            record['recent'].append({'id': dropped['id'], 'itemID': dropped['item']['id'],
+            record['recent'].append({'id': dropped['id'], 'itemID': dropped['item_id'],
                                      'at': _pb_uc_clock(), 'phase': dropped['phase']})
             del record['recent'][:-16]
-        _pb_uc_event('early_start_before', {'attempt': attempt['id'], 'itemID': item_id,
-            'seconds': duration, 'original_amount': amount, 'start_amount': 0, 'pre_start': before})
+        _pb_uc_event('native_start_before', {'attempt': attempt['id'], 'itemID': item_id,
+            'original_amount': amount, 'transmitted_amount': amount, 'pre_start': before})
         record['contexts'].append(attempt['id'])
         try:
-            result = original(*sent_args, **sent_kwargs)
+            result = original(*args, **kwargs)
         except BaseException as error:
             attempt['phase'] = 'start_raised'; attempt['exception_class'] = type(error).__name__
             attempt['exception_args'] = _pb_uc_safe(getattr(error, 'args', ()))
-            _pb_uc_event('early_start_exception', {'attempt': attempt['id'], 'class': type(error).__name__})
+            _pb_uc_event('native_start_exception', {'attempt': attempt['id'], 'class': type(error).__name__})
             raise
         else:
-            attempt['start_outcome'] = 'original returned; external start acceptance unverified'
-            attempt['return'] = _pb_uc_safe(result)
             if attempt['phase'] == 'starting':
                 attempt['phase'] = 'waiting_finish'
+            attempt['return'] = _pb_uc_safe(result)
             return result
         finally:
             record['contexts'].pop()
             attempt['post_start'] = _pb_uc_snapshot(this, record['package'], item_id)
-            _pb_uc_event('early_start_after', {'attempt': attempt['id'], 'post_start': attempt['post_start']})
+            _pb_uc_event('native_start_after', {'attempt': attempt['id'], 'post_start': attempt['post_start']})
             _pb_uc_refresh_detail()
-    return start
+    return use
 
 
 def _pb_uc_tick(me, cfg):
     state = _PB_UC_TEST
-    if state.get('version') != 2:
+    if state.get('version') != 4:
         previous = state.get('version', 1)
         if not _pb_uc_restore():
             return
-        state.update(version=2, enabled=False, record=None, events=[], attempts=[], serial=0,
+        state.update(version=4, enabled=False, record=None, events=[], attempts=[], serial=0,
                      catalog=None, verified=False, event_serial=0,
-                     detail='TEST: early start controller ready; acceptance unverified')
-        _pb_uc_event('controller_migrated', {'previous_version': previous, 'version': 2})
+                     detail='DIAGNOSTIC: native forwarding ready; unlimited unavailable')
+        _pb_uc_event('controller_migrated', {'previous_version': previous, 'version': 4})
     try:
         enabled = bool(cfg and len(cfg) > 52 and cfg[52] >= 0.5)
     except Exception:
@@ -5718,50 +5826,51 @@ def _pb_uc_tick(me, cfg):
                 attempt['phase'] = 'observations_complete'
                 record['samples'].remove(sample)
         for attempt in list(record['pending']):
-            if attempt['phase'] == 'waiting_finish' and now - attempt['at'] >= attempt['cast_seconds'] + 8.0:
+            if (attempt.get('phase') == 'waiting_finish' and
+                    now - attempt['at'] >= attempt['cast_seconds'] + 8.0):
                 attempt['phase'] = 'no_finish_observed'
-                attempt['observations'].append({'elapsed': now - attempt['at'], 'relative_to': 'start_timeout',
-                    'state': _pb_uc_snapshot(me, package, attempt['item']['id']),
-                    'causality': 'No native finish observed; no successful use established'})
-                _pb_uc_event('native_finish_timeout', {'attempt': attempt['id'], 'itemID': attempt['item']['id']})
-            if attempt['phase'] not in ('starting', 'waiting_finish', 'observing'):
-                record['recent'].append({'id': attempt['id'], 'itemID': attempt['item']['id'],
-                                         'at': now, 'phase': attempt['phase']})
+                _pb_uc_event('native_finish_timeout', {'attempt': attempt['id'], 'itemID': attempt['item_id']})
+            if attempt.get('phase') not in ('starting', 'waiting_finish', 'observing'):
+                record['recent'].append({'id': attempt.get('id'), 'itemID': attempt.get('item_id', 0),
+                                         'at': now, 'phase': attempt.get('phase')})
                 del record['recent'][:-16]
                 record['pending'].remove(attempt)
         record['recent'][:] = [row for row in record['recent'] if 0 <= now - row['at'] <= 30.0]
         _pb_uc_refresh_detail()
         return
-    use, start = getattr(me, 'doUseProp', None), getattr(me, 'startPropSing', None)
-    if package is None or not _pb_uc_contract(use, me) or not _pb_uc_contract(start, me, True):
+    use = getattr(me, 'doUseProp', None)
+    start = getattr(me, 'startPropSing', None)
+    delete = getattr(package, 'doDelFoldedItem', None) if package is not None else None
+    if (package is None or not callable(delete) or not _pb_uc_contract(use, me) or
+            not _pb_uc_contract(start, me, True)):
         state['detail'] = 'TEST: native timed-use signatures unavailable; unchanged'
         return
     record = {'player': me, 'package': package, 'scene': scene, 'hooks': [],
-              'original_use': use, 'original_start': start, 'contexts': [],
+              'original_use': use, 'contexts': [],
               'samples': [], 'pending': [], 'recent': [], 'catalog_due': now}
     state['record'] = record
     state['enabled'] = False
     try:
         _pb_uc_install(record, me, 'startPropSing', _pb_uc_consumer(record, start))
         for obj, name, original in ((me, 'doUseProp', use),
+                (package, 'doDelFoldedItem', delete),
                 (me, 'onPropSingFinishServer', getattr(me, 'onPropSingFinishServer', None)),
                 (me, 'onPropSingInterrupt', getattr(me, 'onPropSingInterrupt', None)),
-                (me, 'onDelDtsFoldedItem', getattr(me, 'onDelDtsFoldedItem', None)),
-                (package, 'doDelFoldedItem', getattr(package, 'doDelFoldedItem', None))):
+                (me, 'onDelDtsFoldedItem', getattr(me, 'onDelDtsFoldedItem', None))):
             if callable(original):
                 _pb_uc_install(record, obj, name, _pb_uc_observer(record, obj, name, original))
             else:
                 _pb_uc_event('observer_unavailable', {'method': name})
         state['enabled'] = True
-        state['detail'] = 'TEST: armed before timed start; later use requests unchanged'
+        state['detail'] = 'DIAGNOSTIC: observing native consumption; unlimited unavailable'
         try:
             state['catalog'] = _pb_uc_safe(_pb_uc_catalog_tick(me))
         except Exception as error:
             _pb_uc_event('catalog_error', {'class': type(error).__name__})
-        record['catalog_due'] = now + 2.0
-        _pb_uc_event('early_start_armed', {'wrappers': [row[1] for row in record['hooks']],
+        record['catalog_due'] = now + 5.0
+        _pb_uc_event('native_observation_armed', {'wrappers': [row[1] for row in record['hooks']],
             'scene': _pb_uc_safe(scene), 'current_singing_item': _pb_uc_safe(getattr(me, 'curSingItemID', None)),
-            'note': 'An already-started cast is not modified; doUseProp always forwards its native quantity.'})
+            'note': 'Native quantities and deletion results are unchanged; this is diagnostic only.'})
     except Exception as error:
         _pb_uc_restore()
         state['detail'] = 'TEST: unavailable; instance wrapper installation failed'
@@ -5771,7 +5880,8 @@ def _pb_uc_tick(me, cfg):
 def _pb_uc_report():
     state = _PB_UC_TEST
     _pb_uc_refresh_detail()
-    return _pb_uc_safe({'version': 2, 'experiment': 'early_timed_start_quantity_zero',
+    return _pb_uc_safe({'version': 4, 'experiment': 'native_consumption_observation',
+        'mode': 'diagnostic_only', 'unlimited_available': False,
         'experimental': True, 'verified': False, 'enabled': state['enabled'],
         'detail': state['detail'], 'catalog': state['catalog'],
         'attempt_count': state['serial'], 'attempts': state['attempts'], 'events': state['events'],
@@ -5779,11 +5889,10 @@ def _pb_uc_report():
             'attempts_dropped': max(0, state['serial'] - len(state['attempts'])),
             'events_retained': len(state['events']),
             'events_dropped': max(0, state['event_serial'] - len(state['events']))},
-        'limitations': ['This version changes startPropSing quantity before the native start request.',
-            'The external onStartPropSing handler may reject or normalize zero.',
-            'Native completion quantity and all doUseProp requests are forwarded unchanged.',
-            'Zero start quantity can make the native healing preview show zero.',
-            'Untimed uses and already-started casts are unchanged.',
+        'limitations': ['This version observes native timed consumption without altering quantities.',
+            'No verified unlimited-consumption path is available in the supplied client evidence.',
+            'Native inventory deletion and its return value are preserved.',
+            'Native finish and interrupt callbacks are observed for telemetry only.',
             'Callbacks, local HP/count changes and count preservation do not prove authoritative repeatable healing.',
             'No inventory/HP writes or additional use requests are performed.',
             'Delayed samples start at observed native finish; missing finish and cancellation remain incomplete.',
@@ -5794,7 +5903,7 @@ def _pb_uc_report():
 def _pb_uc_status():
     state = _PB_UC_TEST
     _pb_uc_refresh_detail()
-    return '%s\nEarly-start attempts %d | accepted healing unverified' % (state['detail'], state['serial'])
+    return '%s\nObserved casts %d | unlimited unavailable' % (state['detail'], state['serial'])
 
 
 
@@ -5840,6 +5949,8 @@ def _pb_actions(me, cands, allc, tm_cands=None):
     try:
 
         cfg_now = _pb_aimcfg()
+
+        _pb_rf_tick(me, cfg_now)
 
         _pb_movement_world(me, cfg_now)
 

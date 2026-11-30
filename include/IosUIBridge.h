@@ -130,6 +130,8 @@ struct AimSettings {
     float aimPower = 100.0f;  // [10.0 .. 100.0] Aim Assist %
     float silentDistMeters = 250.0f; // [10.0 .. 1000.0]
     bool autoFire = false;
+    bool rapidFire = false;
+    float rapidFireMultiplier = 2.0f; // Native firing interval divided by 1..5.
     bool silentAim = false;
     bool silentAimV2 = false;
     bool silent360 = false;

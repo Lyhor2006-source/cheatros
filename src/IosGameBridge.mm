@@ -61,7 +61,7 @@ public:
             ctx.layout.engineStarted ||
             ctx.esp.masterEsp ||
             ctx.visualGun.enabled || (ctx.layout.activeTab == 3 && ctx.layout.menuOpen) ||
-            ctx.aim.masterAim ||
+            ctx.aim.masterAim || ctx.aim.rapidFire ||
             ctx.aim.silentAim || ctx.aim.silent360 || ctx.aim.silentTargetOnly ||
             ctx.esp.ipadView ||
             MemoryCheats::GetFlyEnabled() ||
@@ -81,6 +81,10 @@ public:
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::UnlimitedConsumables).enabled ||
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::HealerAim).enabled;
 
+        if (rapidFireWasEnabled_ != ctx.aim.rapidFire) {
+            WriteAimConfig(screenW, screenH);
+            rapidFireWasEnabled_ = ctx.aim.rapidFire;
+        }
         if (!wantRuntime) {
             entities_.clear();
             lockablePlayers_.clear();
@@ -458,7 +462,7 @@ private:
         char buf[1024];
         std::snprintf(
             buf, sizeof(buf),
-            "%d %d %.2f %.2f %.2f %d %d %d %.2f %.2f %.2f 0 0 %d %d 1 %.2f %.2f 0 0 %.2f %.2f 0 %.2f 1 %d %d %d %.2f %d %.2f 0 %d 0 0 0 %d %d 0 0 0.00 0 0 %d %d %d %.2f %d %llu %llu %d %d %d\n",
+            "%d %d %.2f %.2f %.2f %d %d %d %.2f %.2f %.2f 0 0 %d %d 1 %.2f %.2f 0 0 %.2f %.2f 0 %.2f 1 %d %d %d %.2f %d %.2f 0 %d 0 0 0 %d %d 0 0 0.00 0 0 %d %d %d %.2f %d %llu %llu %d %d %d %d %.2f\n",
             aim.masterAim ? 1 : 0,                                  // c[0]
             aim.triggerMode,                                        // c[1]
             aim.fovRadiusPx,                                        // c[2]
@@ -493,7 +497,9 @@ private:
             static_cast<unsigned long long>(aim.silentTargetSession), // c[49]
             aim.showAimLine ? 1 : 0,                                  // c[50]
             aim.aimLineMode,                                          // c[51]
-            consumablesOn);                                         // c[52], consumables experiment
+            consumablesOn,                                          // c[52], consumables experiment
+            (aim.rapidFire && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[53]
+            std::clamp(aim.rapidFireMultiplier, 1.0f, 5.0f));          // c[54]
 
         const std::string tmpPath = cfgPath_ + ".new";
         FILE* fp = std::fopen(tmpPath.c_str(), "wb");
@@ -718,6 +724,7 @@ private:
     std::atomic<float> flyVerticalInput_{0.0f};
 
     uint64_t tickCount_ = 0;
+    bool rapidFireWasEnabled_ = false;
     bool autoStarted_ = false;
     bool payloadInjected_ = false;
     bool inBattle_ = false;

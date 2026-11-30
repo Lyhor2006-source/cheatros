@@ -126,7 +126,53 @@ def setup(player_class=Player):
 
 
 class ControllerTests(unittest.TestCase):
-    def test_full_native_catalog_gates_early_start_without_proxy_construction(self):
+    def test_native_list_return_is_preserved_without_suppression(self):
+        env,p,_,cfg,_=setup();env['_pb_uc_restore']()
+        result=[]
+        def delete(this,itemID,number):
+            this.calls.append((itemID,number))
+            this.itemList[itemID]['private-stack']['number']-=number
+            return result
+        p.dtsItemPackage.doDelFoldedItem=env['_pb_uc_bind'](delete,p.dtsItemPackage)
+        env['_pb_uc_tick'](p,cfg);p.startPropSing(4,101,1)
+        self.assertIs(p.onDelDtsFoldedItem(101,1),result)
+        self.assertEqual(p.dtsItemPackage.calls,[(101,1)])
+        self.assertEqual(p.dtsItemPackage.itemList[101]['private-stack']['number'],1)
+        self.assertEqual(env['_PB_UC_TEST']['serial'],1)
+
+    def test_timeout_retires_attempt_and_late_finish_cannot_revive_it(self):
+        env,p,_,cfg,clock=setup();p.startPropSing(4,101,1)
+        clock[0]=13;env['_pb_uc_tick'](p,cfg)
+        record=env['_PB_UC_TEST']['record'];attempt=env['_PB_UC_TEST']['attempts'][0]
+        self.assertEqual(record['pending'],[])
+        p.base.finish(101,1)
+        self.assertEqual(attempt['phase'],'no_finish_observed')
+        self.assertNotIn('before_finish',attempt)
+        self.assertEqual(record['samples'],[])
+        self.assertEqual(p.uses[-1][1],1)
+
+    def test_synchronous_finish_keeps_observation_phase_and_single_attempt(self):
+        env,p,_,cfg,clock=setup()
+        p.start_behavior=lambda info:p.base.finish(info.itemID,info.num,True)
+        p.startPropSing(4,101,1)
+        attempt=env['_PB_UC_TEST']['attempts'][0]
+        self.assertEqual(attempt['phase'],'observing')
+        self.assertEqual(env['_PB_UC_TEST']['serial'],1)
+        self.assertEqual(p.uses[-1][1],1)
+        for value in (1,3,8):clock[0]=value;env['_pb_uc_tick'](p,cfg)
+        self.assertEqual(attempt['phase'],'observations_complete')
+        self.assertEqual([row['after_finish'] for row in attempt['observations']],[1,3,8])
+
+    def test_v3_migration_reports_diagnostic_mode(self):
+        env,p,_,cfg,_=setup();old=env['_PB_UC_TEST']['record']
+        env['_PB_UC_TEST']['version']=3;env['_pb_uc_tick'](p,cfg)
+        self.assertIsNot(env['_PB_UC_TEST']['record'],old)
+        report=env['_pb_uc_report']()
+        self.assertEqual((report['version'],report['mode']),(4,'diagnostic_only'))
+        self.assertFalse(report['unlimited_available'])
+        self.assertFalse(report['verified'])
+
+    def test_native_catalog_gates_observation_without_changing_requests(self):
         names=('dts_utils','common.dts_utils','shared','common.shared',
                'shared.legacyProperties','legacyProperties','BigWorld')
         previous={name:sys.modules.pop(name) for name in names if name in sys.modules}
@@ -139,7 +185,7 @@ class ControllerTests(unittest.TestCase):
             env={};exec(FULL_HELPERS,env);p=Player();env['BigWorld']=World(p)
             cfg=[0.0]*53;cfg[52]=1;env['_pb_uc_tick'](p,cfg)
             for item in sorted(kinds):p.startPropSing(4,item,1)
-            self.assertEqual(p.base.starts,[(item,0 if item in (101,102,108) else 1) for item in sorted(kinds)])
+            self.assertEqual(p.base.starts,[(item,1) for item in sorted(kinds)])
             self.assertEqual(env['_PB_UC_TEST']['serial'],3)
             self.assertEqual(p.uses,[])
             self.assertTrue(env['_pb_uc_restore']())
@@ -147,13 +193,13 @@ class ControllerTests(unittest.TestCase):
             for name in names:sys.modules.pop(name,None)
             sys.modules.update(previous)
 
-    def test_eligibility_unchanged_and_zero_reaches_first_start_request(self):
+    def test_eligibility_and_first_start_quantity_unchanged(self):
         env,p,_,_,_=setup();before=json.dumps(p.dtsItemPackage.itemList,sort_keys=True)
         info={'native':object()}
         self.assertIs(p.useProp(101,1,info),SENTINEL)
         self.assertEqual(p.eligibility,[(101,1,info)])
-        self.assertEqual(p.base.starts,[(101,0)])
-        self.assertEqual((p.machine.infos[0].num,p.machine.infos[0].secs),(0,4))
+        self.assertEqual(p.base.starts,[(101,1)])
+        self.assertEqual((p.machine.infos[0].num,p.machine.infos[0].secs),(1,4))
         self.assertEqual(p.uses,[])
         self.assertEqual(before,json.dumps(p.dtsItemPackage.itemList,sort_keys=True))
         self.assertEqual(p.hp,25)
@@ -169,7 +215,7 @@ class ControllerTests(unittest.TestCase):
                lambda:p.startPropSing(8,itemID=103,number=1),
                lambda:p.startPropSing(7,108,number=1)]
         for call in calls:self.assertIs(call(),SENTINEL)
-        self.assertEqual(p.base.starts,[(101,0),(102,0),(103,0),(108,0)])
+        self.assertEqual(p.base.starts,[(101,2),(102,1),(103,1),(108,1)])
         self.assertEqual([i.secs for i in p.machine.infos],[2.25,3.5,8,7])
 
     def test_unsupported_invalid_and_unknown_inventory_keep_native_contract(self):
@@ -187,10 +233,10 @@ class ControllerTests(unittest.TestCase):
         env,p,_,_,_=setup();error=RuntimeError('native start error');p.start_error=error
         with self.assertRaises(RuntimeError) as caught:p.startPropSing(4,101,1)
         self.assertIs(caught.exception,error)
-        self.assertEqual(p.base.starts,[(101,0)])
+        self.assertEqual(p.base.starts,[(101,1)])
         self.assertEqual(env['_PB_UC_TEST']['attempts'][0]['phase'],'start_raised')
 
-    def test_server_quantity_normalization_remains_visible_and_unchanged(self):
+    def test_recorded_delete_before_finish_order_remains_visible(self):
         env,p,_,_,clock=setup();p.startPropSing(4,101,1);clock[0]=4
         info=p.curSingPropInfo
         self.assertIs(p.base.finish(101,1,True),SENTINEL)
@@ -252,7 +298,7 @@ class ControllerTests(unittest.TestCase):
         env,p,_,cfg,clock=setup();p.startPropSing(4,101,1);clock[0]=13;env['_pb_uc_tick'](p,cfg)
         a=env['_PB_UC_TEST']['attempts'][0]
         self.assertEqual(a['phase'],'no_finish_observed')
-        self.assertEqual(p.base.starts,[(101,0)]);self.assertEqual(p.uses,[])
+        self.assertEqual(p.base.starts,[(101,1)]);self.assertEqual(p.uses,[])
         self.assertIn('no native finish',env['_pb_uc_status']())
 
     def test_cancel_preserves_native_argument_and_stops_samples(self):
@@ -303,7 +349,7 @@ class ControllerTests(unittest.TestCase):
         env['_pb_uc_restore']();self.assertIs(p.startPropSing,external)
         other=Player();world.current=other;env['_pb_uc_tick'](other,cfg)
         self.assertTrue(env['_PB_UC_TEST']['enabled'])
-        other.startPropSing(4,101,1);self.assertEqual(other.base.starts[-1],(101,0))
+        other.startPropSing(4,101,1);self.assertEqual(other.base.starts[-1],(101,1))
 
     def test_partial_install_restores_without_class_mutation(self):
         class Locked(Package):
@@ -326,10 +372,10 @@ class ControllerTests(unittest.TestCase):
     def test_reload_ownership_and_old_schema_migration(self):
         env,p,_,cfg,_=setup();record=env['_PB_UC_TEST']['record'];exec(CONTROLLER,env)
         env['_pb_uc_tick'](p,cfg);self.assertIs(env['_PB_UC_TEST']['record'],record)
-        p.startPropSing(4,101,1);self.assertEqual(p.base.starts,[(101,0)])
+        p.startPropSing(4,101,1);self.assertEqual(p.base.starts,[(101,1)])
         env['_PB_UC_TEST']['version']=1;env['_pb_uc_tick'](p,cfg)
         self.assertIsNot(env['_PB_UC_TEST']['record'],record)
-        self.assertEqual(env['_PB_UC_TEST']['version'],2)
+        self.assertEqual(env['_PB_UC_TEST']['version'],4)
         self.assertEqual(len(env['_PB_UC_TEST']['record']['hooks']),6)
 
     def test_detached_reports_bounds_and_unknown_item_count(self):
@@ -356,4 +402,4 @@ class ControllerTests(unittest.TestCase):
             function=getattr(Player,name)
             setattr(Classic,name,getattr(function,'im_func',function))
         env,p,_,_,_=setup(Classic);p.startPropSing(4,101,1)
-        self.assertEqual(p.base.starts,[(101,0)]);self.assertTrue(env['_pb_uc_restore']())
+        self.assertEqual(p.base.starts,[(101,1)]);self.assertTrue(env['_pb_uc_restore']())

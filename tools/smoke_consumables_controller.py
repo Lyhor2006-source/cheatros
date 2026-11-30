@@ -1,4 +1,4 @@
-"""Compile actual payload helpers and verify early-start request/lifecycle mechanics.
+"""Compile actual payload helpers and verify native consumption observation mechanics.
 
 Optional --python2 runs the same production source and portable fixtures on a
 Python2.7 interpreter, without importing the game or touching a device.
