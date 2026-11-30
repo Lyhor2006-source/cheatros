@@ -5238,7 +5238,7 @@ def _pb_uc_catalog_tick(me):
 
 # Experimental request instrumentation only. No inventory or health writes.
 _PB_UC_TEST = globals().get('_PB_UC_TEST', {
-    'enabled': False, 'record': None, 'detail': 'EXPERIMENTAL: off; unverified',
+    'version': 2, 'enabled': False, 'record': None, 'detail': 'EXPERIMENTAL: off; unverified',
     'events': [], 'attempts': [], 'serial': 0, 'catalog': None,
     'verified': False, 'event_serial': 0,
 })
@@ -5250,6 +5250,14 @@ def _pb_uc_clock():
 
 
 def _pb_uc_safe(value, depth=0):
+    # Reporting must never prevent native forwarding, including Python2 Unicode.
+    try:
+        return _pb_uc_safe_value(value, depth)
+    except Exception:
+        return '<unavailable>'
+
+
+def _pb_uc_safe_value(value, depth=0):
     import math
     try:
         integer_types = (int, long)
@@ -5264,14 +5272,23 @@ def _pb_uc_safe(value, depth=0):
     if isinstance(value, float):
         return value if not (math.isnan(value) or math.isinf(value)) else None
     if isinstance(value, string_types):
+        try:
+            if isinstance(value, bytes) and not isinstance(value, unicode):
+                value = value.decode('utf-8', 'replace')
+        except NameError:
+            pass
         return value[:240]
-    if depth >= 6:
+    if depth >= 7:
         return '<depth limit>'
     if isinstance(value, dict):
         result = {}
         for key in list(value.keys())[:40]:
             if isinstance(key, string_types + integer_types):
-                result[str(key)[:80]] = _pb_uc_safe(value[key], depth + 1)
+                if isinstance(key, string_types):
+                    safe_key = _pb_uc_safe(key)[:80]
+                else:
+                    safe_key = str(key)[:80]
+                result[safe_key] = _pb_uc_safe(value[key], depth + 1)
         if len(value) > 40:
             result['_truncated_keys'] = len(value) - 40
         return result
@@ -5330,6 +5347,13 @@ def _pb_uc_snapshot(me, package, item_id):
         except Exception:
             pass
     try:
+        integer_types = (int, long)
+    except NameError:
+        integer_types = (int,)
+    if not isinstance(item_id, integer_types) or isinstance(item_id, bool) or item_id <= 0:
+        result['count_error'] = 'unknown item ID; no complete count'
+        return result
+    try:
         inventory = getattr(package, 'itemList', None)
         rows = inventory.get(item_id, {})
         keys = list(rows.keys())
@@ -5361,7 +5385,13 @@ def _pb_uc_restore():
     if record is None:
         state['detail'] = 'EXPERIMENTAL: off; healing acceptance unverified'
         return True
-    record['samples'].clear()
+    for attempt in record.get('pending', []):
+        if attempt.get('phase') in ('starting', 'waiting_finish', 'observing'):
+            attempt['phase'] = 'observation_stopped'
+            attempt['stop_reason'] = 'controller disabled or native owner changed'
+    pending = record.get('pending', [])
+    del pending[:]
+    del record['samples'][:]
     failed = []
     for hook in reversed(record['hooks']):
         obj, name, applied, present, previous = hook
@@ -5386,15 +5416,18 @@ def _pb_uc_restore():
     return True
 
 
-def _pb_uc_contract(method, owner):
+
+
+def _pb_uc_contract(method, owner, start=False):
     try:
         bound = getattr(method, '__self__', getattr(method, 'im_self', None))
         function = getattr(method, '__func__', getattr(method, 'im_func', method))
         code = getattr(function, '__code__', getattr(function, 'func_code', None))
+        args = ('self', 'secs', 'itemID', 'number') if start else ('self', 'itemID', 'number', 'info')
+        names = ('infos', 'PropSingInfo', 'GetComponent', 'onTrigger') if start else ('DtsItemProxy', 'useItemRequest')
         return (callable(method) and bound is owner and code is not None and
                 code.co_argcount == 4 and not (code.co_flags & 12) and
-                tuple(code.co_varnames[:4]) == ('self', 'itemID', 'number', 'info') and
-                all(name in code.co_names for name in ('DtsItemProxy', 'useItemRequest')))
+                tuple(code.co_varnames[:4]) == args and all(name in code.co_names for name in names))
     except Exception:
         return False
 
@@ -5420,7 +5453,7 @@ def _pb_uc_bind(function, obj):
     try:
         return types.MethodType(function, obj)
     except TypeError:
-        return types.MethodType(function, obj, type(obj))
+        return types.MethodType(function, obj, getattr(obj, '__class__', type(obj)))
 
 
 def _pb_uc_install(record, obj, name, function):
@@ -5436,18 +5469,67 @@ def _pb_uc_install(record, obj, name, function):
 
 
 def _pb_uc_arguments(args, kwargs):
-    names = ('itemID', 'number', 'info')
+    names = ('secs', 'itemID', 'number')
     if len(args) > 3 or any(key not in names for key in kwargs):
         return None
-    for index in range(len(args)):
-        if names[index] in kwargs:
-            return None
-    if not args and 'itemID' not in kwargs:
+    if any(names[index] in kwargs for index in range(len(args))):
         return None
-    if len(args) < 2 and 'number' not in kwargs:
+    if any(names[index] not in kwargs for index in range(len(args), 3)):
         return None
-    return (args[0] if args else kwargs['itemID'],
-            args[1] if len(args) > 1 else kwargs['number'])
+    return tuple(args[index] if index < len(args) else kwargs[names[index]] for index in range(3))
+
+
+def _pb_uc_match(record, item_id, finish=False):
+    candidates = [attempt for attempt in record['pending'] if attempt['item']['id'] == item_id]
+    if record['contexts']:
+        current = [attempt for attempt in candidates if attempt['id'] == record['contexts'][-1]]
+        if len(current) == 1:
+            return current[0], 'synchronous_context'
+    recent = any(row['itemID'] == item_id and 0 <= _pb_uc_clock() - row['at'] <= 30.0
+                 for row in record['recent'])
+    if len(candidates) == 1 and not recent:
+        attempt = candidates[0]
+        phases = ('starting', 'waiting_finish') if finish else ('starting', 'waiting_finish', 'observing')
+        if attempt.get('phase') in phases:
+            return attempt, 'provisional_unique_item; callback has no request token'
+        return None, 'duplicate_or_late_callback'
+    return None, 'ambiguous_same_item_history' if candidates or recent else 'no_pending_item'
+
+
+def _pb_uc_refresh_detail():
+    try:
+        _pb_uc_refresh_detail_value()
+    except Exception:
+        _PB_UC_TEST['detail'] = 'TEST: report detail unavailable; native forwarding unchanged'
+
+
+def _pb_uc_refresh_detail_value():
+    state = _PB_UC_TEST
+    if not state['enabled'] or not state['attempts']:
+        return
+    attempt = state['attempts'][-1]
+    before = attempt['pre_start']
+    samples = [attempt.get(name) for name in ('post_start', 'before_finish', 'after_finish')]
+    samples.extend(row.get('state') for row in attempt['observations'])
+    for after in samples:
+        if (isinstance(after, dict) and before.get('count_complete') and after.get('count_complete') and
+                after['count'] < before['count']):
+            attempt['count_preservation'] = 'observed_decrease'
+            state['detail'] = 'TEST: count decreased %s -> %s; unlimited not working in this observation' % (before['count'], after['count'])
+            return
+    phase = attempt.get('phase')
+    if phase in ('starting', 'waiting_finish'):
+        state['detail'] = 'TEST: zero-quantity start sent; waiting for native finish'
+    elif phase == 'observing':
+        state['detail'] = 'TEST: native finish observed; checking count and healing'
+    elif phase == 'observations_complete':
+        state['detail'] = 'TEST: samples complete; inspect HP and count, acceptance unverified'
+    elif phase == 'cancelled':
+        state['detail'] = 'TEST: native use cancelled; no successful use established'
+    elif phase == 'no_finish_observed':
+        state['detail'] = 'TEST: no native finish observed; start may have been rejected'
+    elif phase in ('start_raised', 'finish_raised'):
+        state['detail'] = 'TEST: native method raised; inspect report'
 
 
 def _pb_uc_observer(record, obj, name, original):
@@ -5458,46 +5540,76 @@ def _pb_uc_observer(record, obj, name, original):
         if name in ('onDelDtsFoldedItem', 'doDelFoldedItem'):
             try:
                 item = _pb_uc_item(item_id)
-                if not isinstance(item, dict) or not item.get('supported'):
-                    return original(*args, **kwargs)
+                supported = isinstance(item, dict) and bool(item.get('supported'))
             except Exception:
+                supported = False
+            if not supported:
                 return original(*args, **kwargs)
-        context = record['contexts'][-1] if record['contexts'] else None
-        detail = {'method': name, 'itemID': _pb_uc_safe(item_id),
-                  'arguments': _pb_uc_safe(args), 'keywords': _pb_uc_safe(kwargs),
-                  'during_attempt': context,
-                  'before': _pb_uc_snapshot(record['player'], record['package'], item_id)}
+        is_finish = name == 'onPropSingFinishServer'
+        attempt, correlation = _pb_uc_match(record, item_id, is_finish)
+        before = _pb_uc_snapshot(record['player'], record['package'], item_id)
+        context = attempt['id'] if attempt else None
+        detail = {'method': name, 'itemID': _pb_uc_safe(item_id), 'attempt': context,
+                  'correlation': correlation, 'arguments': _pb_uc_safe(args),
+                  'keywords': _pb_uc_safe(kwargs), 'before': before, 'arguments_changed': False}
+        if attempt and is_finish:
+            attempt['finish_enter_at'] = _pb_uc_clock()
+            attempt['before_finish'] = before
+            attempt['finish_quantity'] = _pb_uc_safe(args[1] if len(args) > 1 else kwargs.get('number'))
+            attempt['phase'] = 'observing'
+        elif attempt and name == 'onPropSingInterrupt':
+            attempt['phase'] = 'cancelled'
+            attempt['cancel_at'] = _pb_uc_clock()
         _pb_uc_event('native_callback_before', detail)
+        if attempt:
+            record['contexts'].append(context)
+        raised = False
         try:
             result = original(*args, **kwargs)
         except BaseException as error:
-            _pb_uc_event('native_callback_exception', {'method': name, 'class': type(error).__name__,
-                'arguments': _pb_uc_safe(getattr(error, 'args', ())),
-                'during_attempt': context,
-                'after': _pb_uc_snapshot(record['player'], record['package'], item_id)})
+            raised = True
+            if attempt and is_finish:
+                attempt['phase'] = 'finish_raised'
+            _pb_uc_event('native_callback_exception', {'method': name, 'attempt': context,
+                'class': type(error).__name__, 'arguments': _pb_uc_safe(getattr(error, 'args', ()))})
             raise
-        _pb_uc_event('native_callback_after', {'method': name, 'result': _pb_uc_safe(result),
-            'during_attempt': context,
-            'after': _pb_uc_snapshot(record['player'], record['package'], item_id)})
-        return result
+        else:
+            _pb_uc_event('native_callback_after', {'method': name, 'attempt': context,
+                'correlation': correlation, 'result': _pb_uc_safe(result),
+                'after': _pb_uc_snapshot(record['player'], record['package'], item_id),
+                'arguments_changed': False})
+            return result
+        finally:
+            if attempt:
+                record['contexts'].pop()
+                if is_finish:
+                    attempt['finish_return_at'] = _pb_uc_clock()
+                    attempt['after_finish'] = _pb_uc_snapshot(record['player'], record['package'], item_id)
+                    if not raised:
+                        record['samples'].append({'attempt': attempt, 'itemID': item_id, 'next': 0,
+                                                  'origin': attempt['finish_return_at']})
+                        del record['samples'][:-16]
+                _pb_uc_refresh_detail()
     return observe
 
 
 def _pb_uc_consumer(record, original):
-    def consume(this, *args, **kwargs):
+    def start(this, *args, **kwargs):
         if not _pb_uc_live(record) or this is not record['player'] or record['contexts']:
             return original(*args, **kwargs)
         parsed = _pb_uc_arguments(args, kwargs)
         if parsed is None:
             return original(*args, **kwargs)
-        item_id, amount = parsed
+        seconds, item_id, amount = parsed
         try:
-            integer_types = (int, long)
+            integers = (int, long)
         except NameError:
-            integer_types = (int,)
-        if (not isinstance(item_id, integer_types) or isinstance(item_id, bool) or
-                not isinstance(amount, integer_types) or isinstance(amount, bool) or
-                not 0 < amount <= 2147483647):
+            integers = (int,)
+        duration = _pb_uc_numeric(seconds)
+        if (not isinstance(item_id, integers) or isinstance(item_id, bool) or item_id <= 0 or
+                not isinstance(amount, integers) or isinstance(amount, bool) or
+                not 0 < amount <= 2147483647 or duration is None or isinstance(duration, str) or
+                not 0 <= duration <= 3600):
             return original(*args, **kwargs)
         try:
             item = _pb_uc_item(item_id)
@@ -5508,49 +5620,64 @@ def _pb_uc_consumer(record, original):
             supported = False
         if not supported:
             return original(*args, **kwargs)
+        before = _pb_uc_snapshot(this, record['package'], item_id)
+        if not before['count_complete'] or before['count'] < amount:
+            _pb_uc_event('start_unmodified', {'itemID': item_id, 'reason': 'no confirmed positive inventory amount'})
+            return original(*args, **kwargs)
         sent_args, sent_kwargs = args, kwargs
-        if len(args) > 1:
-            values = list(args)
-            values[1] = 0
-            sent_args = tuple(values)
+        if len(args) > 2:
+            values = list(args); values[2] = 0; sent_args = tuple(values)
         else:
-            sent_kwargs = dict(kwargs)
-            sent_kwargs['number'] = 0
+            sent_kwargs = dict(kwargs); sent_kwargs['number'] = 0
         state = _PB_UC_TEST
         state['serial'] += 1
         attempt = {'id': state['serial'], 'at': _pb_uc_clock(), 'item': _pb_uc_safe(item),
-            'original_amount': amount, 'transmitted_amount': 0, 'experimental': True,
-            'verified': False, 'healing_acceptance': 'unverified',
-            'pre': _pb_uc_snapshot(this, record['package'], item_id), 'observations': []}
-        state['attempts'].append(attempt)
-        del state['attempts'][:-16]
-        _pb_uc_event('experimental_use_before', {'attempt': attempt['id'], 'itemID': item_id,
-            'original_amount': amount, 'transmitted_amount': 0})
+            'boundary': 'startPropSing -> PropSingInfo.num -> base.onStartPropSing',
+            'original_amount': amount, 'transmitted_amount': 0, 'cast_seconds': duration,
+            'experimental': True, 'verified': False, 'healing_acceptance': 'unverified',
+            'pre_start': before, 'observations': [], 'phase': 'starting'}
+        state['attempts'].append(attempt); del state['attempts'][:-16]
+        record['pending'].append(attempt)
+        if len(record['pending']) > 16:
+            dropped = record['pending'].pop(0)
+            dropped['phase'] = 'observation_stopped'; dropped['stop_reason'] = 'pending history limit'
+            record['recent'].append({'id': dropped['id'], 'itemID': dropped['item']['id'],
+                                     'at': _pb_uc_clock(), 'phase': dropped['phase']})
+            del record['recent'][:-16]
+        _pb_uc_event('early_start_before', {'attempt': attempt['id'], 'itemID': item_id,
+            'seconds': duration, 'original_amount': amount, 'start_amount': 0, 'pre_start': before})
         record['contexts'].append(attempt['id'])
         try:
             result = original(*sent_args, **sent_kwargs)
         except BaseException as error:
-            attempt['outcome'] = 'original raised'
-            attempt['exception_class'] = type(error).__name__
+            attempt['phase'] = 'start_raised'; attempt['exception_class'] = type(error).__name__
             attempt['exception_args'] = _pb_uc_safe(getattr(error, 'args', ()))
-            _pb_uc_event('experimental_use_exception', {'attempt': attempt['id'], 'class': type(error).__name__})
+            _pb_uc_event('early_start_exception', {'attempt': attempt['id'], 'class': type(error).__name__})
             raise
         else:
-            attempt['outcome'] = 'original returned; remote acceptance unverified'
+            attempt['start_outcome'] = 'original returned; external start acceptance unverified'
             attempt['return'] = _pb_uc_safe(result)
+            if attempt['phase'] == 'starting':
+                attempt['phase'] = 'waiting_finish'
             return result
         finally:
             record['contexts'].pop()
-            attempt['post'] = _pb_uc_snapshot(this, record['package'], item_id)
-            record['samples'].append({'attempt': attempt, 'itemID': item_id, 'next': 0})
-            del record['samples'][:-16]
-            state['detail'] = 'EXPERIMENTAL: %d zero-amount attempts; acceptance unverified' % state['serial']
-            _pb_uc_event('experimental_use_after', {'attempt': attempt['id'], 'post': attempt['post']})
-    return consume
+            attempt['post_start'] = _pb_uc_snapshot(this, record['package'], item_id)
+            _pb_uc_event('early_start_after', {'attempt': attempt['id'], 'post_start': attempt['post_start']})
+            _pb_uc_refresh_detail()
+    return start
 
 
 def _pb_uc_tick(me, cfg):
     state = _PB_UC_TEST
+    if state.get('version') != 2:
+        previous = state.get('version', 1)
+        if not _pb_uc_restore():
+            return
+        state.update(version=2, enabled=False, record=None, events=[], attempts=[], serial=0,
+                     catalog=None, verified=False, event_serial=0,
+                     detail='TEST: early start controller ready; acceptance unverified')
+        _pb_uc_event('controller_migrated', {'previous_version': previous, 'version': 2})
     try:
         enabled = bool(cfg and len(cfg) > 52 and cfg[52] >= 0.5)
     except Exception:
@@ -5576,60 +5703,98 @@ def _pb_uc_tick(me, cfg):
             record['catalog_due'] = now + 2.0
         for sample in list(record['samples']):
             attempt, stage = sample['attempt'], sample['next']
-            if stage < 3 and now - attempt['at'] >= (1.0, 3.0, 8.0)[stage]:
-                row = {'elapsed': now - attempt['at'], 'state': _pb_uc_snapshot(me, package, sample['itemID']),
-                       'causality': 'observation only; server acceptance unverified'}
+            if attempt['phase'] != 'observing':
+                record['samples'].remove(sample)
+                continue
+            if stage < 3 and now - sample['origin'] >= (1.0, 3.0, 8.0)[stage]:
+                row = {'elapsed': now - attempt['at'], 'after_finish': now - sample['origin'],
+                       'relative_to': 'native_finish',
+                       'state': _pb_uc_snapshot(me, package, sample['itemID']),
+                       'causality': 'observation only; external acceptance unverified'}
                 attempt['observations'].append(row)
                 sample['next'] += 1
-                _pb_uc_event('experimental_late_observation', {'attempt': attempt['id'], 'sample': row})
+                _pb_uc_event('after_finish_observation', {'attempt': attempt['id'], 'sample': row})
             if sample['next'] >= 3:
+                attempt['phase'] = 'observations_complete'
                 record['samples'].remove(sample)
+        for attempt in list(record['pending']):
+            if attempt['phase'] == 'waiting_finish' and now - attempt['at'] >= attempt['cast_seconds'] + 8.0:
+                attempt['phase'] = 'no_finish_observed'
+                attempt['observations'].append({'elapsed': now - attempt['at'], 'relative_to': 'start_timeout',
+                    'state': _pb_uc_snapshot(me, package, attempt['item']['id']),
+                    'causality': 'No native finish observed; no successful use established'})
+                _pb_uc_event('native_finish_timeout', {'attempt': attempt['id'], 'itemID': attempt['item']['id']})
+            if attempt['phase'] not in ('starting', 'waiting_finish', 'observing'):
+                record['recent'].append({'id': attempt['id'], 'itemID': attempt['item']['id'],
+                                         'at': now, 'phase': attempt['phase']})
+                del record['recent'][:-16]
+                record['pending'].remove(attempt)
+        record['recent'][:] = [row for row in record['recent'] if 0 <= now - row['at'] <= 30.0]
+        _pb_uc_refresh_detail()
         return
-    use = getattr(me, 'doUseProp', None)
-    if package is None or not _pb_uc_contract(use, me):
-        state['detail'] = 'EXPERIMENTAL: native doUseProp signature unavailable; unchanged'
+    use, start = getattr(me, 'doUseProp', None), getattr(me, 'startPropSing', None)
+    if package is None or not _pb_uc_contract(use, me) or not _pb_uc_contract(start, me, True):
+        state['detail'] = 'TEST: native timed-use signatures unavailable; unchanged'
         return
-    record = {'player': me, 'package': package, 'scene': scene, 'hooks': [], 'original_use': use,
-        'contexts': [], 'samples': [], 'catalog_due': now}
+    record = {'player': me, 'package': package, 'scene': scene, 'hooks': [],
+              'original_use': use, 'original_start': start, 'contexts': [],
+              'samples': [], 'pending': [], 'recent': [], 'catalog_due': now}
     state['record'] = record
     state['enabled'] = False
     try:
-        _pb_uc_install(record, me, 'doUseProp', _pb_uc_consumer(record, use))
-        for obj, name in ((me, 'onPropSingFinishServer'), (me, 'onPropSingInterrupt'),
-                          (me, 'onDelDtsFoldedItem'), (package, 'doDelFoldedItem')):
-            original = getattr(obj, name, None)
+        _pb_uc_install(record, me, 'startPropSing', _pb_uc_consumer(record, start))
+        for obj, name, original in ((me, 'doUseProp', use),
+                (me, 'onPropSingFinishServer', getattr(me, 'onPropSingFinishServer', None)),
+                (me, 'onPropSingInterrupt', getattr(me, 'onPropSingInterrupt', None)),
+                (me, 'onDelDtsFoldedItem', getattr(me, 'onDelDtsFoldedItem', None)),
+                (package, 'doDelFoldedItem', getattr(package, 'doDelFoldedItem', None))):
             if callable(original):
                 _pb_uc_install(record, obj, name, _pb_uc_observer(record, obj, name, original))
             else:
                 _pb_uc_event('observer_unavailable', {'method': name})
         state['enabled'] = True
-        state['detail'] = 'EXPERIMENTAL: armed; zero-amount requests unverified'
+        state['detail'] = 'TEST: armed before timed start; later use requests unchanged'
         try:
             state['catalog'] = _pb_uc_safe(_pb_uc_catalog_tick(me))
         except Exception as error:
             _pb_uc_event('catalog_error', {'class': type(error).__name__})
         record['catalog_due'] = now + 2.0
-        _pb_uc_event('experimental_armed', {'wrappers': [row[1] for row in record['hooks']], 'scene': _pb_uc_safe(scene)})
+        _pb_uc_event('early_start_armed', {'wrappers': [row[1] for row in record['hooks']],
+            'scene': _pb_uc_safe(scene), 'current_singing_item': _pb_uc_safe(getattr(me, 'curSingItemID', None)),
+            'note': 'An already-started cast is not modified; doUseProp always forwards its native quantity.'})
     except Exception as error:
         _pb_uc_restore()
-        state['detail'] = 'EXPERIMENTAL: unavailable; instance wrapper installation failed'
+        state['detail'] = 'TEST: unavailable; instance wrapper installation failed'
         _pb_uc_event('install_error', {'class': type(error).__name__})
 
 
 def _pb_uc_report():
     state = _PB_UC_TEST
-    return _pb_uc_safe({'version': 1, 'experimental': True, 'verified': False,
-        'enabled': state['enabled'], 'detail': state['detail'], 'catalog': state['catalog'],
+    _pb_uc_refresh_detail()
+    return _pb_uc_safe({'version': 2, 'experiment': 'early_timed_start_quantity_zero',
+        'experimental': True, 'verified': False, 'enabled': state['enabled'],
+        'detail': state['detail'], 'catalog': state['catalog'],
         'attempt_count': state['serial'], 'attempts': state['attempts'], 'events': state['events'],
-        'limitations': ['Zero-amount requests may be rejected by the server.',
-            'Return values, callbacks and HP/count observations do not prove accepted unlimited healing.',
+        'retention': {'attempts_retained': len(state['attempts']),
+            'attempts_dropped': max(0, state['serial'] - len(state['attempts'])),
+            'events_retained': len(state['events']),
+            'events_dropped': max(0, state['event_serial'] - len(state['events']))},
+        'limitations': ['This version changes startPropSing quantity before the native start request.',
+            'The external onStartPropSing handler may reject or normalize zero.',
+            'Native completion quantity and all doUseProp requests are forwarded unchanged.',
+            'Zero start quantity can make the native healing preview show zero.',
+            'Untimed uses and already-started casts are unchanged.',
+            'Callbacks, local HP/count changes and count preservation do not prove authoritative repeatable healing.',
             'No inventory/HP writes or additional use requests are performed.',
-            'At most 16 attempts and 128 events retained; boost fields retain their native names.']})
+            'Delayed samples start at observed native finish; missing finish and cancellation remain incomplete.',
+            'At most 16 attempts and 128 events retained; ambiguous overlapping callbacks are not attributed.',
+            'Same-item terminal history remains ambiguous for 30 seconds; unique asynchronous matching is provisional.']})
 
 
 def _pb_uc_status():
     state = _PB_UC_TEST
-    return '%s\nAttempts %d | accepted healing unverified' % (state['detail'], state['serial'])
+    _pb_uc_refresh_detail()
+    return '%s\nEarly-start attempts %d | accepted healing unverified' % (state['detail'], state['serial'])
 
 
 
@@ -6888,10 +7053,10 @@ def _pb_probe_consumables(me):
     native_items = catalog_tick(me) if callable(catalog_tick) else None
     controller_report = globals().get('_pb_uc_report')
     controller = controller_report() if callable(controller_report) else None
-    report = dict(version=2, player_class=type(me).__module__+'.'+type(me).__name__, package_class=type(package).__name__,
+    report = dict(version=3, player_class=type(me).__module__+'.'+type(me).__name__, package_class=type(package).__name__,
                   generated_at=time.time(), catalog=state['catalog'], observations=state['history'],
                   native_items=native_items, experiment=controller,
-                  limitation='This probe reads metadata and sampled inventory/HP/boost. The separate experimental controller can alter the native use amount only when enabled. Request return and local changes do not prove server acceptance.')
+                  limitation='This probe reads metadata and sampled inventory/HP/boost. The separate enabled experiment changes the timed start quantity before the external start request. Native completion and doUseProp quantities are unchanged. Request return and local changes do not prove server acceptance.')
     # Detached containers: trimming a copied report must not erase cached evidence.
     report['catalog'] = dict(state['catalog'])
     report['catalog']['methods'] = list(state['catalog']['methods'])
@@ -6905,20 +7070,27 @@ def _pb_probe_consumables(me):
         controller['catalog_source'] = 'native_items'
     def encode():
         return json.dumps(report, sort_keys=True, ensure_ascii=True, separators=(',', ':'))
+    report['omitted'] = {}
     text = encode()
-    queues = [report['catalog']['methods']]
+    queues = [('methods', report['catalog']['methods'])]
     if isinstance(controller, dict):
-        queues.extend([controller.get('events', []), controller.get('attempts', [])])
-    queues.append(report['observations'])
+        queues.extend([('events', controller.get('events', [])), ('attempts', controller.get('attempts', []))])
+    queues.append(('observations', report['observations']))
     if isinstance(native_items, dict):
-        queues.append(native_items['items'])
-    for rows in queues:
+        queues.append(('native_items', native_items['items']))
+    for name, rows in queues:
         while len(text) > 56000 and rows:
-            rows.pop(0); report['size_limited'] = True
+            rows.pop(-1 if name in ('methods', 'native_items') else 0)
+            report['size_limited'] = True
+            report['omitted'][name] = report['omitted'].get(name, 0) + 1
+            if name == 'native_items':
+                native_items['items_reported'] = len(rows)
+                native_items['items_truncated'] = max(0, native_items.get('items_total', len(rows)) - len(rows))
             text = encode()
     if len(text) > 56000:
         # Keep even unexpectedly large future metadata valid and below the reader cap.
-        report = dict(version=2, generated_at=time.time(), size_limited=True,
+        report = dict(version=3, generated_at=time.time(), size_limited=True,
+                      omitted=dict(all_details=True, encoded_bytes_before_fallback=len(text)),
                       limitation='Report exceeded 56000 bytes; use a fresh scene and copy again.',
                       experiment=dict(verified=False, detail=_pb_uc_status()[:512])
                           if callable(globals().get('_pb_uc_status')) else None)

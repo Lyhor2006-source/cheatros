@@ -59,6 +59,7 @@ assert len(probe()['observations'])==12
 # the target or mutating the cached evidence retained for subsequent copies.
 state=env['_PB_CONSUMABLES'];state['catalog']['methods'].append({'method':'large','code':'f'*60000})
 report=probe();assert report['size_limited'] and len(state['catalog']['methods'][-1]['code'])==60000
+assert report['omitted']['methods'] > 0
 assert not calls and 'server acceptance' in report['limitation']
 DeepPlayer=Player
 for layer in range(40):
@@ -80,9 +81,13 @@ env['_pb_uc_catalog_tick'] = lambda me: native
 env['_pb_uc_report'] = lambda: json.loads(json.dumps(experiment))
 report = probe()
 assert report['size_limited'] and 'catalog' not in report['experiment']
+assert sum(report['omitted'].values()) > 0
+assert report['native_items']['items_reported'] == len(report['native_items']['items'])
+assert report['native_items']['items_truncated'] == 128-len(report['native_items']['items'])
 assert json.dumps(native) == before_native and json.dumps(experiment) == before_experiment
 native['scan']['unexpected'] = 'z' * 100000
 report = probe()
 assert report['size_limited'] and len(json.dumps(report)) < 56000
+assert report['omitted']['all_details']
 assert len(native['scan']['unexpected']) == 100000 and not calls
 print('consumables probe: exact use/proxy/completion metadata, nested callbacks, sampled counts/HP, zero gameplay calls, descriptor/privacy isolation, scene reset and bounded valid JSON passed')
