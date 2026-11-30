@@ -151,6 +151,7 @@ struct AimSettings {
 struct VisualGunSettings {
     static constexpr int HealerGunFilter = 99999901; // Logical family, separate from native item IDs.
     static constexpr int HealerAmmoFilter = 99999902; // UI family filter, never a game item ID.
+    static constexpr int AwmGunFilter = 99999903; // Native AWM family, never a rail or bag-item ID.
     bool enabled = false;
     bool categories[3] = {true, true, true}; // Gun, Ammo, Component.
     float rangeMeters = 200.0f;

@@ -1060,6 +1060,14 @@ void RenderVisualGunTab() {
             row.label = category == 0 ? "Healer Gun" : "Healer Ammo"; choices.push_back(row);
         } else found->label = category == 0 ? "Healer Gun" : "Healer Ammo";
     }
+    if (category == 0 && std::none_of(choices.begin(), choices.end(), [](const auto& row) {
+            return row.id == IosUIBridge::VisualGunSettings::AwmGunFilter;
+        })) {
+        IosUIBridge::LootEntry row;
+        row.id = IosUIBridge::VisualGunSettings::AwmGunFilter;
+        row.label = "AWM";
+        choices.push_back(std::move(row));
+    }
     for (int id : selected) if (std::none_of(choices.begin(), choices.end(), [&](const auto& row) { return row.id == id; })) {
         IosUIBridge::LootEntry row; row.id = id; row.category = category;
         row.label = "Saved item #" + std::to_string(id); choices.push_back(row);
@@ -1504,23 +1512,30 @@ void RenderEdgeArrow(ImDrawList* draw, ImVec2 displaySize, float angleRad, bool 
     if (!draw || displaySize.x < 32.0f || displaySize.y < 32.0f || !std::isfinite(angleRad)) return;
     float cx = displaySize.x * 0.5f;
     float cy = displaySize.y * 0.5f;
-    float cs = std::cos(angleRad);
-    float sn = std::sin(angleRad);
+    // Camera yaw is zero ahead; screen coordinates point up with negative Y.
+    float cs = std::sin(angleRad);
+    float sn = -std::cos(angleRad);
 
     char dBuf[24];
     std::snprintf(dBuf, sizeof(dBuf), "%.0fm", distMeters);
     ImFont* font = ImGui::GetFont();
-    ImVec2 txtSz = font->CalcTextSizeA(8.5f, FLT_MAX, 0.0f, dBuf);
+    ImVec2 txtSz = font->CalcTextSizeA(9.5f, FLT_MAX, 0.0f, dBuf);
 
     float pillW = txtSz.x + 10.0f;
-    float pillH = 13.0f;
-    float halfW = pillW * 0.5f + 4.0f;
-    float halfH = pillH * 0.5f + 4.0f;
+    float pillH = 16.0f;
+    const float baseOffset = std::abs(cs) * pillW * 0.5f + std::abs(sn) * pillH * 0.5f + 3.0f;
+    const float tipOffset = baseOffset + 9.0f;
+    const float wing = 4.5f;
+    const float halfW = std::max(pillW * 0.5f,
+        std::max(std::abs(cs) * tipOffset, std::abs(cs) * baseOffset + std::abs(sn) * wing)) + 1.0f;
+    const float halfH = std::max(pillH * 0.5f,
+        std::max(std::abs(sn) * tipOffset, std::abs(sn) * baseOffset + std::abs(cs) * wing)) + 1.0f;
 
     float minX = halfW + 6.0f;
     float maxX = displaySize.x - halfW - 6.0f;
     float minY = halfH + 6.0f;
     float maxY = displaySize.y - halfH - 6.0f;
+    if (maxX <= minX || maxY <= minY) return;
 
     // Ray-box intersection to clamp badge directly against screen borders
     float t = 10000.0f;
@@ -1539,20 +1554,19 @@ void RenderEdgeArrow(ImDrawList* draw, ImVec2 displaySize, float angleRad, bool 
 
     const ImU32 accent = EspDraw::PlayerColor(isBot, true, false);
 
-    // Direction pointer triangle pointing off-screen
-    ImVec2 tip(center.x + cs * 10.0f, center.y + sn * 10.0f);
-    ImVec2 p1(center.x - sn * 3.5f, center.y + cs * 3.5f);
-    ImVec2 p2(center.x + sn * 3.5f, center.y - cs * 3.5f);
-    draw->AddTriangleFilled(tip, p1, p2, accent);
-
-    // Rounded speech-bubble pill body
+    // Keep the pointer outside the badge, including wide distance labels.
     ImVec2 bMin(center.x - pillW * 0.5f, center.y - pillH * 0.5f);
     ImVec2 bMax(center.x + pillW * 0.5f, center.y + pillH * 0.5f);
-    draw->AddRectFilled(bMin, bMax, IM_COL32(8, 15, 25, 215), 2.5f);
-    draw->AddRect(bMin, bMax, EspDraw::Alpha(accent, 160), 2.5f, 0, 0.8f);
+    draw->AddRectFilled(bMin, bMax, IM_COL32(8, 15, 25, 235), 2.5f);
+    draw->AddRect(bMin, bMax, EspDraw::Alpha(accent, 235), 2.5f, 0, 1.0f);
+    const ImVec2 tip(center.x + cs * tipOffset, center.y + sn * tipOffset);
+    const ImVec2 p1(center.x + cs * baseOffset - sn * wing, center.y + sn * baseOffset + cs * wing);
+    const ImVec2 p2(center.x + cs * baseOffset + sn * wing, center.y + sn * baseOffset - cs * wing);
+    draw->AddTriangleFilled(tip, p1, p2, accent);
+    draw->AddTriangle(tip, p1, p2, IM_COL32(5, 10, 17, 235), 1.4f);
 
     // Crisp pure white text
-    draw->AddText(font, 8.5f, ImVec2(bMin.x + 5.0f, bMin.y + 2.0f), accent, dBuf);
+    draw->AddText(font, 9.5f, ImVec2(bMin.x + 5.0f, bMin.y + 3.0f), IM_COL32(245, 249, 255, 255), dBuf);
 }
 
 void RenderEspOverlay(ImDrawList* draw, ImVec2 displaySize) {
@@ -1624,15 +1638,15 @@ void RenderEspOverlay(ImDrawList* draw, ImVec2 displaySize) {
             if (!std::isfinite(e.minX) || !std::isfinite(e.maxX) || !std::isfinite(e.minY) || !std::isfinite(e.maxY) ||
                     e.maxX <= e.minX || e.maxY <= e.minY) continue;
 
-            // Keep snaplines quiet so dense groups do not dominate the screen.
+            // A bright center and dark outline remain legible on terrain.
             if (esp.snaplines) {
                 ImVec2 origin(displaySize.x * 0.5f, 26.0f);
                 if (esp.snaplineOrigin == 0) origin = ImVec2(displaySize.x * 0.5f, 0.0f);
                 else if (esp.snaplineOrigin == 1) origin = ImVec2(displaySize.x * 0.5f, displaySize.y * 0.5f);
                 else if (esp.snaplineOrigin == 2) origin = ImVec2(displaySize.x * 0.5f, displaySize.y);
                 else if (esp.snaplineOrigin == 3) origin = ImVec2(displaySize.x * 0.5f, 26.0f);
-                ImU32 lineCol = e.isBot ? IM_COL32(75, 200, 174, 65) : IM_COL32(242, 112, 122, 72);
-                draw->AddLine(origin, ImVec2((e.minX + e.maxX) * 0.5f, e.minY), lineCol, 0.8f);
+                EspDraw::Stroke(draw, origin, ImVec2((e.minX + e.maxX) * 0.5f, e.minY),
+                                EspDraw::Alpha(col, 245), 1.5f);
             }
 
             // A dark outer stroke keeps the box readable on bright terrain.
@@ -1673,19 +1687,21 @@ void RenderEspOverlay(ImDrawList* draw, ImVec2 displaySize) {
                 }
             }
 
-            // Skeleton - Pure white lines and head circle
+            // White bones with a dark outline preserve contrast in every palette.
             if (esp.skeleton) {
                 for (const auto& pair : kBonePairs) {
                     if (e.boneValid[pair[0]] && e.boneValid[pair[1]]) {
-                        draw->AddLine(
+                        EspDraw::Stroke(draw,
                             ImVec2(e.bonePos[pair[0]][0], e.bonePos[pair[0]][1]),
                             ImVec2(e.bonePos[pair[1]][0], e.bonePos[pair[1]][1]),
-                            EspDraw::Alpha(col, 155), 0.85f);
+                            IM_COL32(242, 249, 255, 250), 1.4f);
                     }
                 }
                 if (e.boneValid[0]) {
                     float hr = std::clamp((e.maxY - e.minY) * 0.06f, 2.5f, 6.0f);
-                    draw->AddCircle(ImVec2(e.bonePos[0][0], e.bonePos[0][1]), hr, EspDraw::Alpha(col, 155), 12, 0.85f);
+                    const ImVec2 head(e.bonePos[0][0], e.bonePos[0][1]);
+                    draw->AddCircle(head, hr, IM_COL32(5, 10, 17, 215), 16, 3.2f);
+                    draw->AddCircle(head, hr, IM_COL32(242, 249, 255, 250), 16, 1.4f);
                 }
             }
 

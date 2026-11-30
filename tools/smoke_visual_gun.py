@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 source = Path(__file__).resolve().parents[1] / 'payload' / 'RosPayload.py'
 tree = ast.parse(source.read_text())
-names = {'_pb_healer_gun','_pb_loot_value', '_pb_loot_kind', '_pb_loot_ground', '_pb_loot_record', '_pb_loot_healer_ammo', '_pb_loot_healer_mag_ammo', '_pb_visual_gun', '_pb_aim_screen'}
+names = {'_pb_healer_gun','_pb_awm_gun','_pb_loot_value', '_pb_loot_kind', '_pb_loot_ground', '_pb_loot_record', '_pb_loot_healer_ammo', '_pb_loot_healer_mag_ammo', '_pb_visual_gun', '_pb_aim_screen'}
 env = {'unicode': str}
 exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names], type_ignores=[]), str(source), 'exec'), env)
 class GroundItem:
@@ -47,7 +47,7 @@ with tempfile.TemporaryDirectory() as directory, patch.dict(sys.modules, {'legac
     cfg.write_text('1 200\n1\n1\n1\n')
     original = {key: dict(vars(entity)) for key, entity in entities.items()}
     rows=tick()
-    assert len(rows)==8 and all(row.startswith('C\t') for row in rows) # Empty never means all.
+    assert len(rows)==9 and all(row.startswith('C\t') for row in rows) # Empty never means all.
     assert 'C\t0\t99999901\tHealer Gun' in rows and 'C\t1\t99999902\tHealer Ammo' in rows
     assert any('Actual engine name' in row for row in rows)
     assert not any(row.split('\t')[2]=='99999' for row in rows)
@@ -74,7 +74,7 @@ with tempfile.TemporaryDirectory() as directory, patch.dict(sys.modules, {'legac
     cfg.write_text('broken')
     assert not any(row.startswith('L\t') for row in tick())
     me.spaceID=701;entities.clear();clock[0]+=.6
-    assert tick()==['C\t0\t99999901\tHealer Gun','C\t1\t99999902\tHealer Ammo'] # Only pinned choices survive a scene change.
+    assert tick()==['C\t0\t99999901\tHealer Gun','C\t0\t99999903\tAWM','C\t1\t99999902\tHealer Ammo'] # Only pinned choices survive a scene change.
 
     # A localized/unknown ammo label is identified by the native gun-to-ammo
     # resolver. The family choice uses a UI key, never a fabricated game ID.
@@ -253,3 +253,42 @@ with tempfile.TemporaryDirectory() as directory, patch.dict(sys.modules, {'legac
     del entities[6000]
     assert len(owned_tick())==1
 print('held healer regression: immediate carrier/owner/attachment rejection, zero-alias masking, live pickup/drop/despawn transitions and distinct same-ID ground guns passed')
+
+# AWM must be selectable before a ground instance loads. Resolve its family
+# using actual native type/name/model evidence, never rail 20006 as a bag ID.
+class PropTypeGun: pass
+class PropTypeWildModeGun: pass
+class PropTypeBullet: pass
+class PropTypeWeaponComponent: pass
+native = {
+    45006: Obj(NAME='Localized sniper', PROP_TYPE=PropTypeGun(),
+               MODEL='weapon/component/jjq/jjq/awm/awm_lod1.gim'),
+    45007: Obj(NAME='Skin', PROP_TYPE=PropTypeWildModeGun(),
+               MODEL='weapon/component/jjq/jjq/yiji_fenhong_awm/yiji_fenhong_awm_lod.gim'),
+    45008: Obj(NAME='AWM\u5b50\u5f39', PROP_TYPE=PropTypeBullet()),
+    45009: Obj(NAME='AWM Scope', PROP_TYPE=PropTypeWeaponComponent()),
+    45010: Obj(NAME='AKM', PROP_TYPE=PropTypeGun()),
+}
+with tempfile.TemporaryDirectory() as directory, patch.dict(sys.modules, {
+        'legacyProperties':None, 'dts_utils':Obj(properties=Obj(getBattleGroundPropData=native.get))}), patch('time.monotonic',lambda:clock[0]):
+    env['_RYOMENX_DIR']=directory
+    me=Obj(spaceID=710,position=Obj(x=0,y=0,z=0));entities={}
+    cfg=Path(directory,'visual_gun_cfg.txt');cfg.write_text('1 1000\n1 99999903\n0\n0\n')
+    def awm_tick():return env['_pb_visual_gun'](me,entities,lambda point:(.5,.5),c)
+    assert 'C\t0\t99999903\tAWM' in awm_tick()
+    assert not any(row.startswith('L\t') for row in awm_tick())
+    entities.update({eid:GroundItem(eid,eid) for eid in native})
+    clock[0]+=.6
+    rows=awm_tick();loot=[row.split('\t') for row in rows if row.startswith('L\t')]
+    assert len(loot)==2 and all(row[2]=='99999903' and row[-1]=='AWM' for row in loot)
+    assert env['_pb_loot_record'](entities[45006])[0]==0 # /component/ is part of the whole-gun path.
+    assert env['_pb_loot_record'](entities[45008])[0]==1
+    assert not env['_pb_awm_gun'](45008,entities[45008])
+    assert not env['_pb_awm_gun'](45009,entities[45009])
+    entities[45006].carrierID=33
+    assert len([row for row in awm_tick() if row.startswith('L\t')])==1
+    cfg.write_text('1 1000\n1 45007\n0\n0\n')
+    exact=[row.split('\t') for row in awm_tick() if row.startswith('L\t')]
+    assert len(exact)==1 and exact[0][2]=='45007'
+    assert not env['_pb_awm_gun'](20006,None) # A rail identity alone is not a verified gun mapping.
+print('AWM regression: permanent family selector, native typed base/skin models, localized ammo and attachment rejection, pickup ownership and exact-ID selection passed')

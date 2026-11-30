@@ -37,6 +37,11 @@ inline ImU32 LootColor(int category) {
     return colors[std::clamp(category, 0, 2)];
 }
 
+inline void Stroke(ImDrawList* draw, ImVec2 a, ImVec2 b, ImU32 color, float width) {
+    draw->AddLine(a, b, IM_COL32(5, 10, 17, 215), width + 1.8f);
+    draw->AddLine(a, b, color, width);
+}
+
 inline void Border(ImDrawList* draw, ImVec2 lo, ImVec2 hi, ImU32 accent,
                    const Frame& frame, float offset = 0.0f, float rounding = 2.5f) {
     const float width = hi.x - lo.x, height = hi.y - lo.y;

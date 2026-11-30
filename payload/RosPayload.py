@@ -4978,6 +4978,51 @@ def _pb_loot_ground(entity):
     return True
 
 
+def _pb_awm_gun(item_id, record=None):
+    import sys, re
+    supplied = isinstance(record, (list, tuple))
+    objects = list(record) if supplied else [record]
+    properties = getattr(sys.modules.get('dts_utils'), 'properties', None)
+    if properties is None:
+        properties = sys.modules.get('legacyProperties') or sys.modules.get('shared.legacyProperties')
+    getter = getattr(properties, 'getBattleGroundPropData', None)
+    if not supplied and callable(getter) and item_id:
+        try: objects.insert(0, getter(item_id))
+        except Exception: pass
+    gun_type = False; other_type = False; whole_model = False; named = False; exact_name = False
+    seen = set()
+    for depth in range(3):
+        children = []
+        for obj in objects[:24]:
+            if obj is None or id(obj) in seen: continue
+            seen.add(id(obj))
+            prop_type = _pb_loot_value(obj, ('PROP_TYPE',))
+            type_name = getattr(getattr(prop_type, '__class__', None), '__name__', '')
+            if type_name in ('PropTypeGun', 'PropTypeWildModeGun'):
+                gun_type = True
+            elif type_name.startswith('PropType'):
+                other_type = True
+            for field in ('NAME', 'name', 'weaponName', 'itemName', 'propName', 'displayName',
+                          'MODEL', 'MODEL_PATH', 'modelPath', 'model_path', 'modelName', 'resourceID'):
+                value = _pb_loot_value(obj, (field,))
+                if not isinstance(value, (str, unicode)): continue
+                text = value.lower().replace('\\', '/').strip()
+                if not re.search(r'(^|[^a-z0-9])awm([^a-z0-9]|$)', text): continue
+                named = True
+                if text in ('awm', 'awm rifle', 'awm sniper', 'awm sniper rifle', 'awm sr'):
+                    exact_name = True
+                # The shipped whole-gun models live under this root, including
+                # AWM skins. Its generic /component/ directory is not an attachment.
+                if 'weapon/component/jjq/jjq/' in text and text.endswith('.gim'):
+                    whole_model = True
+            for field in ('itemData', 'propData', 'data', 'railData', 'model', 'appearance'):
+                value = _pb_loot_value(obj, (field,))
+                if value is not None: children.append(value)
+        objects = children
+    # Native type wins over localized names such as AWM ammunition.
+    return not other_type and (whole_model or (gun_type and named) or exact_name)
+
+
 def _pb_loot_record(entity):
     import sys
     if not _pb_loot_ground(entity):
@@ -4999,7 +5044,9 @@ def _pb_loot_record(entity):
         return None
     # This getter is present in the supplied native magazine/inventory code.
     # Its record supplies the ground item's own name/type, not a guessed rail map.
-    module = sys.modules.get('legacyProperties')
+    module = getattr(sys.modules.get('dts_utils'), 'properties', None)
+    if module is None:
+        module = sys.modules.get('legacyProperties') or sys.modules.get('shared.legacyProperties')
     getter = getattr(module, 'getBattleGroundPropData', None)
     if callable(getter):
         try:
@@ -5019,6 +5066,17 @@ def _pb_loot_record(entity):
                 if kind is None and classified is not None: kind = classified
             elif isinstance(value, int) and not isinstance(value, bool) and 'TYPE' in field.upper():
                 numeric_types.append(value)
+    for obj in objects:
+        prop_type = _pb_loot_value(obj, ('PROP_TYPE',))
+        type_name = getattr(getattr(prop_type, '__class__', None), '__name__', '')
+        if type_name in ('PropTypeGun', 'PropTypeWildModeGun'):
+            kind = 0
+            break
+        if type_name == 'PropTypeBullet':
+            kind = 1
+            break
+    awm = _pb_awm_gun(item_id, objects)
+    if awm: kind = 0
     if kind is None and numeric_types:
         # Resolve numeric enums by their loaded symbolic names. Never assume
         # that a particular numeric PROP_TYPE has the same meaning in all modes.
@@ -5053,7 +5111,7 @@ def _pb_loot_record(entity):
     if sys.version_info[0] < 3 and isinstance(label, unicode): label = label.encode('utf-8')
     count = _pb_loot_value(entity, ('number', 'count', 'itemCount', 'stackCount'))
     count = int(count) if isinstance(count, (int, float)) and not isinstance(count, bool) and 1 <= count <= 1000000 else 1
-    return kind, item_id, label, count, position
+    return kind, item_id, label, count, position, awm
 
 
 def _pb_loot_healer_ammo(gun_ids):
@@ -5104,8 +5162,8 @@ def _pb_visual_gun(me, entities, w2s, config):
     now = getattr(time, 'monotonic', time.time)()
     key = (id(me), getattr(me, 'spaceID', None))
     state = globals().get('_PB_LOOT', {})
-    if state.get('key') != key or state.get('version') != 3:
-        state = dict(key=key, version=3, next=0.0, records=[], catalog={}, healer_guns=set(), healer_ammo=set())
+    if state.get('key') != key or state.get('version') != 4:
+        state = dict(key=key, version=4, next=0.0, records=[], catalog={}, healer_guns=set(), healer_ammo=set(), awm_guns=set())
         globals()['_PB_LOOT'] = state
     enabled = False; distance_limit = 200.0; selected = [set(), set(), set()]
     try:
@@ -5133,8 +5191,10 @@ def _pb_visual_gun(me, entities, w2s, config):
             try:
                 record = _pb_loot_record(entity)
                 if record is not None:
-                    category, item_id, label, count, position = record
+                    category, item_id, label, count, position = record[:5]
                     if category == 0:
+                        if record[5]: state['awm_guns'].add(item_id)
+                        else: state['awm_guns'].discard(item_id)
                         if _pb_healer_gun(item_id, entity):
                             state['healer_guns'].add(item_id)
                         else:
@@ -5156,7 +5216,7 @@ def _pb_visual_gun(me, entities, w2s, config):
         # A native ammo family shared with an ordinary gun cannot serve as a
         # healer-only filter. Keep it selectable under its actual ammo ID.
         ordinary = set(item_id for category, item_id in state['catalog']
-                       if category == 0 and item_id != 99999901 and item_id not in state['healer_guns'])
+                       if category == 0 and item_id < 99999901 and item_id not in state['healer_guns'])
         state['healer_ammo'].difference_update(_pb_loot_healer_ammo(ordinary))
         # Resolve unknown/localized ammo after the same scan has discovered its
         # actual healer gun; do not require another half-second or entity order.
@@ -5171,10 +5231,11 @@ def _pb_visual_gun(me, entities, w2s, config):
             except Exception:
                 pass
         state['records'] = records
-    # Pin the two family choices even when no matching pickup is currently
+    # Pin family choices even when no matching pickup is currently
     # nearby. The ammo filter is logical and is never sent to an inventory API.
     state['catalog'][(0, 99999901)] = 'Healer Gun'
     state['catalog'][(1, 99999902)] = 'Healer Ammo'
+    state['catalog'][(0, 99999903)] = 'AWM'
     lines = ['C\t%d\t%d\t%s' % (category, item_id, label)
              for (category, item_id), label in sorted(state['catalog'].items())]
     if not enabled or not callable(w2s) or not config or len(config)<22:
@@ -5187,10 +5248,12 @@ def _pb_visual_gun(me, entities, w2s, config):
         try:
             # A destroyed/despawned entity must not leave a ghost label.
             if entities.get(getattr(entity, 'id', None)) is not entity: continue
-            category, item_id, label, count, ignored = record
+            category, item_id, label, count, ignored = record[:5]
             selected_id = item_id
             if category == 0 and item_id in state['healer_guns'] and 99999901 in selected[0]:
                 selected_id, label = 99999901, 'Healer Gun'
+            if category == 0 and item_id in state['awm_guns'] and 99999903 in selected[0]:
+                selected_id, label = 99999903, 'AWM'
             if category == 1 and item_id in state['healer_ammo'] and 99999902 in selected[1]:
                 selected_id, label = 99999902, 'Healer Ammo'
             if selected_id not in selected[category]: continue

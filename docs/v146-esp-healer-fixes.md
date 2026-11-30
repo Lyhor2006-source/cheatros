@@ -72,3 +72,25 @@ or live game behavior.
 ## Current release scope
 
 Increase Ammo is removed. The unverified consumable controller is excluded from this release. The shipped game sends consumable requests through its native item proxy; server-side inventory changes cannot be validated by preserving a local counter. The read-only consumable probe remains available.
+
+## Visibility and AWM follow-up
+
+Snaplines now have a nearly opaque color stroke and a dark outline. Skeletons
+use bright white strokes with the same contrasting outline. Badge sizes remain
+compact. Edge arrows convert camera-relative yaw into the correct screen axis,
+keep the entire pointer outside the distance badge, and retain an inset from
+the viewport. Valid projected exits above or below the viewport use their screen
+direction; rejected projections retain the world-bearing fallback.
+
+AWM is a permanent logical family selection (`99999903`), available before a
+pickup loads. It resolves actual ground items through native `PropTypeGun` or
+`PropTypeWildModeGun` metadata and verified whole-gun AWM model paths, including
+skins. The native `weapon/component/jjq/jjq/` directory is a whole-gun resource
+root, so its word `component` does not make an AWM an attachment. Known native
+non-gun types veto the family match, including localized AWM ammunition. Exact
+native item selections remain independent. Rail 20006 is not used as a bag ID.
+
+Local regression checks cover AWM selector availability, base/skin models,
+localized ammunition and attachment rejection, and carrier transitions. The renderer harness covers four cardinal arrow directions,
+rasterized exposed pointer tips with wide labels, all bearings, viewport bounds,
+and arrow toggle/range/bot filtering. Phone behavior still requires verification.

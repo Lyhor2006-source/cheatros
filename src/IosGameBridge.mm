@@ -668,6 +668,14 @@ private:
                 cx >= 0.0f && cx <= screenW &&
                 ent.maxY >= 0.0f && ent.minY <= screenH &&
                 boxH <= screenH * 2.0f;
+            // Projected vertical exits need their screen direction. Behind-camera
+            // rows have on=0 and retain the camera-relative world bearing above.
+            if (!ent.onScreen && on != 0 && std::isfinite(cx) && std::isfinite(fy) && std::isfinite(hy) &&
+                    std::fabs(fsx) < 99990.0f && std::fabs(fsy) < 99990.0f &&
+                    std::fabs(hsx) < 99990.0f && std::fabs(hsy) < 99990.0f) {
+                ent.offscreenAngleRad = std::atan2(cx - screenW * 0.5f,
+                                                   screenH * 0.5f - (fy + hy) * 0.5f);
+            }
 
             // Parse up to 16 bones separated by ';'
             std::istringstream bStream(bonePart);
@@ -678,9 +686,9 @@ private:
                 float bx = 0.0f, by = 0.0f;
                 std::istringstream singleBone(bToken);
                 if (singleBone >> valid >> bx >> by) {
-                    if (valid != 0) {
+                    if (valid != 0 && std::isfinite(bx) && std::isfinite(by)) {
                         auto [sbx, sby] = mapPoint(bx, by);
-                        ent.boneValid[bIdx] = true;
+                        ent.boneValid[bIdx] = std::isfinite(sbx) && std::isfinite(sby);
                         ent.bonePos[bIdx][0] = sbx;
                         ent.bonePos[bIdx][1] = sby;
                     }
