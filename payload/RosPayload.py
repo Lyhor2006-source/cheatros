@@ -4662,6 +4662,30 @@ def _pb_rf_config():
         return None
 
 
+def _pb_rf_selected(me):
+    # The active manager owns melee too; the ammo probe excludes those slots.
+    manager = getattr(me, 'weapon_mgr', None)
+    if manager is None:
+        try:
+            manager = me.GetComponent('WeaponManager')
+        except Exception:
+            pass
+    if manager is not None:
+        weapon = getattr(manager, '_weapon', None)
+        rail = getattr(weapon, '_curRail', None)
+        candidates = [rail] if rail is not None else []
+    else:
+        probe = _pb_ar_probe(me)
+        candidates = (probe[4] or []) if probe and probe[0] else []
+    rails = []
+    for obj in candidates:
+        if (type(obj).__name__ in ('GunRail', 'ColdWeaponRail') and
+                type(obj).__module__.split('.')[-1] == 'DtsRail' and
+                not any(obj is found for found in rails)):
+            rails.append(obj)
+    return rails[0] if len(rails) == 1 else None
+
+
 def _pb_rf_tick(me, config):
     import math
     try:
@@ -4669,16 +4693,13 @@ def _pb_rf_tick(me, config):
         if not enabled or not _pb_gameplay_player(me):
             _pb_rf_restore()
             return
-        probe = _pb_ar_probe(me)
-        rails = [obj for obj in (probe[4] or []) if
-                 type(obj).__name__ == 'GunRail' and
-                 type(obj).__module__.split('.')[-1] == 'DtsRail'] if probe and probe[0] else []
-        if len(rails) != 1:
+        rail = _pb_rf_selected(me)
+        if rail is None:
             _pb_rf_restore()
             return
-        rail = rails[0]
         record = _PB_RF_STATE.get('record')
-        if record and record['rail'] is rail and record['player'] is me:
+        scene = getattr(me, 'spaceID', None)
+        if record and record['rail'] is rail and record['player'] is me and record.get('scene') == scene:
             if vars(rail).get('getShootInterval') is record['applied']:
                 return
             _pb_rf_restore()
@@ -4689,7 +4710,7 @@ def _pb_rf_tick(me, config):
         if not callable(original):
             return
         namespace = vars(rail)
-        record = dict(rail=rail, player=me, original=original,
+        record = dict(rail=rail, player=me, scene=scene, original=original,
                       present='getShootInterval' in namespace,
                       previous=namespace.get('getShootInterval'))
 
@@ -4699,17 +4720,16 @@ def _pb_rf_tick(me, config):
                 current = _pb_rf_config()
                 if (_PB_RF_STATE.get('record') is not record or BigWorld.player() is not me or
                         not _pb_gameplay_player(me) or not current or len(current) <= 54 or
-                        current[53] < 0.5):
+                        current[53] < 0.5 or getattr(me, 'spaceID', None) != scene):
                     return value
-                selected = _pb_ar_probe(me)
-                if not selected or not selected[0] or not any(obj is this for obj in (selected[4] or [])):
+                if _pb_rf_selected(me) is not this:
                     return value
                 multiplier = float(current[54])
                 if (isinstance(value, bool) or not isinstance(value, (int, float)) or
                         not 0 < value <= 60 or math.isnan(multiplier) or math.isinf(multiplier)):
                     return value
                 # Keep native attachment/buff calculations; scale only their result.
-                return max(min(value, 0.02), value / max(1.0, min(5.0, multiplier)))
+                return max(min(value, 0.005), value / max(1.0, min(20.0, multiplier)))
             except Exception:
                 return value
 

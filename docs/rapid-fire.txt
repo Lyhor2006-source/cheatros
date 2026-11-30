@@ -1,9 +1,9 @@
 Rapid Fire - ROS client 1.610637.617289, ARM64 iOS, NeoX/BigWorld Python 2
 
 Controls: Aim tab > Weapon Control > Rapid Fire / Rapid Fire Speed.
-Starts disabled. Speed ranges from 1.0x (native interval) to 5.0x.
-The implementation divides the selected gun's native getShootInterval result
-by the multiplier. A 20 ms floor bounds the requested delay, without slowing
+Starts disabled; default speed is 5.0x. Range: 1.0x (native interval) to 20.0x.
+The implementation divides the selected gun or cold weapon's native
+getShootInterval result by the multiplier. A 5 ms floor bounds the delay, without slowing
 weapons whose original interval is already shorter than that floor.
 Native attachment/buff calculations still run on every call. This does not
 automatically press fire or change ammunition, recoil or animation fields.
@@ -15,8 +15,15 @@ The partial disassembler labels inferred and unknown instructions explicitly.
 script.npk SHA256:
 ace464e41ae5f1d35cb864214aeabb1f7208c4b387477760c5a80f2983b1fe38
 
-Implementation: a reversible instance binding on the selected DtsRail.GunRail.
-Other rail classes and ambiguous selections remain unchanged. Existing instance
+Additional evidence: artifacts/rapid-fire/melee-timing-evidence.json preserves
+ColdWeaponRail.getShootInterval and the factory/active-manager methods with
+decoded module hashes. The manager's _weapon._curRail selects melee without the
+gun-slot/ammo requirements of the old selector. GunRail and ColdWeaponRail are
+supported; display-name mappings for crossbow, knife and Flyswatter need runtime
+confirmation. Charge, throwable and tracking rails are not modified.
+
+Implementation: a reversible instance binding on the selected DtsRail.GunRail
+or DtsRail.ColdWeaponRail. Other classes and ambiguous selections remain unchanged. Existing instance
 bindings are restored. A later replacement by another component is preserved.
 The hook returns native timing on player loss, selection changes, invalid
 configuration or a configuration heartbeat older than two seconds. UI writes
@@ -32,9 +39,10 @@ python tools/smoke_reload.py
 python tools/embed_payload.py
 Python 2.7 and Python 3 payload syntax checks.
 
-Limits: local controller tests do not establish actual game fire cadence or
-server acceptance. iOS compilation, deployment and gameplay testing are unrun.
+Limits: the user reported the previous gun-only build worked in gameplay.
+The new melee path and 20x cadence have not been verified on the device.
+Local tests do not establish server acceptance or animation/reload bypass.
 Build using the repository's existing iOS CMake/GitHub Actions configuration;
 Apple's iOS SDK/frameworks are required. No device attachment was performed.
-Runtime verification: compare a timed burst at 1x, 2x and 5x; verify ammo and
-accepted hits, swap guns, disable the toggle and confirm native timing returns.
+Runtime verification: compare timed attacks at 1x, 5x, 10x and 20x; verify ammo
+and accepted hits, swap melee/guns, disable and confirm native timing returns.

@@ -7,7 +7,7 @@ root = Path(__file__).resolve().parents[1]
 source = root / 'payload' / 'RosPayload.py'
 tree = ast.parse(source.read_text(encoding='utf-8'))
 functions = [node for node in tree.body if isinstance(node, ast.FunctionDef)
-             and node.name in ('_pb_rf_restore', '_pb_rf_tick')]
+             and node.name in ('_pb_rf_restore', '_pb_rf_selected', '_pb_rf_tick')]
 
 
 class GunRail:
@@ -44,9 +44,11 @@ assert rail.getShootInterval() == 0.1  # Native buffs are evaluated on each call
 config[54] = 5
 assert rail.getShootInterval() == 0.04
 config[54] = 100
-assert rail.getShootInterval() == 0.04
-rail.delay = 0.01
 assert rail.getShootInterval() == 0.01
+rail.delay = 0.01
+assert rail.getShootInterval() == 0.005
+rail.delay = 0.001
+assert rail.getShootInterval() == 0.001
 rail.delay = 0.1
 for bad in (float('nan'), float('inf')):
     config[54] = bad
@@ -86,4 +88,50 @@ assert env['_PB_RF_STATE']['record'] is None
 selected[:] = [SimpleNamespace(getShootInterval=lambda: 0.1)]
 tick(player, config)
 assert env['_PB_RF_STATE']['record'] is None
-print('Rapid fire: scaling, native updates, bounds, swaps, disable, owner loss, restoration passed')
+
+class ColdWeaponRail(GunRail):
+    __module__ = 'weapon.DtsRail'
+
+
+# A melee rail has no gun slot or ammo probe result. Use the actual manager path.
+melee = ColdWeaponRail()
+manager = SimpleNamespace(_weapon=SimpleNamespace(_curRail=melee))
+melee_player = SimpleNamespace(spaceID=1, GetComponent=lambda name: manager)
+player = melee_player
+owner[0] = player
+env['_pb_ar_probe'] = lambda me: (_ for _ in ()).throw(AssertionError('ammo probe used for melee'))
+config[54] = 20
+tick(player, config)
+assert melee.getShootInterval() == 0.005
+melee.delay = 0.8
+assert melee.getShootInterval() == 0.04
+player.spaceID = 2
+assert melee.getShootInterval() == 0.8
+tick(player, config)
+assert melee.getShootInterval() == 0.04
+
+# Holstered melee immediately stops scaling; the newly equipped gun gets the hook.
+gun = GunRail()
+manager._weapon._curRail = gun
+assert melee.getShootInterval() == 0.8
+tick(player, config)
+assert 'getShootInterval' not in vars(melee)
+assert gun.getShootInterval() == 0.005
+manager._weapon = None
+assert gun.getShootInterval() == 0.1
+tick(player, config)
+assert 'getShootInterval' not in vars(gun)
+
+# Throwables and charge/lock weapons have separate semantics; never broaden by duck typing.
+for name in ('BombWeaponRail', 'ChargeWeaponRail', 'TrackingWeaponRail'):
+    unsupported = type(name, (GunRail,), {'__module__': 'weapon.DtsRail'})()
+    manager._weapon = SimpleNamespace(_curRail=unsupported)
+    tick(player, config)
+    assert 'getShootInterval' not in vars(unsupported)
+manager._weapon = SimpleNamespace(_curRail=melee)
+tick(player, config)
+config[53] = 0
+assert melee.getShootInterval() == 0.8
+tick(player, config)
+assert 'getShootInterval' not in vars(melee)
+print('Rapid fire: 1-20x scaling, melee without ammo, active selection, scene changes, bounds and restoration passed')

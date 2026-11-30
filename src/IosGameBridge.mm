@@ -499,7 +499,7 @@ private:
             aim.aimLineMode,                                          // c[51]
             consumablesOn,                                          // c[52], consumables experiment
             (aim.rapidFire && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[53]
-            std::clamp(aim.rapidFireMultiplier, 1.0f, 5.0f));          // c[54]
+            std::clamp(aim.rapidFireMultiplier, 1.0f, 20.0f));         // c[54]
 
         const std::string tmpPath = cfgPath_ + ".new";
         FILE* fp = std::fopen(tmpPath.c_str(), "wb");
