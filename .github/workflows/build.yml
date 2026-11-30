@@ -65,6 +65,7 @@ jobs:
         run: |
           python3 tools/smoke_esp_offscreen.py --imgui third_party/imgui --output-dir /tmp/esp_offscreen_checks
           python3 tools/smoke_fly_controls.py --imgui third_party/imgui --output-dir /tmp/fly_controls_checks
+          python3 tools/smoke_poseidon_ui.py --imgui third_party/imgui --output-dir /tmp/poseidon_ui_checks
 
       - name: Configure CMake (iOS arm64)
         run: |

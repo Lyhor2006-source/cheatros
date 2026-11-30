@@ -1,4 +1,18 @@
-# RosModV2UI
+# 0xposeidon
+
+Dev@lyhor123
+
+The Poseidon control deck uses a left sidebar (Radar, Targeting, Powers, Loot,
+Console), a vector trident, ocean colors, and short switch/navigation transitions.
+ESP styles are now Abyss and Tide; Visual Gun is Loot radar; the player-count hub
+is Encounter counter. Saved settings and native feature identifiers remain compatible.
+The existing `RosModV2UI.dylib` artifact name remains stable for IPA loading.
+
+Animations run in the existing ImGui/Metal pass only while their controls render.
+No extra animation timer, image downloads, particles, or live menu blur is used.
+Run `python tools/smoke_poseidon_ui.py --imgui <imgui-1.85> --output-dir <output>`
+to check five pages at three viewport sizes, tab/close input, and produce PPM previews.
+The reported headless CPU timing excludes Metal, the game, and physical-device GPU cost.
 
 Standalone iOS `arm64` Metal + Dear ImGui overlay `.dylib` (`RosModV2UI.dylib`).
 
