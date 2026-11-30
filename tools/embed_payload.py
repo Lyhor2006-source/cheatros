@@ -25,4 +25,5 @@ def render(data):
 
 
 if __name__ == "__main__":
-    OUTPUT.write_text(render(SOURCE.read_bytes()), encoding="utf-8")
+    # Git stores LF; produce identical embedded bytes on Windows and macOS.
+    OUTPUT.write_text(render(SOURCE.read_bytes().replace(b"\r\n", b"\n")), encoding="utf-8")
