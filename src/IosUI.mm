@@ -4,6 +4,7 @@
 #import <UIKit/UIKit.h>
 
 #include "imgui_internal.h"
+#include "EspDraw.h"
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -1047,7 +1048,8 @@ void RenderVisualGunTab() {
     BeginCard("##loot_selection", "ITEM FILTER", 5, false);
     ToggleSwitch((std::string("Show ") + names[category]).c_str(), &visual.categories[category], nullptr, IM_COL32(175, 180, 195, 255));
     auto& selected = visual.selected[category];
-    const auto catalog = ctx.backend ? ctx.backend->GetLootEntries(true) : std::vector<IosUIBridge::LootEntry>{};
+    static const std::vector<IosUIBridge::LootEntry> emptyCatalog;
+    const auto& catalog = ctx.backend ? ctx.backend->GetLootEntries(true) : emptyCatalog;
     std::vector<IosUIBridge::LootEntry> choices;
     for (const auto& row : catalog) if (row.category == category) choices.push_back(row);
     const int pinned = category == 0 ? IosUIBridge::VisualGunSettings::HealerGunFilter : (category == 1 ? IosUIBridge::VisualGunSettings::HealerAmmoFilter : 0);
@@ -1146,11 +1148,6 @@ void RenderMemoryTab() {
         BeginCard("##unlimited", "UNLIMITED", 1, false);
         static bool unlimAmmo = false;
         RenderFeatureToggle("Unlimited Ammo", &unlimAmmo, IosUIBridge::MemoryFeature::UnlimitedAmmo);
-        RenderFeatureRow(IosUIBridge::MemoryFeature::IncreaseAmmo, "Increase Ammo");
-        if (auto* backend = IosUIBridge::GetContext().backend) {
-            const auto state = backend->GetMemoryFeatureStatus(IosUIBridge::MemoryFeature::IncreaseAmmo);
-            if (state.enabled && !state.detail.empty()) ImGui::TextWrapped("%s", state.detail.c_str());
-        }
         if (IosUIBridge::GetContext().backend) {
             auto st = IosUIBridge::GetContext().backend->GetMemoryFeatureStatus(
                 IosUIBridge::MemoryFeature::UnlimitedAmmo);
@@ -1504,19 +1501,19 @@ void RenderDynamicIsland(ImDrawList* draw, ImVec2 displaySize, int players, int 
 }
 
 void RenderEdgeArrow(ImDrawList* draw, ImVec2 displaySize, float angleRad, bool isBot, float distMeters) {
-    if (!draw) return;
+    if (!draw || displaySize.x < 32.0f || displaySize.y < 32.0f || !std::isfinite(angleRad)) return;
     float cx = displaySize.x * 0.5f;
     float cy = displaySize.y * 0.5f;
-    float cs = std::cosf(angleRad);
-    float sn = std::sinf(angleRad);
+    float cs = std::cos(angleRad);
+    float sn = std::sin(angleRad);
 
     char dBuf[24];
     std::snprintf(dBuf, sizeof(dBuf), "%.0fm", distMeters);
     ImFont* font = ImGui::GetFont();
-    ImVec2 txtSz = font->CalcTextSizeA(11.0f, FLT_MAX, 0.0f, dBuf);
+    ImVec2 txtSz = font->CalcTextSizeA(8.5f, FLT_MAX, 0.0f, dBuf);
 
     float pillW = txtSz.x + 10.0f;
-    float pillH = txtSz.y + 6.0f;
+    float pillH = 13.0f;
     float halfW = pillW * 0.5f + 4.0f;
     float halfH = pillH * 0.5f + 4.0f;
 
@@ -1540,41 +1537,59 @@ void RenderEdgeArrow(ImDrawList* draw, ImVec2 displaySize, float angleRad, bool 
     center.x = std::clamp(center.x, minX, maxX);
     center.y = std::clamp(center.y, minY, maxY);
 
-    ImU32 fillCol = isBot ? IM_COL32(34, 197, 94, 245) : IM_COL32(235, 45, 45, 245);
+    const ImU32 accent = EspDraw::PlayerColor(isBot, true, false);
 
     // Direction pointer triangle pointing off-screen
-    ImVec2 tip(center.x + cs * 12.0f, center.y + sn * 12.0f);
-    ImVec2 p1(center.x - sn * 5.0f, center.y + cs * 5.0f);
-    ImVec2 p2(center.x + sn * 5.0f, center.y - cs * 5.0f);
-    draw->AddTriangleFilled(tip, p1, p2, fillCol);
+    ImVec2 tip(center.x + cs * 10.0f, center.y + sn * 10.0f);
+    ImVec2 p1(center.x - sn * 3.5f, center.y + cs * 3.5f);
+    ImVec2 p2(center.x + sn * 3.5f, center.y - cs * 3.5f);
+    draw->AddTriangleFilled(tip, p1, p2, accent);
 
     // Rounded speech-bubble pill body
     ImVec2 bMin(center.x - pillW * 0.5f, center.y - pillH * 0.5f);
     ImVec2 bMax(center.x + pillW * 0.5f, center.y + pillH * 0.5f);
-    draw->AddRectFilled(bMin, bMax, fillCol, 4.0f);
+    draw->AddRectFilled(bMin, bMax, IM_COL32(8, 15, 25, 215), 2.5f);
+    draw->AddRect(bMin, bMax, EspDraw::Alpha(accent, 160), 2.5f, 0, 0.8f);
 
     // Crisp pure white text
-    draw->AddText(font, 11.0f, ImVec2(bMin.x + 5.0f, bMin.y + 3.0f), IM_COL32(255, 255, 255, 255), dBuf);
+    draw->AddText(font, 8.5f, ImVec2(bMin.x + 5.0f, bMin.y + 2.0f), accent, dBuf);
 }
 
 void RenderEspOverlay(ImDrawList* draw, ImVec2 displaySize) {
-    if (!draw) return;
+    if (!draw || !std::isfinite(displaySize.x) || !std::isfinite(displaySize.y) ||
+            displaySize.x < 32.0f || displaySize.y < 32.0f) return;
     auto& ctx = IosUIBridge::GetContext();
     const auto& esp = ctx.esp;
     const auto& aim = ctx.aim;
+    const EspDraw::Frame animation(ImGui::GetTime());
+    ImFont* font = ImGui::GetFont();
 
     if (ctx.visualGun.enabled && ctx.backend) {
-        const ImU32 colors[] = {IM_COL32(255, 205, 110, 255), IM_COL32(105, 230, 180, 255), IM_COL32(130, 185, 255, 255)};
         for (const auto& row : ctx.backend->GetLootEntries(false)) {
             if (row.category < 0 || row.category > 2 || !ctx.visualGun.categories[row.category] || row.distance > ctx.visualGun.rangeMeters) continue;
+            if (!std::isfinite(row.distance) || !std::isfinite(row.x) || !std::isfinite(row.y)) continue;
             const auto& selected = ctx.visualGun.selected[row.category];
             if (std::find(selected.begin(), selected.end(), row.id) == selected.end()) continue;
-            char suffix[64]; std::snprintf(suffix, sizeof(suffix), " x%d  %.0fm", row.count, row.distance);
-            const std::string text = row.label + suffix;
-            ImVec2 size = ImGui::CalcTextSize(text.c_str());
-            ImVec2 p(row.x * displaySize.x - size.x * 0.5f, row.y * displaySize.y);
-            draw->AddRectFilled(ImVec2(p.x-4, p.y-2), ImVec2(p.x+size.x+4, p.y+size.y+2), IM_COL32(8, 12, 18, 185), 4.0f);
-            draw->AddText(p, colors[row.category], text.c_str());
+            char suffix[48];
+            if (row.count > 1) std::snprintf(suffix, sizeof(suffix), "x%d  %.0fm", row.count, row.distance);
+            else std::snprintf(suffix, sizeof(suffix), "%.0fm", row.distance);
+            const float fontSize = 9.0f;
+            const float suffixWidth = font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, suffix).x;
+            const float nameWidth = std::min(font->CalcTextSizeA(fontSize, FLT_MAX, 0.0f, row.label.c_str()).x,
+                                             std::max(0.0f, std::min(94.0f, displaySize.x - suffixWidth - 25.0f)));
+            const float width = nameWidth + suffixWidth + 17.0f;
+            const float height = 14.0f;
+            const float x = std::clamp(row.x * displaySize.x - width * 0.5f,
+                                       3.0f, std::max(3.0f, displaySize.x - width - 3.0f));
+            const float y = std::clamp(row.y * displaySize.y, 3.0f, displaySize.y - height - 3.0f);
+            const ImU32 accent = EspDraw::LootColor(row.category);
+            const float offset = static_cast<float>(row.id % 97) / 97.0f;
+            EspDraw::Badge(draw, ImVec2(x, y), ImVec2(x + width, y + height), accent, animation, offset);
+            draw->AddRectFilled(ImVec2(x + 3.0f, y + 4.0f), ImVec2(x + 4.5f, y + height - 4.0f), accent, 0.5f);
+            const ImVec4 nameClip(x + 7.0f, y, x + 7.0f + nameWidth, y + height);
+            draw->AddText(font, fontSize, ImVec2(x + 7.0f, y + 2.0f), IM_COL32(237, 244, 252, 245),
+                          row.label.c_str(), nullptr, 0.0f, &nameClip);
+            draw->AddText(font, fontSize, ImVec2(x + 11.0f + nameWidth, y + 2.0f), accent, suffix);
         }
     }
 
@@ -1589,21 +1604,25 @@ void RenderEspOverlay(ImDrawList* draw, ImVec2 displaySize) {
             const IosUIBridge::OverlayEntity* entity;
             ImU32 accent;
         };
-        std::vector<EspLabel> labels;
+        // Draw on the UI thread; retain scratch capacity across frames.
+        static std::vector<EspLabel> labels;
+        labels.clear();
 
         const auto& ents = ctx.backend->GetEntities();
         labels.reserve(ents.size());
         for (const auto& e : ents) {
-            if (e.distanceMeters > esp.espRangeMeters) continue;
+            if (!std::isfinite(e.distanceMeters) || e.distanceMeters > esp.espRangeMeters) continue;
             if (esp.hideBots && e.isBot) continue;
 
-            ImU32 col = e.isBot ? IM_COL32(82, 221, 188, 245) : IM_COL32(255, 111, 124, 250);
+            const ImU32 col = EspDraw::PlayerColor(e.isBot, e.visible, e.isKnocked);
             if (!e.onScreen) {
                 if (esp.edgeArrows) {
                     RenderEdgeArrow(draw, displaySize, e.offscreenAngleRad, e.isBot, e.distanceMeters);
                 }
                 continue;
             }
+            if (!std::isfinite(e.minX) || !std::isfinite(e.maxX) || !std::isfinite(e.minY) || !std::isfinite(e.maxY) ||
+                    e.maxX <= e.minX || e.maxY <= e.minY) continue;
 
             // Keep snaplines quiet so dense groups do not dominate the screen.
             if (esp.snaplines) {
@@ -1624,10 +1643,10 @@ void RenderEspOverlay(ImDrawList* draw, ImVec2 displaySize) {
                     float cw = std::max(w * 0.25f, 4.0f);
                     float ch = std::max(h * 0.20f, 4.0f);
                     auto corner = [&](ImVec2 a, ImVec2 b, ImVec2 c) {
-                        draw->AddLine(a, b, IM_COL32(8, 14, 20, 210), 3.8f);
-                        draw->AddLine(a, c, IM_COL32(8, 14, 20, 210), 3.8f);
-                        draw->AddLine(a, b, col, 2.2f);
-                        draw->AddLine(a, c, col, 2.2f);
+                        draw->AddLine(a, b, IM_COL32(8, 14, 20, 190), 2.4f);
+                        draw->AddLine(a, c, IM_COL32(8, 14, 20, 190), 2.4f);
+                        draw->AddLine(a, b, EspDraw::Alpha(col, animation.borderAlpha + 85), 1.15f);
+                        draw->AddLine(a, c, EspDraw::Alpha(col, animation.borderAlpha + 85), 1.15f);
                     };
                     corner(ImVec2(e.minX, e.minY), ImVec2(e.minX + cw, e.minY), ImVec2(e.minX, e.minY + ch));
                     corner(ImVec2(e.maxX, e.minY), ImVec2(e.maxX - cw, e.minY), ImVec2(e.maxX, e.minY + ch));
@@ -1640,16 +1659,17 @@ void RenderEspOverlay(ImDrawList* draw, ImVec2 displaySize) {
                     float dy = -h * 0.12f;
                     ImVec2 f0(e.minX, e.minY), f1(e.maxX, e.minY), f2(e.maxX, e.maxY), f3(e.minX, e.maxY);
                     ImVec2 b0(f0.x + dx, f0.y + dy), b1(f1.x + dx, f1.y + dy), b2(f2.x + dx, f2.y + dy), b3(f3.x + dx, f3.y + dy);
-                    draw->AddLine(f0, b0, col, 2.1f); draw->AddLine(f1, b1, col, 2.1f);
-                    draw->AddLine(f2, b2, col, 2.1f); draw->AddLine(f3, b3, col, 2.1f);
-                    draw->AddLine(b0, b1, col, 2.1f); draw->AddLine(b1, b2, col, 2.1f);
-                    draw->AddLine(b2, b3, col, 2.1f); draw->AddLine(b3, b0, col, 2.1f);
-                    draw->AddLine(f0, f1, col, 2.1f); draw->AddLine(f1, f2, col, 2.1f);
-                    draw->AddLine(f2, f3, col, 2.1f); draw->AddLine(f3, f0, col, 2.1f);
+                    draw->AddLine(f0, b0, col, 1.1f); draw->AddLine(f1, b1, col, 1.1f);
+                    draw->AddLine(f2, b2, col, 1.1f); draw->AddLine(f3, b3, col, 1.1f);
+                    draw->AddLine(b0, b1, col, 1.1f); draw->AddLine(b1, b2, col, 1.1f);
+                    draw->AddLine(b2, b3, col, 1.1f); draw->AddLine(b3, b0, col, 1.1f);
+                    draw->AddLine(f0, f1, col, 1.1f); draw->AddLine(f1, f2, col, 1.1f);
+                    draw->AddLine(f2, f3, col, 1.1f); draw->AddLine(f3, f0, col, 1.1f);
                 } else { // Standard 2D Box
                     ImVec2 lo(e.minX, e.minY), hi(e.maxX, e.maxY);
-                    draw->AddRect(lo, hi, IM_COL32(8, 14, 20, 205), 2.0f, 0, 4.0f);
-                    draw->AddRect(lo, hi, col, 2.0f, 0, 2.4f);
+                    draw->AddRect(lo, hi, IM_COL32(8, 14, 20, 175), 2.5f, 0, 2.4f);
+                    EspDraw::Border(draw, lo, hi, col, animation,
+                                    static_cast<float>(e.playerId % 97) / 97.0f);
                 }
             }
 
@@ -1660,12 +1680,12 @@ void RenderEspOverlay(ImDrawList* draw, ImVec2 displaySize) {
                         draw->AddLine(
                             ImVec2(e.bonePos[pair[0]][0], e.bonePos[pair[0]][1]),
                             ImVec2(e.bonePos[pair[1]][0], e.bonePos[pair[1]][1]),
-                            IM_COL32(226, 236, 242, 170), 1.1f);
+                            EspDraw::Alpha(col, 155), 0.85f);
                     }
                 }
                 if (e.boneValid[0]) {
-                    float hr = std::clamp((e.maxY - e.minY) * 0.08f, 3.0f, 9.0f);
-                    draw->AddCircle(ImVec2(e.bonePos[0][0], e.bonePos[0][1]), hr, IM_COL32(226, 236, 242, 170), 16, 1.1f);
+                    float hr = std::clamp((e.maxY - e.minY) * 0.06f, 2.5f, 6.0f);
+                    draw->AddCircle(ImVec2(e.bonePos[0][0], e.bonePos[0][1]), hr, EspDraw::Alpha(col, 155), 12, 0.85f);
                 }
             }
 
@@ -1673,7 +1693,7 @@ void RenderEspOverlay(ImDrawList* draw, ImVec2 displaySize) {
             if (esp.health && e.maxHealth > 0.0f) {
                 float frac = std::clamp(e.health / e.maxHealth, 0.0f, 1.0f);
                 float h = e.maxY - e.minY;
-                ImVec2 hbMin(e.minX - 5.0f, e.minY);
+                ImVec2 hbMin(e.minX - 4.0f, e.minY);
                 ImVec2 hbMax(e.minX - 2.0f, e.maxY);
                 draw->AddRectFilled(hbMin, hbMax, IM_COL32(10, 12, 16, 180));
                 ImU32 hCol = frac > 0.5f ? IM_COL32(34, 197, 94, 255) : IM_COL32(255, 195, 45, 255);
@@ -1689,20 +1709,20 @@ void RenderEspOverlay(ImDrawList* draw, ImVec2 displaySize) {
                 return a.entity->distanceMeters < b.entity->distanceMeters;
             return a.entity->playerId < b.entity->playerId;
         });
-        std::vector<ImVec4> occupied;
+        static std::vector<ImVec4> occupied;
+        occupied.clear();
         occupied.reserve(labels.size());
-        ImFont* font = ImGui::GetFont();
         for (const EspLabel& item : labels) {
             const auto& e = *item.entity;
-            const float nameSize = 9.0f;
-            const float distanceSize = 8.5f;
+            const float nameSize = 8.5f;
+            const float distanceSize = 8.0f;
             char distanceText[24] = {};
             if (esp.distance) std::snprintf(distanceText, sizeof(distanceText), "%.0fm", e.distanceMeters);
             const bool showName = esp.name && !e.name.empty();
-            const float nameWidth = showName ? std::min(font->CalcTextSizeA(nameSize, FLT_MAX, 0.0f, e.name.c_str()).x, 90.0f) : 0.0f;
-            const float distanceWidth = esp.distance ? 29.0f : 0.0f;
+            const float nameWidth = showName ? std::min(font->CalcTextSizeA(nameSize, FLT_MAX, 0.0f, e.name.c_str()).x, 80.0f) : 0.0f;
+            const float distanceWidth = esp.distance ? font->CalcTextSizeA(distanceSize, FLT_MAX, 0.0f, distanceText).x : 0.0f;
             const float width = 10.0f + nameWidth + (showName && esp.distance ? 4.0f : 0.0f) + distanceWidth;
-            const float height = 15.0f;
+            const float height = 13.0f;
             const float x = std::clamp((e.minX + e.maxX - width) * 0.5f, 3.0f, std::max(3.0f, displaySize.x - width - 3.0f));
             const float above = e.minY - height - 3.0f;
             const float below = e.maxY + 3.0f;
@@ -1722,13 +1742,14 @@ void RenderEspOverlay(ImDrawList* draw, ImVec2 displaySize) {
             if (!placed) continue;
             occupied.emplace_back(x, y, x + width, y + height);
             const ImVec2 min(x, y), max(x + width, y + height);
-            draw->AddRectFilled(min, max, IM_COL32(8, 15, 22, 188), 3.0f);
-            draw->AddRectFilled(ImVec2(x, y + 2.0f), ImVec2(x + 2.0f, y + height - 2.0f), item.accent, 1.0f);
+            EspDraw::Badge(draw, min, max, item.accent, animation,
+                           static_cast<float>(e.playerId % 97) / 97.0f);
+            draw->AddRectFilled(ImVec2(x + 3.0f, y + 4.0f), ImVec2(x + 4.0f, y + height - 4.0f), item.accent, 0.5f);
             float textX = x + 6.0f;
             if (showName) {
-                draw->PushClipRect(ImVec2(textX, y), ImVec2(textX + nameWidth, y + height), true);
-                draw->AddText(font, nameSize, ImVec2(textX, y + 2.0f), IM_COL32(245, 249, 252, 250), e.name.c_str());
-                draw->PopClipRect();
+                const ImVec4 nameClip(textX, y, textX + nameWidth, y + height);
+                draw->AddText(font, nameSize, ImVec2(textX, y + 2.0f), IM_COL32(237, 244, 252, 245),
+                              e.name.c_str(), nullptr, 0.0f, &nameClip);
                 textX += nameWidth + 4.0f;
             }
             if (esp.distance) {

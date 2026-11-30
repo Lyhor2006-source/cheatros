@@ -190,9 +190,6 @@ def _pb_empty():
     globals().pop('_PB_LOOT', None)
     globals().pop('_PB_CONSUMABLES', None)
 
-    if '_PB_INC' in globals():
-        _PB_INC.update(owner=None, last_slot=None, pending=None, since=0.0, observations=[])
-
     if '_PB_TARGET_SESSION' in globals():
         _PB_TARGET_SESSION['owner'] = None
     if '_PB_SIL' in globals():
@@ -4699,160 +4696,6 @@ def _pb_auto_reload(me, c):
         _PB_AR_STATE['state'] = 'failed'
 
 
-_PB_INC = {'enabled': False, 'owner': None, 'last_slot': None, 'pending': None,
-           'since': 0.0, 'detail': 'OFF'}
-
-def _pb_inc_trace_call(me, magazine, record, phase, callback):
-    import sys
-    try: package = getattr(me, 'dtsItemPackage', None)
-    except Exception: package = None
-    try: cell = getattr(me, 'cell', None)
-    except Exception: cell = None
-    record['cell_type'] = type(cell).__name__
-    names = {'getDtsItemCnt', 'getItemCnt', '_getItemById', 'fillUpMagazine',
-             'fillUpMagazineAndAmmoBox', 'refreshPackageBulletCount',
-             'recycleOverFlowBullet', 'syncBullet', 'getWeaponIdxByMagazine',
-             'requestRecycleBullet', 'syncDtsWeaponMagazineBullet'}
-    events = record.setdefault('events', [])
-    def profile(frame, event, argument):
-        try:
-            if event not in ('call', 'return', 'c_call', 'c_return', 'c_exception'):
-                return
-            if len(events) >= 32:
-                record['event_limit_reached'] = True
-                return
-            owner = frame.f_locals.get('self')
-            parent = frame.f_back
-            direct = (event in ('call', 'return') and parent is not None and
-                      parent.f_locals.get('self') is magazine and
-                      parent.f_code.co_name in ('recycleOverFlowBullet', 'syncBullet'))
-            owned = any(owner is item for item in (me, magazine, package, cell, getattr(magazine, '_bag', None)) if item is not None)
-            if not owned and not direct:
-                return
-            caller = frame.f_code.co_name
-            method = getattr(argument, '__name__', '') if event.startswith('c_') else caller
-            if method not in names and not direct:
-                return
-            locals_read = {}
-            values = list(frame.f_locals.items())[:20]
-            if direct and method not in names:
-                # Unknown mailbox wrappers expose their call arguments, not
-                # internal return-frame state or connection/authentication data.
-                argc = frame.f_code.co_argcount
-                argnames = list(frame.f_code.co_varnames[:argc])
-                if frame.f_code.co_flags & 4: argnames.append(frame.f_code.co_varnames[argc])
-                values = [(key, frame.f_locals.get(key)) for key in argnames] if event == 'call' else []
-            for key, value in values:
-                if any(token in key.lower() for token in ('token', 'secret', 'password', 'authorization', 'cookie')):
-                    continue
-                if key != 'self' and (value is None or isinstance(value, (bool, int, float, str, unicode))):
-                    locals_read[key] = value[:96] if isinstance(value, (str, unicode)) else value
-                elif key != 'self' and isinstance(value, (tuple, list)) and len(value) <= 8 and all(
-                        item is None or isinstance(item, (bool, int, float)) for item in value):
-                    locals_read[key] = list(value)
-            row = dict(phase=phase, event=event, method=method, caller=caller, locals=locals_read,
-                       magazine=getattr(magazine, 'bullet_count', None), capacity=getattr(magazine, 'magazine_capacity', None))
-            row['owner_type'] = type(owner).__name__
-            if direct:
-                row['called_from'] = parent.f_code.co_name
-                row['source'] = frame.f_code.co_filename
-            if event == 'return' and (argument is None or isinstance(argument, (bool, int, float, str, unicode))):
-                row['result'] = argument[:96] if isinstance(argument, (str, unicode)) else argument
-            events.append(row)
-            if event == 'call' and caller in ('getDtsItemCnt', 'getItemCnt') and frame.f_code.co_argcount >= 2:
-                item_id = frame.f_locals.get(frame.f_code.co_varnames[1])
-                ids = record.setdefault('ammo_ids', [])
-                if (item_id is None or isinstance(item_id, (int, str, unicode))) and item_id not in ids and len(ids) < 4:
-                    ids.append(item_id)
-        except Exception:
-            pass
-    if not callable(getattr(sys, 'getprofile', None)):
-        record['trace_limit'] = 'Profiler ownership API unavailable'
-        return callback()
-    try:
-        previous = sys.getprofile()
-    except Exception:
-        record['trace_limit'] = 'Profiler ownership could not be read'
-        return callback()
-    if previous is not None or not callable(getattr(sys, 'setprofile', None)):
-        record['trace_limit'] = 'Existing profiler retained or profiling unavailable'
-        return callback()
-    try:
-        sys.setprofile(profile)
-    except Exception as error:
-        record['trace_limit'] = 'Profiling unavailable: ' + type(error).__name__
-        return callback()
-    try:
-        return callback()
-    finally:
-        if not hasattr(sys, 'getprofile') or sys.getprofile() is profile:
-            sys.setprofile(previous)
-
-def _pb_inc_inventory_snapshot(me, record):
-    try:
-        package = getattr(me, 'dtsItemPackage', None)
-    except Exception as error:
-        return {'package_type': '<unavailable>', 'items': {}, 'error': type(error).__name__}
-    result = {'package_type': type(package).__name__, 'items': {}}
-    try:
-        magazines = getattr(me, 'dtsWeaponMagazineBullets', ())
-        result['client_weapon_magazines'] = [magazines[i] for i in range(min(len(magazines), 10))]
-    except Exception:
-        result['client_weapon_magazines'] = '<unavailable>'
-    def bounded(value, depth=0):
-        if value is None or isinstance(value, (bool, int, float)):
-            return value
-        if isinstance(value, (str, unicode)):
-            return value[:96]
-        if depth >= 3:
-            return '<%s>' % type(value).__name__
-        if isinstance(value, (list, tuple)):
-            return [bounded(item, depth+1) for item in value[:8]]
-        if callable(getattr(value, 'keys', None)):
-            return {str(key): bounded(value[key], depth+1) for key in list(value.keys())[:8]}
-        return '<%s>' % type(value).__name__
-    try:
-        mapping = getattr(package, 'itemList', None)
-    except Exception as error:
-        result['error'] = type(error).__name__
-        return result
-    if mapping is not None and callable(getattr(mapping, 'get', None)):
-        for item_id in record.get('ammo_ids', []):
-            try:
-                if item_id is not None:
-                    result['items'][str(item_id)] = bounded(mapping.get(item_id))
-            except Exception as error:
-                result['items'][str(item_id)] = '<%s>' % type(error).__name__
-    try:
-        check = getattr(package, 'canAddItem', None)
-        function = getattr(check, '__func__', getattr(check, 'im_func', check))
-        code = getattr(function, '__code__', getattr(function, 'func_code', None))
-        owner = getattr(check, '__self__', getattr(check, 'im_self', None))
-        amount = record.get('requested_gain') or 2 * record.get('before', {}).get('capacity', 0)
-        if owner is package and code is not None and code.co_argcount == 3 and amount > 0 and {'getItemCnt', 'getDtsPackageLeftCapacity'}.issubset(set(code.co_names)):
-            result['can_add'] = {}
-            for item_id in record.get('ammo_ids', []):
-                if item_id is not None:
-                    result['can_add'][str(item_id)] = bounded(check(item_id, amount))
-    except Exception as error:
-        result['capacity_check_error'] = type(error).__name__
-    return result
-
-def _pb_inc_trace_report():
-    import json
-    state = _PB_INC
-    slots = state.get('slot_results', {})
-    summaries = {key: {name: value for name, value in row.items() if name not in
-                      ('events', 'inventory_before', 'inventory_after', 'readbacks')}
-                 for key, row in slots.items()}
-    report = dict(version=1, current_status=state.get('detail'), slot_results=summaries,
-                  recent_attempts=state.get('history', []))
-    note = ('INCREASE AMMO TRACE\nLocal Python/C function entry events and inventory readback only; '
-            'no network packet or server acknowledgement capture.\n')
-    text = note + json.dumps(report, sort_keys=True, ensure_ascii=True, indent=1,
-                             default=lambda value: '<%s>' % type(value).__name__)
-    return text if len(text) <= 48000 else text[:48000] + '\n[trace report truncated at 48000 characters]'
-
 def _pb_mode_inventory_catalog(me):
     # Read loaded implementation metadata only. Discovering a command never
     # authorizes invoking it or inventing its arguments.
@@ -4947,213 +4790,7 @@ def _pb_mode_inventory_catalog(me):
     globals()['_PB_MODE_CATALOG_CACHE'] = dict(key=key, at=now, text=text)
     return text
 
-def _pb_inc_status(me):
-    slot = _pb_ar_active_slot(me)
-    weapon = _pb_ar_slot_gun_id(me, slot) if slot is not None else 0
-    row = _PB_INC.get('slot_results', {}).get(str(slot), {})
-    detail = row.get('result') if row.get('weapon') == weapon else None
-    return '%s\nSlot %s | Weapon %s' % (detail or _PB_INC.get('detail', 'OFF'), slot, weapon)
 
-def _pb_increase_ammo(me, c):
-    import time
-    state = _PB_INC
-    if not c or len(c) <= 52 or c[52] < 0.5:
-        state.update(enabled=False, owner=None, last_slot=None, last_weapon=None, pending=None, observations=[], detail='OFF')
-        return
-    slot = _pb_ar_active_slot(me)
-    if not state.get('enabled') or state.get('owner') is not me:
-        initial = _pb_ar_probe(me) if slot in _PB_GUN_SLOTS else None
-        initial_key = initial[0][:3] if initial and initial[0] is not None else None
-        state.update(enabled=True, owner=me, last_slot=slot, last_weapon=initial_key, pending=None, observations=[], history=[], slot_results={}, sequence=0,
-                     detail='Armed: swap guns or holster and re-equip')
-        return
-    # Unlimited Ammo owns its magazine transfer methods. Do not refresh or
-    # overwrite its virtual reserve; the two toggles remain independent.
-    if c[44] >= 0.5 or globals().get('_PB_AR_STATE', {}).get('local_ammo') is not None:
-        current = _pb_ar_probe(me) if slot in _PB_GUN_SLOTS else None
-        state.update(last_slot=slot, last_weapon=current[0][:3] if current and current[0] is not None else None,
-                     pending=None, observations=[], detail='Native fill deferred while Unlimited Ammo is active')
-        return
-    now = getattr(time, 'monotonic', time.time)()
-    remaining = []
-    for observation in state.get('observations', []):
-        if now < observation['next']:
-            remaining.append(observation)
-            continue
-        try:
-            observation['refresh']()
-            reserve = getattr(observation['magazine'], 'ammo_box_bullet_count', None)
-            record = observation.get('record')
-            if record is not None:
-                polls = record.setdefault('readbacks', [])
-                if len(polls) < 16:
-                    polls.append(dict(after_ms=int((now-record['started'])*1000), reserve=reserve,
-                                      magazine=getattr(observation['magazine'], 'bullet_count', None)))
-                record['inventory_after'] = _pb_inc_inventory_snapshot(me, record)
-            if isinstance(reserve, bool) or not isinstance(reserve, (int, float)) or not 0 <= reserve <= 1000000:
-                raise ValueError('Invalid refreshed reserve')
-            if reserve > observation['before']:
-                state['detail'] = 'Applied: bag reserve %d -> %d after native refill' % (observation['before'], reserve)
-                if record is not None: record['result'] = state['detail']
-                continue
-            if now >= observation['until']:
-                state['detail'] = 'Requested +%d via native overflow; bag reserve unchanged (%d)' % (observation['gain'], reserve)
-                if record is not None: record['result'] = state['detail']
-                continue
-            observation['next'] = now + 0.1
-            remaining.append(observation)
-        except Exception:
-            state['detail'] = 'Bag readback unavailable after weapon change'
-    state['observations'] = remaining
-    if slot not in _PB_GUN_SLOTS:
-        # A real holster/fist selection must survive until the gun is selected
-        # again. Unknown transient slots only cancel an unsettled attempt.
-        if slot is not None:
-            state.update(last_slot=slot, last_weapon=None)
-        state['pending'] = None
-        return
-    probe = _pb_ar_probe(me)
-    if not probe or probe[0] is None or probe[6] is None or probe[0][0] != slot:
-        state['detail'] = 'Waiting for selected weapon magazine'
-        return
-    key, magazine = probe[0][:3], probe[6]
-    if slot == state.get('last_slot') and key == state.get('last_weapon'):
-        state['pending'] = None
-        return
-    if state.get('last_slot') is None:
-        state.update(last_slot=slot, last_weapon=key, pending=None)
-        return
-    if state.get('pending') != key:
-        state.update(pending=key, since=now, detail='Waiting for weapon swap to settle')
-        return
-    if now - state['since'] < 0.060:
-        return
-    # One attempt per actual slot change, including failures. Never refill on
-    # every frame, on enable, while holstered, or repeatedly during reload.
-    # Replacing a gun in the same slot is also a new selection.
-    state.update(last_slot=slot, last_weapon=key, pending=None)
-    state['sequence'] = state.get('sequence', 0) + 1
-    record = dict(sequence=state['sequence'], slot=key[0], weapon=key[1], rail=key[2],
-                  started=now, player_class=type(me).__name__, magazine_class=type(magazine).__name__, events=[])
-    history = state.setdefault('history', [])
-    history.append(record)
-    del history[:-4]
-    state.setdefault('slot_results', {})[str(slot)] = record
-    try:
-        if _pb_ar_is_reloading(me, probe[4]):
-            state['detail'] = 'Swap skipped during reload; swap again when ready'
-            return
-        fill = getattr(magazine, 'fillUpMagazineAndAmmoBox', None)
-        refresh = getattr(magazine, 'refreshPackageBulletCount', None)
-        if not callable(fill) or not callable(refresh):
-            state['detail'] = 'Native magazine/bag refill unavailable on this weapon'
-            return
-        for method in (fill, refresh):
-            owner = getattr(method, '__self__', getattr(method, 'im_self', None))
-            function = getattr(method, '__func__', getattr(method, 'im_func', method))
-            code = getattr(function, '__code__', getattr(function, 'func_code', None))
-            defaults = getattr(function, '__defaults__', getattr(function, 'func_defaults', None)) or ()
-            if owner is not magazine or (code is not None and code.co_argcount - len(defaults) > 1):
-                state['detail'] = 'Native refill method contract unavailable'
-                return
-        refresh_function = getattr(refresh, '__func__', getattr(refresh, 'im_func', refresh))
-        refresh_code = getattr(refresh_function, '__code__', getattr(refresh_function, 'func_code', None))
-        source_names = set(refresh_code.co_names) if refresh_code is not None else set()
-        dts_source = {'BigWorld', 'player', 'getDtsItemCnt', 'ammo_box_bullet_count'}.issubset(source_names)
-        if refresh_code is None or not (dts_source or '_bag' in source_names):
-            state['detail'] = 'Bag-backed reserve refresh could not be verified'
-            return
-        sync = getattr(magazine, 'syncBullet', None)
-        fill_increment = None
-        if dts_source:
-            sync_function = getattr(sync, '__func__', getattr(sync, 'im_func', sync))
-            sync_code = getattr(sync_function, '__code__', getattr(sync_function, 'func_code', None))
-            sync_owner = getattr(sync, '__self__', getattr(sync, 'im_self', None))
-            if (not callable(sync) or sync_owner is not magazine or sync_code is None or
-                    sync_code.co_argcount != 1 or not {'getWeaponIdxByMagazine', 'syncDtsWeaponMagazineBullet', 'bullet_count'}.issubset(set(sync_code.co_names))):
-                state['detail'] = 'Native magazine sync contract unavailable'
-                return
-            fill_increment = getattr(magazine, 'fillUpMagazine', None)
-            recycle_overflow = getattr(magazine, 'recycleOverFlowBullet', None)
-            for method, argc, required_names in (
-                    (fill_increment, 2, {'bullet_count', 'recycleOverFlowBullet', 'syncBullet'}),
-                    (recycle_overflow, 1, {'bullet_count', 'magazine_capacity', 'BigWorld', 'player', 'cell', 'requestRecycleBullet', 'syncBullet'})):
-                function = getattr(method, '__func__', getattr(method, 'im_func', method))
-                code = getattr(function, '__code__', getattr(function, 'func_code', None))
-                owner = getattr(method, '__self__', getattr(method, 'im_self', None))
-                if not callable(method) or owner is not magazine or code is None or code.co_argcount != argc or not required_names.issubset(set(code.co_names)):
-                    state['detail'] = 'Native overflow/recycle contract unavailable'
-                    return
-            if not getattr(magazine, 'enable_ammo', False):
-                state['detail'] = 'Selected weapon does not consume reserve ammo'
-                return
-        def counts():
-            values = [getattr(magazine, name, None) for name in
-                      ('bullet_count', 'ammo_box_bullet_count', 'magazine_capacity')]
-            if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not 0 <= v <= 1000000 for v in values):
-                raise ValueError('Invalid native ammo counters')
-            if not 1 <= values[2] <= 400 or values[0] > values[2]:
-                raise ValueError('Invalid native magazine capacity')
-            return tuple(int(v) for v in values)
-        _pb_inc_trace_call(me, magazine, record, 'before-read', refresh)
-        before = counts()
-        record['before'] = dict(magazine=before[0], reserve=before[1], capacity=before[2])
-        record['raw_bullet_id'] = getattr(getattr(magazine, 'railData', None), 'BULLET_ID', None)
-        record['native_item_id'] = getattr(magazine, '_dtsItemID', None)
-        record['inventory_before'] = _pb_inc_inventory_snapshot(me, record)
-        # Revalidate slot ownership immediately before calling the native method.
-        current = _pb_ar_probe(me)
-        if not current or current[0] is None or current[0][:3] != key or current[6] is not magazine:
-            state['detail'] = 'Weapon changed before native refill'
-            return
-        if dts_source:
-            # Native fillUpMagazine adds this amount, recycles the excess into
-            # the bag using its own ammo-ID resolver, clamps to capacity, and
-            # synchronizes. Two magazines per swap scales to every firearm.
-            gain = before[2] * 2
-            amount = max(0, before[2] - before[0]) + gain
-            temporary_count = before[0] + amount
-            record.update(requested_gain=gain, supplied_count=amount)
-            try:
-                accepted = _pb_inc_trace_call(me, magazine, record, 'native-overflow', lambda: fill_increment(amount))
-                if getattr(magazine, 'bullet_count', None) == temporary_count:
-                    raise ValueError('Native overflow did not clamp magazine')
-            except Exception:
-                # A native call can fail before clamping. Restore only the
-                # exact temporary count created by this attempt on this owner.
-                current = _pb_ar_probe(me)
-                if (current and current[0] is not None and current[0][:3] == key and current[6] is magazine and
-                        getattr(magazine, 'magazine_capacity', None) == before[2] and
-                        getattr(magazine, 'bullet_count', None) == temporary_count):
-                    magazine.bullet_count = before[0]
-                raise
-            if accepted is False:
-                state['detail'] = 'Native overflow refill was not accepted'
-                return
-            state['requested_gain'] = gain
-        elif _pb_inc_trace_call(me, magazine, record, 'native-fill', fill) is False:
-            state['detail'] = 'Native ammo fill was not accepted'
-            return
-        _pb_inc_trace_call(me, magazine, record, 'after-read', refresh)
-        after = counts()
-        record['after'] = dict(magazine=after[0], reserve=after[1], capacity=after[2])
-        record['inventory_after'] = _pb_inc_inventory_snapshot(me, record)
-        if after[1] > before[1] and after[0] >= before[0]:
-            state['detail'] = 'Applied native fill: mag %d/%d | bag reserve %d -> %d' % (after[0], after[2], before[1], after[1])
-        elif after[0] > before[0]:
-            state['detail'] = 'Magazine refill only; bag reserve did not increase (%d)' % after[1]
-        else:
-            state['detail'] = 'Native fill produced no ammo gain (capacity or game restriction)'
-        if dts_source and after[1] <= before[1]:
-            observations = [item for item in state.get('observations', []) if item['key'] != key]
-            observations.append(dict(key=key, magazine=magazine, refresh=refresh, before=before[1], gain=state['requested_gain'], record=record, next=now+0.1, until=now+1.5))
-            state['observations'] = observations[-3:]
-            state['detail'] = 'Requested +%d reserve via native overflow; checking bag' % state['requested_gain']
-    except Exception as error:
-        state['detail'] = 'Native ammo fill failed: %s' % type(error).__name__
-        record['error'] = type(error).__name__
-    finally:
-        record['result'] = state['detail']
 
 def _pb_actions(me, cands, allc, tm_cands=None):
 
@@ -5178,11 +4815,6 @@ def _pb_actions(me, cands, allc, tm_cands=None):
         return
 
     _PB_ACTION_TS = now
-
-    try:
-        _pb_increase_ammo(me, _pb_aimcfg())
-    except Exception as error:
-        _PB_INC['detail'] = 'Increase Ammo waiting: %s' % type(error).__name__
 
     try:
 
@@ -5308,14 +4940,47 @@ def _pb_healer_gun(item_id, record=None):
     return positive
 
 
+def _pb_loot_ground(entity):
+    # Check live ownership separately from the throttled name/type lookup.
+    # An unset alias (ownerID=0) must not mask a populated carrier/owner field.
+    typename = ' '.join(cls.__name__.lower() for cls in type(entity).__mro__)
+    if not any(word in typename for word in ('item', 'drop', 'pickup', 'prop', 'weapon')) or any(
+            word in typename for word in ('avatar', 'player', 'character', 'space', 'projectile', 'controller', 'controler')):
+        return False
+    for field in ('inWorld', 'isInWorld'):
+        value = _pb_loot_value(entity, (field,))
+        if isinstance(value, (bool, int)) and value == 0:
+            return False
+    objects = [entity]
+    for field in ('itemData', 'propData', 'data', 'model'):
+        child = _pb_loot_value(entity, (field,))
+        if child is not None: objects.append(child)
+    for obj in objects:
+        for field in ('ownerID', 'ownerId', 'ownerEntityID', 'ownerEntityId',
+                      'carrierID', 'carrierId', 'holderID', 'holderId',
+                      'owner', '_owner', 'ownerEnt', 'ownerEntity', 'carrier', 'holder'):
+            value = _pb_loot_value(obj, (field,))
+            # A world model can point back to its own pickup entity.
+            if value is None or value is entity or value is obj: continue
+            if not isinstance(value, (str, unicode, int, float)):
+                owner_id = _pb_loot_value(value, ('id',))
+                entity_id = getattr(entity, 'id', None)
+                if owner_id not in (None, 0, -1) and owner_id == entity_id: continue
+            if isinstance(value, (str, unicode)):
+                if value.strip() in ('', '0', '-1'): continue
+            elif value == 0 or value == -1:
+                continue
+            return False
+        for field in ('isDestroyed', 'isPickedUp', 'isEquipped', 'isCarried', 'isInInventory'):
+            value = _pb_loot_value(obj, (field,))
+            if isinstance(value, (bool, int)) and value == 1:
+                return False
+    return True
+
+
 def _pb_loot_record(entity):
     import sys
-    # World pickups only: never interpret a player's equipped gun as loot.
-    typename = type(entity).__name__.lower()
-    if not any(word in typename for word in ('item', 'drop', 'pickup', 'prop', 'weapon')) or any(
-            word in typename for word in ('avatar', 'player', 'space', 'projectile', 'controller', 'controler')):
-        return None
-    if _pb_loot_value(entity, ('ownerID', 'ownerId', 'carrierID')) not in (None, 0, -1):
+    if not _pb_loot_ground(entity):
         return None
     position = getattr(entity, 'position', None)
     if position is None:
@@ -5439,8 +5104,8 @@ def _pb_visual_gun(me, entities, w2s, config):
     now = getattr(time, 'monotonic', time.time)()
     key = (id(me), getattr(me, 'spaceID', None))
     state = globals().get('_PB_LOOT', {})
-    if state.get('key') != key or state.get('version') != 2:
-        state = dict(key=key, version=2, next=0.0, records=[], catalog={}, healer_guns=set(), healer_ammo=set())
+    if state.get('key') != key or state.get('version') != 3:
+        state = dict(key=key, version=3, next=0.0, records=[], catalog={}, healer_guns=set(), healer_ammo=set())
         globals()['_PB_LOOT'] = state
     enabled = False; distance_limit = 200.0; selected = [set(), set(), set()]
     try:
@@ -5448,7 +5113,9 @@ def _pb_visual_gun(me, entities, w2s, config):
             rows = stream.read(16000).splitlines()
         header = rows[0].split()
         enabled = header[0] == '1'
-        distance_limit = max(10.0, min(1000.0, float(header[1])))
+        distance_limit = float(header[1])
+        if math.isnan(distance_limit) or math.isinf(distance_limit): raise ValueError('invalid loot range')
+        distance_limit = max(10.0, min(1000.0, distance_limit))
         for category in range(3):
             values = rows[category+1].split()
             if values[0] == '1': selected[category] = set(int(v) for v in values[1:385] if v.isdigit() and int(v)>0)
@@ -5458,7 +5125,9 @@ def _pb_visual_gun(me, entities, w2s, config):
         state['next'] = now + 0.5
         records = []
         deferred = []
-        for entity_id in list(entities.keys())[:4096]:
+        # Entity insertion order is not distance order. Truncating the source
+        # or its unfiltered records can discard selected, distant pickups.
+        for entity_id in list(entities.keys()):
             entity = entities[entity_id]
             if entity is me: continue
             try:
@@ -5501,7 +5170,7 @@ def _pb_visual_gun(me, entities, w2s, config):
                         state['catalog'][(category, item_id)] = label
             except Exception:
                 pass
-        state['records'] = records[:512]
+        state['records'] = records
     # Pin the two family choices even when no matching pickup is currently
     # nearby. The ammo filter is logical and is never sent to an inventory API.
     state['catalog'][(0, 99999901)] = 'Healer Gun'
@@ -5513,6 +5182,7 @@ def _pb_visual_gun(me, entities, w2s, config):
     W, H = config[8:10]
     if W <= 0 or H <= 0: return lines
     position = me.position
+    visible = []
     for entity, record in state['records']:
         try:
             # A destroyed/despawned entity must not leave a ghost label.
@@ -5528,14 +5198,20 @@ def _pb_visual_gun(me, entities, w2s, config):
             distance = math.sqrt((p.x-position.x)**2+(p.y-position.y)**2+(p.z-position.z)**2)/10.0
             if math.isnan(distance) or math.isinf(distance): continue
             if distance > distance_limit: continue
+            if not _pb_loot_ground(entity): continue
             projected = w2s(p)
             if projected is None: continue
             x, y = _pb_aim_screen(projected, W, H, config[16:22])
             x, y = x/W, y/H
             if not (0 <= x <= 1 and 0 <= y <= 1): continue
-            lines.append('L\t%d\t%d\t%.6f\t%.6f\t%.1f\t%d\t%s' % (category, selected_id, x, y, distance, count, label))
+            visible.append((distance, category, selected_id, x, y, count, label))
         except Exception:
             continue
+    # Match the native protocol's row budget only after selection, live range,
+    # ownership and projection checks. Prefer the nearest eligible pickups.
+    visible.sort(key=lambda row: row[0])
+    for distance, category, selected_id, x, y, count, label in visible[:512]:
+        lines.append('L\t%d\t%d\t%.6f\t%.6f\t%.1f\t%d\t%s' % (category, selected_id, x, y, distance, count, label))
     return lines
 
 
@@ -5934,14 +5610,6 @@ def _pb_esp(g):
         if time.time() - _PB_DIAG_TS >= 1.0:
 
             _PB_DIAG_TS = time.time()
-
-            if frame_cfg and len(frame_cfg) > 52 and frame_cfg[52] >= 0.5:
-                _pb_publish(_RYOMENX_DIR + '/increase_ammo_status.txt', _pb_inc_status(me))
-                _pb_publish(_RYOMENX_DIR + '/increase_ammo_trace.txt', _pb_inc_trace_report())
-                try:
-                    _pb_publish(_RYOMENX_DIR + '/mode_inventory_catalog.txt', _pb_mode_inventory_catalog(me))
-                except Exception as error:
-                    _pb_publish(_RYOMENX_DIR + '/mode_inventory_catalog.txt', 'Mode inventory catalog unavailable: '+type(error).__name__)
 
             if frame_cfg and len(frame_cfg) > 45 and frame_cfg[45] >= 0.5:
                 slot = _pb_ar_active_slot(me)
@@ -6367,8 +6035,7 @@ def _pb_diag(me, ents):
             ammo_lines = [line for line in f_out if line.startswith(('AR_', 'MAG_', 'MAG ', 'DTS_WEP', 'RAIL_DIR', 'mags='))]
             if res_ar and res_ar[0] is not None and res_ar[6] is not None:
                 ammo_lines.extend(_pb_ammo_method_report(res_ar[6], me))
-            header = 'Auto Reload / Unlimited: %s\nIncrease Ammo %s: %s\n' % (
-                _PB_AR_STATE.get('detail', ''), 'ON' if _PB_INC.get('enabled') else 'OFF', _pb_inc_status(me))
+            header = 'Auto Reload / Unlimited: %s\n' % _PB_AR_STATE.get('detail', '')
             _pb_publish(_RYOMENX_DIR + '/ros_ammo_diag.txt', header + '\n'.join(ammo_lines))
 
         except Exception as fex:

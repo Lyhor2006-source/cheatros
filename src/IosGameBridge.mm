@@ -77,7 +77,6 @@ public:
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::ZeroGravity).enabled ||
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::AutoReload).enabled ||
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::UnlimitedAmmo).enabled ||
-            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::IncreaseAmmo).enabled ||
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::HealerAim).enabled;
 
         if (!wantRuntime) {
@@ -107,8 +106,9 @@ public:
         return entities_;
     }
 
-    std::vector<IosUIBridge::LootEntry> GetLootEntries(bool catalog) override {
-        if (!inBattle_ || std::chrono::steady_clock::now() - lastLootFrame_ > std::chrono::milliseconds(500)) return {};
+    const std::vector<IosUIBridge::LootEntry>& GetLootEntries(bool catalog) override {
+        static const std::vector<IosUIBridge::LootEntry> empty;
+        if (!inBattle_ || std::chrono::steady_clock::now() - lastLootFrame_ > std::chrono::milliseconds(500)) return empty;
         return catalog ? lootCatalog_ : lootEntries_;
     }
 
@@ -163,25 +163,6 @@ public:
 
     IosUIBridge::FeatureStatus GetMemoryFeatureStatus(IosUIBridge::MemoryFeature feature) override {
         auto status = MemoryCheats::GetStatus(feature);
-        if (feature == IosUIBridge::MemoryFeature::IncreaseAmmo && status.enabled) {
-            if (!inBattle_) {
-                status.active = false;
-                status.detail = "Waiting for playable scene (match or Rostopia)";
-                return status;
-            }
-            const std::string path = baseDir_ + "/increase_ammo_status.txt";
-            struct stat info{};
-            if (stat(path.c_str(), &info) == 0 && std::time(nullptr) - info.st_mtime <= 3) {
-                FILE* fp = std::fopen(path.c_str(), "rb");
-                if (fp) {
-                    char buf[512]{};
-                    const size_t n = std::fread(buf, 1, sizeof(buf)-1, fp);
-                    std::fclose(fp);
-                    status.detail.assign(buf,n);
-                    status.active = status.detail.rfind("Applied",0) == 0;
-                }
-            }
-        }
         if ((feature == IosUIBridge::MemoryFeature::HealerAim ||
              feature == IosUIBridge::MemoryFeature::UnlimitedAmmo ||
              feature == IosUIBridge::MemoryFeature::AutoReload) && status.enabled) {
@@ -205,7 +186,7 @@ public:
 
     std::string GetAmmoDiagnosticReport() override {
         std::string report;
-        for (const char* name : {"runtime_context.txt", "mode_inventory_catalog.txt", "increase_ammo_trace.txt", "ros_ammo_diag.txt"}) {
+        for (const char* name : {"runtime_context.txt", "mode_inventory_catalog.txt", "ros_ammo_diag.txt"}) {
             const std::string path = baseDir_ + "/" + name;
             FILE* fp = std::fopen(path.c_str(), "rb");
             if (!fp) continue;
@@ -454,7 +435,6 @@ private:
         const int autoReloadOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::AutoReload).enabled ? 1 : 0;
         const int unlimitedAmmoOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::UnlimitedAmmo).enabled ? 1 : 0;
         const int healerAimOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::HealerAim).enabled ? 1 : 0;
-        const int increaseAmmoOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::IncreaseAmmo).enabled ? 1 : 0;
 
         char buf[1024];
         std::snprintf(
@@ -494,7 +474,7 @@ private:
             static_cast<unsigned long long>(aim.silentTargetSession), // c[49]
             aim.showAimLine ? 1 : 0,                                  // c[50]
             aim.aimLineMode,                                          // c[51]
-            increaseAmmoOn);                                         // c[52]
+            0);                                                     // c[52], retired Increase Ammo slot
 
         const std::string tmpPath = cfgPath_ + ".new";
         FILE* fp = std::fopen(tmpPath.c_str(), "wb");

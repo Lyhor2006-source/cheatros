@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 source = Path(__file__).resolve().parents[1] / 'payload' / 'RosPayload.py'
 tree = ast.parse(source.read_text())
-names = {'_pb_healer_gun','_pb_loot_value', '_pb_loot_kind', '_pb_loot_record', '_pb_loot_healer_ammo', '_pb_loot_healer_mag_ammo', '_pb_visual_gun', '_pb_aim_screen'}
+names = {'_pb_healer_gun','_pb_loot_value', '_pb_loot_kind', '_pb_loot_ground', '_pb_loot_record', '_pb_loot_healer_ammo', '_pb_loot_healer_mag_ammo', '_pb_visual_gun', '_pb_aim_screen'}
 env = {'unicode': str}
 exec(compile(ast.Module(body=[n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names], type_ignores=[]), str(source), 'exec'), env)
 class GroundItem:
@@ -173,3 +173,83 @@ with tempfile.TemporaryDirectory() as directory, patch.dict(sys.modules, {
     assert env['_pb_loot_record'](entities[92])[2]=='Healer Gun'
     assert next(row for row in loot if row[1]=='1')[6]=='5'
 print('device healer loot regression: confirmed gun 90050 and native magazine ammo lookup passed')
+
+# The range applies to all loaded pickups, independently of discovery order.
+# A selected healer after thousands of ordinary pickups must not disappear
+# behind the old 4096-entity/512-unfiltered-record cutoffs.
+with tempfile.TemporaryDirectory() as directory, patch.dict(sys.modules, {'legacyProperties':props}):
+    env['_RYOMENX_DIR']=directory
+    me=Obj(spaceID=707,position=Obj(x=0,y=0,z=0))
+    entities={i:GroundItem(i,1002) for i in range(1,4201)}
+    healer=GroundItem(5000,90050,x=10000)
+    entities[healer.id]=healer
+    cfg=Path(directory,'visual_gun_cfg.txt')
+    def loot_tick(project=lambda point:(.5,.5)):
+        return [row.split('\t') for row in env['_pb_visual_gun'](me,entities,project,c)
+                if row.startswith('L\t')]
+    cfg.write_text('1 100\n1 99999901\n0\n0\n')
+    assert loot_tick()==[]
+    reads=props.reads
+    cfg.write_text('1 1000\n1 99999901\n0\n0\n')
+    assert loot_tick()[0][5:] == ['1000.0','1','Healer Gun']
+    assert props.reads==reads  # Range changes do not wait for a metadata scan.
+    healer.position.x=10001
+    assert loot_tick()==[]
+    me.position.x=1001
+    assert loot_tick()[0][5]=='900.0'  # Live local position, not cached distance.
+
+    # The native output limit is applied after filtering/projection and sorted
+    # by live distance. Off-screen or unselected rows cannot exhaust it.
+    me.spaceID=708;me.position.x=0
+    entities={i:GroundItem(i,90050,x=(1201-i)*10) for i in range(1,1201)}
+    clock[0]+=.6
+    rows=loot_tick(lambda point:None if point.x<4000 else (.5,.5))
+    assert len(rows)==512
+    assert rows[0][5]=='400.0' and rows[-1][5]=='911.0'
+    assert all(float(row[5])<=1000 for row in rows)
+    cfg.write_text('1 nan\n1 99999901\n0\n0\n')
+    assert loot_tick()==[]
+print('weapon range regression: loaded healer at 1000m, full discovery, immediate range/movement updates, filtered nearest-512 output and invalid range rejection passed')
+
+# A replicated pickup can remain in BigWorld.entities when attached to an
+# enemy. Recheck ownership before each emitted row, without a metadata rescan.
+with tempfile.TemporaryDirectory() as directory, patch.dict(sys.modules, {'legacyProperties':props}):
+    env['_RYOMENX_DIR']=directory
+    me=Obj(spaceID=709,position=Obj(x=0,y=0,z=0))
+    healer=GroundItem(6000,90050,ownerID=0)
+    same_gun=GroundItem(6001,90050)
+    entities={6000:healer,6001:same_gun}
+    Path(directory,'visual_gun_cfg.txt').write_text('1 1000\n1 99999901\n0\n0\n')
+    def owned_tick():
+        return [row for row in env['_pb_visual_gun'](me,entities,lambda point:(.5,.5),c)
+                if row.startswith('L\t')]
+    assert len(owned_tick())==2
+    reads=props.reads
+    original=dict(vars(healer))
+    for fields in ({'carrierID':33}, {'ownerId':33}, {'ownerID':'33'},
+                   {'owner':Obj(id=33)}, {'_owner':Obj(id=33)},
+                   {'itemData':{'ownerID':0,'carrierID':33}},
+                   {'model':Obj(owner=Obj(id=33))}, {'isPickedUp':True},
+                   {'isEquipped':True}, {'isCarried':True},
+                   {'isInInventory':True}, {'isDestroyed':True}, {'inWorld':False}):
+        healer.__dict__.clear();healer.__dict__.update(original);healer.__dict__.update(fields)
+        assert len(owned_tick())==1, fields
+        assert env['_pb_loot_record'](healer) is None, fields
+    healer.__dict__.clear();healer.__dict__.update(original)
+    for empty in (None,False,0,-1,'0','-1',''):
+        healer.ownerID=empty
+        assert len(owned_tick())==2
+    healer.model=Obj(owner=healer)
+    assert len(owned_tick())==2  # A ground model's self-owner is not a carrier.
+    healer.model.owner=Obj(id=healer.id)
+    assert len(owned_tick())==2  # Native wrappers can share an entity identity.
+    assert props.reads==reads  # Live rejection does not resolve metadata again.
+    # Re-dropping the same entity restores its row; holding one healer never
+    # hides a different ground healer with the same native item ID.
+    healer.model.owner=Obj(id=33)
+    assert len(owned_tick())==1
+    healer.model.owner=healer
+    assert len(owned_tick())==2
+    del entities[6000]
+    assert len(owned_tick())==1
+print('held healer regression: immediate carrier/owner/attachment rejection, zero-alias masking, live pickup/drop/despawn transitions and distinct same-ID ground guns passed')

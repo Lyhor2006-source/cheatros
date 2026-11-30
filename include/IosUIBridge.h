@@ -89,8 +89,7 @@ enum class MemoryFeature : int {
     AutoReload      = 0x25,
     UnlimitedAmmo   = 0x26,
     HealerAim       = 0x27,
-    IncreaseAmmo    = 0x28,
-    Count           = 0x29,
+    Count           = 0x28,
 };
 
 struct FeatureStatus {
@@ -247,7 +246,12 @@ struct IHostBackend {
     // Engine & State
     virtual void TickFrame(float screenW, float screenH, float dt) = 0;
     virtual const std::vector<OverlayEntity>& GetEntities() = 0;
-    virtual std::vector<LootEntry> GetLootEntries(bool catalog) { (void)catalog; return {}; }
+    // Frame-local view; the UI consumes it before the next backend tick.
+    virtual const std::vector<LootEntry>& GetLootEntries(bool catalog) {
+        (void)catalog;
+        static const std::vector<LootEntry> empty;
+        return empty;
+    }
     virtual AimLineTarget GetAimLineTarget() { return {}; }
     virtual void SetEngineEnabled(bool enabled) = 0;
     virtual void SetIpadView(bool enabled, float fovDeg) = 0;
