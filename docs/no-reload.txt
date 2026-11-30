@@ -1,0 +1,30 @@
+No Reload - ROS 1.610637.617289; ARM64 iOS; NeoX/BigWorld Python 2
+
+Aim > Weapon Control > No Reload. Starts disabled. Config field 55 appends
+the toggle after the existing rapid-fire fields; older configurations leave it off.
+
+Keeps the currently loaded magazine count instead of decrementing it. Shares
+the existing Unlimited Ammo magazine lifecycle, including its local reserve and
+native-driven refill path. Works independently of the Unlimited Ammo toggle.
+An already empty magazine needs one native reload; no first round is fabricated.
+Manual reloads, bolt/animation timing and charge mechanics are not bypassed.
+Rapid Fire remains independent and can be enabled together with No Reload.
+
+The original recovered Magazine.decBulletFromMagazine decrements bullet_count,
+notifies the server, then tests its infinite-ammo branch. The existing working
+Unlimited Ammo wrapper replaces that method; No Reload additionally preserves
+the local loaded count. Evidence: artifacts/rapid-fire/no-reload-evidence.json.
+This static trace and isolated tests do not establish accepted in-game damage.
+
+No Reload delegates to native consumption after player loss, selection loss or
+expired configuration heartbeat. Owned bindings restore on disable/cleanup;
+external replacement bindings and later reserve pickups are preserved.
+With Unlimited Ammo still on, disabling No Reload restores its normal local
+magazine depletion and native reload cycle.
+
+Checks: python tools/smoke_no_reload.py (300 shots at capacities 30, 5 and 1,
+empty-to-loaded transfer, disable, stale config, player/selection loss and
+external ownership). Existing ammo, reload and rapid-fire regressions also run.
+Runtime test: load a gun, enable No Reload, fire beyond its capacity, confirm
+hits still register, swap weapons, then disable and confirm ammo decreases.
+Device testing of this new feature remains unrun.

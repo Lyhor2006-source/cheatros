@@ -1,0 +1,743 @@
+{
+  "entry": 3897,
+  "filename": "weapon\\logic_ctrls\\DtsWeaponBag.py",
+  "source_sha256": "ace464e41ae5f1d35cb864214aeabb1f7208c4b387477760c5a80f2983b1fe38",
+  "limitation": "Partial opcode map; static evidence does not establish server acceptance",
+  "methods": [
+    {
+      "path": "/<module>/Magazine/decBulletFromMagazine",
+      "marshal_offset": 9896,
+      "instructions": [
+        {
+          "offset": 0,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0000",
+          "argument": 0,
+          "value": "min"
+        },
+        {
+          "offset": 3,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00100",
+          "argument": 1,
+          "value": "self.bullet_count"
+        },
+        {
+          "offset": 6,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650100",
+          "argument": 1,
+          "value": 1
+        },
+        {
+          "offset": 9,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 12,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680100",
+          "argument": 1,
+          "value": "count"
+        },
+        {
+          "offset": 15,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0000",
+          "argument": 0,
+          "value": "self"
+        },
+        {
+          "offset": 18,
+          "opcode": "0x2e",
+          "opname": "UNKNOWN_2E",
+          "bytes": "2e"
+        },
+        {
+          "offset": 19,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600100",
+          "argument": 1,
+          "value": "bullet_count"
+        },
+        {
+          "offset": 22,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "count"
+        },
+        {
+          "offset": 25,
+          "opcode": "0x2a",
+          "opname": "INPLACE_SUBTRACT",
+          "bytes": "2a"
+        },
+        {
+          "offset": 26,
+          "opcode": "0x20",
+          "opname": "UNKNOWN_20",
+          "bytes": "20"
+        },
+        {
+          "offset": 27,
+          "opcode": "0x9c",
+          "opname": "STORE_ATTR",
+          "bytes": "9c0100",
+          "argument": 1,
+          "value": "bullet_count"
+        },
+        {
+          "offset": 30,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00200",
+          "argument": 2,
+          "value": "self._bag"
+        },
+        {
+          "offset": 33,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600300",
+          "argument": 3,
+          "value": "getWeaponIdxByMagazine"
+        },
+        {
+          "offset": 36,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0000",
+          "argument": 0,
+          "value": "self"
+        },
+        {
+          "offset": 39,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 42,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680200",
+          "argument": 2,
+          "value": "weaponIdx"
+        },
+        {
+          "offset": 45,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00400",
+          "argument": 4,
+          "value": "self.railData"
+        },
+        {
+          "offset": 48,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600500",
+          "argument": 5,
+          "value": "BULLET_ID"
+        },
+        {
+          "offset": 51,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680300",
+          "argument": 3,
+          "value": "bulletID"
+        },
+        {
+          "offset": 54,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0600",
+          "argument": 6,
+          "value": "hasattr"
+        },
+        {
+          "offset": 57,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0700",
+          "argument": 7,
+          "value": "legacyProperties"
+        },
+        {
+          "offset": 60,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600800",
+          "argument": 8,
+          "value": "getGunBulletData"
+        },
+        {
+          "offset": 63,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0300",
+          "argument": 3,
+          "value": "bulletID"
+        },
+        {
+          "offset": 66,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 69,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650200",
+          "argument": 2,
+          "value": "BATTLE_GROUND_PROP_ID"
+        },
+        {
+          "offset": 72,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 75,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "946900",
+          "argument": 105,
+          "target": 105
+        },
+        {
+          "offset": 78,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0900",
+          "argument": 9,
+          "value": "getattr"
+        },
+        {
+          "offset": 81,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0700",
+          "argument": 7,
+          "value": "legacyProperties"
+        },
+        {
+          "offset": 84,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600800",
+          "argument": 8,
+          "value": "getGunBulletData"
+        },
+        {
+          "offset": 87,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0300",
+          "argument": 3,
+          "value": "bulletID"
+        },
+        {
+          "offset": 90,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 93,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650200",
+          "argument": 2,
+          "value": "BATTLE_GROUND_PROP_ID"
+        },
+        {
+          "offset": 96,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 99,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680400",
+          "argument": 4,
+          "value": "bulletItemID"
+        },
+        {
+          "offset": 102,
+          "opcode": "0x84",
+          "opname": "JUMP_FORWARD",
+          "bytes": "840600",
+          "argument": 6,
+          "target": 111
+        },
+        {
+          "offset": 105,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650000",
+          "argument": 0,
+          "value": null
+        },
+        {
+          "offset": 108,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680400",
+          "argument": 4,
+          "value": "bulletItemID"
+        },
+        {
+          "offset": 111,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0400",
+          "argument": 4,
+          "value": "bulletItemID"
+        },
+        {
+          "offset": 114,
+          "opcode": "0x6e",
+          "opname": "POP_JUMP_IF_TRUE",
+          "bytes": "6e8700",
+          "argument": 135,
+          "target": 135
+        },
+        {
+          "offset": 117,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0b00",
+          "argument": 11,
+          "value": "dts_utils"
+        },
+        {
+          "offset": 120,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600c00",
+          "argument": 12,
+          "value": "getDtsGunBullet"
+        },
+        {
+          "offset": 123,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00d00",
+          "argument": 13,
+          "value": "self._dtsItemID"
+        },
+        {
+          "offset": 126,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 129,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680400",
+          "argument": 4,
+          "value": "bulletItemID"
+        },
+        {
+          "offset": 132,
+          "opcode": "0x84",
+          "opname": "JUMP_FORWARD",
+          "bytes": "840000",
+          "argument": 0,
+          "target": 135
+        },
+        {
+          "offset": 135,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "weaponIdx"
+        },
+        {
+          "offset": 138,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650000",
+          "argument": 0,
+          "value": null
+        },
+        {
+          "offset": 141,
+          "opcode": "0x97",
+          "opname": "COMPARE_OP",
+          "bytes": "970900",
+          "argument": 9,
+          "value": "is not"
+        },
+        {
+          "offset": 144,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "94c500",
+          "argument": 197,
+          "target": 197
+        },
+        {
+          "offset": 147,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00200",
+          "argument": 2,
+          "value": "self._bag"
+        },
+        {
+          "offset": 150,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600e00",
+          "argument": 14,
+          "value": "notifyBulletChange"
+        },
+        {
+          "offset": 153,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "weaponIdx"
+        },
+        {
+          "offset": 156,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 159,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 160,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0f00",
+          "argument": 15,
+          "value": "BigWorld"
+        },
+        {
+          "offset": 163,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601000",
+          "argument": 16,
+          "value": "player"
+        },
+        {
+          "offset": 166,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 169,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601100",
+          "argument": 17,
+          "value": "cell"
+        },
+        {
+          "offset": 172,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601200",
+          "argument": 18,
+          "value": "onDecBulletFromMagazine"
+        },
+        {
+          "offset": 175,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "weaponIdx"
+        },
+        {
+          "offset": 178,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00100",
+          "argument": 1,
+          "value": "self.bullet_count"
+        },
+        {
+          "offset": 181,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0400",
+          "argument": 4,
+          "value": "bulletItemID"
+        },
+        {
+          "offset": 184,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00400",
+          "argument": 4,
+          "value": "self.railData"
+        },
+        {
+          "offset": 187,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601300",
+          "argument": 19,
+          "value": "ID"
+        },
+        {
+          "offset": 190,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830400",
+          "argument": 4,
+          "value": {
+            "positional": 4,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 193,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 194,
+          "opcode": "0x84",
+          "opname": "JUMP_FORWARD",
+          "bytes": "842200",
+          "argument": 34,
+          "target": 231
+        },
+        {
+          "offset": 197,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0f00",
+          "argument": 15,
+          "value": "BigWorld"
+        },
+        {
+          "offset": 200,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601000",
+          "argument": 16,
+          "value": "player"
+        },
+        {
+          "offset": 203,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 206,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601100",
+          "argument": 17,
+          "value": "cell"
+        },
+        {
+          "offset": 209,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601200",
+          "argument": 18,
+          "value": "onDecBulletFromMagazine"
+        },
+        {
+          "offset": 212,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650300",
+          "argument": 3,
+          "value": -1
+        },
+        {
+          "offset": 215,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00100",
+          "argument": 1,
+          "value": "self.bullet_count"
+        },
+        {
+          "offset": 218,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0400",
+          "argument": 4,
+          "value": "bulletItemID"
+        },
+        {
+          "offset": 221,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00400",
+          "argument": 4,
+          "value": "self.railData"
+        },
+        {
+          "offset": 224,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601300",
+          "argument": 19,
+          "value": "ID"
+        },
+        {
+          "offset": 227,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830400",
+          "argument": 4,
+          "value": {
+            "positional": 4,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 230,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 231,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a01400",
+          "argument": 20,
+          "value": "self._bulletInfinite"
+        },
+        {
+          "offset": 234,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 237,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "94f600",
+          "argument": 246,
+          "target": 246
+        },
+        {
+          "offset": 240,
+          "opcode": "0x5e",
+          "opname": "LOAD_CONST_RETURN",
+          "bytes": "5e0400",
+          "argument": 4,
+          "value": 0
+        },
+        {
+          "offset": 243,
+          "opcode": "0x84",
+          "opname": "JUMP_FORWARD",
+          "bytes": "840000",
+          "argument": 0,
+          "target": 246
+        },
+        {
+          "offset": 246,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00100",
+          "argument": 1,
+          "value": "self.bullet_count"
+        },
+        {
+          "offset": 249,
+          "opcode": "0x4a",
+          "opname": "RETURN_VALUE",
+          "bytes": "4a"
+        }
+      ]
+    }
+  ]
+}

@@ -4530,6 +4530,14 @@ def _pb_ar_restore_local_ammo():
     return restored
 
 
+def _pb_nr_enabled(config=None):
+    try:
+        current = _pb_rf_config() if config is None else config
+        return bool(current and len(current) > 55 and current[55] >= 0.5)
+    except Exception:
+        return False
+
+
 def _pb_ar_local_ammo(me, key, magazine):
     record = _PB_AR_STATE.get('local_ammo')
     if record is not None:
@@ -4559,6 +4567,9 @@ def _pb_ar_local_ammo(me, key, magazine):
             if (_PB_AR_STATE.get('local_ammo') is not record or
                     not _PB_AR_STATE.get('unlim_on') or this is not magazine):
                 return False
+            if (_PB_AR_STATE.get('no_reload_on') and not _PB_AR_STATE.get('reserve_mode')
+                    and not _pb_nr_enabled()):
+                return False
             probe = _pb_ar_probe(me)
             return (probe and probe[0] is not None and probe[0][:3] == record['key'] and
                     probe[6] is magazine and
@@ -4584,7 +4595,9 @@ def _pb_ar_local_ammo(me, key, magazine):
         count = this.bullet_count
         if not isinstance(count, (int, float)) or isinstance(count, bool) or count < 0:
             return originals['decBulletFromMagazine'](*args, **kwargs)
-        this.bullet_count = max(0, int(count) - 1)
+        # No Reload keeps an already loaded round; it never creates a first shot.
+        if not (_PB_AR_STATE.get('no_reload_on') and _pb_nr_enabled()):
+            this.bullet_count = max(0, int(count) - 1)
         publish()
         # Same return contract as the working dylib's infinite branch; only
         # the local counter depletes, not real inventory.
@@ -4746,6 +4759,10 @@ def _pb_auto_reload(me, c):
     import time
     ar_on = bool(c and len(c) > 43 and c[43] >= 0.5)
     unlim_on = bool(c and len(c) > 44 and c[44] >= 0.5)
+    no_reload_on = bool(c and len(c) > 55 and c[55] >= 0.5)
+    _PB_AR_STATE['reserve_mode'] = unlim_on
+    _PB_AR_STATE['no_reload_on'] = no_reload_on
+    unlim_on = unlim_on or no_reload_on
     _PB_AR_STATE['ar_on'] = ar_on
     _PB_AR_STATE['unlim_on'] = unlim_on
     if not unlim_on and not _pb_ar_restore_local_ammo():
@@ -4762,6 +4779,7 @@ def _pb_auto_reload(me, c):
         pass
     result = _pb_ar_probe(me)
     if not result or result[0] is None:
+        _pb_ar_restore_local_ammo()
         _PB_AR_STATE['valid_gun'] = False
         _PB_AR_STATE['detail'] = 'No selected magazine'
         return

@@ -131,6 +131,7 @@ struct AimSettings {
     float silentDistMeters = 250.0f; // [10.0 .. 1000.0]
     bool autoFire = false;
     bool rapidFire = false;
+    bool noReload = false;
     float rapidFireMultiplier = 5.0f; // Native attack interval divided by 1..20.
     bool silentAim = false;
     bool silentAimV2 = false;

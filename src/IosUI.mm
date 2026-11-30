@@ -1006,9 +1006,10 @@ void RenderAimTab() {
         }
         LabeledSlider("##silent_dist", "Silent Aim Distance", &aim.silentDistMeters, 10.0f, 1000.0f, "%.0fm");
         EndCard();
-        BeginCard("##aim_weapon", "WEAPON CONTROL", 5, false);
+        BeginCard("##aim_weapon", "WEAPON CONTROL", 6, false);
         ToggleSwitch("Rapid Fire", &aim.rapidFire, nullptr, IM_COL32(175, 180, 195, 255));
         LabeledSlider("##rapid_fire_speed", "Rapid Fire Speed", &aim.rapidFireMultiplier, 1.0f, 20.0f, "%.1fx");
+        ToggleSwitch("No Reload", &aim.noReload, nullptr, IM_COL32(175, 180, 195, 255));
         RenderFeatureRow(IosUIBridge::MemoryFeature::NoRecoil, "No Recoil");
         static const char* kRecoilLevels[] = {"Low", "Normal", "Strong"};
         if (LabeledCombo("No Recoil Strength", "##recoil_strength", &aim.recoilLevel, kRecoilLevels, 3)) {
