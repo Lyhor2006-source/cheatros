@@ -106,6 +106,54 @@ assert frame([row()]) is None and rotations
 config[49] = env['_pb_target_session'](player)
 assert frame([row()]) is not None
 
+# A single shot can start after target acquisition but before the next frame.
+config[1] = 4
+rail._isFiring = False
+assert frame([row()]) is None
+assert env['_PB_SIL']['prepared']['entity'] is selected
+assert wrapped(Obj()) is native
+rail._isFiring = True
+count = env['_PB_SIL']['n']
+assert wrapped(Obj())[1].x > 0
+assert wrapped(Obj())[1].x > 0
+assert env['_PB_SIL']['n'] == count + 2
+rail._isFiring = False
+assert wrapped(Obj()) is native
+rail._isFiring = True
+env['_PB_SIL']['prepared']['ts'] -= 1
+assert wrapped(Obj()) is native
+
+def prepare_shot():
+    rail._isFiring = False
+    assert frame([row()]) is None
+    assert env['_PB_SIL']['prepared'] is not None
+    rail._isFiring = True
+
+prepare_shot()
+player.dtsCurRailID += 1
+assert wrapped(Obj()) is native
+player.dtsCurRailID -= 1
+prepare_shot()
+delayed = env['_pb_wray'](lambda self: iter([native]))(Obj())
+config[48] = other.id
+assert wrapped(Obj()) is native and list(delayed)[0] is native
+config[48] = selected.id
+prepare_shot()
+config[49] += 1
+assert wrapped(Obj()) is native
+config[49] = env['_pb_target_session'](player)
+prepare_shot()
+config[47] = 0; config[13:15] = [0,0]
+env['_pb_nrs_tick'](player)
+assert env['_PB_SIL']['prepared'] is None and wrapped(Obj()) is native
+config[47] = 1
+prepare_shot()
+env['_pb_empty']()
+assert env['_PB_SIL']['prepared'] is None and wrapped(Obj()) is native
+config[49] = env['_pb_target_session'](player)
+config[1] = 0
+print('silent target: inter-frame single shots redirect; release, expiry, weapon swap, selection, session and cleanup reject')
+
 # Healer disables enemy silent modes and leaves shots native.
 env['_pb_healer_active'] = lambda *args: True
 env['_pb_healer_equipped'] = lambda *args: True

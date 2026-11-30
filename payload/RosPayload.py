@@ -187,6 +187,8 @@ def _pb_publish(path, text):
 def _pb_empty():
 
     global _PB_EMPTY
+    if '_pb_fly_restore' in globals():
+        _pb_fly_restore()
     if '_pb_rf_restore' in globals():
         _pb_rf_restore()
     globals().pop('_PB_LOOT', None)
@@ -197,7 +199,7 @@ def _pb_empty():
     if '_PB_TARGET_SESSION' in globals():
         _PB_TARGET_SESSION['owner'] = None
     if '_PB_SIL' in globals():
-        _PB_SIL.update(t=None, tv=0, entity=None, session=None, healer=False)
+        _PB_SIL.update(t=None, tv=0, entity=None, session=None, healer=False, prepared=None)
     if '_PB_HEAL' in globals():
         _PB_HEAL.update(target=None, owner=None)
     if '_PB_AIM' in globals():
@@ -515,11 +517,11 @@ def _pb_target_match(me, c, entity):
     except Exception:
         return False
 
-def _pb_target_silent_active(me, c):
+def _pb_target_silent_active(me, c, snapshot=None):
     import time
     if not _pb_target_mode(c) or len(c) < 50:
         return False
-    state = globals().get('_PB_SIL', {})
+    state = snapshot if snapshot is not None else globals().get('_PB_SIL', {})
     entity = state.get('entity')
     return bool(state.get('t') is not None and state.get('player') is me and
                 state.get('session') == int(c[49]) and _pb_target_match(me, c, entity) and
@@ -1997,22 +1999,23 @@ def _pb_wray(original):
         try:
             import time
             now = getattr(time,'monotonic',time.time)()
-            target = _PB_SIL.get('t')
-            if not _PB_NRS['sil'] or target is None or not 0 <= now-_PB_SIL['ts'] <= 0.3:
+            snapshot = _PB_SIL if _PB_SIL.get('t') is not None else (_PB_SIL.get('prepared') or {})
+            target = snapshot.get('t')
+            if not _PB_NRS['sil'] or target is None or not 0 <= now-snapshot['ts'] <= 0.3:
                 return result
             world = globals().get('BigWorld')
             me = world.player() if world is not None else None
-            healer = bool(_PB_SIL.get('healer'))
+            healer = bool(snapshot.get('healer'))
             if healer: return result  # Reject legacy healer ray snapshots.
             def valid_snapshot():
                 try:
-                    valid = (_PB_NRS.get('sil') and _PB_SIL.get('t') is target and
-                             0 <= getattr(time, 'monotonic', time.time)() - _PB_SIL.get('ts', 0) <= 0.3)
+                    valid = (_PB_NRS.get('sil') and (snapshot is _PB_SIL or _PB_SIL.get('prepared') is snapshot) and snapshot.get('t') is target and
+                             0 <= getattr(time, 'monotonic', time.time)() - snapshot.get('ts', 0) <= 0.3)
                     if valid and world is not None:
                         latest = _pb_aimcfg()
-                        entity = _PB_SIL.get('entity')
-                        valid = (world.player() is me and me is _PB_SIL.get('player') and
-                                 _pb_aim_weapon_key(me) == _PB_SIL.get('weapon_key') and
+                        entity = snapshot.get('entity')
+                        valid = (world.player() is me and me is snapshot.get('player') and
+                                 _pb_aim_weapon_key(me) == snapshot.get('weapon_key') and
                                  bool(_pb_healer_active(me, latest)) == healer)
                         if valid and not healer and _pb_healer_equipped(me):
                             valid = False
@@ -2020,16 +2023,16 @@ def _pb_wray(original):
                             valid = (_pb_local_entity(me, entity) is False and _pb_trackable(entity) and
                                      _pb_enemy(me, entity) == 0 and
                                      _pb_healer_select(me, latest, [(entity, None, None, _pb_wounded(entity),
-                                         _PB_SIL.get('tv', 0), entity.position,
+                                         snapshot.get('tv', 0), entity.position,
                                          ((entity.position.x-me.position.x)**2 + (entity.position.y-me.position.y)**2 +
                                           (entity.position.z-me.position.z)**2)**0.5, 0, 100)]) is not None)
                         elif valid:
                             valid = (latest and (_pb_target_mode(latest) or latest[13] >= 0.5 or latest[14] >= 0.5) and
                                      _pb_trackable(entity) and _pb_enemy(me, entity) == 1 and
                                      _pb_aim_trigger(me, getattr(me, 'camCtrlComp', None), latest[1]))
-                            if valid and (_pb_target_mode(latest) or _PB_SIL.get('session') is not None):
-                                valid = _pb_target_silent_active(me, latest)
-                    if not valid and healer and _PB_SIL.get('t') is target:
+                            if valid and (_pb_target_mode(latest) or snapshot.get('session') is not None):
+                                valid = _pb_target_silent_active(me, latest, snapshot)
+                    if not valid and healer and snapshot.get('t') is target:
                         _PB_SIL.update(t=None, tv=0, entity=None, healer=False)
                         _PB_HEAL.update(target=None, owner=None)
                         _PB_TRG.update(aim=0, selected=0, rotated=0, line=None)
@@ -2038,7 +2041,7 @@ def _pb_wray(original):
                     return False
             if not valid_snapshot():
                 return result
-            camera = _PB_SIL.get('cam')
+            camera = snapshot.get('cam')
             if isinstance(result,(tuple,list)) or _pb_isvec(result):
                 changed = _pb_ray_result(result,target,camera)
                 if _pb_ray_changed(result,changed):
@@ -2062,6 +2065,8 @@ def _pb_silent(me, cands, allc, tm_cands=None):
     _PB_SIL['session'] = None
     _PB_SIL['healer'] = False
 
+    _PB_SIL['prepared'] = None
+    snapshot = {}
     c = _pb_aimcfg()
     # Healer uses camera aimlock and native shots, never ray redirection.
     if _pb_healer_equipped(me):
@@ -2073,8 +2078,7 @@ def _pb_silent(me, cands, allc, tm_cands=None):
     target_mode = _pb_target_mode(c)
     if not (target_mode or c[13] >= 0.5 or (len(c) > 14 and c[14] >= 0.5)):
         return
-    if not _pb_aim_trigger(me, getattr(me, 'camCtrlComp', None), c[1]):
-        return
+    triggered = _pb_aim_trigger(me, getattr(me, 'camCtrlComp', None), c[1])
 
     fov, vischk, ignkn, bone, W, H, maxd = c[2], c[5], c[6], c[7], c[8], c[9], c[10]
     maxd = max(10.0, min(1000.0, c[46] if len(c) > 46 else c[10]))
@@ -2157,6 +2161,8 @@ def _pb_silent(me, cands, allc, tm_cands=None):
 
         _PB_SIL['t'] = None
 
+        _PB_SIL['prepared'] = None
+
         _PB_SIL['tv'] = 0
 
         return
@@ -2165,13 +2171,13 @@ def _pb_silent(me, cands, allc, tm_cands=None):
 
     try:
 
-        _PB_SIL['tv'] = _pb_vis(me, e, me.getViewPos())
+        snapshot['tv'] = _pb_vis(me, e, me.getViewPos())
 
     except Exception:
 
-        _PB_SIL['tv'] = 0
+        snapshot['tv'] = 0
 
-    if vischk >= 0.5 and not _PB_SIL['tv']:
+    if vischk >= 0.5 and not snapshot['tv']:
         return
 
     if int(bone) == 3:
@@ -2246,24 +2252,30 @@ def _pb_silent(me, cands, allc, tm_cands=None):
 
         v = me.getViewPos()
 
-        _PB_SIL['cam'] = (v.x, v.y, v.z)
+        snapshot['cam'] = (v.x, v.y, v.z)
 
     except Exception:
 
-        _PB_SIL['cam'] = None
+        snapshot['cam'] = None
 
-    _PB_SIL['t'] = t
+    snapshot['t'] = t
 
-    _PB_SIL['player'] = me
-    _PB_SIL['entity'] = e
-    _PB_SIL['session'] = int(c[49]) if target_mode and len(c) >= 50 else None
+    snapshot['player'] = me
+    snapshot['entity'] = e
+    snapshot['session'] = int(c[49]) if target_mode and len(c) >= 50 else None
     try:
-        _PB_SIL['weapon_key'] = _pb_aim_weapon_key(me)
+        snapshot['weapon_key'] = _pb_aim_weapon_key(me)
     except Exception:
-        _PB_SIL['weapon_key'] = None
-    _PB_SIL['ts'] = getattr(time,'monotonic',time.time)()
+        snapshot['weapon_key'] = None
+    snapshot['ts'] = getattr(time,'monotonic',time.time)()
 
-    _PB_SIL['dist'] = edist
+    snapshot['dist'] = edist
+
+    # Prepare between single shots; output still validates the live trigger.
+    if triggered:
+        _PB_SIL.update(snapshot)
+    else:
+        _PB_SIL['prepared'] = snapshot
 
 def _pb_nrs_install():
     import sys
@@ -2341,6 +2353,7 @@ def _pb_nrs_tick(me):
             _pb_nrs_install()
     else:
         _PB_NRS['install_key'] = None
+        _PB_SIL.update(t=None, prepared=None)
 
 _PB_VIS = {}
 
@@ -2874,7 +2887,6 @@ def _pb_movement_world(me, c):
 
     nf_on = c[32] >= 0.5
 
-    fly_on = c[33] >= 0.5
 
     ug_on = c[34] >= 0.5
 
@@ -3673,96 +3685,6 @@ def _pb_movement_world(me, c):
                 for attr in ('fall_velocity', 'fall_speed', 'velocity_y'):
 
                     if hasattr(ph, attr): setattr(ph, attr, 0.0)
-
-        except Exception:
-
-            pass
-
-
-
-    if fly_on:
-
-        try:
-
-            import math3d
-
-            ph = getattr(me, 'physics', None)
-
-            if ph is not None:
-
-                for attr in ('fall_velocity', 'fall_speed', 'velocity_y', 'gravity', 'gravity_scale'):
-
-                    if hasattr(ph, attr):
-
-                        try: setattr(ph, attr, 0.0 if 'gravity' not in attr.lower() else 0.05)
-
-                        except Exception: pass
-
-            for act in (me, getattr(me, 'actor', None), getattr(me, 'character', None)):
-
-                if act is not None:
-
-                    for attr in ('jumpSpeed', 'jump_speed', 'jumpHeight', 'jump_height', 'jumpImpulse', 'jump_impulse'):
-
-                        if hasattr(act, attr):
-
-                            try: setattr(act, attr, 20.5)
-
-                            except Exception: pass
-
-                    for attr in ('fallDamage', 'fall_damage', 'isFalling', 'is_falling'):
-
-                        if hasattr(act, attr):
-
-                            try: setattr(act, attr, 0 if 'damage' in attr.lower() else False)
-
-                            except Exception: pass
-
-
-
-            fly_v = float(c[40]) if len(c) > 40 else 0.0
-
-            ascend = 0.0
-
-            if fly_v > 0.1:
-
-                ascend = 0.42
-
-            elif fly_v < -0.1:
-
-                ascend = -0.42
-
-            else:
-
-                vd = me.getViewDirection() if hasattr(me, 'getViewDirection') else None
-
-                if vd is not None and hasattr(vd, 'y'):
-
-                    if vd.y > 0.15:
-
-                        ascend = (vd.y - 0.10) * 0.45
-
-                    elif vd.y < -0.20:
-
-                        ascend = (vd.y + 0.10) * 0.40
-
-
-
-            if abs(ascend) > 0.01:
-
-                curr_p = me.position
-
-                new_y = max(1.0, curr_p.y + ascend)
-
-                try:
-
-                    me.position = math3d.vector(curr_p.x, new_y, curr_p.z)
-
-                except Exception:
-
-                    try: me.position = type(curr_p)(curr_p.x, new_y, curr_p.z)
-
-                    except Exception: pass
 
         except Exception:
 
@@ -4663,6 +4585,77 @@ def _pb_rf_restore():
         return True
     except Exception:
         return False
+
+
+_PB_FLY_STATE = globals().get('_PB_FLY_STATE', {'record': None})
+
+
+def _pb_fly_restore():
+    record = _PB_FLY_STATE.get('record')
+    if not record:
+        return True
+    try:
+        move = record['move']
+        character = record['character']
+        # Destroyed/replaced controllers no longer own a live physics body.
+        if getattr(move, 'character', None) is character:
+            character.setGravity(record['gravity'])
+            if character.verticalVelocity == record.get('velocity'):
+                character.verticalVelocity = 0.0
+        _PB_FLY_STATE['record'] = None
+        return True
+    except Exception:
+        return False
+
+
+def _pb_fly_tick(me, config):
+    import math
+    try:
+        if (not config or len(config) <= 58 or not config[56] >= 0.5 or
+                not _pb_gameplay_player(me) or BigWorld.player() is not me):
+            _pb_fly_restore()
+            return
+        speed, direction = float(config[57]), float(config[58])
+        if any(math.isnan(v) or math.isinf(v) for v in (speed, direction)):
+            _pb_fly_restore()
+            return
+        speed = max(1.0, min(10.0, speed))
+        direction = max(-1.0, min(1.0, direction))
+        move = me.GetComponent('MoveUnit')
+        character = getattr(move, 'character', None)
+        scene = getattr(me, 'spaceID', None)
+        record = _PB_FLY_STATE.get('record')
+        if record and (record['player'] is not me or record['move'] is not move or
+                       record['character'] is not character or record['scene'] != scene):
+            if not _pb_fly_restore():
+                return
+            record = None
+        import const
+        poses = const.PlayerPose
+        safe_poses = (poses.STAND, poses.SQUAT, poses.CRAWL)
+        # Ordinary jumping/falling is allowed; scripted traversal owns its physics.
+        if (character is None or not getattr(move, 'chInScene', False) or
+                not getattr(move, '_active', False) or
+                getattr(move, '_pose', None) not in safe_poses or
+                any(getattr(move, name, False) for name in
+                    ('inVehicle', 'inLandVehicle', '_observer', '_useParachute',
+                     '_useGlider', 'inFollowPlaneState')) or
+                getattr(me, 'isVaulting', False)):
+            _pb_fly_restore()
+            return
+        if record is None:
+            gravity = float(move.characterParams.gravity)
+            velocity = float(character.verticalVelocity)
+            if any(math.isnan(v) or math.isinf(v) for v in (gravity, velocity)):
+                return
+            record = dict(player=me, move=move, character=character, scene=scene,
+                          gravity=gravity, velocity=None)
+            _PB_FLY_STATE['record'] = record
+        character.setGravity(0.0)
+        record['velocity'] = speed * direction
+        character.verticalVelocity = record['velocity']
+    except Exception:
+        _pb_fly_restore()
 
 
 def _pb_rf_config():
@@ -6504,6 +6497,10 @@ def _pb_esp(g):
         me = BigWorld.player()
 
         tn0 = type(me).__name__ if me is not None else 'None'
+
+        # Movement cleanup must run even if later projection/ESP collection fails.
+        if '_pb_fly_tick' in globals():
+            _pb_fly_tick(me, _pb_rf_config())
 
         try:
             _pb_runtime_context(me)

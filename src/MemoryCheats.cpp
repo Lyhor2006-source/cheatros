@@ -58,9 +58,7 @@ GuardedRecoil::Controller gRecoilController;
 std::atomic<bool> gFlyEnabled{false};
 std::atomic<bool> gUndergroundEnabled{false};
 std::atomic<float> gSpeedMultiplier{2.0f};
-MachMemory::PatchState gFlyPatches;
 MachMemory::PatchState gUndergroundPatches;
-std::mutex gFlyMutex;
 std::mutex gUndergroundMutex;
 
 std::mutex gWorkerMutex;
@@ -899,23 +897,6 @@ void WorkerLoop() {
     }
 }
 
-void ScanAndApplyFly(bool enable) {
-    if (!enable) {
-        std::lock_guard<std::mutex> lock(gFlyMutex);
-        gFlyPatches.RestoreAll();
-        return;
-    }
-    auto regions = QueryPreferredRegions(MachMemory::GetRegionMode());
-    auto hits = MachMemory::GroupScan(
-        regions,
-        {MachMemory::SearchItem::Dword(0x686374U),
-         MachMemory::SearchItem::Dword(0x74656b63U),
-         MachMemory::SearchItem::Float(0.05f)},
-        2, 512, 64, true);
-    std::lock_guard<std::mutex> lock(gFlyMutex);
-    ApplyFloatToTargets(gFlyPatches, hits, 20.5f);
-}
-
 void ScanAndApplyUnderground(bool enable) {
     if (!enable) {
         std::lock_guard<std::mutex> lock(gUndergroundMutex);
@@ -1121,7 +1102,7 @@ bool GetFlyEnabled() {
 
 void SetFlyEnabled(bool enabled) {
     gFlyEnabled.store(enabled, std::memory_order_relaxed);
-    std::thread([enabled]() { ScanAndApplyFly(enabled); }).detach();
+    // Flight is controlled by the evidenced MoveUnit API in the payload.
 }
 
 bool GetUndergroundEnabled() {

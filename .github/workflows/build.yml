@@ -49,6 +49,7 @@ jobs:
           python3 tools/smoke_reload.py
           python3 tools/smoke_no_reload.py
           python3 tools/smoke_rapid_fire.py
+          python3 tools/smoke_fly.py
           python3 tools/smoke_weapon_probe.py
           python3 tools/smoke_visual_gun.py
           python3 tools/smoke_esp_scope.py
@@ -63,6 +64,7 @@ jobs:
       - name: Verify off-screen ESP collector, parser and renderer
         run: |
           python3 tools/smoke_esp_offscreen.py --imgui third_party/imgui --output-dir /tmp/esp_offscreen_checks
+          python3 tools/smoke_fly_controls.py --imgui third_party/imgui --output-dir /tmp/fly_controls_checks
 
       - name: Configure CMake (iOS arm64)
         run: |

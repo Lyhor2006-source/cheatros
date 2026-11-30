@@ -193,6 +193,7 @@ void RyomenXSetCaptureProtectionEnabled(RyomenXOverlayView* overlay, BOOL enable
 }
 
 - (void)dealloc {
+    if (auto* backend = IosUIBridge::GetContext().backend) backend->SetFlyEnabled(false);
     [[NSNotificationCenter defaultCenter] removeObserver:self];
     [_menu_backdrop removeFromSuperview];
     [_hub_backdrop removeFromSuperview];
@@ -202,6 +203,10 @@ void RyomenXSetCaptureProtectionEnabled(RyomenXOverlayView* overlay, BOOL enable
 
 - (void)applicationSuspended:(NSNotification*)note {
     (void)note;
+    IosUI::OnTouchCancelled();
+    if (auto* backend = IosUIBridge::GetContext().backend) backend->SetFlyEnabled(false);
+    [self updateTouch:nil down:NO];
+    self.primary_touch = nil;
     IosUI::SaveSettings();
     self.paused = YES;
 }

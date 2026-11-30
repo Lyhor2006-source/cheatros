@@ -1118,6 +1118,12 @@ void RenderMemoryTab() {
     if (ImGui::BeginTable("##memory_grid", cols, ImGuiTableFlags_SizingStretchSame)) {
         ImGui::TableNextColumn();
         BeginCard("##movement", "MOVEMENT", 0, false);
+        bool fly = be && be->GetFlyEnabled();
+        if (ToggleSwitch("Fly", &fly, nullptr, IM_COL32(175, 180, 195, 255)) && be) {
+            be->SetFlyEnabled(fly);
+        }
+        LabeledSlider("##fly_speed", "Fly Vertical Speed", &ctx.layout.flySpeed, 1.0f, 10.0f, "%.1f");
+        ImGui::TextWrapped("Close the menu. Hold UP or DOWN; release to hover. OFF restores gravity.");
         RenderFeatureRow(IosUIBridge::MemoryFeature::NoFallDamage, "No Fall");
         EndCard();
 
@@ -1836,6 +1842,11 @@ void RenderEspOverlay(ImDrawList* draw, ImVec2 displaySize) {
     }
 }
 
+static ImRect FlyControlRect(int index, float width, float height) {
+    const ImVec2 pos(std::max(8.0f, width * 0.12f), std::max(8.0f, height * 0.30f) + index * 46.0f);
+    return ImRect(pos, ImVec2(pos.x + 64.0f, pos.y + 40.0f));
+}
+
 void RenderFloatingHUD() {
     auto& ctx = IosUIBridge::GetContext();
     auto& layout = ctx.layout;
@@ -1843,6 +1854,20 @@ void RenderFloatingHUD() {
     ImDrawList* fg = ImGui::GetForegroundDrawList();
     float w = io.DisplaySize.x;
     float h = io.DisplaySize.y;
+
+    if (ctx.backend && ctx.backend->GetFlyEnabled() && !layout.menuOpen) {
+        const char* labels[] = {"UP", "DOWN", "OFF"};
+        for (int i = 0; i < 3; ++i) {
+            const ImRect rect = FlyControlRect(i, w, h);
+            fg->AddRectFilled(rect.Min, rect.Max, IM_COL32(25, 40, 50, 230), 8.0f);
+            fg->AddRect(rect.Min, rect.Max, IM_COL32(70, 221, 225, 220), 8.0f);
+            const ImVec2 size = ImGui::CalcTextSize(labels[i]);
+            fg->AddText(ImVec2(rect.Min.x + (64.0f - size.x) * 0.5f,
+                               rect.Min.y + (40.0f - size.y) * 0.5f), IM_COL32_WHITE, labels[i]);
+        }
+    } else if (ctx.backend) {
+        ctx.backend->SetFlyVerticalInput(0.0f);
+    }
 
     // Quick Feature Icon pills
     if (layout.showFeatureIcons && !layout.menuOpen) {
@@ -1919,6 +1944,12 @@ bool IsPointInMenuOrFloatingHUD(float x, float y, float viewW, float viewH) {
     const auto& ctx = IosUIBridge::GetContext();
     const auto& layout = ctx.layout;
 
+    if (ctx.backend && ctx.backend->GetFlyEnabled() && !layout.menuOpen) {
+        for (int i = 0; i < 3; ++i) {
+            if (FlyControlRect(i, viewW, viewH).Contains(ImVec2(x, y))) return true;
+        }
+    }
+
     // A combo may extend beyond the main panel. Route its touches (and the
     // outside tap that dismisses it) to ImGui rather than to the game.
     if (layout.menuOpen && ImGui::IsPopupOpen(nullptr,
@@ -1952,6 +1983,18 @@ void OnTouchBegan(float x, float y, float viewW, float viewH) {
     gDragMoved = false;
     gDragTouchStart = ImVec2(x, y);
 
+    if (ctx.backend && ctx.backend->GetFlyEnabled() && !layout.menuOpen) {
+        for (int i = 0; i < 3; ++i) {
+            if (!FlyControlRect(i, viewW, viewH).Contains(ImVec2(x, y))) continue;
+            if (i == 2) ctx.backend->SetFlyEnabled(false);
+            else {
+                gDraggedHudKind = 30 + i;
+                ctx.backend->SetFlyVerticalInput(i == 0 ? 1.0f : -1.0f);
+            }
+            return;
+        }
+    }
+
     if (layout.showFeatureIcons && !layout.menuOpen) {
         for (int i = 0; i < 2; ++i) {
             ImVec2 fp = GetFeatureIconPos(i, viewW, viewH);
@@ -1966,6 +2009,13 @@ void OnTouchBegan(float x, float y, float viewW, float viewH) {
 }
 
 void OnTouchMoved(float x, float y, float viewW, float viewH) {
+    if (gDraggedHudKind == 30 || gDraggedHudKind == 31) {
+        auto* be = IosUIBridge::GetContext().backend;
+        const int index = gDraggedHudKind - 30;
+        if (be) be->SetFlyVerticalInput(FlyControlRect(index, viewW, viewH).Contains(ImVec2(x, y))
+                                       ? (index == 0 ? 1.0f : -1.0f) : 0.0f);
+        return;
+    }
     if (gDraggedHudKind < 0) return;
 
     float dx = x - gDragTouchStart.x;
@@ -1994,6 +2044,7 @@ void OnTouchEnded(float x, float y, float viewW, float viewH) {
     (void)x; (void)y; (void)viewW; (void)viewH;
     auto& ctx = IosUIBridge::GetContext();
     auto* be = ctx.backend;
+    if (be) be->SetFlyVerticalInput(0.0f);
 
     if (gDraggedHudKind >= 0 && !gDragMoved) {
         if (gDraggedHudKind == 1) {
@@ -2019,6 +2070,7 @@ void OnTouchEnded(float x, float y, float viewW, float viewH) {
 }
 
 void OnTouchCancelled() {
+    if (auto* be = IosUIBridge::GetContext().backend) be->SetFlyVerticalInput(0.0f);
     gDraggedHudKind = -1;
     gDragMoved = false;
 }
