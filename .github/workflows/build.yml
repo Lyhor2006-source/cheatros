@@ -51,6 +51,8 @@ jobs:
           python3 tools/smoke_visual_gun.py
           python3 tools/smoke_esp_scope.py
           python3 tools/smoke_consumables_probe.py
+          python3 tools/smoke_consumables_controller.py
+          python3 tools/smoke_consumables_catalog.py
 
       - name: Fetch Dear ImGui v1.85
         run: |

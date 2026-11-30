@@ -77,6 +77,7 @@ public:
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::ZeroGravity).enabled ||
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::AutoReload).enabled ||
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::UnlimitedAmmo).enabled ||
+            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::UnlimitedConsumables).enabled ||
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::HealerAim).enabled;
 
         if (!wantRuntime) {
@@ -163,6 +164,22 @@ public:
 
     IosUIBridge::FeatureStatus GetMemoryFeatureStatus(IosUIBridge::MemoryFeature feature) override {
         auto status = MemoryCheats::GetStatus(feature);
+        if (feature == IosUIBridge::MemoryFeature::UnlimitedConsumables && status.enabled) {
+            status.active = false;
+            const std::string path = baseDir_ + "/consumables_status.txt";
+            struct stat info{};
+            if (stat(path.c_str(), &info) == 0 && std::time(nullptr) - info.st_mtime <= 3) {
+                FILE* fp = std::fopen(path.c_str(), "rb");
+                if (fp) {
+                    char text[512]{};
+                    const size_t count = std::fread(text, 1, sizeof(text)-1, fp);
+                    std::fclose(fp);
+                    if (count) status.detail.assign(text, count);
+                }
+            } else {
+                status.detail = inBattle_ ? "Waiting for consumables test data" : "Enter a playable scene to test consumables";
+            }
+        }
         if ((feature == IosUIBridge::MemoryFeature::HealerAim ||
              feature == IosUIBridge::MemoryFeature::UnlimitedAmmo ||
              feature == IosUIBridge::MemoryFeature::AutoReload) && status.enabled) {
@@ -435,6 +452,7 @@ private:
         const int autoReloadOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::AutoReload).enabled ? 1 : 0;
         const int unlimitedAmmoOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::UnlimitedAmmo).enabled ? 1 : 0;
         const int healerAimOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::HealerAim).enabled ? 1 : 0;
+        const int consumablesOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::UnlimitedConsumables).enabled ? 1 : 0;
 
         char buf[1024];
         std::snprintf(
@@ -474,7 +492,7 @@ private:
             static_cast<unsigned long long>(aim.silentTargetSession), // c[49]
             aim.showAimLine ? 1 : 0,                                  // c[50]
             aim.aimLineMode,                                          // c[51]
-            0);                                                     // c[52], retired Increase Ammo slot
+            consumablesOn);                                         // c[52], consumables experiment
 
         const std::string tmpPath = cfgPath_ + ".new";
         FILE* fp = std::fopen(tmpPath.c_str(), "wb");

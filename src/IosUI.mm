@@ -1165,7 +1165,8 @@ void RenderMemoryTab() {
                 ImGui::PopStyleColor(1);
             }
         }
-        if (ImGui::Button("Copy ammo report")) {
+        constexpr bool showAmmoReportButton = false;
+        if (showAmmoReportButton && ImGui::Button("Copy ammo report")) {
             const std::string report = ctx.backend ? ctx.backend->GetAmmoDiagnosticReport() : std::string();
             if (report.empty()) {
                 PushToast("Enter a match and wait for ammo data");
@@ -1179,6 +1180,28 @@ void RenderMemoryTab() {
                 } else {
                     PushToast("Ammo report encoding error");
                 }
+            }
+        }
+        ImGui::Spacing();
+        RenderFeatureRow(IosUIBridge::MemoryFeature::UnlimitedConsumables, "Unlimited Consumables (Test)");
+        if (ctx.backend) {
+            const auto state = ctx.backend->GetMemoryFeatureStatus(IosUIBridge::MemoryFeature::UnlimitedConsumables);
+            if (state.enabled && !state.detail.empty()) {
+                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.78f, 0.42f, 1.0f));
+                ImGui::TextWrapped("%s", state.detail.c_str());
+                ImGui::PopStyleColor();
+            }
+        }
+        if (ImGui::Button("Copy consumables report")) {
+            const std::string report = ctx.backend ? ctx.backend->GetConsumableDiagnosticReport() : "Engine unavailable";
+            NSString* text = [[NSString alloc] initWithBytes:report.data()
+                                                    length:report.size()
+                                                  encoding:NSUTF8StringEncoding];
+            if (text) {
+                [UIPasteboard generalPasteboard].string = text;
+                PushToast("Consumables report copied");
+            } else {
+                PushToast("Consumables report encoding error");
             }
         }
         EndCard();

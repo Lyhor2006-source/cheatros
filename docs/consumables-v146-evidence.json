@@ -1,0 +1,2816 @@
+{
+  "ipa": "D:\\Ryomanx\\ROSHAIRIKI_ORIGINAL\\original_hairiki.ipa",
+  "original_ipa_sha256": "b74cdfb5a238bcee0eb6b6cf3e6fe263cf2c8d6bbb20f37b1490bf3b1bdaffe2",
+  "manifest": {
+    "index": 680,
+    "name_hash": "0x5390b52a",
+    "npk_offset": 3573844,
+    "stored_bytes": 6840,
+    "decoded_bytes": 45306,
+    "compression": 1,
+    "stored_sha256": "2ff32329a6e12d5af6f39ded3bd6b2b6e794fcee5e2d96b237097c4ba7d5c407",
+    "decoded_sha256": "3f7f05dc885a09dc99a2a07eba3740423d57a9def45f5aa2cbb316e8a63986f9",
+    "checksum_word_4": 4045897372,
+    "checksum_word_5": 3280223227,
+    "stored_zlib_crc32": 198495516,
+    "decoded_zlib_crc32": 3820234867,
+    "original_length_matches": true,
+    "artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_00680_5390b52a_manifest.xml"
+  },
+  "manifest_path_count": 1057,
+  "hash_path_mapping": {
+    "best_variant": "('', '\\\\', True)",
+    "variant_match_counts": {
+      "('', '/', False)": 0,
+      "('', '/', True)": 0,
+      "('', '\\\\', False)": 1051,
+      "('', '\\\\', True)": 1057,
+      "('assets/', '/', False)": 0,
+      "('assets/', '/', True)": 0,
+      "('assets/', '\\\\', False)": 0,
+      "('assets/', '\\\\', True)": 0,
+      "('./', '/', False)": 0,
+      "('./', '/', True)": 0,
+      "('./', '\\\\', False)": 0,
+      "('./', '\\\\', True)": 0
+    }
+  },
+  "scope": "Every one of the 2068 assets.npk entries decoded and searched for exact decimal 2200002/2200003 and the four support type strings. Candidate literal data dictionaries parsed without target execution.",
+  "support_types": [
+    "AutoRoyaleGentleMedicine",
+    "BoostRecover",
+    "GentleMedicine",
+    "InstantMedicine"
+  ],
+  "literal_matches": [
+    {
+      "index": 812,
+      "name_hash": "0x64cbb66d",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_group_prop.py"
+      ],
+      "decoded_sha256": "d2a2f0f14ae38e9274ceae528b805662be029ecd6f49c4cc517c781bd6f52d92",
+      "decoded_bytes": 194532,
+      "item_id": 2200002,
+      "positions": [
+        58473
+      ],
+      "contexts": [
+        "      'PROP_COUNTS': [\n                1,\n             ],\n            'PROP_IDS': [\n                2200002,\n             ],\n            'NAME': _g89na_trans('b403db44fdace85a24ee3008eb58899d'),\n         },\n     },\n    702: {\n        'type': 'GroupPropData',\n "
+      ]
+    },
+    {
+      "index": 812,
+      "name_hash": "0x64cbb66d",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_group_prop.py"
+      ],
+      "decoded_sha256": "d2a2f0f14ae38e9274ceae528b805662be029ecd6f49c4cc517c781bd6f52d92",
+      "decoded_bytes": 194532,
+      "item_id": 2200003,
+      "positions": [
+        58757
+      ],
+      "contexts": [
+        "      'PROP_COUNTS': [\n                1,\n             ],\n            'PROP_IDS': [\n                2200003,\n             ],\n            'NAME': _g89na_trans('495fb6aac56428543aa41ea14c990972'),\n         },\n     },\n    703: {\n        'type': 'GroupPropData',\n "
+      ]
+    },
+    {
+      "index": 1516,
+      "name_hash": "0xbe73f05a",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.2.py"
+      ],
+      "decoded_sha256": "913f9587440b910ac1d43c6cf841fd71667b59f8a457122f81b493238cc87a76",
+      "decoded_bytes": 105863,
+      "item_id": 2200002,
+      "positions": [
+        45082
+      ],
+      "contexts": [
+        "    'EQUIP_ICON_PATH': 'ui/images/dts_item/artifact/appear/artifact01.png',\n         },\n     },\n    2200002: {\n        'type': 'Prop',\n        'value': {\n            'PICK_UP_ICON_PATH': 'ui/images/dts_item/artifact/appear/artifact01.png',\n            'SCALE':"
+      ]
+    },
+    {
+      "index": 1516,
+      "name_hash": "0xbe73f05a",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.2.py"
+      ],
+      "decoded_sha256": "913f9587440b910ac1d43c6cf841fd71667b59f8a457122f81b493238cc87a76",
+      "decoded_bytes": 105863,
+      "item_id": 2200003,
+      "positions": [
+        45977
+      ],
+      "contexts": [
+        "    'EQUIP_ICON_PATH': 'ui/images/dts_item/artifact/appear/artifact01.png',\n         },\n     },\n    2200003: {\n        'type': 'Prop',\n        'value': {\n            'PICK_UP_ICON_PATH': 'ui/images/dts_item/artifact/appear/artifact01.png',\n            'SCALE':"
+      ]
+    },
+    {
+      "index": 1583,
+      "name_hash": "0xc656e064",
+      "manifest_paths": [
+        "data/properties/dts_hall_prop/data_dts_hall_prop.5.py"
+      ],
+      "decoded_sha256": "4eae047fb6394567c8f9ef1f5f466aca4a492a6e2077578932443f04c5a7c1e5",
+      "decoded_bytes": 1186513,
+      "item_id": 2200002,
+      "positions": [
+        105387
+      ],
+      "contexts": [
+        "D': 214,\n                    'NUM': 40,\n                 },\n             },\n         },\n     },\n    2200002: {\n        'type': 'Prop',\n        'value': {\n            'NAME': _g89na_trans('430ba2c97cc0b89f731bfa4bb45a19a4'),\n            'SORT_KEY': 7,\n         "
+      ]
+    },
+    {
+      "index": 1583,
+      "name_hash": "0xc656e064",
+      "manifest_paths": [
+        "data/properties/dts_hall_prop/data_dts_hall_prop.5.py"
+      ],
+      "decoded_sha256": "4eae047fb6394567c8f9ef1f5f466aca4a492a6e2077578932443f04c5a7c1e5",
+      "decoded_bytes": 1186513,
+      "item_id": 2200003,
+      "positions": [
+        109013
+      ],
+      "contexts": [
+        "_ID': 2,\n                    'NUM': 10,\n                 },\n             },\n         },\n     },\n    2200003: {\n        'type': 'Prop',\n        'value': {\n            'NAME': _g89na_trans('2520de5c366350b24fcdcca7ac42aa16'),\n            'ICON_PATH': 'ui/images/"
+      ]
+    }
+  ],
+  "integer_byte_matches": [],
+  "tables": [
+    {
+      "index": 657,
+      "name_hash": "0x502032c7",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.1.py"
+      ],
+      "decoded_sha256": "09a522152a21f72e656ee76c45ee7916be97271f615a4b47ca99af8487f3851c",
+      "decoded_bytes": 5429151,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_00657_502032c7.py",
+      "total_records": 4025,
+      "support_records": [
+        {
+          "item_id": 101,
+          "source_line": 1353,
+          "prop_type": "GentleMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/dts_item/package/icn_dts_real_05.png",
+            "SCALE": 1.5,
+            "WEIGHT": 2.0,
+            "ICON_PATH": "ui/images/dts_item/package/icn_dts_real_05.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/8.png",
+            "SING_TIME": 4.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_bandage_1.gim",
+            "SING_ANIM": "bandage",
+            "PROP_TYPE": {
+              "type": "GentleMedicine",
+              "value": {
+                "UP_LIMIT": 1000,
+                "DOWN_LIMIT": 1000,
+                "HP_PREVIEW": true,
+                "SING_TXT": {
+                  "translation_key": "45e5b55825f65ae7f0692738518a5ec8",
+                  "en": "Using Bandage",
+                  "cn": "\u6b63\u5728\u4f7f\u7528\u521b\u53ef\u8d34"
+                },
+                "DES": {
+                  "translation_key": "ce1c0fc8056aeab67cf42789d56bc633",
+                  "en": "Restores 10 HP over 8 seconds.",
+                  "cn": "\u4f7f\u7528\u540e\u57288\u79d2\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba110\u70b9\u751f\u547d\u503c\u3002"
+                },
+                "EFFECT": 1,
+                "EFFECT_TIME": 8,
+                "TIMES": 10
+              }
+            },
+            "SUPERPOSITION": 99,
+            "CAPACITY": 5,
+            "NAME": {
+              "translation_key": "eb9b421d06730be56ea5b35841e8dd95",
+              "en": "Bandage",
+              "cn": "\u521b\u53ef\u8d34"
+            },
+            "TYPE_DES": {
+              "translation_key": "52ebe85dad72ac58ff09e0cf12b7c458",
+              "en": "Quick Recover",
+              "cn": "\u5feb\u901f\u56de\u590d"
+            },
+            "BRIEF_DES": {
+              "translation_key": "160f1d17a25bc670c40b709c3cefca00",
+              "en": "+ HP Slightly",
+              "cn": "\u5c0f\u5e45\u56de\u590d\u751f\u547d\u503c"
+            }
+          }
+        },
+        {
+          "item_id": 102,
+          "source_line": 1384,
+          "prop_type": "InstantMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/dts_item/package/icn_dts_real_02.png",
+            "SCALE": 1.0,
+            "WEIGHT": 10,
+            "ICON_PATH": "ui/images/dts_item/package/icn_dts_real_02.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/5.png",
+            "SING_TIME": 6.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_aid1.gim",
+            "SING_ANIM": "bandage",
+            "PROP_TYPE": {
+              "type": "InstantMedicine",
+              "value": {
+                "SING_TXT": {
+                  "translation_key": "747af64f15a3294b680d10a62f8a2200",
+                  "en": "Using Med Kit",
+                  "cn": "\u6b63\u5728\u4f7f\u7528\u8f93\u8840\u5305"
+                },
+                "DOWN_LIMIT": 1000,
+                "DES": {
+                  "translation_key": "4de8665c8c5d8cbd174cf0e49cf90e37",
+                  "en": "50 HP immediately .",
+                  "cn": "\u4f7f\u7528\u540e\u7acb\u523b\u56de\u590d50\u70b9\u751f\u547d\u503c\u3002"
+                },
+                "EFFECT": 50
+              }
+            },
+            "SUPERPOSITION": 2,
+            "CAPACITY": 1,
+            "NAME": {
+              "translation_key": "b3dd23ad123225677a42747ee57eb3b8",
+              "en": "Med Kit",
+              "cn": "\u8f93\u8840\u5305"
+            },
+            "TYPE_DES": {
+              "translation_key": "48d99f74dfcbe595e935387ced24d9ec",
+              "en": "Quick Recover",
+              "cn": "\u5feb\u901f\u56de\u590d"
+            },
+            "BRIEF_DES": {
+              "translation_key": "2e497b04c2dfeec3cdaa4eb633449074",
+              "en": "+HP moderately",
+              "cn": "\u4e2d\u5e45\u56de\u590d\u751f\u547d\u503c"
+            }
+          }
+        },
+        {
+          "item_id": 103,
+          "source_line": 1411,
+          "prop_type": "InstantMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/dts_item/package/icn_dts_real_01.png",
+            "SCALE": 1.0,
+            "WEIGHT": 20,
+            "ICON_PATH": "ui/images/dts_item/package/icn_dts_real_01.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/4.png",
+            "SING_TIME": 8.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_medicalbox_1.gim",
+            "SING_ANIM": "bandage",
+            "PROP_TYPE": {
+              "type": "InstantMedicine",
+              "value": {
+                "SING_TXT": {
+                  "translation_key": "e916ad4f5eb37bef0f516ffd41901e71",
+                  "en": "Using First Aid Kit",
+                  "cn": "\u6b63\u5728\u4f7f\u7528\u6025\u6551\u7bb1"
+                },
+                "DOWN_LIMIT": 1000,
+                "DES": {
+                  "translation_key": "f839ce95e3a0b3b168d19d4cbda88213",
+                  "en": "All HP immediately .",
+                  "cn": "\u4f7f\u7528\u540e\u7acb\u523b\u56de\u590d\u5168\u90e8\u751f\u547d\u503c\u3002"
+                },
+                "EFFECT": 1000
+              }
+            },
+            "SUPERPOSITION": 2,
+            "CAPACITY": 1,
+            "NAME": {
+              "translation_key": "acd18700088ae785cd6b1eacf583e75c",
+              "en": "First Aid Kit",
+              "cn": "\u6025\u6551\u7bb1"
+            },
+            "TYPE_DES": {
+              "translation_key": "3089bd7413ec3efd3ebddd22e74314ae",
+              "en": "Quick Recover",
+              "cn": "\u5feb\u901f\u56de\u590d"
+            },
+            "BRIEF_DES": {
+              "translation_key": "6a3894402e4e33c2b1f021d40c249e8d",
+              "en": "+HP largely",
+              "cn": "\u5927\u5e45\u56de\u590d\u751f\u547d\u503c"
+            }
+          }
+        },
+        {
+          "item_id": 104,
+          "source_line": 1438,
+          "prop_type": "InstantMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/dts_item/package/icn_dts_real_01.png",
+            "SCALE": 1.0,
+            "WEIGHT": 20,
+            "ICON_PATH": "ui/images/dts_item/package/icn_dts_real_01.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/4.png",
+            "SING_TIME": 8.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_medicalbox_1.gim",
+            "SING_ANIM": "bandage",
+            "PROP_TYPE": {
+              "type": "InstantMedicine",
+              "value": {
+                "SING_TXT": {
+                  "translation_key": "2c46a092920f1f3b1499690e94e19ae6",
+                  "en": "Using Aid Kit",
+                  "cn": "\u6b63\u5728\u4f7f\u7528\u5f3a\u529b\u6025\u6551\u7bb1"
+                },
+                "DOWN_LIMIT": 100,
+                "DES": {
+                  "translation_key": "645e2ffe770c03b4e06b47401c7a4b2e",
+                  "en": "Restores 500 HP instantly.",
+                  "cn": "\u4f7f\u7528\u540e\u7acb\u523b\u56de\u590d500\u751f\u547d\u503c\u3002"
+                },
+                "EFFECT": 100
+              }
+            },
+            "SUPERPOSITION": 2,
+            "CAPACITY": 1,
+            "NAME": {
+              "translation_key": "04e738cce8a42edbced840dea52454ce",
+              "en": "Greater Aid Kit",
+              "cn": "\u5f3a\u529b\u6025\u6551\u7bb1"
+            },
+            "TYPE_DES": {
+              "translation_key": "85a370754701efc6eaad28f079f07b2e",
+              "en": "Quick Recover",
+              "cn": "\u5feb\u901f\u56de\u590d"
+            },
+            "BRIEF_DES": {
+              "translation_key": "c421aa98831bee9b4ec580047caf4d12",
+              "en": "+HP largely",
+              "cn": "\u5927\u5e45\u56de\u590d\u751f\u547d\u503c"
+            }
+          }
+        },
+        {
+          "item_id": 105,
+          "source_line": 1465,
+          "prop_type": "GentleMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/dts_item/package/icn_dts_real_03.png",
+            "SCALE": 1.0,
+            "WEIGHT": 4,
+            "ICON_PATH": "ui/images/dts_item/package/icn_dts_real_03.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/7.png",
+            "SING_TIME": 4.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_energydrinks_1.gim",
+            "SING_ANIM": "drink",
+            "PROP_TYPE": {
+              "type": "GentleMedicine",
+              "value": {
+                "UP_LIMIT": 1000,
+                "DOWN_LIMIT": 1010,
+                "SPEED_ADD": 10,
+                "SING_TXT": {
+                  "translation_key": "8da52b423b33842c54a4ec55175dbf25",
+                  "en": "Drinking sports drink...",
+                  "cn": "\u6b63\u5728\u559d\u996e\u6599"
+                },
+                "DES": {
+                  "translation_key": "0d9638b9e0fbd6151904ff2cb95fec6e",
+                  "en": "40 HP over 2 min.\\nIncreases speed moderately.",
+                  "cn": "2\u5206\u949f\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba140\u70b9\u751f\u547d\u503c\u5e76\u4e2d\u5e45\u63d0\u5347\u79fb\u52a8\u901f\u5ea6\u3002"
+                },
+                "EFFECT": 1,
+                "EFFECT_TIME": 120,
+                "TIMES": 40
+              }
+            },
+            "SUPERPOSITION": 10,
+            "CAPACITY": 1,
+            "NAME": {
+              "translation_key": "0c8bd802e68c90bf482a4c996caaf78e",
+              "en": "Sports Drink",
+              "cn": "\u8fd0\u52a8\u996e\u6599"
+            },
+            "TYPE_DES": {
+              "translation_key": "18313c9bf603dbf5bd5d8b47aebc7016",
+              "en": "Move speed up",
+              "cn": "\u79fb\u52a8\u5f3a\u5316"
+            },
+            "BRIEF_DES": {
+              "translation_key": "f4cc0b50f8a2b7f6850c2d29df8e1f99",
+              "en": "Speed and HP up",
+              "cn": "\u63d0\u5347\u79fb\u901f\uff0c\u7f13\u6162\u56de\u8840"
+            }
+          }
+        },
+        {
+          "item_id": 106,
+          "source_line": 1496,
+          "prop_type": "GentleMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/dts_item/package/icn_dts_real_06.png",
+            "SCALE": 2.0,
+            "WEIGHT": 10,
+            "ICON_PATH": "ui/images/dts_item/package/icn_dts_real_06.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/9.png",
+            "SING_TIME": 7.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_adrenaline_1.gim",
+            "SING_ANIM": "drink",
+            "PROP_TYPE": {
+              "type": "GentleMedicine",
+              "value": {
+                "UP_LIMIT": 1000,
+                "DOWN_LIMIT": 1010,
+                "SPEED_ADD": 15,
+                "SING_TXT": {
+                  "translation_key": "5cd77abe6a90885eced4b2787c0d4211",
+                  "en": "Injecting Cardio Tonic",
+                  "cn": "\u6b63\u5728\u6ce8\u5c04\u80be\u4e0a\u817a\u7d20"
+                },
+                "DES": {
+                  "translation_key": "ab12d4df05831332027033664619447c",
+                  "en": "75 HP over 3 min.\\nIncreases speed greatly.",
+                  "cn": "3\u5206\u949f\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba175\u70b9\u751f\u547d\u503c\u5e76\u5927\u5e45\u63d0\u5347\u79fb\u52a8\u901f\u5ea6\u3002"
+                },
+                "EFFECT": 1,
+                "EFFECT_TIME": 180,
+                "TIMES": 75
+              }
+            },
+            "SUPERPOSITION": 2,
+            "CAPACITY": 1,
+            "NAME": {
+              "translation_key": "d8f23c26bf926a823d6b8d7c4df92efb",
+              "en": "Cardio Tonic",
+              "cn": "\u5f3a\u5fc3\u9488\u5242"
+            },
+            "TYPE_DES": {
+              "translation_key": "34f98a19c791d38c6716d4a36c7cfdcd",
+              "en": "Move speed up",
+              "cn": "\u79fb\u52a8\u5f3a\u5316"
+            },
+            "BRIEF_DES": {
+              "translation_key": "cb0946df442c78a97a463dad4be9d88a",
+              "en": "Increase Movement Speed and HP",
+              "cn": "\u63d0\u5347\u79fb\u901f\u548c\u751f\u547d"
+            }
+          }
+        },
+        {
+          "item_id": 107,
+          "source_line": 1527,
+          "prop_type": "GentleMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/dts_item/package/icn_dts_real_03.png",
+            "SCALE": 1.0,
+            "WEIGHT": 4,
+            "ICON_PATH": "ui/images/dts_item/package/icn_dts_real_03.png",
+            "SING_TIME": 3.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_energydrinks_1.gim",
+            "SING_ANIM": "drink",
+            "PROP_TYPE": {
+              "type": "GentleMedicine",
+              "value": {
+                "UP_LIMIT": 100,
+                "DOWN_LIMIT": 101,
+                "SPEED_ADD": 7,
+                "SING_TXT": {
+                  "translation_key": "80c66c597e968ff689f3495a53792ad9",
+                  "en": "Drinking Sports Drink",
+                  "cn": "\u6b63\u5728\u996e\u7528\u8fd0\u52a8\u996e\u6599"
+                },
+                "DES": {
+                  "translation_key": "b44458883fccf513d09f6a7468580b07",
+                  "en": "25 HP over 2 min.\\nIncreases speed Slightly.",
+                  "cn": "2\u5206\u949f\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba125\u70b9\u751f\u547d\u503c\u5e76\u5c0f\u5e45\u63d0\u5347\u79fb\u52a8\u901f\u5ea6\u3002"
+                },
+                "EFFECT": 1,
+                "EFFECT_TIME": 240,
+                "TIMES": 25
+              }
+            },
+            "NAME": {
+              "translation_key": "d1d3ca5652da4ec9e8609e41a730af19",
+              "en": "Sports Drink Lv 3",
+              "cn": "\u9ad8\u7ea7\u8fd0\u52a8\u996e\u6599"
+            },
+            "CAPACITY": 1,
+            "SUPERPOSITION": 5,
+            "TYPE_DES": {
+              "translation_key": "7215538f53a1f1b909cc256cf6165b85",
+              "en": "Move speed up",
+              "cn": "\u79fb\u52a8\u5f3a\u5316"
+            },
+            "BRIEF_DES": {
+              "translation_key": "f94d986c0e5ea1db384155248fba5b23",
+              "en": "Speed and HP up",
+              "cn": "\u63d0\u5347\u79fb\u901f\uff0c\u7f13\u6162\u56de\u8840"
+            }
+          }
+        },
+        {
+          "item_id": 108,
+          "source_line": 1557,
+          "prop_type": "GentleMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/dts_item/package/icn_dts_real_04.png",
+            "SCALE": 1.33,
+            "WEIGHT": 10,
+            "ICON_PATH": "ui/images/dts_item/package/icn_dts_real_04.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/6.png",
+            "SING_TIME": 4.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_painkillers_1.gim",
+            "SING_ANIM": "drink",
+            "PROP_TYPE": {
+              "type": "GentleMedicine",
+              "value": {
+                "UP_LIMIT": 100,
+                "DOWN_LIMIT": 101,
+                "SPEED_ADD": 5,
+                "SING_TXT": {
+                  "translation_key": "691adaa68238d042bd7395353a9d0dfe",
+                  "en": "Using painkiller",
+                  "cn": "\u6b63\u5728\u670d\u7528\u6b62\u75db\u836f"
+                },
+                "DES": {
+                  "translation_key": "faed5bbb92807f9ee48948d4e18bdd92",
+                  "en": "25 HP over 2 min.\\nIncreases speed moderately.",
+                  "cn": "2\u5206\u949f\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba125\u70b9\u751f\u547d\u503c\u5e76\u4e2d\u5e45\u63d0\u5347\u79fb\u52a8\u901f\u5ea6\u3002"
+                },
+                "EFFECT": 1,
+                "EFFECT_TIME": 120,
+                "TIMES": 25
+              }
+            },
+            "SUPERPOSITION": 4,
+            "CAPACITY": 1,
+            "NAME": {
+              "translation_key": "a910c72efcb99dc2161cb3cb016f4672",
+              "en": "Painkiller",
+              "cn": "\u6b62\u75db\u836f"
+            },
+            "TYPE_DES": {
+              "translation_key": "e1fcf4df0f790510997318c0c774f04a",
+              "en": "Move speed up",
+              "cn": "\u79fb\u52a8\u5f3a\u5316"
+            },
+            "BRIEF_DES": {
+              "translation_key": "1339ca21b85ea7f1ef5ce39bcd193b55",
+              "en": "Speed and HP up",
+              "cn": "\u63d0\u5347\u79fb\u901f\uff0c\u7f13\u6162\u56de\u8840"
+            }
+          }
+        },
+        {
+          "item_id": 111,
+          "source_line": 1613,
+          "prop_type": "InstantMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/dts_item/package/icn_dts_fdy_03.png",
+            "SCALE": 1.0,
+            "WEIGHT": 0.1,
+            "ICON_PATH": "ui/images/dts_item/package/icn_dts_fdy_03.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/rose.png",
+            "SING_TIME": 4.0,
+            "MODEL_PATH": "model/new_props/props/pick/item_meiguihua.gim",
+            "SING_ANIM": "bandage",
+            "PROP_TYPE": {
+              "type": "InstantMedicine",
+              "value": {
+                "SING_TXT": {
+                  "translation_key": "ed8ae146faa3cfb85b312fb749c5eb7e",
+                  "en": "Smelling fragrant flowers",
+                  "cn": "\u6b63\u5728\u54c1\u5473\u82b1\u9999"
+                },
+                "DOWN_LIMIT": 100,
+                "DES": {
+                  "translation_key": "52c497b578cf16d6c3291036da091065",
+                  "en": "Use the symbol of love to immediately restore 1 HP.",
+                  "cn": "\u8c61\u5f81\u7f8e\u597d\u7684\u7231\u60c5\uff0c\u4f7f\u7528\u540e\u7acb\u523b\u56de\u590d1\u70b9\u751f\u547d\u503c\u3002"
+                },
+                "EFFECT": 1
+              }
+            },
+            "SUPERPOSITION": 100,
+            "CAPACITY": 1,
+            "NAME": {
+              "translation_key": "cb2ce9ac2c6ef91461d4423c9b4ddc50",
+              "en": "Rose",
+              "cn": "\u73ab\u7470\u82b1"
+            },
+            "TYPE_DES": {
+              "translation_key": "48e614293c1de0200dd43ccaeafe8aa1",
+              "en": "Quick Recover",
+              "cn": "\u5feb\u901f\u56de\u590d"
+            },
+            "BRIEF_DES": {
+              "translation_key": "fe5277ecf354c3a258b969552167b836",
+              "en": "The symbol of love! ",
+              "cn": "\u8c61\u5f81\u7f8e\u597d\u7684\u7231\u60c5"
+            }
+          }
+        },
+        {
+          "item_id": 115,
+          "source_line": 1715,
+          "prop_type": "GentleMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/dts_item/package/icn_dts_real_03.png",
+            "SCALE": 1.0,
+            "WEIGHT": 4,
+            "ICON_PATH": "ui/images/dts_item/package/icn_dts_real_03.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/7.png",
+            "SING_TIME": 4.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_energydrinks_1.gim",
+            "SING_ANIM": "drink",
+            "PROP_TYPE": {
+              "type": "GentleMedicine",
+              "value": {
+                "UP_LIMIT": 100,
+                "DOWN_LIMIT": 101,
+                "SPEED_ADD": 10,
+                "SING_TXT": {
+                  "translation_key": "6d3c0fd6316234379e9ce8a51bd4be71",
+                  "en": "Drinking sports drink...",
+                  "cn": "\u6b63\u5728\u559d\u996e\u6599"
+                },
+                "DES": {
+                  "translation_key": "0bd67342b82c8391ccbfcbb7c5c36339",
+                  "en": "40 HP over 2 min.\\nIncreases speed moderately.",
+                  "cn": "2\u5206\u949f\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba140\u70b9\u751f\u547d\u503c\u5e76\u4e2d\u5e45\u63d0\u5347\u79fb\u52a8\u901f\u5ea6\u3002"
+                },
+                "EFFECT": 1,
+                "EFFECT_TIME": 120,
+                "TIMES": 40
+              }
+            },
+            "SUPERPOSITION": 10,
+            "CAPACITY": 1,
+            "NAME": {
+              "translation_key": "25f9280e5019aa56b84323a078094c96",
+              "en": "Sports Drink",
+              "cn": "\u8fd0\u52a8\u996e\u6599"
+            },
+            "TYPE_DES": {
+              "translation_key": "adbbf5cfbc67c801d16bde059f65e39a",
+              "en": "Move speed up",
+              "cn": "\u79fb\u52a8\u5f3a\u5316"
+            },
+            "BRIEF_DES": {
+              "translation_key": "0a00656c4a53f41be08d51c6e501a304",
+              "en": "Speed and HP up",
+              "cn": "\u63d0\u5347\u79fb\u901f\uff0c\u7f13\u6162\u56de\u8840"
+            }
+          }
+        },
+        {
+          "item_id": 117,
+          "source_line": 1769,
+          "prop_type": "GentleMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/dts_item/package/icn_dts_real_05.png",
+            "SCALE": 1.5,
+            "WEIGHT": 2.0,
+            "ICON_PATH": "ui/images/dts_item/package/icn_dts_real_05.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/8.png",
+            "SING_TIME": 4.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_bandage_1.gim",
+            "SING_ANIM": "bandage",
+            "PROP_TYPE": {
+              "type": "GentleMedicine",
+              "value": {
+                "UP_LIMIT": 500,
+                "DOWN_LIMIT": 500,
+                "HP_PREVIEW": true,
+                "SING_TXT": {
+                  "translation_key": "f1cd9125e1070208dafe56eca228f6a3",
+                  "en": "Applying Bandage",
+                  "cn": "\u6b63\u5728\u4f7f\u7528\u5f3a\u529b\u7ef7\u5e26"
+                },
+                "DES": {
+                  "translation_key": "659a9d06ae2dc1d1dc1b8c2d0f226c92",
+                  "en": "Restores 50 HP in 8 seconds.",
+                  "cn": "\u4f7f\u7528\u540e\u57288\u79d2\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba150\u70b9\u751f\u547d\u503c\u3002"
+                },
+                "EFFECT": 10,
+                "EFFECT_TIME": 8,
+                "TIMES": 10
+              }
+            },
+            "NAME": {
+              "translation_key": "ac0d188fc44e0a5b21e4b1b6059d714e",
+              "en": "Greater Bandage",
+              "cn": "\u5f3a\u529b\u7ef7\u5e26"
+            },
+            "CAPACITY": 5,
+            "SUPERPOSITION": 99,
+            "TYPE_DES": {
+              "translation_key": "16bd2db4a73d30b6c500fc4916db15eb",
+              "en": "Quick Recover",
+              "cn": "\u5feb\u901f\u56de\u590d"
+            }
+          }
+        },
+        {
+          "item_id": 119,
+          "source_line": 1799,
+          "prop_type": "GentleMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/dts_item/package/icn_dts_real_03.png",
+            "SCALE": 1.0,
+            "WEIGHT": 4,
+            "ICON_PATH": "ui/images/dts_item/package/icn_dts_real_03.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/7.png",
+            "SING_TIME": 4.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_energydrinks_1.gim",
+            "SING_ANIM": "drink",
+            "PROP_TYPE": {
+              "type": "GentleMedicine",
+              "value": {
+                "UP_LIMIT": 2000,
+                "DOWN_LIMIT": 2001,
+                "SPEED_ADD": 10,
+                "SING_TXT": {
+                  "translation_key": "a37cafb4fecfe00d751e5e691b9cc672",
+                  "en": "Drinking Super Drink...",
+                  "cn": "\u6b63\u5728\u559d\u8d85\u80fd\u996e\u6599"
+                },
+                "DES": {
+                  "translation_key": "40256fee05864e0d13a2f83742e6939b",
+                  "en": "Restores 200 HP in 2 minutes",
+                  "cn": "2\u5206\u949f\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba1200\u70b9\u751f\u547d\u503c\u5e76\u4e2d\u5e45\u63d0\u5347\u79fb\u52a8\u901f\u5ea6\u3002"
+                },
+                "EFFECT": 5,
+                "EFFECT_TIME": 120,
+                "TIMES": 40
+              }
+            },
+            "SUPERPOSITION": 10,
+            "CAPACITY": 1,
+            "NAME": {
+              "translation_key": "4d7859c3b4a572e85965eb84683f3d14",
+              "en": "Super Drink",
+              "cn": "\u8d85\u80fd\u996e\u6599"
+            },
+            "TYPE_DES": {
+              "translation_key": "fc54620bc045ce14c25da83bde78d2c1",
+              "en": "Move speed up",
+              "cn": "\u79fb\u52a8\u5f3a\u5316"
+            },
+            "BRIEF_DES": {
+              "translation_key": "6f7e97158f21c84bde6ccf227d0d38c8",
+              "en": "Speed and HP up",
+              "cn": "\u63d0\u5347\u79fb\u901f\uff0c\u7f13\u6162\u56de\u8840"
+            }
+          }
+        },
+        {
+          "item_id": 120,
+          "source_line": 1830,
+          "prop_type": "InstantMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/dts_item/package/icn_dts_real_01.png",
+            "SCALE": 1.0,
+            "WEIGHT": 20,
+            "ICON_PATH": "ui/images/dts_item/package/icn_dts_real_01.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/4.png",
+            "SING_TIME": 8.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_medicalbox_1.gim",
+            "SING_ANIM": "bandage",
+            "PROP_TYPE": {
+              "type": "InstantMedicine",
+              "value": {
+                "SING_TXT": {
+                  "translation_key": "200b94012f4a87f6692362a91095cd35",
+                  "en": "Using Super Aid",
+                  "cn": "\u6b63\u5728\u4f7f\u7528\u8d85\u80fd\u6025\u6551\u7bb1"
+                },
+                "DOWN_LIMIT": 2001,
+                "DES": {
+                  "translation_key": "2f63848778db5cfc8ea13eb50dcfb088",
+                  "en": "All HP immediately .",
+                  "cn": "\u4f7f\u7528\u540e\u7acb\u523b\u56de\u590d\u5168\u90e8\u751f\u547d\u503c\u3002"
+                },
+                "EFFECT": 2000
+              }
+            },
+            "SUPERPOSITION": 2,
+            "CAPACITY": 1,
+            "NAME": {
+              "translation_key": "2ce681742b7b0d10843439974825e9c3",
+              "en": "Super Aid",
+              "cn": "\u8d85\u80fd\u6025\u6551\u7bb1"
+            },
+            "TYPE_DES": {
+              "translation_key": "b19db976dd4dd6cad95112d7f7ed84f9",
+              "en": "Quick Recover",
+              "cn": "\u5feb\u901f\u56de\u590d"
+            },
+            "BRIEF_DES": {
+              "translation_key": "af30c568eaf268b23652c8ed38c91739",
+              "en": "+HP largely",
+              "cn": "\u5927\u5e45\u56de\u590d\u751f\u547d\u503c"
+            }
+          }
+        },
+        {
+          "item_id": 121,
+          "source_line": 1857,
+          "prop_type": "GentleMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/dts_item/package/icn_dts_real_06.png",
+            "SCALE": 2.0,
+            "WEIGHT": 10,
+            "ICON_PATH": "ui/images/dts_item/package/icn_dts_real_06.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/9.png",
+            "SING_TIME": 7.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_adrenaline_1.gim",
+            "SING_ANIM": "drink",
+            "PROP_TYPE": {
+              "type": "GentleMedicine",
+              "value": {
+                "UP_LIMIT": 2000,
+                "DOWN_LIMIT": 2001,
+                "SPEED_ADD": 15,
+                "SING_TXT": {
+                  "translation_key": "3005f95d906777a5ee3aa3d2bdf7ebff",
+                  "en": "Applying Super Serum",
+                  "cn": "\u6b63\u5728\u6ce8\u5c04\u8d85\u80fd\u9488\u5242"
+                },
+                "DES": {
+                  "translation_key": "a00582666875ef574b253f7c9f6a257c",
+                  "en": "Restores 600 HP in 3 minutes.",
+                  "cn": "3\u5206\u949f\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba1600\u70b9\u751f\u547d\u503c\u5e76\u63d0\u5347\u79fb\u52a8\u901f\u5ea6\u3002"
+                },
+                "EFFECT": 5,
+                "EFFECT_TIME": 180,
+                "TIMES": 120
+              }
+            },
+            "SUPERPOSITION": 2,
+            "CAPACITY": 1,
+            "NAME": {
+              "translation_key": "226e2b6938bd00d58f2e15887675878e",
+              "en": "Super Serum",
+              "cn": "\u8d85\u80fd\u9488\u5242"
+            },
+            "TYPE_DES": {
+              "translation_key": "7eb880c96ec7e9c4ac0f4abc65090fd0",
+              "en": "Move speed up",
+              "cn": "\u79fb\u52a8\u5f3a\u5316"
+            },
+            "BRIEF_DES": {
+              "translation_key": "158ddcffa7bb46a45daf3bf256ceb338",
+              "en": "Constant long-term healing.",
+              "cn": "\u957f\u6548\u6301\u7eed\u56de\u8840"
+            },
+            "EQUIP_ICON_PATH": "ui/images/dts_item/package/icn_dts_real_06.png"
+          }
+        },
+        {
+          "item_id": 306,
+          "source_line": 2107,
+          "prop_type": "AutoRoyaleGentleMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/dts_item/pick/zaijuzhan/icn_zjz_xlgj.png",
+            "SCALE": 1.5,
+            "WEIGHT": 1.0,
+            "ICON_PATH": "ui/images/dts_item/pick/zaijuzhan/icn_zjz_xlgj.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/8.png",
+            "SING_TIME": 3.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_bandage_1.gim",
+            "SING_ANIM": "bandage",
+            "PROP_TYPE": {
+              "type": "AutoRoyaleGentleMedicine",
+              "value": {
+                "USE_AUTO_ROYALE_PROP_TP_SOUND": "tps/modes/veh_battle/3p/item_fix_tool",
+                "DOWN_LIMIT": 9000,
+                "PUBLIC_CD_DESC": {
+                  "translation_key": "8ebf4d28514540deeffaa66ec11e4b36",
+                  "en": "Your teammate is using the same item.",
+                  "cn": "\u961f\u53cb\u6b63\u5728\u4f7f\u7528"
+                },
+                "USE_AUTO_ROYALE_PROP_SOUND_PROP_TIME": 16.0,
+                "HP_PREVIEW": true,
+                "SING_TXT": {
+                  "translation_key": "f1b0d69c961b37e9246df2e9e432a6d6",
+                  "en": "Using tool kit",
+                  "cn": "\u6b63\u5728\u4f7f\u7528\u4fee\u7406\u5de5\u5177"
+                },
+                "DES": {
+                  "translation_key": "dbd1677142ed90500f7713f653cdea73",
+                  "en": "Restores 800 HP over 8 seconds.",
+                  "cn": "\u57288\u79d2\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba1800\u70b9\u8f7d\u5177\u751f\u547d\u503c\uff0c\u53d7\u5230\u4f24\u5bb3\u4f1a\u4e2d\u65ad\u56de\u590d\u3002"
+                },
+                "CD_TIME": 2.0,
+                "EFFECT": 50,
+                "USE_AUTO_ROYALE_PROP_FP_SOUND": "tps/modes/veh_battle/1p/item_fix_tool",
+                "TIMES": 16,
+                "SLOT_ICON_PATH": "ui/images/dts_item/main/zaijuzhan/icn_q_use_xl.png",
+                "INTERRUPT_ON_DAMAGE": true,
+                "USE_PUBLIC_CD": true,
+                "EFFECT_TIME": 8,
+                "UP_LIMIT": 9000
+              }
+            },
+            "SUPERPOSITION": 9999,
+            "CAPACITY": 5,
+            "NAME": {
+              "translation_key": "77be17d4546726e6f15a8f0eb23092cf",
+              "en": "Tool kit",
+              "cn": "\u4fee\u7406\u5de5\u5177"
+            },
+            "TYPE_DES": {
+              "translation_key": "e37d287c23863364bd2841d588a63871",
+              "en": "Quick Recover",
+              "cn": "\u5feb\u901f\u56de\u590d"
+            },
+            "BRIEF_DES": {
+              "translation_key": "18f9ffcafbc79178e39d3b8ce99e16bc",
+              "en": "Repair vehicle",
+              "cn": "\u4fee\u590d\u8f7d\u5177"
+            },
+            "EQUIP_ICON_PATH": "ui/images/dts_item/pick/zaijuzhan/icn_zjz_xlgj.png"
+          }
+        },
+        {
+          "item_id": 307,
+          "source_line": 2147,
+          "prop_type": "AutoRoyaleGentleMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/dts_item/pick/zaijuzhan/icn_zjz_gjxl.png",
+            "SCALE": 1.0,
+            "WEIGHT": 1.0,
+            "ICON_PATH": "ui/images/dts_item/pick/zaijuzhan/icn_zjz_gjxl.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/4.png",
+            "SING_TIME": 4.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_medicalbox_1.gim",
+            "SING_ANIM": "bandage",
+            "PROP_TYPE": {
+              "type": "AutoRoyaleGentleMedicine",
+              "value": {
+                "USE_AUTO_ROYALE_PROP_TP_SOUND": "tps/modes/veh_battle/3p/item_fix_tool",
+                "DOWN_LIMIT": 9000,
+                "PUBLIC_CD_DESC": {
+                  "translation_key": "e01d711867e122bd39212453b5677b3a",
+                  "en": "Your teammate is using the same item.",
+                  "cn": "\u961f\u53cb\u6b63\u5728\u4f7f\u7528"
+                },
+                "USE_AUTO_ROYALE_PROP_SOUND_PROP_TIME": 16.0,
+                "DES": {
+                  "translation_key": "a979abceadebce7747d7ad8fa1f99039",
+                  "en": "Restores 1200 HP over 8 seconds.",
+                  "cn": "\u57288\u79d2\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba11200\u70b9\u8f7d\u5177\u751f\u547d\u503c\uff0c\u53d7\u51fb\u4e0d\u4f1a\u4e2d\u65ad\u56de\u590d\u3002"
+                },
+                "EFFECT": 75,
+                "TIMES": 16,
+                "SLOT_ICON_PATH": "ui/images/dts_item/main/zaijuzhan/icn_q_use_xlgj.png",
+                "EFFECT_TIME": 8,
+                "HP_PREVIEW": true,
+                "SING_TXT": {
+                  "translation_key": "6d03dc0d303e4c823e2683b5b784d9fe",
+                  "en": "Using adv. tool kit",
+                  "cn": "\u6b63\u5728\u4f7f\u7528\u9ad8\u7ea7\u4fee\u7406\u5de5\u5177"
+                },
+                "CD_TIME": 2.0,
+                "USE_AUTO_ROYALE_PROP_FP_SOUND": "tps/modes/veh_battle/1p/item_fix_tool",
+                "USE_PUBLIC_CD": true,
+                "UP_LIMIT": 9000
+              }
+            },
+            "SUPERPOSITION": 9999,
+            "CAPACITY": 1,
+            "NAME": {
+              "translation_key": "d0340f311ff206c79835d6bc0cdd2c73",
+              "en": "Adv. Tool Kit",
+              "cn": "\u9ad8\u7ea7\u4fee\u7406\u5de5\u5177"
+            },
+            "TYPE_DES": {
+              "translation_key": "6da14bb66a7f8a64bac29612893590dc",
+              "en": "Quick Recover",
+              "cn": "\u5feb\u901f\u56de\u590d"
+            },
+            "BRIEF_DES": {
+              "translation_key": "59415e916fad6ce4fea92ccc8b8eb542",
+              "en": "Adv. Tool Kit",
+              "cn": "\u9ad8\u7ea7\u4fee\u7406\u5de5\u5177"
+            },
+            "EQUIP_ICON_PATH": "ui/images/dts_item/pick/zaijuzhan/icn_zjz_gjxl.png"
+          }
+        },
+        {
+          "item_id": 99271,
+          "source_line": 5539,
+          "prop_type": "GentleMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/dts_item/package/icn_dts_fdy_03.png",
+            "SCALE": 1.5,
+            "WEIGHT": 2.0,
+            "ICON_PATH": "ui/images/dts_item/package/icn_dts_fdy_03.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/8.png",
+            "SING_TIME": 4.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_bandage_1.gim",
+            "SING_ANIM": "bandage",
+            "PROP_TYPE": {
+              "type": "GentleMedicine",
+              "value": {
+                "UP_LIMIT": 1000,
+                "DOWN_LIMIT": 1000,
+                "HP_PREVIEW": true,
+                "SING_TXT": {
+                  "translation_key": "e7ff58f50d65e892b50f0ca7cd9bf748",
+                  "en": "Using Bandage",
+                  "cn": "\u6b63\u5728\u4f7f\u7528\u521b\u53ef\u8d34"
+                },
+                "DES": {
+                  "translation_key": "79b6db47da8faac6316416098b4b4419",
+                  "en": "Restores 10 HP over 8 seconds.",
+                  "cn": "\u4f7f\u7528\u540e\u57288\u79d2\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba110\u70b9\u751f\u547d\u503c\u3002"
+                },
+                "EFFECT": 10,
+                "EFFECT_TIME": 8,
+                "TIMES": 10
+              }
+            },
+            "SUPERPOSITION": 99,
+            "CAPACITY": 5,
+            "NAME": {
+              "translation_key": "87e93d883ebd532010a260b5bb2dfe7a",
+              "en": "Bandage",
+              "cn": "\u5f3a\u5316-\u521b\u53ef\u8d34"
+            },
+            "TYPE_DES": {
+              "translation_key": "fd7efbffe1467337d44090109b03928c",
+              "en": "Quick Recover",
+              "cn": "\u5feb\u901f\u56de\u590d"
+            },
+            "BRIEF_DES": {
+              "translation_key": "998bc3f6679af5cc9b8699f76556d962",
+              "en": "+ HP Slightly",
+              "cn": "\u5c0f\u5e45\u56de\u590d\u751f\u547d\u503c"
+            }
+          }
+        },
+        {
+          "item_id": 99272,
+          "source_line": 5570,
+          "prop_type": "InstantMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/dts_item/package/icn_dts_fdy_03.png",
+            "SCALE": 1.0,
+            "WEIGHT": 10,
+            "ICON_PATH": "ui/images/dts_item/package/icn_dts_fdy_03.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/5.png",
+            "SING_TIME": 6.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_aid1.gim",
+            "SING_ANIM": "bandage",
+            "PROP_TYPE": {
+              "type": "InstantMedicine",
+              "value": {
+                "SING_TXT": {
+                  "translation_key": "da6cb003592431569f7f5b8d2a9bffe8",
+                  "en": "Using Med Kit",
+                  "cn": "\u6b63\u5728\u4f7f\u7528\u8f93\u8840\u5305"
+                },
+                "DOWN_LIMIT": 1000,
+                "DES": {
+                  "translation_key": "42be633e8b079c012422c4cb26d89bbb",
+                  "en": "50 HP immediately .",
+                  "cn": "\u4f7f\u7528\u540e\u7acb\u523b\u56de\u590d50\u70b9\u751f\u547d\u503c\u3002"
+                },
+                "EFFECT": 500
+              }
+            },
+            "SUPERPOSITION": 2,
+            "CAPACITY": 1,
+            "NAME": {
+              "translation_key": "973338ac7041136b97faba49cd61cf7e",
+              "en": "Med Kit",
+              "cn": "\u5f3a\u5316-\u8f93\u8840\u5305"
+            },
+            "TYPE_DES": {
+              "translation_key": "dabbd4fd9d40b604929952b65af31e3c",
+              "en": "Quick Recover",
+              "cn": "\u5feb\u901f\u56de\u590d"
+            },
+            "BRIEF_DES": {
+              "translation_key": "8aa33152bdd52ea4ff393de8d2a818e1",
+              "en": "+HP moderately",
+              "cn": "\u4e2d\u5e45\u56de\u590d\u751f\u547d\u503c"
+            }
+          }
+        },
+        {
+          "item_id": 99273,
+          "source_line": 5597,
+          "prop_type": "InstantMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/dts_item/package/icn_dts_fdy_03.png",
+            "SCALE": 1.0,
+            "WEIGHT": 20,
+            "ICON_PATH": "ui/images/dts_item/package/icn_dts_fdy_03.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/4.png",
+            "SING_TIME": 8.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_medicalbox_1.gim",
+            "SING_ANIM": "bandage",
+            "PROP_TYPE": {
+              "type": "InstantMedicine",
+              "value": {
+                "SING_TXT": {
+                  "translation_key": "e90a68097f14c9b1711b7ce5cd02f024",
+                  "en": "Using First Aid Kit",
+                  "cn": "\u6b63\u5728\u4f7f\u7528\u6025\u6551\u7bb1"
+                },
+                "DOWN_LIMIT": 1000,
+                "DES": {
+                  "translation_key": "a2d0491e8d478290e1648556a0e7581d",
+                  "en": "All HP immediately .",
+                  "cn": "\u4f7f\u7528\u540e\u7acb\u523b\u56de\u590d\u5168\u90e8\u751f\u547d\u503c\u3002"
+                },
+                "EFFECT": 1000
+              }
+            },
+            "SUPERPOSITION": 2,
+            "CAPACITY": 1,
+            "NAME": {
+              "translation_key": "2d72f2aaeaca2779ddf4d0eeba0bf902",
+              "en": "First Aid Kit",
+              "cn": "\u5f3a\u5316-\u6025\u6551\u7bb1"
+            },
+            "TYPE_DES": {
+              "translation_key": "b1c02b6a567f38c57094921bd3c35bcf",
+              "en": "Quick Recover",
+              "cn": "\u5feb\u901f\u56de\u590d"
+            },
+            "BRIEF_DES": {
+              "translation_key": "1e90d7aa2e452840b36c7638e4130c26",
+              "en": "+HP largely",
+              "cn": "\u5927\u5e45\u56de\u590d\u751f\u547d\u503c"
+            }
+          }
+        },
+        {
+          "item_id": 99274,
+          "source_line": 5624,
+          "prop_type": "GentleMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/dts_item/package/icn_dts_fdy_03.png",
+            "SCALE": 1.0,
+            "WEIGHT": 4,
+            "ICON_PATH": "ui/images/dts_item/package/icn_dts_fdy_03.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/7.png",
+            "SING_TIME": 4.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_energydrinks_1.gim",
+            "SING_ANIM": "drink",
+            "PROP_TYPE": {
+              "type": "GentleMedicine",
+              "value": {
+                "UP_LIMIT": 1000,
+                "DOWN_LIMIT": 1001,
+                "SPEED_ADD": 10,
+                "SING_TXT": {
+                  "translation_key": "5375fae778ab465b2970d4475951a954",
+                  "en": "Drinking sports drink...",
+                  "cn": "\u6b63\u5728\u559d\u996e\u6599"
+                },
+                "DES": {
+                  "translation_key": "23d760b932c9cbf3cc11de092c406d0d",
+                  "en": "40 HP over 2 min.\\nIncreases speed moderately.",
+                  "cn": "2\u5206\u949f\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba140\u70b9\u751f\u547d\u503c\u5e76\u4e2d\u5e45\u63d0\u5347\u79fb\u52a8\u901f\u5ea6\u3002"
+                },
+                "EFFECT": 10,
+                "EFFECT_TIME": 120,
+                "TIMES": 40
+              }
+            },
+            "SUPERPOSITION": 10,
+            "CAPACITY": 1,
+            "NAME": {
+              "translation_key": "e012f47df244f49f8677b81dd472bb32",
+              "en": "Sports Drink",
+              "cn": "\u5f3a\u5316-\u8fd0\u52a8\u996e\u6599"
+            },
+            "TYPE_DES": {
+              "translation_key": "4741d478ce0f5f6911d38e37845c5dc4",
+              "en": "Move speed up",
+              "cn": "\u79fb\u52a8\u5f3a\u5316"
+            },
+            "BRIEF_DES": {
+              "translation_key": "e189973d66a0f9471cccdf67fe32331d",
+              "en": "Speed and HP up",
+              "cn": "\u63d0\u5347\u79fb\u901f\uff0c\u7f13\u6162\u56de\u8840"
+            }
+          }
+        },
+        {
+          "item_id": 99275,
+          "source_line": 5655,
+          "prop_type": "GentleMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/dts_item/package/icn_dts_fdy_03.png",
+            "SCALE": 2.0,
+            "WEIGHT": 10,
+            "ICON_PATH": "ui/images/dts_item/package/icn_dts_fdy_03.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/9.png",
+            "SING_TIME": 7.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_adrenaline_1.gim",
+            "SING_ANIM": "drink",
+            "PROP_TYPE": {
+              "type": "GentleMedicine",
+              "value": {
+                "UP_LIMIT": 1000,
+                "DOWN_LIMIT": 1001,
+                "SPEED_ADD": 25,
+                "SING_TXT": {
+                  "translation_key": "5fda05163752707ea36af2a80a6b23f3",
+                  "en": "Injecting Cardio Tonic",
+                  "cn": "\u6b63\u5728\u6ce8\u5c04\u80be\u4e0a\u817a\u7d20"
+                },
+                "DES": {
+                  "translation_key": "662b7a63917a91e018dd43d7f3b689b2",
+                  "en": "75 HP over 3 min.\\nIncreases speed greatly.",
+                  "cn": "3\u5206\u949f\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba175\u70b9\u751f\u547d\u503c\u5e76\u5927\u5e45\u63d0\u5347\u79fb\u52a8\u901f\u5ea6\u3002"
+                },
+                "EFFECT": 10,
+                "EFFECT_TIME": 180,
+                "TIMES": 75
+              }
+            },
+            "SUPERPOSITION": 2,
+            "CAPACITY": 1,
+            "NAME": {
+              "translation_key": "e995c3b37c793a282c82e5f2f367e184",
+              "en": "Cardio Tonic",
+              "cn": "\u5f3a\u5316-\u5f3a\u5fc3\u9488\u5242"
+            },
+            "TYPE_DES": {
+              "translation_key": "71157d3b8df25811c0041a81bf05f7fd",
+              "en": "Move speed up",
+              "cn": "\u79fb\u52a8\u5f3a\u5316"
+            },
+            "BRIEF_DES": {
+              "translation_key": "93a44ea04a0338bb215d8af34ca9f663",
+              "en": "Speed and HP up",
+              "cn": "\u63d0\u5347\u79fb\u901f\uff0c\u7f13\u6162\u56de\u8840"
+            }
+          }
+        },
+        {
+          "item_id": 2504,
+          "source_line": 18317,
+          "prop_type": "InstantMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/equip_area/icn_dts_jing_03_02.png",
+            "SCALE": 1.0,
+            "WEIGHT": 10,
+            "ICON_PATH": "ui/images/equip_area/icn_dts_jing_03_02.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/5.png",
+            "SING_TIME": 6.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_aid1.gim",
+            "SING_ANIM": "bandage",
+            "PROP_TYPE": {
+              "type": "InstantMedicine",
+              "value": {
+                "SING_TXT": {
+                  "translation_key": "93201d518a27ecfb2678c007f556ebc3",
+                  "en": "Using Med Kit",
+                  "cn": "\u6b63\u5728\u4f7f\u7528\u8f93\u8840\u5305"
+                },
+                "DOWN_LIMIT": 100,
+                "DES": {
+                  "translation_key": "758ab2b4578c7f88f697b0050ff03b6f",
+                  "en": "50 HP immediately .",
+                  "cn": "\u4f7f\u7528\u540e\u7acb\u523b\u56de\u590d50\u70b9\u751f\u547d\u503c\u3002"
+                },
+                "EFFECT": 50
+              }
+            },
+            "SUPERPOSITION": 99,
+            "CAPACITY": 1,
+            "NAME": {
+              "translation_key": "830b1aedc8e9149375f829067d7c0f2c",
+              "en": "Med Kit",
+              "cn": "\u8f93\u8840\u5305"
+            },
+            "TYPE_DES": {
+              "translation_key": "52e32478b91b704a7e444ba399f5fc12",
+              "en": "Quick Recover",
+              "cn": "\u5feb\u901f\u56de\u590d"
+            },
+            "BRIEF_DES": {
+              "translation_key": "62f9abb6130002244a32ea782ab6348a",
+              "en": "+HP moderately",
+              "cn": "\u4e2d\u5e45\u56de\u590d\u751f\u547d\u503c"
+            }
+          }
+        },
+        {
+          "item_id": 310006,
+          "source_line": 129901,
+          "prop_type": "AutoRoyaleGentleMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/dts_item/pick/zaijuzhan/icn_zjz_xlgj.png",
+            "SCALE": 1.5,
+            "WEIGHT": 1.0,
+            "ICON_PATH": "ui/images/dts_item/pick/zaijuzhan/icn_zjz_xlgj.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/8.png",
+            "SING_TIME": 3.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_bandage_1.gim",
+            "SING_ANIM": "bandage",
+            "PROP_TYPE": {
+              "type": "AutoRoyaleGentleMedicine",
+              "value": {
+                "USE_AUTO_ROYALE_PROP_TP_SOUND": "tps/modes/veh_battle/3p/item_fix_tool",
+                "DOWN_LIMIT": 5000,
+                "USE_AUTO_ROYALE_PROP_SOUND_PROP_TIME": 16.0,
+                "DES": {
+                  "translation_key": "2f516c5f5bf1558f109302420c0ea7d1",
+                  "en": "Restores 400 HP over 8 seconds.",
+                  "cn": "\u57288\u79d2\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba1400\u70b9\u8f7d\u5177\u751f\u547d\u503c\uff0c\u53d7\u5230\u4f24\u5bb3\u4f1a\u4e2d\u65ad\u56de\u590d\u3002"
+                },
+                "USE_AUTO_ROYALE_PROP_FP_SOUND": "tps/modes/veh_battle/1p/item_fix_tool",
+                "EFFECT": 25,
+                "SLOT_ICON_PATH": "ui/images/dts_item/main/zaijuzhan/icn_q_use_xl.png",
+                "INTERRUPT_ON_DAMAGE": true,
+                "TIMES": 16,
+                "EFFECT_TIME": 8,
+                "HP_PREVIEW": true,
+                "SING_TXT": {
+                  "translation_key": "036f25bddc45fd2cc0366c987514fa24",
+                  "en": "Using tool kit",
+                  "cn": "\u6b63\u5728\u4f7f\u7528\u4fee\u7406\u5de5\u5177"
+                },
+                "UP_LIMIT": 5000
+              }
+            },
+            "SUPERPOSITION": 9999,
+            "CAPACITY": 5,
+            "NAME": {
+              "translation_key": "f874aef6f642a42276f8cf08def2d7c7",
+              "en": "[Discard] Tool kit",
+              "cn": "\u3010\u5e9f\u5f03\u3011\u4fee\u7406\u5de5\u5177"
+            },
+            "TYPE_DES": {
+              "translation_key": "7a7de0de2c84ff5155ff055c1b5d8015",
+              "en": "Quick Recover",
+              "cn": "\u5feb\u901f\u56de\u590d"
+            },
+            "BRIEF_DES": {
+              "translation_key": "4acd4b4a894b1940a403a91cae5ed03a",
+              "en": "Repair vehicle",
+              "cn": "\u4fee\u590d\u8f7d\u5177"
+            },
+            "EQUIP_ICON_PATH": "ui/images/dts_item/pick/zaijuzhan/icn_zjz_xlgj.png"
+          }
+        },
+        {
+          "item_id": 310007,
+          "source_line": 129938,
+          "prop_type": "AutoRoyaleGentleMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/dts_item/pick/zaijuzhan/icn_zjz_gjxl.png",
+            "SCALE": 1.0,
+            "WEIGHT": 1.0,
+            "ICON_PATH": "ui/images/dts_item/pick/zaijuzhan/icn_zjz_gjxl.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/4.png",
+            "SING_TIME": 4.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_medicalbox_1.gim",
+            "SING_ANIM": "bandage",
+            "PROP_TYPE": {
+              "type": "AutoRoyaleGentleMedicine",
+              "value": {
+                "USE_AUTO_ROYALE_PROP_TP_SOUND": "tps/modes/veh_battle/3p/item_fix_tool",
+                "DOWN_LIMIT": 5000,
+                "USE_AUTO_ROYALE_PROP_SOUND_PROP_TIME": 16.0,
+                "DES": {
+                  "translation_key": "0bf6a1a4a14beb06a64a9d18bd5934d2",
+                  "en": "Restores 600 HP over 8 seconds.",
+                  "cn": "\u57288\u79d2\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba1600\u70b9\u8f7d\u5177\u751f\u547d\u503c\uff0c\u53d7\u51fb\u4e0d\u4f1a\u4e2d\u65ad\u56de\u590d\u3002"
+                },
+                "USE_AUTO_ROYALE_PROP_FP_SOUND": "tps/modes/veh_battle/1p/item_fix_tool",
+                "EFFECT": 38,
+                "SLOT_ICON_PATH": "ui/images/dts_item/main/zaijuzhan/icn_q_use_xlgj.png",
+                "TIMES": 16,
+                "EFFECT_TIME": 8,
+                "HP_PREVIEW": true,
+                "SING_TXT": {
+                  "translation_key": "6e6af89cedc2c717d415d3ac216ff62d",
+                  "en": "Using adv. tool kit",
+                  "cn": "\u6b63\u5728\u4f7f\u7528\u9ad8\u7ea7\u4fee\u7406\u5de5\u5177"
+                },
+                "UP_LIMIT": 5000
+              }
+            },
+            "SUPERPOSITION": 9999,
+            "CAPACITY": 1,
+            "NAME": {
+              "translation_key": "f9cb5a997e0e73874f85799b539e9ef8",
+              "en": "[Discard] Adv. Tool Kit",
+              "cn": "\u3010\u5e9f\u5f03\u3011\u9ad8\u7ea7\u4fee\u7406\u5de5\u5177"
+            },
+            "TYPE_DES": {
+              "translation_key": "5489b269b48523df3aae5b6dca8c9675",
+              "en": "Quick Recover",
+              "cn": "\u5feb\u901f\u56de\u590d"
+            },
+            "BRIEF_DES": {
+              "translation_key": "1cf624859636ab2873ddc6d8f82fb6ca",
+              "en": "Adv. Tool Kit",
+              "cn": "\u9ad8\u7ea7\u4fee\u7406\u5de5\u5177"
+            },
+            "EQUIP_ICON_PATH": "ui/images/dts_item/pick/zaijuzhan/icn_zjz_gjxl.png"
+          }
+        }
+      ],
+      "requested_id_records": []
+    },
+    {
+      "index": 1516,
+      "name_hash": "0xbe73f05a",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.2.py"
+      ],
+      "decoded_sha256": "913f9587440b910ac1d43c6cf841fd71667b59f8a457122f81b493238cc87a76",
+      "decoded_bytes": 105863,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_01516_be73f05a.py",
+      "total_records": 83,
+      "support_records": [],
+      "requested_id_records": [
+        {
+          "item_id": 2200002,
+          "source_line": 1102,
+          "prop_type": "SecretTreasureAddCoin",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/dts_item/artifact/appear/artifact01.png",
+            "SCALE": 1.3,
+            "ICON_PATH": "ui/images/dts_item/artifact/appear/artifact01.png",
+            "MODEL_PATH": "model/new_props/props/pick/artifact/00fragments.gim",
+            "PROP_TYPE": {
+              "type": "SecretTreasureAddCoin",
+              "value": {
+                "COINS": 10
+              }
+            },
+            "DEATH_DROP": false,
+            "CAPACITY": 1,
+            "NAME": {
+              "translation_key": "f237f3df1b4825997885f2f39cadf282",
+              "en": "Relic Shard x10",
+              "cn": "\u9057\u7269\u788e\u7247*10"
+            },
+            "TYPE_ICON_PATH": "ui/images/dts_item/pick/imba/img_hongwaisaomiao.png",
+            "BRIEF_DES": {
+              "translation_key": "21340513283cda939d5950924ccf1dcb",
+              "en": "Use to purchase Relic",
+              "cn": "\u7528\u4e8e\u8d2d\u4e70\u9057\u7269"
+            },
+            "EQUIP_ICON_PATH": "ui/images/dts_item/artifact/appear/artifact01.png"
+          }
+        },
+        {
+          "item_id": 2200003,
+          "source_line": 1123,
+          "prop_type": "SecretTreasureAddCoin",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/dts_item/artifact/appear/artifact01.png",
+            "SCALE": 1.3,
+            "ICON_PATH": "ui/images/dts_item/artifact/appear/artifact01.png",
+            "MODEL_PATH": "model/new_props/props/pick/artifact/00fragments.gim",
+            "PROP_TYPE": {
+              "type": "SecretTreasureAddCoin",
+              "value": {
+                "COINS": 12
+              }
+            },
+            "DEATH_DROP": false,
+            "CAPACITY": 1,
+            "NAME": {
+              "translation_key": "4fc50fdb35f1583ef99cb717ad29a4f8",
+              "en": "Relic Shard x12",
+              "cn": "\u9057\u7269\u788e\u7247*12"
+            },
+            "TYPE_ICON_PATH": "ui/images/dts_item/pick/imba/img_hongwaisaomiao.png",
+            "BRIEF_DES": {
+              "translation_key": "8a0b2e1ed7d5ae6c1a7dfe0b6c6ba229",
+              "en": "Use to purchase Relic",
+              "cn": "\u7528\u4e8e\u8d2d\u4e70\u9057\u7269"
+            },
+            "EQUIP_ICON_PATH": "ui/images/dts_item/artifact/appear/artifact01.png"
+          }
+        }
+      ]
+    },
+    {
+      "index": 1522,
+      "name_hash": "0xbec11fb6",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.3.py"
+      ],
+      "decoded_sha256": "7c648dbfa884d9b90d89edf1770551e6d5391633b8cd9777584862c888214bf6",
+      "decoded_bytes": 182332,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_01522_bec11fb6.py",
+      "total_records": 84,
+      "support_records": [
+        {
+          "item_id": 9900201,
+          "source_line": 1726,
+          "prop_type": "GentleMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/wildmode/qita/chuangketie.png",
+            "SCALE": 1.5,
+            "WEIGHT": 2.0,
+            "ICON_PATH": "ui/images/dts_item/package/icn_dts_real_05.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/8.png",
+            "SING_TIME": 4.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_bandage_1.gim",
+            "SING_ANIM": "bandage",
+            "PROP_TYPE": {
+              "type": "GentleMedicine",
+              "value": {
+                "UP_LIMIT": 1000,
+                "DOWN_LIMIT": 1000,
+                "HP_PREVIEW": true,
+                "SING_TXT": {
+                  "translation_key": "d2592250bfd7d907f695e4cde78b342e",
+                  "en": "Using Bandage",
+                  "cn": "\u6b63\u5728\u4f7f\u7528\u521b\u53ef\u8d34"
+                },
+                "DES": {
+                  "translation_key": "97ad4c8aae4d9afcbd24151e3aa4691a",
+                  "en": "Restores 100 HP in 8 seconds.",
+                  "cn": "\u4f7f\u7528\u540e\u57288\u79d2\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba1100\u70b9\u751f\u547d\u503c\u3002"
+                },
+                "EFFECT": 10,
+                "EFFECT_TIME": 8,
+                "TIMES": 10
+              }
+            },
+            "SUPERPOSITION": 99,
+            "CAPACITY": 5,
+            "NAME": {
+              "translation_key": "c41c35b346529fabd363d8cbe6b2ab63",
+              "en": "Bandage",
+              "cn": "\u521b\u53ef\u8d34"
+            },
+            "TYPE_DES": {
+              "translation_key": "7841c8342007ce7a7092035fb827ab37",
+              "en": "Quick Recover",
+              "cn": "\u5feb\u901f\u56de\u590d"
+            },
+            "BRIEF_DES": {
+              "translation_key": "1fd8146396b14e5a562ded06d07a8171",
+              "en": "+ HP Slightly",
+              "cn": "\u5c0f\u5e45\u56de\u590d\u751f\u547d\u503c"
+            }
+          }
+        },
+        {
+          "item_id": 9900202,
+          "source_line": 1757,
+          "prop_type": "InstantMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/wildmode/qita/shuxuebao.png",
+            "SCALE": 1.0,
+            "WEIGHT": 10,
+            "ICON_PATH": "ui/images/dts_item/package/icn_dts_real_02.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/5.png",
+            "SING_TIME": 6.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_aid1.gim",
+            "SING_ANIM": "bandage",
+            "PROP_TYPE": {
+              "type": "InstantMedicine",
+              "value": {
+                "SING_TXT": {
+                  "translation_key": "662d16db529e468e6265693ba702711d",
+                  "en": "Using Med Kit",
+                  "cn": "\u6b63\u5728\u4f7f\u7528\u8f93\u8840\u5305"
+                },
+                "DOWN_LIMIT": 1000,
+                "DES": {
+                  "translation_key": "cd583f37f7b590afa6d304bee5cc419f",
+                  "en": "Immediately restores 500 HP.",
+                  "cn": "\u4f7f\u7528\u540e\u7acb\u523b\u56de\u590d500\u70b9\u751f\u547d\u503c\u3002"
+                },
+                "EFFECT": 500
+              }
+            },
+            "SUPERPOSITION": 2,
+            "CAPACITY": 1,
+            "NAME": {
+              "translation_key": "f640b55ca87498563dd858a2cd387f21",
+              "en": "Med Kit",
+              "cn": "\u8f93\u8840\u5305"
+            },
+            "TYPE_DES": {
+              "translation_key": "d65269d2f8070a77368aaa928ba42205",
+              "en": "Quick Recover",
+              "cn": "\u5feb\u901f\u56de\u590d"
+            },
+            "BRIEF_DES": {
+              "translation_key": "e97021b318e2665f46fe0dcca15e6c6e",
+              "en": "+HP moderately",
+              "cn": "\u4e2d\u5e45\u56de\u590d\u751f\u547d\u503c"
+            }
+          }
+        },
+        {
+          "item_id": 9900203,
+          "source_line": 1784,
+          "prop_type": "InstantMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/wildmode/qita/jijiuxiang.png",
+            "SCALE": 1.0,
+            "WEIGHT": 20,
+            "ICON_PATH": "ui/images/dts_item/package/icn_dts_real_01.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/4.png",
+            "SING_TIME": 8.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_medicalbox_1.gim",
+            "SING_ANIM": "bandage",
+            "PROP_TYPE": {
+              "type": "InstantMedicine",
+              "value": {
+                "SING_TXT": {
+                  "translation_key": "2e355ae0e8a8ae607f1e7dee09550c05",
+                  "en": "Using First Aid Kit",
+                  "cn": "\u6b63\u5728\u4f7f\u7528\u6025\u6551\u7bb1"
+                },
+                "DOWN_LIMIT": 1000,
+                "DES": {
+                  "translation_key": "ccddf4d0b6a25ac71e842322e433ebd8",
+                  "en": "All HP immediately .",
+                  "cn": "\u4f7f\u7528\u540e\u7acb\u523b\u56de\u590d\u5168\u90e8\u751f\u547d\u503c\u3002"
+                },
+                "EFFECT": 1000
+              }
+            },
+            "SUPERPOSITION": 2,
+            "CAPACITY": 1,
+            "NAME": {
+              "translation_key": "2baa8a1e31b801cc45f657fae135fb84",
+              "en": "First Aid Kit",
+              "cn": "\u6025\u6551\u7bb1"
+            },
+            "TYPE_DES": {
+              "translation_key": "85d0d61bc4d936eb83e9fe2e84e388a1",
+              "en": "Quick Recover",
+              "cn": "\u5feb\u901f\u56de\u590d"
+            },
+            "BRIEF_DES": {
+              "translation_key": "0c99825e875330b6c611e6ab228d0305",
+              "en": "+HP largely",
+              "cn": "\u5927\u5e45\u56de\u590d\u751f\u547d\u503c"
+            }
+          }
+        },
+        {
+          "item_id": 9900204,
+          "source_line": 1811,
+          "prop_type": "GentleMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/wildmode/qita/yinliao.png",
+            "SCALE": 1.0,
+            "WEIGHT": 4,
+            "ICON_PATH": "ui/images/dts_item/package/icn_dts_real_03.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/7.png",
+            "SING_TIME": 4.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_energydrinks_1.gim",
+            "SING_ANIM": "drink",
+            "PROP_TYPE": {
+              "type": "GentleMedicine",
+              "value": {
+                "UP_LIMIT": 1000,
+                "DOWN_LIMIT": 1010,
+                "SPEED_ADD": 10,
+                "SING_TXT": {
+                  "translation_key": "c91d039fd1986aea94a68bd3ec1756a0",
+                  "en": "Drinking sports drink...",
+                  "cn": "\u6b63\u5728\u559d\u996e\u6599"
+                },
+                "DES": {
+                  "translation_key": "40dd5b89479d4081ea2b7342fc535619",
+                  "en": "Restores 400 HP in 2 minutes and moderately increases Movement Speed.",
+                  "cn": "2\u5206\u949f\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba1400\u70b9\u751f\u547d\u503c\u5e76\u4e2d\u5e45\u63d0\u5347\u79fb\u52a8\u901f\u5ea6\u3002"
+                },
+                "EFFECT": 10,
+                "EFFECT_TIME": 120,
+                "TIMES": 40
+              }
+            },
+            "SUPERPOSITION": 10,
+            "CAPACITY": 1,
+            "NAME": {
+              "translation_key": "a58ee474baaa06798affdd77399a3339",
+              "en": "Sports Drink",
+              "cn": "\u8fd0\u52a8\u996e\u6599"
+            },
+            "TYPE_DES": {
+              "translation_key": "b3e7e8f250871c6aa140bfe052eb6acf",
+              "en": "Move speed up",
+              "cn": "\u79fb\u52a8\u5f3a\u5316"
+            },
+            "BRIEF_DES": {
+              "translation_key": "c995e1988aec163396a9e1abe31f0710",
+              "en": "Speed and HP up",
+              "cn": "\u63d0\u5347\u79fb\u901f\uff0c\u7f13\u6162\u56de\u8840"
+            }
+          }
+        },
+        {
+          "item_id": 9900205,
+          "source_line": 1842,
+          "prop_type": "GentleMedicine",
+          "value": {
+            "PICK_UP_ICON_PATH": "ui/images/wildmode/qita/qiangxinzhen.png",
+            "SCALE": 2.0,
+            "WEIGHT": 10,
+            "ICON_PATH": "ui/images/dts_item/package/icn_dts_real_06.png",
+            "BIG_ICON_PATH": "ui/images/dts_item/main/9.png",
+            "SING_TIME": 7.0,
+            "MODEL_PATH": "model/new_props/props/pick/pk_adrenaline_1.gim",
+            "SING_ANIM": "drink",
+            "PROP_TYPE": {
+              "type": "GentleMedicine",
+              "value": {
+                "UP_LIMIT": 1000,
+                "DOWN_LIMIT": 1010,
+                "SPEED_ADD": 25,
+                "SING_TXT": {
+                  "translation_key": "4db87d35b294517d939910084f39877d",
+                  "en": "Injecting Cardio Tonic",
+                  "cn": "\u6b63\u5728\u6ce8\u5c04\u80be\u4e0a\u817a\u7d20"
+                },
+                "DES": {
+                  "translation_key": "c0b2165725590bd30b3401e82e7919c9",
+                  "en": "Restores 750 HP in 3 minutes and greatly increases Movement Speed.",
+                  "cn": "3\u5206\u949f\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba1750\u70b9\u751f\u547d\u503c\u5e76\u5927\u5e45\u63d0\u5347\u79fb\u52a8\u901f\u5ea6\u3002"
+                },
+                "EFFECT": 10,
+                "EFFECT_TIME": 180,
+                "TIMES": 75
+              }
+            },
+            "SUPERPOSITION": 2,
+            "CAPACITY": 1,
+            "NAME": {
+              "translation_key": "2c572638d756ee645bc946849d918693",
+              "en": "Cardio Tonic",
+              "cn": "\u5f3a\u5fc3\u9488\u5242"
+            },
+            "TYPE_DES": {
+              "translation_key": "6dd0ce2e2f2565b5443f7bb59329e6cd",
+              "en": "Move speed up",
+              "cn": "\u79fb\u52a8\u5f3a\u5316"
+            },
+            "BRIEF_DES": {
+              "translation_key": "597f7dc29aa240f48c194dad848cdc0f",
+              "en": "Increase Movement Speed and HP",
+              "cn": "\u63d0\u5347\u79fb\u901f\u548c\u751f\u547d"
+            }
+          }
+        }
+      ],
+      "requested_id_records": []
+    },
+    {
+      "index": 1583,
+      "name_hash": "0xc656e064",
+      "manifest_paths": [
+        "data/properties/dts_hall_prop/data_dts_hall_prop.5.py"
+      ],
+      "decoded_sha256": "4eae047fb6394567c8f9ef1f5f466aca4a492a6e2077578932443f04c5a7c1e5",
+      "decoded_bytes": 1186513,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_01583_c656e064.py",
+      "total_records": 1556,
+      "support_records": [],
+      "requested_id_records": [
+        {
+          "item_id": 2200002,
+          "source_line": 3437,
+          "prop_type": "CurrencyPropType",
+          "value": {
+            "NAME": {
+              "translation_key": "430ba2c97cc0b89f731bfa4bb45a19a4",
+              "en": "Elite Supply Ticket\u00d75",
+              "cn": "5\u4e2a\u7cbe\u82f1\u8865\u7ed9\u5238"
+            },
+            "SORT_KEY": 7,
+            "ICON_PATH": "ui/images/hall_prop/big/icon_bujijuang.png",
+            "GET_PATH": {
+              "type": "JumpToUIOptions",
+              "value": {}
+            },
+            "PROP_TYPE": {
+              "type": "CurrencyPropType",
+              "value": {
+                "CURRENCY_ID": 6,
+                "NUM": 5
+              }
+            },
+            "QUALITY": 2,
+            "DESC": {
+              "translation_key": "49999be5a9dac67683609899e8fc869f",
+              "en": "Contains 5 elite supply tickets.",
+              "cn": "\u5185\u542b5\u4e2a\u7cbe\u82f1\u8865\u7ed9\u5238"
+            }
+          }
+        },
+        {
+          "item_id": 2200003,
+          "source_line": 3559,
+          "prop_type": "CurrencyPropType",
+          "value": {
+            "NAME": {
+              "translation_key": "2520de5c366350b24fcdcca7ac42aa16",
+              "en": "50 Diamonds",
+              "cn": "50\u5f69\u94bb"
+            },
+            "ICON_PATH": "ui/images/hall_prop/icon_coins_caizuan.png",
+            "GET_PATH": {
+              "type": "JumpToUIOptions",
+              "value": {}
+            },
+            "PROP_TYPE": {
+              "type": "CurrencyPropType",
+              "value": {
+                "CURRENCY_ID": 9,
+                "NUM": 50
+              }
+            },
+            "QUALITY": 4,
+            "DESC": {
+              "translation_key": "fedff2c494c16d822832837a55f6dd9d",
+              "en": "\u4e0d\u7ffb\u8bd1",
+              "cn": "\u5185\u542b50\u5f69\u94bb"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "parse_errors": [],
+  "limitations": [
+    "Packaged data only: runtime-loaded property overrides and authoritative server effects are unobserved.",
+    "NPK checksum word algorithm is unknown; original decoded lengths, zlib integrity and ZIP member CRC are independent checks.",
+    "Schema declarations of a type do not prove an item of that type exists.",
+    "Integer-byte matches outside parsed records are not item-ID definitions.",
+    "English descriptions can contradict numeric fields; raw fields are preserved without converting units."
+  ],
+  "assets_npk_sha256": "29390f65224d80d7098d5fb357c21471c39c823d5fef9e902a23b43d44350797",
+  "schema_or_other_candidates": [
+    {
+      "index": 146,
+      "name_hash": "0x122bcaab",
+      "manifest_paths": [
+        "data/properties/prop/types_battle_ground_prop_content.py"
+      ],
+      "decoded_sha256": "4452bfc471174169755a11555e5fdc6f008657a3481310724c8f9768d48024f3",
+      "decoded_bytes": 87268,
+      "type_strings": [
+        "AutoRoyaleGentleMedicine",
+        "BoostRecover",
+        "GentleMedicine",
+        "InstantMedicine"
+      ],
+      "contains_literal_data": false
+    },
+    {
+      "index": 812,
+      "name_hash": "0x64cbb66d",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_group_prop.py"
+      ],
+      "decoded_sha256": "d2a2f0f14ae38e9274ceae528b805662be029ecd6f49c4cc517c781bd6f52d92",
+      "decoded_bytes": 194532,
+      "type_strings": [],
+      "total_records": 404,
+      "support_records": 0
+    }
+  ],
+  "decoded_entry_count": 2068,
+  "parsed_candidate_tables": 5,
+  "catalog": [
+    {
+      "item_id": 101,
+      "name_en": "Bandage",
+      "prop_type": "GentleMedicine",
+      "sing_time": 4.0,
+      "effect_fields": {
+        "UP_LIMIT": 1000,
+        "DOWN_LIMIT": 1000,
+        "HP_PREVIEW": true,
+        "SING_TXT": {
+          "translation_key": "45e5b55825f65ae7f0692738518a5ec8",
+          "en": "Using Bandage",
+          "cn": "\u6b63\u5728\u4f7f\u7528\u521b\u53ef\u8d34"
+        },
+        "DES": {
+          "translation_key": "ce1c0fc8056aeab67cf42789d56bc633",
+          "en": "Restores 10 HP over 8 seconds.",
+          "cn": "\u4f7f\u7528\u540e\u57288\u79d2\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba110\u70b9\u751f\u547d\u503c\u3002"
+        },
+        "EFFECT": 1,
+        "EFFECT_TIME": 8,
+        "TIMES": 10
+      },
+      "table_index": 657,
+      "table_name_hash": "0x502032c7",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.1.py"
+      ],
+      "source_line": 1353,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_00657_502032c7.py",
+      "decoded_table_sha256": "09a522152a21f72e656ee76c45ee7916be97271f615a4b47ca99af8487f3851c"
+    },
+    {
+      "item_id": 102,
+      "name_en": "Med Kit",
+      "prop_type": "InstantMedicine",
+      "sing_time": 6.0,
+      "effect_fields": {
+        "SING_TXT": {
+          "translation_key": "747af64f15a3294b680d10a62f8a2200",
+          "en": "Using Med Kit",
+          "cn": "\u6b63\u5728\u4f7f\u7528\u8f93\u8840\u5305"
+        },
+        "DOWN_LIMIT": 1000,
+        "DES": {
+          "translation_key": "4de8665c8c5d8cbd174cf0e49cf90e37",
+          "en": "50 HP immediately .",
+          "cn": "\u4f7f\u7528\u540e\u7acb\u523b\u56de\u590d50\u70b9\u751f\u547d\u503c\u3002"
+        },
+        "EFFECT": 50
+      },
+      "table_index": 657,
+      "table_name_hash": "0x502032c7",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.1.py"
+      ],
+      "source_line": 1384,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_00657_502032c7.py",
+      "decoded_table_sha256": "09a522152a21f72e656ee76c45ee7916be97271f615a4b47ca99af8487f3851c"
+    },
+    {
+      "item_id": 103,
+      "name_en": "First Aid Kit",
+      "prop_type": "InstantMedicine",
+      "sing_time": 8.0,
+      "effect_fields": {
+        "SING_TXT": {
+          "translation_key": "e916ad4f5eb37bef0f516ffd41901e71",
+          "en": "Using First Aid Kit",
+          "cn": "\u6b63\u5728\u4f7f\u7528\u6025\u6551\u7bb1"
+        },
+        "DOWN_LIMIT": 1000,
+        "DES": {
+          "translation_key": "f839ce95e3a0b3b168d19d4cbda88213",
+          "en": "All HP immediately .",
+          "cn": "\u4f7f\u7528\u540e\u7acb\u523b\u56de\u590d\u5168\u90e8\u751f\u547d\u503c\u3002"
+        },
+        "EFFECT": 1000
+      },
+      "table_index": 657,
+      "table_name_hash": "0x502032c7",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.1.py"
+      ],
+      "source_line": 1411,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_00657_502032c7.py",
+      "decoded_table_sha256": "09a522152a21f72e656ee76c45ee7916be97271f615a4b47ca99af8487f3851c"
+    },
+    {
+      "item_id": 104,
+      "name_en": "Greater Aid Kit",
+      "prop_type": "InstantMedicine",
+      "sing_time": 8.0,
+      "effect_fields": {
+        "SING_TXT": {
+          "translation_key": "2c46a092920f1f3b1499690e94e19ae6",
+          "en": "Using Aid Kit",
+          "cn": "\u6b63\u5728\u4f7f\u7528\u5f3a\u529b\u6025\u6551\u7bb1"
+        },
+        "DOWN_LIMIT": 100,
+        "DES": {
+          "translation_key": "645e2ffe770c03b4e06b47401c7a4b2e",
+          "en": "Restores 500 HP instantly.",
+          "cn": "\u4f7f\u7528\u540e\u7acb\u523b\u56de\u590d500\u751f\u547d\u503c\u3002"
+        },
+        "EFFECT": 100
+      },
+      "table_index": 657,
+      "table_name_hash": "0x502032c7",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.1.py"
+      ],
+      "source_line": 1438,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_00657_502032c7.py",
+      "decoded_table_sha256": "09a522152a21f72e656ee76c45ee7916be97271f615a4b47ca99af8487f3851c"
+    },
+    {
+      "item_id": 105,
+      "name_en": "Sports Drink",
+      "prop_type": "GentleMedicine",
+      "sing_time": 4.0,
+      "effect_fields": {
+        "UP_LIMIT": 1000,
+        "DOWN_LIMIT": 1010,
+        "SPEED_ADD": 10,
+        "SING_TXT": {
+          "translation_key": "8da52b423b33842c54a4ec55175dbf25",
+          "en": "Drinking sports drink...",
+          "cn": "\u6b63\u5728\u559d\u996e\u6599"
+        },
+        "DES": {
+          "translation_key": "0d9638b9e0fbd6151904ff2cb95fec6e",
+          "en": "40 HP over 2 min.\\nIncreases speed moderately.",
+          "cn": "2\u5206\u949f\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba140\u70b9\u751f\u547d\u503c\u5e76\u4e2d\u5e45\u63d0\u5347\u79fb\u52a8\u901f\u5ea6\u3002"
+        },
+        "EFFECT": 1,
+        "EFFECT_TIME": 120,
+        "TIMES": 40
+      },
+      "table_index": 657,
+      "table_name_hash": "0x502032c7",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.1.py"
+      ],
+      "source_line": 1465,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_00657_502032c7.py",
+      "decoded_table_sha256": "09a522152a21f72e656ee76c45ee7916be97271f615a4b47ca99af8487f3851c"
+    },
+    {
+      "item_id": 106,
+      "name_en": "Cardio Tonic",
+      "prop_type": "GentleMedicine",
+      "sing_time": 7.0,
+      "effect_fields": {
+        "UP_LIMIT": 1000,
+        "DOWN_LIMIT": 1010,
+        "SPEED_ADD": 15,
+        "SING_TXT": {
+          "translation_key": "5cd77abe6a90885eced4b2787c0d4211",
+          "en": "Injecting Cardio Tonic",
+          "cn": "\u6b63\u5728\u6ce8\u5c04\u80be\u4e0a\u817a\u7d20"
+        },
+        "DES": {
+          "translation_key": "ab12d4df05831332027033664619447c",
+          "en": "75 HP over 3 min.\\nIncreases speed greatly.",
+          "cn": "3\u5206\u949f\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba175\u70b9\u751f\u547d\u503c\u5e76\u5927\u5e45\u63d0\u5347\u79fb\u52a8\u901f\u5ea6\u3002"
+        },
+        "EFFECT": 1,
+        "EFFECT_TIME": 180,
+        "TIMES": 75
+      },
+      "table_index": 657,
+      "table_name_hash": "0x502032c7",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.1.py"
+      ],
+      "source_line": 1496,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_00657_502032c7.py",
+      "decoded_table_sha256": "09a522152a21f72e656ee76c45ee7916be97271f615a4b47ca99af8487f3851c"
+    },
+    {
+      "item_id": 107,
+      "name_en": "Sports Drink Lv 3",
+      "prop_type": "GentleMedicine",
+      "sing_time": 3.0,
+      "effect_fields": {
+        "UP_LIMIT": 100,
+        "DOWN_LIMIT": 101,
+        "SPEED_ADD": 7,
+        "SING_TXT": {
+          "translation_key": "80c66c597e968ff689f3495a53792ad9",
+          "en": "Drinking Sports Drink",
+          "cn": "\u6b63\u5728\u996e\u7528\u8fd0\u52a8\u996e\u6599"
+        },
+        "DES": {
+          "translation_key": "b44458883fccf513d09f6a7468580b07",
+          "en": "25 HP over 2 min.\\nIncreases speed Slightly.",
+          "cn": "2\u5206\u949f\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba125\u70b9\u751f\u547d\u503c\u5e76\u5c0f\u5e45\u63d0\u5347\u79fb\u52a8\u901f\u5ea6\u3002"
+        },
+        "EFFECT": 1,
+        "EFFECT_TIME": 240,
+        "TIMES": 25
+      },
+      "table_index": 657,
+      "table_name_hash": "0x502032c7",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.1.py"
+      ],
+      "source_line": 1527,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_00657_502032c7.py",
+      "decoded_table_sha256": "09a522152a21f72e656ee76c45ee7916be97271f615a4b47ca99af8487f3851c"
+    },
+    {
+      "item_id": 108,
+      "name_en": "Painkiller",
+      "prop_type": "GentleMedicine",
+      "sing_time": 4.0,
+      "effect_fields": {
+        "UP_LIMIT": 100,
+        "DOWN_LIMIT": 101,
+        "SPEED_ADD": 5,
+        "SING_TXT": {
+          "translation_key": "691adaa68238d042bd7395353a9d0dfe",
+          "en": "Using painkiller",
+          "cn": "\u6b63\u5728\u670d\u7528\u6b62\u75db\u836f"
+        },
+        "DES": {
+          "translation_key": "faed5bbb92807f9ee48948d4e18bdd92",
+          "en": "25 HP over 2 min.\\nIncreases speed moderately.",
+          "cn": "2\u5206\u949f\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba125\u70b9\u751f\u547d\u503c\u5e76\u4e2d\u5e45\u63d0\u5347\u79fb\u52a8\u901f\u5ea6\u3002"
+        },
+        "EFFECT": 1,
+        "EFFECT_TIME": 120,
+        "TIMES": 25
+      },
+      "table_index": 657,
+      "table_name_hash": "0x502032c7",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.1.py"
+      ],
+      "source_line": 1557,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_00657_502032c7.py",
+      "decoded_table_sha256": "09a522152a21f72e656ee76c45ee7916be97271f615a4b47ca99af8487f3851c"
+    },
+    {
+      "item_id": 111,
+      "name_en": "Rose",
+      "prop_type": "InstantMedicine",
+      "sing_time": 4.0,
+      "effect_fields": {
+        "SING_TXT": {
+          "translation_key": "ed8ae146faa3cfb85b312fb749c5eb7e",
+          "en": "Smelling fragrant flowers",
+          "cn": "\u6b63\u5728\u54c1\u5473\u82b1\u9999"
+        },
+        "DOWN_LIMIT": 100,
+        "DES": {
+          "translation_key": "52c497b578cf16d6c3291036da091065",
+          "en": "Use the symbol of love to immediately restore 1 HP.",
+          "cn": "\u8c61\u5f81\u7f8e\u597d\u7684\u7231\u60c5\uff0c\u4f7f\u7528\u540e\u7acb\u523b\u56de\u590d1\u70b9\u751f\u547d\u503c\u3002"
+        },
+        "EFFECT": 1
+      },
+      "table_index": 657,
+      "table_name_hash": "0x502032c7",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.1.py"
+      ],
+      "source_line": 1613,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_00657_502032c7.py",
+      "decoded_table_sha256": "09a522152a21f72e656ee76c45ee7916be97271f615a4b47ca99af8487f3851c"
+    },
+    {
+      "item_id": 115,
+      "name_en": "Sports Drink",
+      "prop_type": "GentleMedicine",
+      "sing_time": 4.0,
+      "effect_fields": {
+        "UP_LIMIT": 100,
+        "DOWN_LIMIT": 101,
+        "SPEED_ADD": 10,
+        "SING_TXT": {
+          "translation_key": "6d3c0fd6316234379e9ce8a51bd4be71",
+          "en": "Drinking sports drink...",
+          "cn": "\u6b63\u5728\u559d\u996e\u6599"
+        },
+        "DES": {
+          "translation_key": "0bd67342b82c8391ccbfcbb7c5c36339",
+          "en": "40 HP over 2 min.\\nIncreases speed moderately.",
+          "cn": "2\u5206\u949f\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba140\u70b9\u751f\u547d\u503c\u5e76\u4e2d\u5e45\u63d0\u5347\u79fb\u52a8\u901f\u5ea6\u3002"
+        },
+        "EFFECT": 1,
+        "EFFECT_TIME": 120,
+        "TIMES": 40
+      },
+      "table_index": 657,
+      "table_name_hash": "0x502032c7",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.1.py"
+      ],
+      "source_line": 1715,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_00657_502032c7.py",
+      "decoded_table_sha256": "09a522152a21f72e656ee76c45ee7916be97271f615a4b47ca99af8487f3851c"
+    },
+    {
+      "item_id": 117,
+      "name_en": "Greater Bandage",
+      "prop_type": "GentleMedicine",
+      "sing_time": 4.0,
+      "effect_fields": {
+        "UP_LIMIT": 500,
+        "DOWN_LIMIT": 500,
+        "HP_PREVIEW": true,
+        "SING_TXT": {
+          "translation_key": "f1cd9125e1070208dafe56eca228f6a3",
+          "en": "Applying Bandage",
+          "cn": "\u6b63\u5728\u4f7f\u7528\u5f3a\u529b\u7ef7\u5e26"
+        },
+        "DES": {
+          "translation_key": "659a9d06ae2dc1d1dc1b8c2d0f226c92",
+          "en": "Restores 50 HP in 8 seconds.",
+          "cn": "\u4f7f\u7528\u540e\u57288\u79d2\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba150\u70b9\u751f\u547d\u503c\u3002"
+        },
+        "EFFECT": 10,
+        "EFFECT_TIME": 8,
+        "TIMES": 10
+      },
+      "table_index": 657,
+      "table_name_hash": "0x502032c7",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.1.py"
+      ],
+      "source_line": 1769,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_00657_502032c7.py",
+      "decoded_table_sha256": "09a522152a21f72e656ee76c45ee7916be97271f615a4b47ca99af8487f3851c"
+    },
+    {
+      "item_id": 119,
+      "name_en": "Super Drink",
+      "prop_type": "GentleMedicine",
+      "sing_time": 4.0,
+      "effect_fields": {
+        "UP_LIMIT": 2000,
+        "DOWN_LIMIT": 2001,
+        "SPEED_ADD": 10,
+        "SING_TXT": {
+          "translation_key": "a37cafb4fecfe00d751e5e691b9cc672",
+          "en": "Drinking Super Drink...",
+          "cn": "\u6b63\u5728\u559d\u8d85\u80fd\u996e\u6599"
+        },
+        "DES": {
+          "translation_key": "40256fee05864e0d13a2f83742e6939b",
+          "en": "Restores 200 HP in 2 minutes",
+          "cn": "2\u5206\u949f\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba1200\u70b9\u751f\u547d\u503c\u5e76\u4e2d\u5e45\u63d0\u5347\u79fb\u52a8\u901f\u5ea6\u3002"
+        },
+        "EFFECT": 5,
+        "EFFECT_TIME": 120,
+        "TIMES": 40
+      },
+      "table_index": 657,
+      "table_name_hash": "0x502032c7",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.1.py"
+      ],
+      "source_line": 1799,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_00657_502032c7.py",
+      "decoded_table_sha256": "09a522152a21f72e656ee76c45ee7916be97271f615a4b47ca99af8487f3851c"
+    },
+    {
+      "item_id": 120,
+      "name_en": "Super Aid",
+      "prop_type": "InstantMedicine",
+      "sing_time": 8.0,
+      "effect_fields": {
+        "SING_TXT": {
+          "translation_key": "200b94012f4a87f6692362a91095cd35",
+          "en": "Using Super Aid",
+          "cn": "\u6b63\u5728\u4f7f\u7528\u8d85\u80fd\u6025\u6551\u7bb1"
+        },
+        "DOWN_LIMIT": 2001,
+        "DES": {
+          "translation_key": "2f63848778db5cfc8ea13eb50dcfb088",
+          "en": "All HP immediately .",
+          "cn": "\u4f7f\u7528\u540e\u7acb\u523b\u56de\u590d\u5168\u90e8\u751f\u547d\u503c\u3002"
+        },
+        "EFFECT": 2000
+      },
+      "table_index": 657,
+      "table_name_hash": "0x502032c7",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.1.py"
+      ],
+      "source_line": 1830,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_00657_502032c7.py",
+      "decoded_table_sha256": "09a522152a21f72e656ee76c45ee7916be97271f615a4b47ca99af8487f3851c"
+    },
+    {
+      "item_id": 121,
+      "name_en": "Super Serum",
+      "prop_type": "GentleMedicine",
+      "sing_time": 7.0,
+      "effect_fields": {
+        "UP_LIMIT": 2000,
+        "DOWN_LIMIT": 2001,
+        "SPEED_ADD": 15,
+        "SING_TXT": {
+          "translation_key": "3005f95d906777a5ee3aa3d2bdf7ebff",
+          "en": "Applying Super Serum",
+          "cn": "\u6b63\u5728\u6ce8\u5c04\u8d85\u80fd\u9488\u5242"
+        },
+        "DES": {
+          "translation_key": "a00582666875ef574b253f7c9f6a257c",
+          "en": "Restores 600 HP in 3 minutes.",
+          "cn": "3\u5206\u949f\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba1600\u70b9\u751f\u547d\u503c\u5e76\u63d0\u5347\u79fb\u52a8\u901f\u5ea6\u3002"
+        },
+        "EFFECT": 5,
+        "EFFECT_TIME": 180,
+        "TIMES": 120
+      },
+      "table_index": 657,
+      "table_name_hash": "0x502032c7",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.1.py"
+      ],
+      "source_line": 1857,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_00657_502032c7.py",
+      "decoded_table_sha256": "09a522152a21f72e656ee76c45ee7916be97271f615a4b47ca99af8487f3851c"
+    },
+    {
+      "item_id": 306,
+      "name_en": "Tool kit",
+      "prop_type": "AutoRoyaleGentleMedicine",
+      "sing_time": 3.0,
+      "effect_fields": {
+        "USE_AUTO_ROYALE_PROP_TP_SOUND": "tps/modes/veh_battle/3p/item_fix_tool",
+        "DOWN_LIMIT": 9000,
+        "PUBLIC_CD_DESC": {
+          "translation_key": "8ebf4d28514540deeffaa66ec11e4b36",
+          "en": "Your teammate is using the same item.",
+          "cn": "\u961f\u53cb\u6b63\u5728\u4f7f\u7528"
+        },
+        "USE_AUTO_ROYALE_PROP_SOUND_PROP_TIME": 16.0,
+        "HP_PREVIEW": true,
+        "SING_TXT": {
+          "translation_key": "f1b0d69c961b37e9246df2e9e432a6d6",
+          "en": "Using tool kit",
+          "cn": "\u6b63\u5728\u4f7f\u7528\u4fee\u7406\u5de5\u5177"
+        },
+        "DES": {
+          "translation_key": "dbd1677142ed90500f7713f653cdea73",
+          "en": "Restores 800 HP over 8 seconds.",
+          "cn": "\u57288\u79d2\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba1800\u70b9\u8f7d\u5177\u751f\u547d\u503c\uff0c\u53d7\u5230\u4f24\u5bb3\u4f1a\u4e2d\u65ad\u56de\u590d\u3002"
+        },
+        "CD_TIME": 2.0,
+        "EFFECT": 50,
+        "USE_AUTO_ROYALE_PROP_FP_SOUND": "tps/modes/veh_battle/1p/item_fix_tool",
+        "TIMES": 16,
+        "SLOT_ICON_PATH": "ui/images/dts_item/main/zaijuzhan/icn_q_use_xl.png",
+        "INTERRUPT_ON_DAMAGE": true,
+        "USE_PUBLIC_CD": true,
+        "EFFECT_TIME": 8,
+        "UP_LIMIT": 9000
+      },
+      "table_index": 657,
+      "table_name_hash": "0x502032c7",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.1.py"
+      ],
+      "source_line": 2107,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_00657_502032c7.py",
+      "decoded_table_sha256": "09a522152a21f72e656ee76c45ee7916be97271f615a4b47ca99af8487f3851c"
+    },
+    {
+      "item_id": 307,
+      "name_en": "Adv. Tool Kit",
+      "prop_type": "AutoRoyaleGentleMedicine",
+      "sing_time": 4.0,
+      "effect_fields": {
+        "USE_AUTO_ROYALE_PROP_TP_SOUND": "tps/modes/veh_battle/3p/item_fix_tool",
+        "DOWN_LIMIT": 9000,
+        "PUBLIC_CD_DESC": {
+          "translation_key": "e01d711867e122bd39212453b5677b3a",
+          "en": "Your teammate is using the same item.",
+          "cn": "\u961f\u53cb\u6b63\u5728\u4f7f\u7528"
+        },
+        "USE_AUTO_ROYALE_PROP_SOUND_PROP_TIME": 16.0,
+        "DES": {
+          "translation_key": "a979abceadebce7747d7ad8fa1f99039",
+          "en": "Restores 1200 HP over 8 seconds.",
+          "cn": "\u57288\u79d2\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba11200\u70b9\u8f7d\u5177\u751f\u547d\u503c\uff0c\u53d7\u51fb\u4e0d\u4f1a\u4e2d\u65ad\u56de\u590d\u3002"
+        },
+        "EFFECT": 75,
+        "TIMES": 16,
+        "SLOT_ICON_PATH": "ui/images/dts_item/main/zaijuzhan/icn_q_use_xlgj.png",
+        "EFFECT_TIME": 8,
+        "HP_PREVIEW": true,
+        "SING_TXT": {
+          "translation_key": "6d03dc0d303e4c823e2683b5b784d9fe",
+          "en": "Using adv. tool kit",
+          "cn": "\u6b63\u5728\u4f7f\u7528\u9ad8\u7ea7\u4fee\u7406\u5de5\u5177"
+        },
+        "CD_TIME": 2.0,
+        "USE_AUTO_ROYALE_PROP_FP_SOUND": "tps/modes/veh_battle/1p/item_fix_tool",
+        "USE_PUBLIC_CD": true,
+        "UP_LIMIT": 9000
+      },
+      "table_index": 657,
+      "table_name_hash": "0x502032c7",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.1.py"
+      ],
+      "source_line": 2147,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_00657_502032c7.py",
+      "decoded_table_sha256": "09a522152a21f72e656ee76c45ee7916be97271f615a4b47ca99af8487f3851c"
+    },
+    {
+      "item_id": 99271,
+      "name_en": "Bandage",
+      "prop_type": "GentleMedicine",
+      "sing_time": 4.0,
+      "effect_fields": {
+        "UP_LIMIT": 1000,
+        "DOWN_LIMIT": 1000,
+        "HP_PREVIEW": true,
+        "SING_TXT": {
+          "translation_key": "e7ff58f50d65e892b50f0ca7cd9bf748",
+          "en": "Using Bandage",
+          "cn": "\u6b63\u5728\u4f7f\u7528\u521b\u53ef\u8d34"
+        },
+        "DES": {
+          "translation_key": "79b6db47da8faac6316416098b4b4419",
+          "en": "Restores 10 HP over 8 seconds.",
+          "cn": "\u4f7f\u7528\u540e\u57288\u79d2\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba110\u70b9\u751f\u547d\u503c\u3002"
+        },
+        "EFFECT": 10,
+        "EFFECT_TIME": 8,
+        "TIMES": 10
+      },
+      "table_index": 657,
+      "table_name_hash": "0x502032c7",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.1.py"
+      ],
+      "source_line": 5539,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_00657_502032c7.py",
+      "decoded_table_sha256": "09a522152a21f72e656ee76c45ee7916be97271f615a4b47ca99af8487f3851c"
+    },
+    {
+      "item_id": 99272,
+      "name_en": "Med Kit",
+      "prop_type": "InstantMedicine",
+      "sing_time": 6.0,
+      "effect_fields": {
+        "SING_TXT": {
+          "translation_key": "da6cb003592431569f7f5b8d2a9bffe8",
+          "en": "Using Med Kit",
+          "cn": "\u6b63\u5728\u4f7f\u7528\u8f93\u8840\u5305"
+        },
+        "DOWN_LIMIT": 1000,
+        "DES": {
+          "translation_key": "42be633e8b079c012422c4cb26d89bbb",
+          "en": "50 HP immediately .",
+          "cn": "\u4f7f\u7528\u540e\u7acb\u523b\u56de\u590d50\u70b9\u751f\u547d\u503c\u3002"
+        },
+        "EFFECT": 500
+      },
+      "table_index": 657,
+      "table_name_hash": "0x502032c7",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.1.py"
+      ],
+      "source_line": 5570,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_00657_502032c7.py",
+      "decoded_table_sha256": "09a522152a21f72e656ee76c45ee7916be97271f615a4b47ca99af8487f3851c"
+    },
+    {
+      "item_id": 99273,
+      "name_en": "First Aid Kit",
+      "prop_type": "InstantMedicine",
+      "sing_time": 8.0,
+      "effect_fields": {
+        "SING_TXT": {
+          "translation_key": "e90a68097f14c9b1711b7ce5cd02f024",
+          "en": "Using First Aid Kit",
+          "cn": "\u6b63\u5728\u4f7f\u7528\u6025\u6551\u7bb1"
+        },
+        "DOWN_LIMIT": 1000,
+        "DES": {
+          "translation_key": "a2d0491e8d478290e1648556a0e7581d",
+          "en": "All HP immediately .",
+          "cn": "\u4f7f\u7528\u540e\u7acb\u523b\u56de\u590d\u5168\u90e8\u751f\u547d\u503c\u3002"
+        },
+        "EFFECT": 1000
+      },
+      "table_index": 657,
+      "table_name_hash": "0x502032c7",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.1.py"
+      ],
+      "source_line": 5597,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_00657_502032c7.py",
+      "decoded_table_sha256": "09a522152a21f72e656ee76c45ee7916be97271f615a4b47ca99af8487f3851c"
+    },
+    {
+      "item_id": 99274,
+      "name_en": "Sports Drink",
+      "prop_type": "GentleMedicine",
+      "sing_time": 4.0,
+      "effect_fields": {
+        "UP_LIMIT": 1000,
+        "DOWN_LIMIT": 1001,
+        "SPEED_ADD": 10,
+        "SING_TXT": {
+          "translation_key": "5375fae778ab465b2970d4475951a954",
+          "en": "Drinking sports drink...",
+          "cn": "\u6b63\u5728\u559d\u996e\u6599"
+        },
+        "DES": {
+          "translation_key": "23d760b932c9cbf3cc11de092c406d0d",
+          "en": "40 HP over 2 min.\\nIncreases speed moderately.",
+          "cn": "2\u5206\u949f\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba140\u70b9\u751f\u547d\u503c\u5e76\u4e2d\u5e45\u63d0\u5347\u79fb\u52a8\u901f\u5ea6\u3002"
+        },
+        "EFFECT": 10,
+        "EFFECT_TIME": 120,
+        "TIMES": 40
+      },
+      "table_index": 657,
+      "table_name_hash": "0x502032c7",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.1.py"
+      ],
+      "source_line": 5624,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_00657_502032c7.py",
+      "decoded_table_sha256": "09a522152a21f72e656ee76c45ee7916be97271f615a4b47ca99af8487f3851c"
+    },
+    {
+      "item_id": 99275,
+      "name_en": "Cardio Tonic",
+      "prop_type": "GentleMedicine",
+      "sing_time": 7.0,
+      "effect_fields": {
+        "UP_LIMIT": 1000,
+        "DOWN_LIMIT": 1001,
+        "SPEED_ADD": 25,
+        "SING_TXT": {
+          "translation_key": "5fda05163752707ea36af2a80a6b23f3",
+          "en": "Injecting Cardio Tonic",
+          "cn": "\u6b63\u5728\u6ce8\u5c04\u80be\u4e0a\u817a\u7d20"
+        },
+        "DES": {
+          "translation_key": "662b7a63917a91e018dd43d7f3b689b2",
+          "en": "75 HP over 3 min.\\nIncreases speed greatly.",
+          "cn": "3\u5206\u949f\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba175\u70b9\u751f\u547d\u503c\u5e76\u5927\u5e45\u63d0\u5347\u79fb\u52a8\u901f\u5ea6\u3002"
+        },
+        "EFFECT": 10,
+        "EFFECT_TIME": 180,
+        "TIMES": 75
+      },
+      "table_index": 657,
+      "table_name_hash": "0x502032c7",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.1.py"
+      ],
+      "source_line": 5655,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_00657_502032c7.py",
+      "decoded_table_sha256": "09a522152a21f72e656ee76c45ee7916be97271f615a4b47ca99af8487f3851c"
+    },
+    {
+      "item_id": 2504,
+      "name_en": "Med Kit",
+      "prop_type": "InstantMedicine",
+      "sing_time": 6.0,
+      "effect_fields": {
+        "SING_TXT": {
+          "translation_key": "93201d518a27ecfb2678c007f556ebc3",
+          "en": "Using Med Kit",
+          "cn": "\u6b63\u5728\u4f7f\u7528\u8f93\u8840\u5305"
+        },
+        "DOWN_LIMIT": 100,
+        "DES": {
+          "translation_key": "758ab2b4578c7f88f697b0050ff03b6f",
+          "en": "50 HP immediately .",
+          "cn": "\u4f7f\u7528\u540e\u7acb\u523b\u56de\u590d50\u70b9\u751f\u547d\u503c\u3002"
+        },
+        "EFFECT": 50
+      },
+      "table_index": 657,
+      "table_name_hash": "0x502032c7",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.1.py"
+      ],
+      "source_line": 18317,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_00657_502032c7.py",
+      "decoded_table_sha256": "09a522152a21f72e656ee76c45ee7916be97271f615a4b47ca99af8487f3851c"
+    },
+    {
+      "item_id": 310006,
+      "name_en": "[Discard] Tool kit",
+      "prop_type": "AutoRoyaleGentleMedicine",
+      "sing_time": 3.0,
+      "effect_fields": {
+        "USE_AUTO_ROYALE_PROP_TP_SOUND": "tps/modes/veh_battle/3p/item_fix_tool",
+        "DOWN_LIMIT": 5000,
+        "USE_AUTO_ROYALE_PROP_SOUND_PROP_TIME": 16.0,
+        "DES": {
+          "translation_key": "2f516c5f5bf1558f109302420c0ea7d1",
+          "en": "Restores 400 HP over 8 seconds.",
+          "cn": "\u57288\u79d2\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba1400\u70b9\u8f7d\u5177\u751f\u547d\u503c\uff0c\u53d7\u5230\u4f24\u5bb3\u4f1a\u4e2d\u65ad\u56de\u590d\u3002"
+        },
+        "USE_AUTO_ROYALE_PROP_FP_SOUND": "tps/modes/veh_battle/1p/item_fix_tool",
+        "EFFECT": 25,
+        "SLOT_ICON_PATH": "ui/images/dts_item/main/zaijuzhan/icn_q_use_xl.png",
+        "INTERRUPT_ON_DAMAGE": true,
+        "TIMES": 16,
+        "EFFECT_TIME": 8,
+        "HP_PREVIEW": true,
+        "SING_TXT": {
+          "translation_key": "036f25bddc45fd2cc0366c987514fa24",
+          "en": "Using tool kit",
+          "cn": "\u6b63\u5728\u4f7f\u7528\u4fee\u7406\u5de5\u5177"
+        },
+        "UP_LIMIT": 5000
+      },
+      "table_index": 657,
+      "table_name_hash": "0x502032c7",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.1.py"
+      ],
+      "source_line": 129901,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_00657_502032c7.py",
+      "decoded_table_sha256": "09a522152a21f72e656ee76c45ee7916be97271f615a4b47ca99af8487f3851c"
+    },
+    {
+      "item_id": 310007,
+      "name_en": "[Discard] Adv. Tool Kit",
+      "prop_type": "AutoRoyaleGentleMedicine",
+      "sing_time": 4.0,
+      "effect_fields": {
+        "USE_AUTO_ROYALE_PROP_TP_SOUND": "tps/modes/veh_battle/3p/item_fix_tool",
+        "DOWN_LIMIT": 5000,
+        "USE_AUTO_ROYALE_PROP_SOUND_PROP_TIME": 16.0,
+        "DES": {
+          "translation_key": "0bf6a1a4a14beb06a64a9d18bd5934d2",
+          "en": "Restores 600 HP over 8 seconds.",
+          "cn": "\u57288\u79d2\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba1600\u70b9\u8f7d\u5177\u751f\u547d\u503c\uff0c\u53d7\u51fb\u4e0d\u4f1a\u4e2d\u65ad\u56de\u590d\u3002"
+        },
+        "USE_AUTO_ROYALE_PROP_FP_SOUND": "tps/modes/veh_battle/1p/item_fix_tool",
+        "EFFECT": 38,
+        "SLOT_ICON_PATH": "ui/images/dts_item/main/zaijuzhan/icn_q_use_xlgj.png",
+        "TIMES": 16,
+        "EFFECT_TIME": 8,
+        "HP_PREVIEW": true,
+        "SING_TXT": {
+          "translation_key": "6e6af89cedc2c717d415d3ac216ff62d",
+          "en": "Using adv. tool kit",
+          "cn": "\u6b63\u5728\u4f7f\u7528\u9ad8\u7ea7\u4fee\u7406\u5de5\u5177"
+        },
+        "UP_LIMIT": 5000
+      },
+      "table_index": 657,
+      "table_name_hash": "0x502032c7",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.1.py"
+      ],
+      "source_line": 129938,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_00657_502032c7.py",
+      "decoded_table_sha256": "09a522152a21f72e656ee76c45ee7916be97271f615a4b47ca99af8487f3851c"
+    },
+    {
+      "item_id": 9900201,
+      "name_en": "Bandage",
+      "prop_type": "GentleMedicine",
+      "sing_time": 4.0,
+      "effect_fields": {
+        "UP_LIMIT": 1000,
+        "DOWN_LIMIT": 1000,
+        "HP_PREVIEW": true,
+        "SING_TXT": {
+          "translation_key": "d2592250bfd7d907f695e4cde78b342e",
+          "en": "Using Bandage",
+          "cn": "\u6b63\u5728\u4f7f\u7528\u521b\u53ef\u8d34"
+        },
+        "DES": {
+          "translation_key": "97ad4c8aae4d9afcbd24151e3aa4691a",
+          "en": "Restores 100 HP in 8 seconds.",
+          "cn": "\u4f7f\u7528\u540e\u57288\u79d2\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba1100\u70b9\u751f\u547d\u503c\u3002"
+        },
+        "EFFECT": 10,
+        "EFFECT_TIME": 8,
+        "TIMES": 10
+      },
+      "table_index": 1522,
+      "table_name_hash": "0xbec11fb6",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.3.py"
+      ],
+      "source_line": 1726,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_01522_bec11fb6.py",
+      "decoded_table_sha256": "7c648dbfa884d9b90d89edf1770551e6d5391633b8cd9777584862c888214bf6"
+    },
+    {
+      "item_id": 9900202,
+      "name_en": "Med Kit",
+      "prop_type": "InstantMedicine",
+      "sing_time": 6.0,
+      "effect_fields": {
+        "SING_TXT": {
+          "translation_key": "662d16db529e468e6265693ba702711d",
+          "en": "Using Med Kit",
+          "cn": "\u6b63\u5728\u4f7f\u7528\u8f93\u8840\u5305"
+        },
+        "DOWN_LIMIT": 1000,
+        "DES": {
+          "translation_key": "cd583f37f7b590afa6d304bee5cc419f",
+          "en": "Immediately restores 500 HP.",
+          "cn": "\u4f7f\u7528\u540e\u7acb\u523b\u56de\u590d500\u70b9\u751f\u547d\u503c\u3002"
+        },
+        "EFFECT": 500
+      },
+      "table_index": 1522,
+      "table_name_hash": "0xbec11fb6",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.3.py"
+      ],
+      "source_line": 1757,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_01522_bec11fb6.py",
+      "decoded_table_sha256": "7c648dbfa884d9b90d89edf1770551e6d5391633b8cd9777584862c888214bf6"
+    },
+    {
+      "item_id": 9900203,
+      "name_en": "First Aid Kit",
+      "prop_type": "InstantMedicine",
+      "sing_time": 8.0,
+      "effect_fields": {
+        "SING_TXT": {
+          "translation_key": "2e355ae0e8a8ae607f1e7dee09550c05",
+          "en": "Using First Aid Kit",
+          "cn": "\u6b63\u5728\u4f7f\u7528\u6025\u6551\u7bb1"
+        },
+        "DOWN_LIMIT": 1000,
+        "DES": {
+          "translation_key": "ccddf4d0b6a25ac71e842322e433ebd8",
+          "en": "All HP immediately .",
+          "cn": "\u4f7f\u7528\u540e\u7acb\u523b\u56de\u590d\u5168\u90e8\u751f\u547d\u503c\u3002"
+        },
+        "EFFECT": 1000
+      },
+      "table_index": 1522,
+      "table_name_hash": "0xbec11fb6",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.3.py"
+      ],
+      "source_line": 1784,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_01522_bec11fb6.py",
+      "decoded_table_sha256": "7c648dbfa884d9b90d89edf1770551e6d5391633b8cd9777584862c888214bf6"
+    },
+    {
+      "item_id": 9900204,
+      "name_en": "Sports Drink",
+      "prop_type": "GentleMedicine",
+      "sing_time": 4.0,
+      "effect_fields": {
+        "UP_LIMIT": 1000,
+        "DOWN_LIMIT": 1010,
+        "SPEED_ADD": 10,
+        "SING_TXT": {
+          "translation_key": "c91d039fd1986aea94a68bd3ec1756a0",
+          "en": "Drinking sports drink...",
+          "cn": "\u6b63\u5728\u559d\u996e\u6599"
+        },
+        "DES": {
+          "translation_key": "40dd5b89479d4081ea2b7342fc535619",
+          "en": "Restores 400 HP in 2 minutes and moderately increases Movement Speed.",
+          "cn": "2\u5206\u949f\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba1400\u70b9\u751f\u547d\u503c\u5e76\u4e2d\u5e45\u63d0\u5347\u79fb\u52a8\u901f\u5ea6\u3002"
+        },
+        "EFFECT": 10,
+        "EFFECT_TIME": 120,
+        "TIMES": 40
+      },
+      "table_index": 1522,
+      "table_name_hash": "0xbec11fb6",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.3.py"
+      ],
+      "source_line": 1811,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_01522_bec11fb6.py",
+      "decoded_table_sha256": "7c648dbfa884d9b90d89edf1770551e6d5391633b8cd9777584862c888214bf6"
+    },
+    {
+      "item_id": 9900205,
+      "name_en": "Cardio Tonic",
+      "prop_type": "GentleMedicine",
+      "sing_time": 7.0,
+      "effect_fields": {
+        "UP_LIMIT": 1000,
+        "DOWN_LIMIT": 1010,
+        "SPEED_ADD": 25,
+        "SING_TXT": {
+          "translation_key": "4db87d35b294517d939910084f39877d",
+          "en": "Injecting Cardio Tonic",
+          "cn": "\u6b63\u5728\u6ce8\u5c04\u80be\u4e0a\u817a\u7d20"
+        },
+        "DES": {
+          "translation_key": "c0b2165725590bd30b3401e82e7919c9",
+          "en": "Restores 750 HP in 3 minutes and greatly increases Movement Speed.",
+          "cn": "3\u5206\u949f\u5185\u6301\u7eed\u56de\u590d\u5171\u8ba1750\u70b9\u751f\u547d\u503c\u5e76\u5927\u5e45\u63d0\u5347\u79fb\u52a8\u901f\u5ea6\u3002"
+        },
+        "EFFECT": 10,
+        "EFFECT_TIME": 180,
+        "TIMES": 75
+      },
+      "table_index": 1522,
+      "table_name_hash": "0xbec11fb6",
+      "manifest_paths": [
+        "data/properties/prop/data_battle_ground_prop.3.py"
+      ],
+      "source_line": 1842,
+      "source_artifact": "D:\\Ryomanx\\analysis_v146\\consumable_re\\npk_item_tables\\assets_01522_bec11fb6.py",
+      "decoded_table_sha256": "7c648dbfa884d9b90d89edf1770551e6d5391633b8cd9777584862c888214bf6"
+    }
+  ]
+}

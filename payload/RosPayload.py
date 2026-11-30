@@ -189,6 +189,8 @@ def _pb_empty():
     global _PB_EMPTY
     globals().pop('_PB_LOOT', None)
     globals().pop('_PB_CONSUMABLES', None)
+    if '_PB_UC_TEST' in globals():
+        _pb_uc_restore()
 
     if '_PB_TARGET_SESSION' in globals():
         _PB_TARGET_SESSION['owner'] = None
@@ -4792,6 +4794,845 @@ def _pb_mode_inventory_catalog(me):
 
 
 
+# Read-only native consumable catalog for ROS Hariki v146.
+# Shipped entry2597: InstantMedicineItem.itemType=['InstantMedicine'] at
+# marshal23559; GentleMedicineItem=['GentleMedicine'] at23955;
+# BoostRecoverItem=['BoostRecover'] at26851. DtsItemProxy.__getattr__ at2881
+# dispatches on PROP_TYPE.__class__.__name__. Numeric IDs never confer support.
+# No game modules are imported and no use/check/proxy/mailbox method is called.
+
+_PB_UC_NATIVE_TYPES = ('InstantMedicine', 'GentleMedicine', 'BoostRecover')
+_PB_UC_NATIVE_VERSION = 1
+
+
+def _pb_uc_cat_state():
+    state = globals().get('_PB_UC_NATIVE_CATALOG_STATE')
+    if not isinstance(state, dict) or state.get('version') != _PB_UC_NATIVE_VERSION:
+        state = {'version': _PB_UC_NATIVE_VERSION, 'key': None,
+                 'next_tick': 0.0, 'provider_id': None, 'scope_properties': [],
+                 'supported': {}, 'seed_cache': {}, 'catalog_truncated': False,
+                 'inventory_ids': set(), 'inventory_build': set(),
+                 'inventory_iter': None, 'inventory_next': 0.0,
+                 'inventory_status': 'not_started', 'inventory_complete': False,
+                 'inventory_invalid': 0, 'inventory_seen': 0,
+                 'medicine_ids': set(), 'medicine_iter': None,
+                 'medicine_next': 0.0, 'medicine_status': 'not_started',
+                 'medicine_complete': False, 'medicine_invalid': 0,
+                 'table_iter': None, 'table_complete': False,
+                 'table_status': 'not_started', 'table_next': 0.0,
+                 'table_seen': 0, 'table_invalid': 0, 'table_attempts': 0,
+                 'table_error': None, 'last_report': None}
+        globals()['_PB_UC_NATIVE_CATALOG_STATE'] = state
+    return state
+
+
+def _pb_uc_cat_now():
+    import time
+    return getattr(time, 'monotonic', time.time)()
+
+
+def _pb_uc_cat_read(obj, name):
+    if obj is None:
+        return None
+    try:
+        value = getattr(obj, name)
+        if value is not None:
+            return value
+    except Exception:
+        pass
+    try:
+        return obj[name]
+    except Exception:
+        return None
+
+
+def _pb_uc_cat_text(value):
+    try:
+        text_type = unicode
+    except NameError:
+        text_type = str
+    if isinstance(value, bytes) and not isinstance(value, text_type):
+        value = value.decode('utf-8', 'replace')
+    if not isinstance(value, text_type):
+        return None
+    return ''.join(ch for ch in value if ord(ch) >= 32 and ord(ch) != 127)[:96]
+
+
+def _pb_uc_cat_id(value):
+    try:
+        integers = (int, long)
+    except NameError:
+        integers = (int,)
+    if isinstance(value, integers) and not isinstance(value, bool) and value > 0:
+        return value
+    return None
+
+
+def _pb_uc_cat_numeric(value):
+    import math
+    try:
+        numbers = (int, long, float)
+    except NameError:
+        numbers = (int, float)
+    if not isinstance(value, numbers) or isinstance(value, bool):
+        return None
+    if isinstance(value, float) and (math.isnan(value) or math.isinf(value)):
+        return None
+    return value
+
+
+def _pb_uc_cat_globals(method):
+    function = _pb_uc_cat_read(method, 'im_func')
+    if function is None:
+        function = _pb_uc_cat_read(method, '__func__')
+    if function is None:
+        function = method
+    namespace = _pb_uc_cat_read(function, 'func_globals')
+    if namespace is None:
+        namespace = _pb_uc_cat_read(function, '__globals__')
+    return namespace if isinstance(namespace, dict) else {}
+
+
+def _pb_uc_cat_scope(me):
+    # Attribute lookup resolves inherited and Python2 classic-class methods.
+    # Read their existing function globals; never construct a DtsItemProxy.
+    method = _pb_uc_cat_read(me, 'doUseProp')
+    namespace = _pb_uc_cat_globals(method)
+    # The TEST controller records the exact wrapper it owns. Only unwrap its
+    # original while that same wrapper is still installed on this player.
+    controller = globals().get('_PB_UC_TEST')
+    record = controller.get('record') if isinstance(controller, dict) else None
+    if isinstance(record, dict) and record.get('player') is me:
+        hooks = record.get('hooks')
+        if isinstance(hooks, (list, tuple)):
+            for hook in hooks[:16]:
+                if (isinstance(hook, (list, tuple)) and len(hook) >= 3 and
+                        hook[0] is me and hook[1] == 'doUseProp' and
+                        method is hook[2]):
+                    namespace = _pb_uc_cat_globals(record.get('original_use'))
+                    break
+    result = []
+    proxy = namespace.get('DtsItemProxy')
+    proxy_namespace = _pb_uc_cat_globals(_pb_uc_cat_read(proxy, '__getattr__'))
+    for label, value in (
+            ('doUseProp.DtsItemProxy.properties', proxy_namespace.get('properties')),
+            ('doUseProp.DtsItemProxy.legacyProperties', proxy_namespace.get('legacyProperties')),
+            ('doUseProp.legacyProperties', namespace.get('legacyProperties'))):
+        if value is not None:
+            result.append((label, value))
+    return result
+
+
+def _pb_uc_cat_providers(state):
+    import sys
+    candidates = []
+    for name in ('dts_utils', 'common.dts_utils'):
+        module = sys.modules.get(name)
+        value = _pb_uc_cat_read(module, 'properties')
+        if value is not None:
+            candidates.append((name + '.properties', value))
+    for name in ('shared', 'common.shared'):
+        value = _pb_uc_cat_read(sys.modules.get(name), 'legacyProperties')
+        if value is not None:
+            candidates.append((name + '.legacyProperties', value))
+    for name in ('shared.legacyProperties', 'legacyProperties'):
+        value = sys.modules.get(name)
+        if value is not None:
+            candidates.append((name, value))
+    candidates.extend(state.get('scope_properties', []))
+    result = []; seen = set()
+    for label, value in candidates:
+        if id(value) not in seen:
+            seen.add(id(value)); result.append((label, value))
+    return result
+
+
+def _pb_uc_cat_provider(providers, method):
+    for label, provider in providers:
+        function = _pb_uc_cat_read(provider, method)
+        if callable(function):
+            return label, provider, function
+    return None, None, None
+
+
+def _pb_uc_cat_row(item_id, record, source, reason=None):
+    item_id = _pb_uc_cat_id(item_id)
+    row = {'id': item_id, 'name': 'Item #%s' % item_id if item_id else None,
+           'type': None, 'supported': False, 'resolved': False,
+           'name_resolved': False, 'metadata_source': source}
+    if item_id is None or record is None:
+        row['reason'] = reason or ('invalid_id' if item_id is None else 'missing_metadata')
+        return row
+    for field in ('NAME', 'name', 'itemName', 'propName', 'displayName'):
+        name = _pb_uc_cat_text(_pb_uc_cat_read(record, field))
+        if name and name.strip():
+            row['name'] = name.strip(); row['name_resolved'] = True
+            break
+    prop_type = _pb_uc_cat_read(record, 'PROP_TYPE')
+    # type(instance).__name__ is 'instance' for Python2 classic classes.
+    type_name = _pb_uc_cat_text(_pb_uc_cat_read(
+        _pb_uc_cat_read(prop_type, '__class__'), '__name__'))
+    if prop_type is None or not type_name:
+        row['reason'] = 'missing_native_prop_type'
+        return row
+    row['type'] = type_name
+    row['resolved'] = True
+    row['supported'] = type_name in _PB_UC_NATIVE_TYPES
+    if not row['supported']:
+        row['reason'] = 'unsupported_native_type'
+    for output, field, owner in (
+            ('sing_time', 'SING_TIME', record),
+            ('effect', 'EFFECT', prop_type), ('boost', 'BOOST', prop_type),
+            ('down_limit', 'DOWN_LIMIT', prop_type),
+            ('up_limit', 'UP_LIMIT', prop_type),
+            ('effect_time', 'EFFECT_TIME', prop_type),
+            ('times', 'TIMES', prop_type), ('speed_add', 'SPEED_ADD', prop_type)):
+        value = _pb_uc_cat_numeric(_pb_uc_cat_read(owner, field))
+        if value is not None:
+            row[output] = value
+    return row
+
+
+def _pb_uc_cat_lookup(item_id, label, getter):
+    if _pb_uc_cat_id(item_id) is None:
+        return _pb_uc_cat_row(item_id, None, label, 'invalid_id')
+    if not callable(getter):
+        return _pb_uc_cat_row(item_id, None, label, 'properties_unavailable')
+    try:
+        return _pb_uc_cat_row(item_id, getter(item_id), label)
+    except Exception as error:
+        return _pb_uc_cat_row(item_id, None, label, 'lookup_' + error.__class__.__name__)
+
+
+def _pb_uc_item(itemID):
+    import sys
+    state = _pb_uc_cat_state()
+    label, provider, getter = _pb_uc_cat_provider(
+        _pb_uc_cat_providers(state), 'getBattleGroundPropData')
+    if not callable(getter):
+        # A direct controller lookup can precede its first catalog tick.
+        # BigWorld.player is a read-only accessor; no gameplay method runs.
+        player_getter = _pb_uc_cat_read(sys.modules.get('BigWorld'), 'player')
+        if callable(player_getter):
+            try:
+                discovered = _pb_uc_cat_scope(player_getter())
+                if discovered:
+                    state['scope_properties'] = discovered
+            except Exception:
+                pass
+            label, provider, getter = _pb_uc_cat_provider(
+                _pb_uc_cat_providers(state), 'getBattleGroundPropData')
+    return _pb_uc_cat_lookup(itemID, label, getter)
+
+
+def _pb_uc_cat_remember(state, row):
+    item_id = row['id']
+    if row.get('supported'):
+        if item_id in state['supported'] or len(state['supported']) < 4096:
+            state['supported'][item_id] = row
+        else:
+            state['catalog_truncated'] = True
+    elif item_id in state['supported']:
+        del state['supported'][item_id]
+
+
+def _pb_uc_cat_seed(state, item_id, label, getter, now):
+    cached = state['seed_cache'].get(item_id)
+    if cached is not None and (cached[0]['resolved'] or now < cached[1]):
+        return
+    row = _pb_uc_cat_lookup(item_id, label, getter)
+    if item_id not in state['seed_cache'] and len(state['seed_cache']) >= 8192:
+        state['seed_cache'] = {}
+    state['seed_cache'][item_id] = (row, now + 1.0)
+    _pb_uc_cat_remember(state, row)
+
+
+def _pb_uc_cat_report(state, getter_label, iterator_label, units, elapsed):
+    inventory_ids = set(state['inventory_ids']) | set(state['inventory_build'])
+    unresolved = []; unsupported = []
+    for item_id in sorted(inventory_ids):
+        cached = state['seed_cache'].get(item_id)
+        if cached is None or not cached[0]['resolved']:
+            unresolved.append(item_id)
+        elif not cached[0]['supported']:
+            unsupported.append(item_id)
+    items = []
+    # Keep the on-device report finite. The controller resolves any omitted ID
+    # directly through _pb_uc_item; report truncation never changes eligibility.
+    ordered_ids = sorted(state['supported'], key=lambda item_id: (
+        item_id not in inventory_ids, item_id not in state['medicine_ids'], item_id))
+    for item_id in ordered_ids[:128]:
+        row = dict(state['supported'][item_id])
+        row['in_inventory'] = item_id in inventory_ids
+        items.append(row)
+    return {
+        'version': _PB_UC_NATIVE_VERSION, 'items': items,
+        'items_total': len(ordered_ids), 'items_reported': len(items),
+        'items_truncated': max(0, len(ordered_ids) - len(items)),
+        'unresolved_inventory_ids': unresolved[:128],
+        'inventory': {'status': state['inventory_status'],
+                      'complete': state['inventory_complete'],
+                      'ids_seen': len(inventory_ids),
+                      'invalid_keys': state['inventory_invalid'],
+                      'unresolved_total': len(unresolved),
+                      'unresolved_truncated': max(0, len(unresolved) - 128),
+                      'unsupported_ids': unsupported[:128],
+                      'unsupported_total': len(unsupported),
+                      'unsupported_truncated': max(0, len(unsupported) - 128)},
+        'medicine_code': {'status': state['medicine_status'],
+                          'complete': state['medicine_complete'],
+                          'ids_seen': len(state['medicine_ids']),
+                          'invalid_entries': state['medicine_invalid']},
+        'scan': {'status': state['table_status'],
+                 'complete': state['table_complete'],
+                 'entries_seen': state['table_seen'],
+                 'invalid_entries': state['table_invalid'],
+                 'iterator_attempts': state['table_attempts'],
+                 'error': state['table_error'],
+                 'metadata_provider': getter_label,
+                 'iterator_provider': iterator_label,
+                 'catalog_truncated': state['catalog_truncated'],
+                 'all_native_entries_covered': state['table_complete'] and
+                     not state['catalog_truncated'] and state['table_invalid'] == 0,
+                 'limits': {'interval_ms': 250, 'tick_budget_ms': 2,
+                            'entries_per_tick': 256, 'supported_rows': 4096,
+                            'reported_rows': 128, 'reported_inventory_ids': 128,
+                            'seed_cache_rows': 8192,
+                            'budget_mode': 'cooperative_native_calls_and_report_not_preemptible'},
+                 'last_tick_entries': units, 'last_tick_elapsed_ms': elapsed}}
+
+
+def _pb_uc_catalog_tick(me):
+    import sys
+    state = _pb_uc_cat_state()
+    key = (id(me), _pb_uc_cat_read(me, 'spaceID'))
+    if state['key'] != key:
+        globals()['_PB_UC_NATIVE_CATALOG_STATE'] = None
+        state = _pb_uc_cat_state(); state['key'] = key
+    now = _pb_uc_cat_now()
+    if now < state['next_tick'] and state['last_report'] is not None:
+        return state['last_report']
+    state['next_tick'] = now + 0.25
+    deadline = now + 0.002; units = 0
+    discovered = _pb_uc_cat_scope(me)
+    if discovered:
+        state['scope_properties'] = discovered
+    providers = _pb_uc_cat_providers(state)
+    label, provider, getter = _pb_uc_cat_provider(providers, 'getBattleGroundPropData')
+    iterator_label, iterator_provider, iterator_factory = _pb_uc_cat_provider(
+        providers, 'iterBattleGroundPropData')
+    identity = (id(provider), id(iterator_provider))
+    if state['provider_id'] != identity:
+        state['provider_id'] = identity
+        state['supported'] = {}; state['seed_cache'] = {}
+        state['catalog_truncated'] = False
+        state['table_iter'] = None; state['table_complete'] = False
+        state['table_seen'] = 0; state['table_invalid'] = 0
+        state['table_status'] = 'not_started'; state['table_next'] = 0.0
+        state['inventory_iter'] = None; state['inventory_next'] = 0.0
+        state['medicine_iter'] = None; state['medicine_next'] = 0.0
+    if state['inventory_iter'] is None and now >= state['inventory_next']:
+        mapping = _pb_uc_cat_read(_pb_uc_cat_read(me, 'dtsItemPackage'), 'itemList')
+        state['inventory_build'] = set(); state['inventory_seen'] = 0
+        state['inventory_invalid'] = 0; state['inventory_complete'] = False
+        try:
+            iterkeys = _pb_uc_cat_read(mapping, 'iterkeys')
+            state['inventory_iter'] = iter(iterkeys() if callable(iterkeys) else mapping)
+            state['inventory_status'] = 'scanning'
+        except Exception:
+            state['inventory_status'] = 'unavailable'
+            state['inventory_next'] = now + 0.25
+    while state['inventory_iter'] is not None and units < 256 and _pb_uc_cat_now() < deadline:
+        try:
+            raw_id = next(state['inventory_iter'])
+        except StopIteration:
+            state['inventory_ids'] = state['inventory_build']; state['inventory_build'] = set()
+            state['inventory_iter'] = None; state['inventory_complete'] = True
+            state['inventory_status'] = 'complete'; state['inventory_next'] = now + 0.25
+            break
+        except Exception:
+            state['inventory_iter'] = None; state['inventory_status'] = 'retrying'
+            state['inventory_next'] = now + 0.25
+            break
+        units += 1; state['inventory_seen'] += 1
+        item_id = _pb_uc_cat_id(raw_id)
+        if item_id is None:
+            state['inventory_invalid'] += 1
+        else:
+            state['inventory_build'].add(item_id)
+            _pb_uc_cat_seed(state, item_id, label, getter, now)
+        if state['inventory_seen'] >= 4096:
+            state['inventory_iter'] = None; state['inventory_status'] = 'truncated'
+            state['inventory_next'] = now + 1.0
+            break
+    if state['medicine_iter'] is None and now >= state['medicine_next']:
+        module = sys.modules.get('dts_utils') or sys.modules.get('common.dts_utils')
+        codes = _pb_uc_cat_read(module, 'MEDICINE_CODE')
+        state['medicine_complete'] = False
+        try:
+            state['medicine_iter'] = iter(codes)
+            state['medicine_ids'] = set(); state['medicine_invalid'] = 0
+            state['medicine_status'] = 'scanning'
+        except Exception:
+            state['medicine_status'] = 'unavailable'; state['medicine_next'] = now + 1.0
+    while state['medicine_iter'] is not None and units < 256 and _pb_uc_cat_now() < deadline:
+        try:
+            raw_id = next(state['medicine_iter'])
+        except StopIteration:
+            state['medicine_iter'] = None; state['medicine_complete'] = True
+            state['medicine_status'] = 'complete'; state['medicine_next'] = now + 2.0
+            break
+        except Exception:
+            state['medicine_iter'] = None; state['medicine_status'] = 'retrying'
+            state['medicine_next'] = now + 1.0
+            break
+        units += 1; item_id = _pb_uc_cat_id(raw_id)
+        if item_id is None:
+            state['medicine_invalid'] += 1
+        else:
+            state['medicine_ids'].add(item_id)
+            _pb_uc_cat_seed(state, item_id, label, getter, now)
+        if len(state['medicine_ids']) + state['medicine_invalid'] >= 4096:
+            state['medicine_iter'] = None; state['medicine_status'] = 'truncated'
+            state['medicine_next'] = now + 2.0
+            break
+    if not callable(iterator_factory):
+        state['table_status'] = 'waiting_for_properties'
+    elif not state['table_complete']:
+        if state['table_iter'] is None and now >= state['table_next'] and _pb_uc_cat_now() < deadline:
+            state['table_attempts'] += 1
+            try:
+                state['table_iter'] = iter(iterator_factory())
+                state['table_status'] = 'scanning'; state['table_error'] = None
+            except Exception as error:
+                state['table_status'] = 'retrying'
+                state['table_error'] = error.__class__.__name__
+                state['table_next'] = now + 1.0
+        while state['table_iter'] is not None and units < 256 and _pb_uc_cat_now() < deadline:
+            try:
+                pair = next(state['table_iter'])
+            except StopIteration:
+                state['table_iter'] = None; state['table_complete'] = True
+                state['table_status'] = 'complete'
+                break
+            except Exception as error:
+                state['table_iter'] = None; state['table_status'] = 'retrying'
+                state['table_error'] = error.__class__.__name__
+                state['table_next'] = now + 1.0
+                break
+            units += 1; state['table_seen'] += 1
+            if not isinstance(pair, (tuple, list)) or len(pair) != 2 or _pb_uc_cat_id(pair[0]) is None:
+                state['table_invalid'] += 1
+                continue
+            row = _pb_uc_cat_row(pair[0], pair[1], iterator_label)
+            if not row['resolved']:
+                state['table_invalid'] += 1
+            _pb_uc_cat_remember(state, row)
+    state['last_report'] = _pb_uc_cat_report(state, label, iterator_label, units, 0.0)
+    elapsed = max(0.0, (_pb_uc_cat_now() - now) * 1000.0)
+    state['last_report']['scan']['last_tick_elapsed_ms'] = elapsed
+    state['last_report']['scan']['last_tick_budget_exceeded'] = elapsed > 2.0
+    return state['last_report']
+
+
+
+# Experimental request instrumentation only. No inventory or health writes.
+_PB_UC_TEST = globals().get('_PB_UC_TEST', {
+    'enabled': False, 'record': None, 'detail': 'EXPERIMENTAL: off; unverified',
+    'events': [], 'attempts': [], 'serial': 0, 'catalog': None,
+    'verified': False, 'event_serial': 0,
+})
+
+
+def _pb_uc_clock():
+    import time
+    return getattr(time, 'monotonic', time.time)()
+
+
+def _pb_uc_safe(value, depth=0):
+    import math
+    try:
+        integer_types = (int, long)
+        string_types = (str, unicode)
+    except NameError:
+        integer_types = (int,)
+        string_types = (str,)
+    if value is None or isinstance(value, bool):
+        return value
+    if isinstance(value, integer_types):
+        return value if -9223372036854775808 <= value <= 9223372036854775807 else str(value)[:80]
+    if isinstance(value, float):
+        return value if not (math.isnan(value) or math.isinf(value)) else None
+    if isinstance(value, string_types):
+        return value[:240]
+    if depth >= 6:
+        return '<depth limit>'
+    if isinstance(value, dict):
+        result = {}
+        for key in list(value.keys())[:40]:
+            if isinstance(key, string_types + integer_types):
+                result[str(key)[:80]] = _pb_uc_safe(value[key], depth + 1)
+        if len(value) > 40:
+            result['_truncated_keys'] = len(value) - 40
+        return result
+    if isinstance(value, (list, tuple)):
+        result = [_pb_uc_safe(x, depth + 1) for x in value[:128]]
+        if len(value) > 128:
+            result.append({'_truncated_rows': len(value) - 128})
+        return result
+    return '<%s>' % type(value).__name__[:60]
+
+
+def _pb_uc_event(kind, data=None):
+    state = _PB_UC_TEST
+    try:
+        state['event_serial'] += 1
+        row = {'seq': state['event_serial'], 'at': _pb_uc_clock(), 'event': kind}
+        if data is not None:
+            row['data'] = _pb_uc_safe(data)
+        state['events'].append(row)
+        del state['events'][:-128]
+    except Exception:
+        pass
+
+
+def _pb_uc_namespace(obj):
+    try:
+        value = vars(obj)
+        return value if isinstance(value, dict) else None
+    except Exception:
+        return None
+
+
+def _pb_uc_numeric(value):
+    try:
+        kinds = (int, long, float)
+    except NameError:
+        kinds = (int, float)
+    if isinstance(value, kinds) and not isinstance(value, bool):
+        return _pb_uc_safe(value)
+    return None
+
+
+def _pb_uc_snapshot(me, package, item_id):
+    result = {'hp': None, 'maxHp': None, 'boost': None, 'boost_fields': {},
+              'count': None, 'count_complete': False}
+    for name in ('hp', 'maxHp', 'boost'):
+        try:
+            result[name] = _pb_uc_numeric(getattr(me, name, None))
+        except Exception:
+            pass
+    for name in ('energy', 'boostValue', 'boostPoint', 'boostSpeedBuff'):
+        try:
+            value = _pb_uc_numeric(getattr(me, name, None))
+            if value is not None:
+                result['boost_fields'][name] = value
+        except Exception:
+            pass
+    try:
+        inventory = getattr(package, 'itemList', None)
+        rows = inventory.get(item_id, {})
+        keys = list(rows.keys())
+        if len(keys) > 128:
+            result['count_error'] = 'stack sample exceeds 128; no complete count'
+            return result
+        total = 0
+        for key in keys:
+            value = _pb_uc_numeric(rows[key]['number'])
+            if value is None or isinstance(value, str) or value < 0:
+                result['count_error'] = 'invalid count sample'
+                return result
+            total += value
+        result['count'], result['count_complete'] = total, True
+    except Exception:
+        result['count_error'] = 'inventory sample unavailable'
+    return result
+
+
+def _pb_uc_owned(hook):
+    namespace = _pb_uc_namespace(hook[0])
+    return namespace is not None and namespace.get(hook[1]) is hook[2]
+
+
+def _pb_uc_restore():
+    state = _PB_UC_TEST
+    state['enabled'] = False
+    record = state.get('record')
+    if record is None:
+        state['detail'] = 'EXPERIMENTAL: off; healing acceptance unverified'
+        return True
+    record['samples'].clear()
+    failed = []
+    for hook in reversed(record['hooks']):
+        obj, name, applied, present, previous = hook
+        if not _pb_uc_owned(hook):
+            continue
+        try:
+            if present:
+                setattr(obj, name, previous)
+            else:
+                delattr(obj, name)
+            if _pb_uc_owned(hook):
+                failed.append(name)
+        except Exception:
+            failed.append(name)
+    if failed:
+        state['detail'] = 'EXPERIMENTAL: disabled; wrapper restoration pending'
+        _pb_uc_event('restore_pending', failed)
+        return False
+    state['record'] = None
+    state['detail'] = 'EXPERIMENTAL: off; healing acceptance unverified'
+    _pb_uc_event('restored', {'owned_wrappers': len(record['hooks'])})
+    return True
+
+
+def _pb_uc_contract(method, owner):
+    try:
+        bound = getattr(method, '__self__', getattr(method, 'im_self', None))
+        function = getattr(method, '__func__', getattr(method, 'im_func', method))
+        code = getattr(function, '__code__', getattr(function, 'func_code', None))
+        return (callable(method) and bound is owner and code is not None and
+                code.co_argcount == 4 and not (code.co_flags & 12) and
+                tuple(code.co_varnames[:4]) == ('self', 'itemID', 'number', 'info') and
+                all(name in code.co_names for name in ('DtsItemProxy', 'useItemRequest')))
+    except Exception:
+        return False
+
+
+def _pb_uc_live(record):
+    state = _PB_UC_TEST
+    try:
+        me, package = record['player'], record['package']
+        if (state.get('record') is not record or not state['enabled'] or
+                getattr(me, 'spaceID', None) != record['scene'] or
+                getattr(me, 'dtsItemPackage', None) is not package or
+                not all(_pb_uc_owned(row) for row in record['hooks'])):
+            return False
+        world = globals().get('BigWorld')
+        player = getattr(world, 'player', None)
+        return not callable(player) or player() is me
+    except Exception:
+        return False
+
+
+def _pb_uc_bind(function, obj):
+    import types
+    try:
+        return types.MethodType(function, obj)
+    except TypeError:
+        return types.MethodType(function, obj, type(obj))
+
+
+def _pb_uc_install(record, obj, name, function):
+    namespace = _pb_uc_namespace(obj)
+    if namespace is None:
+        raise TypeError('instance namespace unavailable')
+    applied = _pb_uc_bind(function, obj)
+    hook = (obj, name, applied, name in namespace, namespace.get(name))
+    record['hooks'].append(hook)
+    setattr(obj, name, applied)
+    if not _pb_uc_owned(hook):
+        raise TypeError('instance method binding rejected')
+
+
+def _pb_uc_arguments(args, kwargs):
+    names = ('itemID', 'number', 'info')
+    if len(args) > 3 or any(key not in names for key in kwargs):
+        return None
+    for index in range(len(args)):
+        if names[index] in kwargs:
+            return None
+    if not args and 'itemID' not in kwargs:
+        return None
+    if len(args) < 2 and 'number' not in kwargs:
+        return None
+    return (args[0] if args else kwargs['itemID'],
+            args[1] if len(args) > 1 else kwargs['number'])
+
+
+def _pb_uc_observer(record, obj, name, original):
+    def observe(this, *args, **kwargs):
+        if not _pb_uc_live(record) or this is not obj:
+            return original(*args, **kwargs)
+        item_id = args[0] if args else kwargs.get('itemID', kwargs.get('itemId'))
+        if name in ('onDelDtsFoldedItem', 'doDelFoldedItem'):
+            try:
+                item = _pb_uc_item(item_id)
+                if not isinstance(item, dict) or not item.get('supported'):
+                    return original(*args, **kwargs)
+            except Exception:
+                return original(*args, **kwargs)
+        context = record['contexts'][-1] if record['contexts'] else None
+        detail = {'method': name, 'itemID': _pb_uc_safe(item_id),
+                  'arguments': _pb_uc_safe(args), 'keywords': _pb_uc_safe(kwargs),
+                  'during_attempt': context,
+                  'before': _pb_uc_snapshot(record['player'], record['package'], item_id)}
+        _pb_uc_event('native_callback_before', detail)
+        try:
+            result = original(*args, **kwargs)
+        except BaseException as error:
+            _pb_uc_event('native_callback_exception', {'method': name, 'class': type(error).__name__,
+                'arguments': _pb_uc_safe(getattr(error, 'args', ())),
+                'during_attempt': context,
+                'after': _pb_uc_snapshot(record['player'], record['package'], item_id)})
+            raise
+        _pb_uc_event('native_callback_after', {'method': name, 'result': _pb_uc_safe(result),
+            'during_attempt': context,
+            'after': _pb_uc_snapshot(record['player'], record['package'], item_id)})
+        return result
+    return observe
+
+
+def _pb_uc_consumer(record, original):
+    def consume(this, *args, **kwargs):
+        if not _pb_uc_live(record) or this is not record['player'] or record['contexts']:
+            return original(*args, **kwargs)
+        parsed = _pb_uc_arguments(args, kwargs)
+        if parsed is None:
+            return original(*args, **kwargs)
+        item_id, amount = parsed
+        try:
+            integer_types = (int, long)
+        except NameError:
+            integer_types = (int,)
+        if (not isinstance(item_id, integer_types) or isinstance(item_id, bool) or
+                not isinstance(amount, integer_types) or isinstance(amount, bool) or
+                not 0 < amount <= 2147483647):
+            return original(*args, **kwargs)
+        try:
+            item = _pb_uc_item(item_id)
+            supported = (isinstance(item, dict) and item.get('id') == item_id and
+                item.get('supported') is True and item.get('type') in
+                ('InstantMedicine', 'GentleMedicine', 'BoostRecover'))
+        except Exception:
+            supported = False
+        if not supported:
+            return original(*args, **kwargs)
+        sent_args, sent_kwargs = args, kwargs
+        if len(args) > 1:
+            values = list(args)
+            values[1] = 0
+            sent_args = tuple(values)
+        else:
+            sent_kwargs = dict(kwargs)
+            sent_kwargs['number'] = 0
+        state = _PB_UC_TEST
+        state['serial'] += 1
+        attempt = {'id': state['serial'], 'at': _pb_uc_clock(), 'item': _pb_uc_safe(item),
+            'original_amount': amount, 'transmitted_amount': 0, 'experimental': True,
+            'verified': False, 'healing_acceptance': 'unverified',
+            'pre': _pb_uc_snapshot(this, record['package'], item_id), 'observations': []}
+        state['attempts'].append(attempt)
+        del state['attempts'][:-16]
+        _pb_uc_event('experimental_use_before', {'attempt': attempt['id'], 'itemID': item_id,
+            'original_amount': amount, 'transmitted_amount': 0})
+        record['contexts'].append(attempt['id'])
+        try:
+            result = original(*sent_args, **sent_kwargs)
+        except BaseException as error:
+            attempt['outcome'] = 'original raised'
+            attempt['exception_class'] = type(error).__name__
+            attempt['exception_args'] = _pb_uc_safe(getattr(error, 'args', ()))
+            _pb_uc_event('experimental_use_exception', {'attempt': attempt['id'], 'class': type(error).__name__})
+            raise
+        else:
+            attempt['outcome'] = 'original returned; remote acceptance unverified'
+            attempt['return'] = _pb_uc_safe(result)
+            return result
+        finally:
+            record['contexts'].pop()
+            attempt['post'] = _pb_uc_snapshot(this, record['package'], item_id)
+            record['samples'].append({'attempt': attempt, 'itemID': item_id, 'next': 0})
+            del record['samples'][:-16]
+            state['detail'] = 'EXPERIMENTAL: %d zero-amount attempts; acceptance unverified' % state['serial']
+            _pb_uc_event('experimental_use_after', {'attempt': attempt['id'], 'post': attempt['post']})
+    return consume
+
+
+def _pb_uc_tick(me, cfg):
+    state = _PB_UC_TEST
+    try:
+        enabled = bool(cfg and len(cfg) > 52 and cfg[52] >= 0.5)
+    except Exception:
+        enabled = False
+    if not enabled or me is None:
+        _pb_uc_restore()
+        return
+    package = getattr(me, 'dtsItemPackage', None)
+    scene = getattr(me, 'spaceID', None)
+    record = state.get('record')
+    if record is not None and (record['player'] is not me or record['package'] is not package or
+            record['scene'] != scene or not _pb_uc_live(record)):
+        if not _pb_uc_restore():
+            return
+        record = None
+    now = _pb_uc_clock()
+    if record is not None:
+        if now >= record['catalog_due']:
+            try:
+                state['catalog'] = _pb_uc_safe(_pb_uc_catalog_tick(me))
+            except Exception as error:
+                _pb_uc_event('catalog_error', {'class': type(error).__name__})
+            record['catalog_due'] = now + 2.0
+        for sample in list(record['samples']):
+            attempt, stage = sample['attempt'], sample['next']
+            if stage < 3 and now - attempt['at'] >= (1.0, 3.0, 8.0)[stage]:
+                row = {'elapsed': now - attempt['at'], 'state': _pb_uc_snapshot(me, package, sample['itemID']),
+                       'causality': 'observation only; server acceptance unverified'}
+                attempt['observations'].append(row)
+                sample['next'] += 1
+                _pb_uc_event('experimental_late_observation', {'attempt': attempt['id'], 'sample': row})
+            if sample['next'] >= 3:
+                record['samples'].remove(sample)
+        return
+    use = getattr(me, 'doUseProp', None)
+    if package is None or not _pb_uc_contract(use, me):
+        state['detail'] = 'EXPERIMENTAL: native doUseProp signature unavailable; unchanged'
+        return
+    record = {'player': me, 'package': package, 'scene': scene, 'hooks': [], 'original_use': use,
+        'contexts': [], 'samples': [], 'catalog_due': now}
+    state['record'] = record
+    state['enabled'] = False
+    try:
+        _pb_uc_install(record, me, 'doUseProp', _pb_uc_consumer(record, use))
+        for obj, name in ((me, 'onPropSingFinishServer'), (me, 'onPropSingInterrupt'),
+                          (me, 'onDelDtsFoldedItem'), (package, 'doDelFoldedItem')):
+            original = getattr(obj, name, None)
+            if callable(original):
+                _pb_uc_install(record, obj, name, _pb_uc_observer(record, obj, name, original))
+            else:
+                _pb_uc_event('observer_unavailable', {'method': name})
+        state['enabled'] = True
+        state['detail'] = 'EXPERIMENTAL: armed; zero-amount requests unverified'
+        try:
+            state['catalog'] = _pb_uc_safe(_pb_uc_catalog_tick(me))
+        except Exception as error:
+            _pb_uc_event('catalog_error', {'class': type(error).__name__})
+        record['catalog_due'] = now + 2.0
+        _pb_uc_event('experimental_armed', {'wrappers': [row[1] for row in record['hooks']], 'scene': _pb_uc_safe(scene)})
+    except Exception as error:
+        _pb_uc_restore()
+        state['detail'] = 'EXPERIMENTAL: unavailable; instance wrapper installation failed'
+        _pb_uc_event('install_error', {'class': type(error).__name__})
+
+
+def _pb_uc_report():
+    state = _PB_UC_TEST
+    return _pb_uc_safe({'version': 1, 'experimental': True, 'verified': False,
+        'enabled': state['enabled'], 'detail': state['detail'], 'catalog': state['catalog'],
+        'attempt_count': state['serial'], 'attempts': state['attempts'], 'events': state['events'],
+        'limitations': ['Zero-amount requests may be rejected by the server.',
+            'Return values, callbacks and HP/count observations do not prove accepted unlimited healing.',
+            'No inventory/HP writes or additional use requests are performed.',
+            'At most 16 attempts and 128 events retained; boost fields retain their native names.']})
+
+
+def _pb_uc_status():
+    state = _PB_UC_TEST
+    return '%s\nAttempts %d | accepted healing unverified' % (state['detail'], state['serial'])
+
+
+
 def _pb_actions(me, cands, allc, tm_cands=None):
 
     import time
@@ -4815,6 +5656,13 @@ def _pb_actions(me, cands, allc, tm_cands=None):
         return
 
     _PB_ACTION_TS = now
+
+    try:
+        _pb_uc_tick(me, _pb_aimcfg())
+    except Exception as error:
+        _pb_uc_restore()
+        _PB_UC_TEST['detail'] = 'EXPERIMENTAL: disabled after controller error'
+        _pb_uc_event('tick_error', {'class': type(error).__name__})
 
     try:
 
@@ -5685,6 +6533,8 @@ def _pb_esp(g):
             if frame_cfg and len(frame_cfg) > 44 and (frame_cfg[43] >= 0.5 or frame_cfg[44] >= 0.5):
                 _pb_publish(_RYOMENX_DIR + '/ammo_status.txt',
                             _PB_AR_STATE.get('detail', 'Waiting for ammo data'))
+            if frame_cfg and len(frame_cfg) > 52 and frame_cfg[52] >= 0.5:
+                _pb_publish(_RYOMENX_DIR + '/consumables_status.txt', _pb_uc_status())
             _pb_diag(me, ents)
 
     except _PBNotBattle:
@@ -5866,7 +6716,17 @@ def _pb_probe_consumables(me):
     def members(obj):
         result = {}
         if obj is None: return result
-        for cls in reversed(getattr(type(obj), '__mro__', (type(obj),))[:16]):
+        class_types = (type, getattr(types, 'ClassType', type))
+        root = obj if isinstance(obj, class_types) else getattr(obj, '__class__', type(obj))
+        classes = list(getattr(root, '__mro__', ()))[:256]
+        if not classes:
+            pending = [root]; visited = set()
+            while pending and len(classes) < 256:
+                cls = pending.pop(0)
+                if id(cls) in visited: continue
+                visited.add(id(cls)); classes.append(cls)
+                pending[0:0] = list(getattr(cls, '__bases__', ()))
+        for cls in reversed(classes):
             try: result.update(vars(cls))
             except Exception: pass
         try: result.update(vars(obj))
@@ -5880,16 +6740,22 @@ def _pb_probe_consumables(me):
         return getattr(value, '__code__', getattr(value, 'func_code', None))
     if state['catalog'] is None:
         owners = [('PLAYER', members(me)), ('PACKAGE', members(package))]
-        queue = []; seen = set(); methods = []; symbols = {}
+        queue = []; deferred = []; seen = set(); methods = []; symbols = {}
         # Start at the confirmed path, ahead of broader name matches.
         for label, table in owners:
-            priorities = ('useProp', 'doUseProp', 'startPropSing', 'cancelOtherSingProcess', 'useHormoneGun',
-                          'updateItemNumber', 'onAddItem', 'getItemCnt', '_getItemById')
+            priorities = ('useProp', 'doUseProp', 'startPropSing', 'onPropSingFinishServer',
+                          'onPropSingFinish', 'onPropSingInterrupt', 'onDelDtsFoldedItem',
+                          'onDelFoldedItemBatch', 'onUpdateCustomRoomAllPackage', 'doDelFoldedItem',
+                          'doDelItem', 'updateItemNumber', 'onAddItem', 'refreshPackageLayout',
+                          'getItemCnt', '_getItemById')
             names = list(priorities) + sorted(name for name in table if name not in priorities and any(term in name.lower() for term in terms))
             for name in names:
                 if name in table and codeof(table[name]) is not None:
-                    queue.append((label+'.'+name, table[name], table))
-        while queue and len(methods)<28:
+                    target = queue if name in priorities else deferred
+                    target.append((label+'.'+name, table[name], table))
+        while (queue or deferred) and len(methods)<48:
+            if not queue:
+                queue = deferred; deferred = []
             label, value, table = queue.pop(0)
             value = function(value); code = codeof(value)
             if code is None or id(value) in seen: continue
@@ -5912,17 +6778,22 @@ def _pb_probe_consumables(me):
             scope = getattr(value, '__globals__', getattr(value, 'func_globals', {}))
             for name in code.co_names:
                 if name in table and codeof(table[name]) is not None and id(function(table[name])) not in seen:
-                    queue.insert(0, (label.split('.')[0]+'.'+name, table[name], table))
+                    queue.append((label.split('.')[0]+'.'+name, table[name], table))
                 helper = scope.get(name)
                 if name == 'DtsItemProxy' and isinstance(helper, (type, getattr(types, 'ClassType', type))):
                     # Inspect the exact class referenced by the original useProp,
                     # without constructing the proxy or calling checkUsable.
-                    proxy_members = {}
-                    for cls in reversed(getattr(helper, '__mro__', (helper,))[:16]): proxy_members.update(vars(cls))
-                    for method in ('__init__', 'checkUsable', 'use', 'doUse', 'consume', 'remove'):
-                        if method in proxy_members: queue.insert(0, ('DtsItemProxy.'+method, proxy_members[method], proxy_members))
+                    proxy_members = members(helper)
+                    for method in ('__init__', '__getattr__', 'checkUsable', 'useItemRequest', 'use', 'doUse', 'consume', 'remove'):
+                        if method in proxy_members: queue.append(('DtsItemProxy.'+method, proxy_members[method], proxy_members))
+                    for class_name in ('Item', 'MedicineItem', 'InstantMedicineItem', 'GentleMedicineItem', 'BoostRecoverItem'):
+                        item_class = scope.get(class_name)
+                        if not isinstance(item_class, (type, getattr(types, 'ClassType', type))): continue
+                        item_members = members(item_class)
+                        for method in ('checkUsable', 'useItemRequest', 'useItemRequestClient', 'useItemRequestServer'):
+                            if method in item_members: queue.append((class_name+'.'+method, item_members[method], item_members))
                 elif codeof(helper) is not None and id(function(helper)) not in seen:
-                    queue.insert(0, ('HELPER.'+name, helper, {}))
+                    queue.append(('HELPER.'+name, helper, {}))
                 if name == 'const' and helper is not None:
                     try: constants = list(vars(helper).items())[:4096]
                     except Exception: constants = []
@@ -5932,7 +6803,7 @@ def _pb_probe_consumables(me):
         try: cell_names = sorted(name for name in dir(cell) if any(term in name.lower() for term in terms))[:128]
         except Exception: cell_names = []
         state['catalog'] = dict(methods=methods, item_symbols=symbols, cell_class=type(cell).__name__, cell_names=cell_names,
-                                pending_methods=len(queue), cell_limitation='Mailbox enumeration may be incomplete; no RPC invoked or acknowledged.')
+                                pending_methods=len(queue)+len(deferred), cell_limitation='Mailbox enumeration may be incomplete; no RPC invoked or acknowledged.')
     counts = {}
     inventory_error = None
     try:
@@ -5948,7 +6819,7 @@ def _pb_probe_consumables(me):
     except Exception as error:
         inventory_error = type(error).__name__
     snapshot = dict(items=counts, inventory_error=inventory_error)
-    for name in ('hp', 'maxHp', 'energy', 'curSingItemID'):
+    for name in ('hp', 'maxHp', 'boost', 'maxBoost', 'energy', 'curSingItemID'):
         try:
             value = getattr(me, name, None)
             if value is None or isinstance(value, (bool, int, float)): snapshot[name] = value
@@ -5957,20 +6828,45 @@ def _pb_probe_consumables(me):
         state['history'].append(dict(at=time.time(), state=snapshot))
         del state['history'][:-12]
         state['previous'] = snapshot
-    report = dict(version=1, player_class=type(me).__module__+'.'+type(me).__name__, package_class=type(package).__name__,
+    catalog_tick = globals().get('_pb_uc_catalog_tick')
+    native_items = catalog_tick(me) if callable(catalog_tick) else None
+    controller_report = globals().get('_pb_uc_report')
+    controller = controller_report() if callable(controller_report) else None
+    report = dict(version=2, player_class=type(me).__module__+'.'+type(me).__name__, package_class=type(package).__name__,
                   generated_at=time.time(), catalog=state['catalog'], observations=state['history'],
-                  limitation='Read-only metadata and sampled inventory/HP. Changes do not prove a causal relation or server acceptance. No gameplay method was called or replaced.')
-    text = json.dumps(report, sort_keys=True, ensure_ascii=True, separators=(',', ':'))
-    # Keep valid JSON instead of cutting the bytecode or a JSON string mid-way.
+                  native_items=native_items, experiment=controller,
+                  limitation='This probe reads metadata and sampled inventory/HP/boost. The separate experimental controller can alter the native use amount only when enabled. Request return and local changes do not prove server acceptance.')
+    # Detached containers: trimming a copied report must not erase cached evidence.
     report['catalog'] = dict(state['catalog'])
     report['catalog']['methods'] = list(state['catalog']['methods'])
     report['observations'] = list(state['history'])
-    while len(text)>56000 and report['catalog']['methods']:
-        report['catalog']['methods'].pop(); report['size_limited'] = True
-        text = json.dumps(report, sort_keys=True, ensure_ascii=True, separators=(',', ':'))
-    while len(text)>56000 and len(report['observations'])>1:
-        report['observations'].pop(0); report['size_limited'] = True
-        text = json.dumps(report, sort_keys=True, ensure_ascii=True, separators=(',', ':'))
+    if isinstance(native_items, dict):
+        native_items = dict(native_items)
+        native_items['items'] = list(native_items.get('items', []))
+        report['native_items'] = native_items
+    if isinstance(controller, dict):
+        controller.pop('catalog', None)
+        controller['catalog_source'] = 'native_items'
+    def encode():
+        return json.dumps(report, sort_keys=True, ensure_ascii=True, separators=(',', ':'))
+    text = encode()
+    queues = [report['catalog']['methods']]
+    if isinstance(controller, dict):
+        queues.extend([controller.get('events', []), controller.get('attempts', [])])
+    queues.append(report['observations'])
+    if isinstance(native_items, dict):
+        queues.append(native_items['items'])
+    for rows in queues:
+        while len(text) > 56000 and rows:
+            rows.pop(0); report['size_limited'] = True
+            text = encode()
+    if len(text) > 56000:
+        # Keep even unexpectedly large future metadata valid and below the reader cap.
+        report = dict(version=2, generated_at=time.time(), size_limited=True,
+                      limitation='Report exceeded 56000 bytes; use a fresh scene and copy again.',
+                      experiment=dict(verified=False, detail=_pb_uc_status()[:512])
+                          if callable(globals().get('_pb_uc_status')) else None)
+        text = encode()
     return 'CONSUMABLES PROBE\n' + text
 
 

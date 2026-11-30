@@ -89,7 +89,8 @@ enum class MemoryFeature : int {
     AutoReload      = 0x25,
     UnlimitedAmmo   = 0x26,
     HealerAim       = 0x27,
-    Count           = 0x28,
+    UnlimitedConsumables = 0x28,
+    Count           = 0x29,
 };
 
 struct FeatureStatus {

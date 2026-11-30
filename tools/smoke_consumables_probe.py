@@ -60,4 +60,29 @@ assert len(probe()['observations'])==12
 state=env['_PB_CONSUMABLES'];state['catalog']['methods'].append({'method':'large','code':'f'*60000})
 report=probe();assert report['size_limited'] and len(state['catalog']['methods'][-1]['code'])==60000
 assert not calls and 'server acceptance' in report['limitation']
+DeepPlayer=Player
+for layer in range(40):
+    DeepPlayer=type('Layer%d'%layer,(DeepPlayer,),{'healNoise%d'%layer:lambda self:None})
+player=DeepPlayer()
+report=probe()
+labels={row['method'] for row in report['catalog']['methods']}
+assert {'PLAYER.useProp','PLAYER.doUseProp','PLAYER.startPropSing','PACKAGE.updateItemNumber'}<=labels
+assert not calls
+# Stress the combined native catalog and request history, as copied by the UI.
+# Neither the cached catalog nor the retained controller evidence may be trimmed.
+native = {'items': [{'id': i, 'name': '\u4e2d' * 96, 'type': 'GentleMedicine'} for i in range(128)],
+          'scan': {'status': 'complete'}, 'items_total': 128}
+experiment = {'events': [{'data': 'x' * 800} for _ in range(128)],
+              'attempts': [{'detail': 'y' * 1000} for _ in range(16)],
+              'catalog': native, 'verified': False}
+before_native, before_experiment = json.dumps(native), json.dumps(experiment)
+env['_pb_uc_catalog_tick'] = lambda me: native
+env['_pb_uc_report'] = lambda: json.loads(json.dumps(experiment))
+report = probe()
+assert report['size_limited'] and 'catalog' not in report['experiment']
+assert json.dumps(native) == before_native and json.dumps(experiment) == before_experiment
+native['scan']['unexpected'] = 'z' * 100000
+report = probe()
+assert report['size_limited'] and len(json.dumps(report)) < 56000
+assert len(native['scan']['unexpected']) == 100000 and not calls
 print('consumables probe: exact use/proxy/completion metadata, nested callbacks, sampled counts/HP, zero gameplay calls, descriptor/privacy isolation, scene reset and bounded valid JSON passed')

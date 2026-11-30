@@ -547,6 +547,11 @@ void ExecuteTask(const WorkerTask& task) {
         SetResultLocked(task.feature, true, false, false, "Local ammo cycle enabled; native reload timing");
         return;
     }
+    if (task.feature == MF::UnlimitedConsumables) {
+        std::lock_guard<std::mutex> lock(gStateMutex);
+        SetResultLocked(task.feature, true, false, false, "Experimental: waiting for native consumable test");
+        return;
+    }
     if (task.feature == MF::HealerAim) {
         std::lock_guard<std::mutex> lock(gStateMutex);
         SetResultLocked(task.feature, true, true, false, "ACTIVE (Healer Aim)");
@@ -1081,6 +1086,7 @@ const char* GetFeatureName(IosUIBridge::MemoryFeature feature) {
         case MF::AntiCheatShield: return "Anti-Cheat Shield";
         case MF::AutoReload:      return "Auto Reload";
         case MF::UnlimitedAmmo:   return "Unlimited Ammo";
+        case MF::UnlimitedConsumables: return "Unlimited Consumables (Test)";
         case MF::HealerAim:       return "Healer Aim";
         default:                  return "Feature";
     }
