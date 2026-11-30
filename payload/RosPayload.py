@@ -6126,6 +6126,53 @@ def _pb_visual_gun(me, entities, w2s, config):
     return lines
 
 
+def _pb_esp_projection_xy(point):
+    import math
+    try:
+        x, y = float(point[0]), float(point[1])
+        if any(math.isnan(v) or math.isinf(v) for v in (x, y)):
+            return None
+        return x, y
+    except Exception:
+        return None
+
+
+def _pb_esp_projection_units(origin, direction, w2s, cfg):
+    # Resolve the API's coordinate space using a point along the camera ray.
+    # Far off-screen normalized points cannot be classified by their magnitude.
+    import math, sys
+    try:
+        if not callable(w2s) or not cfg or len(cfg) < 18:
+            return 0
+        dx, dy, dz = direction
+        length = (dx*dx + dy*dy + dz*dz) ** 0.5
+        if length < 0.000001 or math.isnan(length) or math.isinf(length):
+            return 0
+        point = (origin.x + dx*1000.0/length,
+                 origin.y + dy*1000.0/length, origin.z + dz*1000.0/length)
+        constructors = [type(origin)]
+        for module, name in (('math3d', 'vector'), ('Math', 'Vector3')):
+            factory = getattr(sys.modules.get(module), name, None)
+            if callable(factory) and factory not in constructors:
+                constructors.append(factory)
+        for factory in constructors:
+            try:
+                projected = _pb_esp_projection_xy(w2s(factory(*point)))
+                if projected is None:
+                    continue
+                x, y = projected
+                if 0.25 <= x <= 0.75 and 0.25 <= y <= 0.75:
+                    return 1
+                if cfg[16] > 0 and cfg[17] > 0 and (
+                        0.25 <= x/cfg[16] <= 0.75 and 0.25 <= y/cfg[17] <= 0.75):
+                    return 2
+            except Exception:
+                continue
+    except Exception:
+        pass
+    return 0
+
+
 def _pb_esp(g):
 
     if g != _PB_GEN:
@@ -6215,6 +6262,8 @@ def _pb_esp(g):
         except Exception:
 
             cam = me.getViewPos() if hasattr(me, 'getViewPos') else mp
+
+        projection_units = _pb_esp_projection_units(cam, me6[6:9], w2s, frame_cfg)
 
         for k in list(ents.keys()):
 
@@ -6376,7 +6425,7 @@ def _pb_esp(g):
 
                         try:
 
-                            hs = w2s(hp_w)
+                            hs = _pb_esp_projection_xy(w2s(hp_w))
 
                         except Exception:
 
@@ -6384,7 +6433,7 @@ def _pb_esp(g):
 
                     try:
 
-                        fs = w2s(p)
+                        fs = _pb_esp_projection_xy(w2s(p))
 
                     except Exception:
 
@@ -6503,6 +6552,7 @@ def _pb_esp(g):
         hdr = '%d %s %d %d %d %d %d %d %.6f %.6f %d %d' % (
             len(lines) - nb, ' '.join(['%.3f' % x for x in me6]), mode, bs, trig,
             _pb_target_session(me), aim_line[0], aim_line[1], aim_line[2], aim_line[3], aim_line[4], _PB_T)
+        hdr += ' P1 %d' % projection_units
 
         try:
             loot_lines = _pb_visual_gun(me, ents, w2s, frame_cfg)
@@ -6549,7 +6599,13 @@ def _pb_esp(g):
 
     except Exception:
 
-        pass
+        try:
+            import time, traceback
+            if time.time() - globals().get('_PB_ESP_ERROR_TS', 0.0) >= 1.0:
+                globals()['_PB_ESP_ERROR_TS'] = time.time()
+                _pb_publish(_RYOMENX_DIR + '/esp_runtime_error.txt', traceback.format_exc()[-4000:])
+        except Exception:
+            pass
 
     try:
 

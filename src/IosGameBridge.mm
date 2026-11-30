@@ -4,6 +4,7 @@
 #import "MemoryCheats.h"
 #import "RosPayloadData.h"
 #include "LootProtocol.h"
+#include "EspProjection.h"
 
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
@@ -558,11 +559,9 @@ private:
         aimLineTarget_ = {};
 
         const float scale = std::max(1.0f, static_cast<float>([UIScreen mainScreen].scale));
+        int projectionUnits = 0;
         auto mapPoint = [&](float x, float y) -> std::pair<float, float> {
-            if (std::fabs(x) <= 2.0f && std::fabs(y) <= 2.0f) {
-                return {x * screenW, y * screenH};
-            }
-            return {x / scale, y / scale};
+            return EspProjection::Map(x, y, screenW, screenH, scale, projectionUnits);
         };
 
         std::istringstream stream(data);
@@ -603,6 +602,11 @@ private:
             aimLineTarget_ = {true, lineOnScreen != 0, lineX, lineY};
             lastAimLineFrame_ = std::chrono::steady_clock::now();
         }
+        // Optional frame-wide coordinate contract; old payloads retain legacy mapping.
+        std::string projectionTag;
+        int declaredUnits = 0;
+        if (hdrStream >> projectionTag >> declaredUnits && projectionTag == "P1" &&
+                declaredUnits >= 0 && declaredUnits <= 2) projectionUnits = declaredUnits;
         auto& aim = IosUIBridge::GetContext().aim;
         if (session != battleSession_) {
             aim.silentTargetId = 0;
@@ -613,8 +617,6 @@ private:
         localX_ = me6[0];
         localY_ = me6[1];
         localZ_ = me6[2];
-
-        const float viewYaw = std::atan2(me6[6], me6[8]);
 
         while (std::getline(stream, line)) {
             if (line.empty()) continue;
@@ -665,35 +667,8 @@ private:
             ent.distanceMeters = distRaw / 10.0f;
             ent.name = nick;
 
-            const float worldYaw = std::atan2(px - localX_, pz - localZ_);
-            ent.offscreenAngleRad = worldYaw - viewYaw;
-
-            auto [fx, fy] = mapPoint(fsx, fsy);
-            auto [hx, hy] = mapPoint(hsx, hsy);
-            const float boxH = std::max(8.0f, std::fabs(fy - hy));
-            const float halfW = boxH * 0.28f;
-            const float cx = (fx + hx) * 0.5f;
-            ent.minX = cx - halfW;
-            ent.maxX = cx + halfW;
-            ent.minY = std::min(hy, fy);
-            ent.maxY = std::max(hy, fy);
-            ent.headX = hx;
-            ent.headY = hy;
-            // The game can return projected points outside the viewport.
-            // Keep those entities for edge arrows, not boxes or clamped labels.
-            ent.onScreen = ent.onScreen && std::isfinite(cx) &&
-                std::isfinite(ent.minY) && std::isfinite(ent.maxY) &&
-                cx >= 0.0f && cx <= screenW &&
-                ent.maxY >= 0.0f && ent.minY <= screenH &&
-                boxH <= screenH * 2.0f;
-            // Projected vertical exits need their screen direction. Behind-camera
-            // rows have on=0 and retain the camera-relative world bearing above.
-            if (!ent.onScreen && on != 0 && std::isfinite(cx) && std::isfinite(fy) && std::isfinite(hy) &&
-                    std::fabs(fsx) < 99990.0f && std::fabs(fsy) < 99990.0f &&
-                    std::fabs(hsx) < 99990.0f && std::fabs(hsy) < 99990.0f) {
-                ent.offscreenAngleRad = std::atan2(cx - screenW * 0.5f,
-                                                   screenH * 0.5f - (fy + hy) * 0.5f);
-            }
+            EspProjection::Apply(ent, fsx, fsy, hsx, hsy, on, px, py, pz,
+                                 me6, screenW, screenH, scale, projectionUnits);
 
             // Parse up to 16 bones separated by ';'
             std::istringstream bStream(bonePart);

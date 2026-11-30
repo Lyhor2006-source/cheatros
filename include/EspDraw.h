@@ -42,6 +42,15 @@ inline void Stroke(ImDrawList* draw, ImVec2 a, ImVec2 b, ImU32 color, float widt
     draw->AddLine(a, b, color, width);
 }
 
+inline ImVec2 EdgePoint(ImVec2 size, float angle, float inset = 18.0f) {
+    const ImVec2 center(size.x * 0.5f, size.y * 0.5f);
+    const float dx = std::sin(angle), dy = -std::cos(angle);
+    const float tx = std::fabs(dx) > 0.0001f ? std::max(0.0f, center.x - inset) / std::fabs(dx) : 1e10f;
+    const float ty = std::fabs(dy) > 0.0001f ? std::max(0.0f, center.y - inset) / std::fabs(dy) : 1e10f;
+    const float t = std::min(tx, ty);
+    return ImVec2(center.x + dx * t, center.y + dy * t);
+}
+
 inline void Border(ImDrawList* draw, ImVec2 lo, ImVec2 hi, ImU32 accent,
                    const Frame& frame, float offset = 0.0f, float rounding = 2.5f) {
     const float width = hi.x - lo.x, height = hi.y - lo.y;

@@ -58,6 +58,10 @@ jobs:
         run: |
           git clone --depth 1 --branch v1.85 https://github.com/ocornut/imgui.git third_party/imgui
 
+      - name: Verify off-screen ESP collector, parser and renderer
+        run: |
+          python3 tools/smoke_esp_offscreen.py --imgui third_party/imgui --output-dir /tmp/esp_offscreen_checks
+
       - name: Configure CMake (iOS arm64)
         run: |
           cmake -S . -B build \

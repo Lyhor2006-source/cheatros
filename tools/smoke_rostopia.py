@@ -6,7 +6,7 @@ from types import SimpleNamespace as Obj
 
 source=Path(__file__).resolve().parents[1]/'payload'/'RosPayload.py'
 tree=ast.parse(source.read_text())
-names={'_pb_local_entity','_pb_flag','_pb_world_position','_pb_gameplay_player','_pb_combat_entity','_pb_runtime_context','_pb_esp'}
+names={'_pb_local_entity','_pb_flag','_pb_world_position','_pb_gameplay_player','_pb_combat_entity','_pb_runtime_context','_pb_esp','_pb_esp_projection_xy','_pb_esp_projection_units'}
 functions=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in names]
 class Vec:
     def __init__(self,x=0,y=0,z=0): self.x,self.y,self.z=x,y,z
@@ -49,7 +49,7 @@ for cls in (RostopiaPlayAvatar,RostopiaEditAvatar,GenericPlayableAvatar,BattleGr
     assert actions and actions[0][0] is player and not empty
     assert len(actions[0][1])==1 and actions[0][1][0][0] is dummy
     assert len(published['esp'].splitlines())==2
-    assert len(published['esp'].splitlines()[0].split())==20
+    assert len(published['esp'].splitlines()[0].split())==22
     print('runtime dispatch passed:',cls.__name__)
 assert not env['_pb_gameplay_player'](LobbyPreviewAvatar())
 assert not env['_pb_gameplay_player'](Obj(position=Vec(),camCtrlComp=Obj()))

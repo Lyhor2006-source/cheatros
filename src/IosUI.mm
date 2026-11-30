@@ -1652,7 +1652,15 @@ void RenderEspOverlay(ImDrawList* draw, ImVec2 displaySize) {
             if (esp.hideBots && e.isBot) continue;
 
             const ImU32 col = EspDraw::PlayerColor(e.isBot, e.visible, e.isKnocked);
+            ImVec2 lineOrigin(displaySize.x * 0.5f, 26.0f);
+            if (esp.snaplineOrigin == 0) lineOrigin.y = 0.0f;
+            else if (esp.snaplineOrigin == 1) lineOrigin.y = displaySize.y * 0.5f;
+            else if (esp.snaplineOrigin == 2) lineOrigin.y = displaySize.y;
             if (!e.onScreen) {
+                if (esp.snaplines && std::isfinite(e.offscreenAngleRad)) {
+                    EspDraw::Stroke(draw, lineOrigin, EspDraw::EdgePoint(displaySize, e.offscreenAngleRad),
+                                    EspDraw::Alpha(col, 245), 1.5f);
+                }
                 if (esp.edgeArrows) {
                     RenderEdgeArrow(draw, displaySize, e.offscreenAngleRad, e.isBot, e.distanceMeters);
                 }
@@ -1663,12 +1671,7 @@ void RenderEspOverlay(ImDrawList* draw, ImVec2 displaySize) {
 
             // A bright center and dark outline remain legible on terrain.
             if (esp.snaplines) {
-                ImVec2 origin(displaySize.x * 0.5f, 26.0f);
-                if (esp.snaplineOrigin == 0) origin = ImVec2(displaySize.x * 0.5f, 0.0f);
-                else if (esp.snaplineOrigin == 1) origin = ImVec2(displaySize.x * 0.5f, displaySize.y * 0.5f);
-                else if (esp.snaplineOrigin == 2) origin = ImVec2(displaySize.x * 0.5f, displaySize.y);
-                else if (esp.snaplineOrigin == 3) origin = ImVec2(displaySize.x * 0.5f, 26.0f);
-                EspDraw::Stroke(draw, origin, ImVec2((e.minX + e.maxX) * 0.5f, e.minY),
+                EspDraw::Stroke(draw, lineOrigin, ImVec2((e.minX + e.maxX) * 0.5f, e.minY),
                                 EspDraw::Alpha(col, 245), 1.5f);
             }
 
