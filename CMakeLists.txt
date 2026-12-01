@@ -1,10 +1,13 @@
 cmake_minimum_required(VERSION 3.20)
-project(0xposeidon LANGUAGES C CXX OBJCXX)
+project(0xposeidon LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-set(CMAKE_OBJCXX_STANDARD 17)
-set(CMAKE_OBJCXX_STANDARD_REQUIRED ON)
+if(APPLE)
+    enable_language(OBJCXX)
+    set(CMAKE_OBJCXX_STANDARD 17)
+    set(CMAKE_OBJCXX_STANDARD_REQUIRED ON)
+endif()
 
 # Standalone iOS Metal + Dear ImGui UI overlay dylib (`RosModV2UI.dylib`):
 #   - UIKit screen-capture container (`CaptureContainerView`)
@@ -16,7 +19,7 @@ set(CMAKE_OBJCXX_STANDARD_REQUIRED ON)
 # Define ROSMODV2_DISABLE_AUTO_ATTACH if you attach `RyomenXOverlayView` manually.
 
 if(NOT APPLE)
-    message(WARNING "Target OS is not Apple/iOS. Source files require iOS UIKit, Metal, MetalKit, QuartzCore, and CoreGraphics frameworks to compile.")
+    message(FATAL_ERROR "RosModV2UI is an iOS dylib and must be configured on macOS with an Apple iOS SDK (Xcode/Clang). Windows cannot compile the UIKit/Metal Objective-C++ sources.")
 endif()
 
 set(IMGUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/imgui" CACHE PATH "Path to Dear ImGui 1.85 source tree")
