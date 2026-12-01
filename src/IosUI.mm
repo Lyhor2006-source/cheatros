@@ -1787,8 +1787,8 @@ void RenderEspOverlay(ImDrawList* draw, ImVec2 displaySize) {
             if (!placed) continue;
             occupied.emplace_back(x, y, x + width, y + height);
             const ImVec2 min(x, y), max(x + width, y + height);
-            draw->AddRectFilled(min, max, ui::col::Window, 6.0f);
-            draw->AddRect(min, max, ui::col::PanelBorder, 6.0f, 0, 1.0f);
+            draw->AddRectFilled(min, max, IM_COL32(11, 11, 13, 255), 6.0f);
+            draw->AddRect(min, max, IM_COL32(38, 38, 43, 255), 6.0f, 0, 1.0f);
             draw->AddRectFilled(ImVec2(x + 2.5f, y + 3.5f), ImVec2(x + 4.5f, y + height - 3.5f), item.accent, 1.0f);
             float textX = x + 6.0f;
             if (showName) {
