@@ -879,8 +879,6 @@ void RenderEspTab() {
         ImGui::TableNextColumn();
         BeginCard("##esp_master", "PLAYER ESP", 0, true);
         ToggleSwitch("Master ESP", &esp.masterEsp, nullptr, IM_COL32(175, 180, 195, 255));
-        static const char* kStyles[] = {"Presentation: CrownPulse", "Presentation: VideoTrace"};
-        LabeledCombo("Style", "##esp_style", &esp.style, kStyles, 2);
 
         ImVec2 lp = ImGui::GetCursorScreenPos();
         float lw = std::max(ImGui::GetContentRegionAvail().x - 4.0f, 1.0f);
@@ -897,8 +895,8 @@ void RenderEspTab() {
         static const char* kOrigins[] = {"Line: Top", "Line: Crosshair", "Line: Bottom", "Line: Count hub"};
         LabeledCombo("Snapline Origin", "##line_origin", &esp.snaplineOrigin, kOrigins, 4);
         ToggleSwitch("Hide Bots", &esp.hideBots, nullptr, IM_COL32(175, 180, 195, 255));
-        ToggleSwitch("Team ID", &esp.teamId, nullptr, IM_COL32(175, 180, 195, 255));
-        ToggleSwitch("Player ID", &esp.playerId, nullptr, IM_COL32(175, 180, 195, 255));
+        esp.teamId = false;
+        esp.playerId = false;
         ToggleSwitch("Player Count Hub", &esp.playerCount, nullptr, IM_COL32(175, 180, 195, 255));
         EndCard();
 
@@ -1270,6 +1268,9 @@ void RenderSettingsTab() {
         ToggleSwitch("Watermark", &ctx.layout.watermark, nullptr, IM_COL32(175, 180, 195, 255));
         ToggleSwitch("Hide Recording", &ctx.layout.hideRecording, nullptr, IM_COL32(175, 180, 195, 255));
         LabeledSlider("##menu_scale", "Text size", &ctx.layout.uiScale, 0.70f, 1.20f, "%.2fx");
+        float maxMenuW = std::max(420.0f, ImGui::GetIO().DisplaySize.x - 16.0f);
+        if (ctx.layout.menuWidth <= 0.0f) ctx.layout.menuWidth = std::min(640.0f, maxMenuW);
+        LabeledSlider("##menu_width", "Menu width", &ctx.layout.menuWidth, 340.0f, maxMenuW, "%.0f px");
 
         ImVec2 lp2 = ImGui::GetCursorScreenPos();
         ImGui::GetWindowDrawList()->AddLine(lp2, ImVec2(lp2.x + bw, lp2.y), IM_COL32(60, 68, 83, 180), 1.0f);
@@ -1289,7 +1290,7 @@ void RenderSettingsTab() {
 
         ImGui::TableNextColumn();
         BeginCard("##settings_actions", "ACTIONS", 1, true);
-        ImGui::TextColored(ImVec4(0.45f, 0.90f, 0.88f, 1.00f), "Status: Standalone Overlay Active");
+        ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::Green), "Status: Standalone Overlay Active");
         ImGui::Spacing();
         float bw2 = std::max(ImGui::GetContentRegionAvail().x - 4.0f, 1.0f);
         if (ImGui::Button("Copy consumables report", ImVec2(bw2, 36.0f))) {
@@ -1334,13 +1335,12 @@ void RenderMainMenu() {
     float screenH = io.DisplaySize.y;
     float scale = std::clamp(layout.uiScale, 0.70f, 1.20f);
 
-    float targetW = (screenW < screenH) ? 520.0f : (screenH >= 600.0f ? 420.0f : 340.0f);
-    targetW = std::clamp(targetW, 1.0f, std::min(std::max(screenW - 12.0f, 1.0f), 260.0f * 2.0f));
-    float targetH = std::clamp(screenH * 0.80f, 1.0f, std::max(screenH - 12.0f, 1.0f));
+    float targetW = std::clamp(640.0f, 340.0f, std::max(340.0f, screenW - 16.0f));
+    float targetH = std::clamp(screenH * 0.80f, 180.0f, std::max(180.0f, screenH - 16.0f));
 
-    if (layout.menuWidth <= 0.0f) layout.menuWidth = std::max(targetW, 420.0f);
+    if (layout.menuWidth <= 0.0f) layout.menuWidth = targetW;
     if (layout.menuHeight <= 0.0f) layout.menuHeight = targetH;
-    layout.menuWidth = std::clamp(layout.menuWidth, 260.0f, std::max(260.0f, screenW - 12.0f));
+    layout.menuWidth = std::clamp(layout.menuWidth, 340.0f, std::max(340.0f, screenW - 12.0f));
     layout.menuHeight = std::clamp(layout.menuHeight, 180.0f, std::max(180.0f, screenH - 12.0f));
 
     if (layout.menuPosX < 0.0f || layout.menuPosY < 0.0f) {
@@ -1509,15 +1509,9 @@ void RenderDynamicIsland(ImDrawList* draw, ImVec2 displaySize, int players, int 
     layout.hubBackdropW = pillW;
     layout.hubBackdropH = pillH;
 
-    float pulse = std::sin(static_cast<float>(now) * 2.0f) * 0.5f + 0.5f;
-    ImU32 glowA = static_cast<ImU32>(22.0f + pulse * 18.0f);
-    draw->AddRect(
-        ImVec2(origin.x - 1.0f, origin.y - 1.0f),
-        ImVec2(endPt.x + 1.0f, endPt.y + 1.0f),
-        IM_COL32(70, 221, 225, glowA), pillH * 0.5f, 0, 1.0f);
-    draw->AddRectFilled(ImVec2(origin.x, origin.y + 2.0f), ImVec2(endPt.x, endPt.y + 2.0f), 0x55000000, pillH * 0.5f);
-    draw->AddRectFilled(origin, endPt, IM_COL32(14, 23, 34, 245), pillH * 0.5f);
-    draw->AddRect(origin, endPt, IM_COL32(87, 139, 158, 110), pillH * 0.5f, 0, 1.0f);
+    draw->AddRectFilled(ImVec2(origin.x, origin.y + 2.0f), ImVec2(endPt.x, endPt.y + 2.0f), 0x66000000, pillH * 0.5f);
+    draw->AddRectFilled(origin, endPt, ui::col::Window, pillH * 0.5f);
+    draw->AddRect(origin, endPt, ui::col::PanelBorder, pillH * 0.5f, 0, 1.0f);
 
     if (hasToast) {
         draw->PushClipRect(ImVec2(origin.x + 8.0f, origin.y), ImVec2(endPt.x - 8.0f, endPt.y), true);
@@ -1792,9 +1786,9 @@ void RenderEspOverlay(ImDrawList* draw, ImVec2 displaySize) {
             if (!placed) continue;
             occupied.emplace_back(x, y, x + width, y + height);
             const ImVec2 min(x, y), max(x + width, y + height);
-            EspDraw::Badge(draw, min, max, item.accent, animation,
-                           static_cast<float>(e.playerId % 97) / 97.0f);
-            draw->AddRectFilled(ImVec2(x + 3.0f, y + 4.0f), ImVec2(x + 4.0f, y + height - 4.0f), item.accent, 0.5f);
+            draw->AddRectFilled(min, max, ui::col::Window, 6.0f);
+            draw->AddRect(min, max, ui::col::PanelBorder, 6.0f, 0, 1.0f);
+            draw->AddRectFilled(ImVec2(x + 2.5f, y + 3.5f), ImVec2(x + 4.5f, y + height - 3.5f), item.accent, 1.0f);
             float textX = x + 6.0f;
             if (showName) {
                 const ImVec4 nameClip(textX, y, textX + nameWidth, y + height);
