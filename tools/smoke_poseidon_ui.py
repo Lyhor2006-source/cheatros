@@ -51,12 +51,10 @@ int main() {
         frame(); frame();
         for(int tab=0;tab<5;++tab) {
             const float width=ctx.layout.menuWidth-28;
-            const bool compact=width<440;
-            const float nav_h=compact?42:46;
-            const float tab_w=width/5.0f;
-            // BeginChild applies the themed 20px window padding before the tab row.
-            io.MousePos=ImVec2(ctx.layout.menuPosX+14+20+tab*tab_w+tab_w*0.5f,
-                               ctx.layout.menuPosY+66+20+nav_h*0.5f);
+            const float rail_w=width<360?72:124;
+            // The new shell uses a vertical ImGuiIosShell navigation rail.
+            io.MousePos=ImVec2(ctx.layout.menuPosX+14+rail_w*0.5f,
+                               ctx.layout.menuPosY+66+10+tab*42+16);
             // Select the page explicitly in the headless harness; native touch hit testing
             // is covered by the production ImGui pass and is not stable across backends.
             ctx.layout.activeTab=tab;
