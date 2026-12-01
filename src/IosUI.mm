@@ -312,17 +312,17 @@ static bool RectContains(ImVec2 origin, float w, float h, float px, float py) {
 
 void ApplyTheme() {
     ImGuiStyle& s = ImGui::GetStyle();
-    s.WindowPadding = ImVec2(12.0f, 8.0f);
-    s.WindowRounding = 18.0f;
+    s.WindowPadding = ImVec2(20.0f, 16.0f);
+    s.WindowRounding = 28.0f;
     s.WindowBorderSize = 1.0f;
-    s.ChildRounding = 10.0f;
+    s.ChildRounding = 18.0f;
     s.ChildBorderSize = 0.0f;
     s.PopupRounding = 10.0f;
     s.PopupBorderSize = 1.0f;
-    s.FramePadding = ImVec2(10.0f, 8.0f);
-    s.FrameRounding = 7.0f;
+    s.FramePadding = ImVec2(14.0f, 12.0f);
+    s.FrameRounding = 13.0f;
     s.FrameBorderSize = 0.0f;
-    s.ItemSpacing = ImVec2(8.0f, 4.0f);
+    s.ItemSpacing = ImVec2(10.0f, 8.0f);
     s.ScrollbarSize = 8.0f;
     s.ScrollbarRounding = 8.0f;
     s.GrabRounding = 6.0f;
@@ -330,14 +330,14 @@ void ApplyTheme() {
     ImVec4* c = s.Colors;
     c[ImGuiCol_Text]                 = ImVec4(0.91f, 0.93f, 0.97f, 1.00f);
     c[ImGuiCol_TextDisabled]         = ImVec4(0.53f, 0.58f, 0.67f, 1.00f);
-    c[ImGuiCol_WindowBg]             = ImVec4(0.035f, 0.082f, 0.125f, 0.99f);
+    c[ImGuiCol_WindowBg]             = ImVec4(0.045f, 0.055f, 0.090f, 0.985f);
     c[ImGuiCol_ChildBg]              = ImVec4(0.00f, 0.00f, 0.00f, 0.00f);
     c[ImGuiCol_PopupBg]              = ImVec4(0.10f, 0.12f, 0.16f, 0.99f);
     c[ImGuiCol_Border]               = ImVec4(0.78f, 0.85f, 0.96f, 0.24f);
     c[ImGuiCol_BorderShadow]         = ImVec4(0.00f, 0.00f, 0.00f, 0.15f);
-    c[ImGuiCol_FrameBg]              = ImVec4(0.04f, 0.06f, 0.09f, 0.42f);
-    c[ImGuiCol_FrameBgHovered]       = ImVec4(0.22f, 0.26f, 0.32f, 0.60f);
-    c[ImGuiCol_FrameBgActive]        = ImVec4(0.25f, 0.29f, 0.36f, 0.68f);
+    c[ImGuiCol_FrameBg]              = ImVec4(0.075f, 0.105f, 0.145f, 0.94f);
+    c[ImGuiCol_FrameBgHovered]       = ImVec4(0.11f, 0.16f, 0.20f, 0.98f);
+    c[ImGuiCol_FrameBgActive]        = ImVec4(0.13f, 0.20f, 0.24f, 1.00f);
     c[ImGuiCol_TitleBg]              = c[ImGuiCol_WindowBg];
     c[ImGuiCol_TitleBgActive]        = c[ImGuiCol_WindowBg];
     c[ImGuiCol_ScrollbarBg]          = ImVec4(0.04f, 0.05f, 0.07f, 0.12f);
@@ -347,9 +347,9 @@ void ApplyTheme() {
     c[ImGuiCol_CheckMark]            = ImVec4(0.28f, 0.87f, 0.88f, 1.00f);
     c[ImGuiCol_SliderGrab]           = ImVec4(0.22f, 0.78f, 0.81f, 1.00f);
     c[ImGuiCol_SliderGrabActive]     = ImVec4(0.59f, 0.98f, 0.95f, 1.00f);
-    c[ImGuiCol_Button]               = ImVec4(0.72f, 0.80f, 0.92f, 0.12f);
-    c[ImGuiCol_ButtonHovered]        = ImVec4(0.72f, 0.78f, 0.88f, 0.22f);
-    c[ImGuiCol_ButtonActive]         = ImVec4(0.16f, 0.69f, 0.72f, 0.32f);
+    c[ImGuiCol_Button]               = ImVec4(0.09f, 0.13f, 0.18f, 0.96f);
+    c[ImGuiCol_ButtonHovered]        = ImVec4(0.12f, 0.20f, 0.24f, 1.00f);
+    c[ImGuiCol_ButtonActive]         = ImVec4(0.18f, 0.62f, 0.62f, 0.70f);
     c[ImGuiCol_Header]               = ImVec4(0.08f, 0.26f, 0.30f, 1.00f);
     c[ImGuiCol_HeaderHovered]        = ImVec4(0.10f, 0.38f, 0.42f, 1.00f);
     c[ImGuiCol_HeaderActive]         = ImVec4(0.12f, 0.48f, 0.51f, 1.00f);
@@ -1299,7 +1299,8 @@ void RenderSettingsTab() {
 
         ImGui::TableNextColumn();
         BeginCard("##settings_actions", "ACTIONS", 1, true);
-        ImGui::TextColored(ImVec4(0.45f, 0.90f, 0.88f, 1.00f), "0xposeidon / Dev@lyhor123");
+        ImGui::TextColored(ImVec4(0.45f, 0.90f, 0.88f, 1.00f), "0xposeidon");
+        ImGui::TextDisabled("Dev@lyhor123");
         ImGui::Spacing();
         float bw2 = std::max(ImGui::GetContentRegionAvail().x - 4.0f, 1.0f);
         if (ImGui::Button("Copy consumables report", ImVec2(bw2, 36.0f))) {
@@ -1367,8 +1368,9 @@ void RenderMainMenu() {
         dl->AddRectFilled(origin, ImVec2(origin.x + 38, origin.y + 38), IM_COL32(40, 215, 200, 25), 12);
         DrawVectorIcon(dl, 13, ImVec2(origin.x + 19, origin.y + 19), IM_COL32(96, 244, 218, 255), 27);
         ImFont* title_font = gHeaderTitleFont ? gHeaderTitleFont : ImGui::GetFont();
-        dl->AddText(title_font, 21.0f, ImVec2(origin.x + 48, origin.y), IM_COL32(232, 250, 246, 255), "0xposeidon");
-        dl->AddText(ImGui::GetFont(), 11.0f, ImVec2(origin.x + 49, origin.y + 25), IM_COL32(111, 177, 184, 255), "Dev@lyhor123");
+        dl->AddText(title_font, 24.0f, ImVec2(origin.x + 48, origin.y - 1), IM_COL32(244, 247, 251, 255), "0xposeidon");
+        dl->AddText(ImGui::GetFont(), 12.0f, ImVec2(origin.x + 49, origin.y + 25), IM_COL32(145, 160, 184, 255), "Dev@lyhor123");
+        dl->AddText(ImGui::GetFont(), 14.0f, ImVec2(wp.x + ws.x - 118, origin.y + 11), IM_COL32(102, 228, 215, 255), "LIVE");
         ImGui::SetCursorScreenPos(ImVec2(wp.x + ws.x - 52, origin.y));
         if (ImGui::InvisibleButton("##close", ImVec2(38, 38))) layout.menuOpen = false;
         const ImVec2 center(wp.x + ws.x - 33, origin.y + 19);
@@ -1388,45 +1390,37 @@ void RenderMainMenu() {
         static const int icons[] = {2, 3, 6, 5, 1};
         layout.activeTab = std::clamp(layout.activeTab, 0, 4);
         const bool compact = width < 440.0f;
-        const float sidebar_w = compact ? 72.0f : 116.0f;
-        const float body_y = wp.y + 68.0f;
-        const float body_h = std::max(40.0f, ws.y - 100.0f);
-        ImGui::SetCursorScreenPos(ImVec2(origin.x, body_y));
-        ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.027f, 0.066f, 0.089f, 1));
-        if (ImGui::BeginChild("##navigation", ImVec2(sidebar_w, body_h), false)) {
-            static float indicator_y = 0;
-            const float row_h = compact ? 50.0f : 46.0f;
-            const float target_y = layout.activeTab * row_h;
-            if (ImGui::IsWindowAppearing()) indicator_y = target_y;
-            indicator_y += (target_y - indicator_y) * std::min(1.0f, io.DeltaTime * 18.0f);
-            if (std::fabs(indicator_y - target_y) < 0.1f) indicator_y = target_y;
-            const ImVec2 nav_origin = ImGui::GetCursorScreenPos();
+        const float body_y = wp.y + 78.0f;
+        const float body_h = std::max(40.0f, ws.y - 110.0f);
+        const float nav_h = compact ? 42.0f : 46.0f;
+        ImGui::SetCursorScreenPos(ImVec2(origin.x, wp.y + 66.0f));
+        ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.035f, 0.075f, 0.098f, 1));
+        if (ImGui::BeginChild("##navigation", ImVec2(width, nav_h), false)) {
             ImDrawList* nav = ImGui::GetWindowDrawList();
-            nav->AddRectFilled(ImVec2(nav_origin.x, nav_origin.y + indicator_y),
-                ImVec2(nav_origin.x + sidebar_w, nav_origin.y + indicator_y + row_h - 4), IM_COL32(26, 74, 78, 255), 8);
-            nav->AddRectFilled(ImVec2(nav_origin.x, nav_origin.y + indicator_y + 9),
-                ImVec2(nav_origin.x + 3, nav_origin.y + indicator_y + row_h - 13), IM_COL32(82, 234, 207, 255), 2);
+            const ImVec2 nav_origin = ImGui::GetCursorScreenPos();
+            const float tab_w = width / 5.0f;
             for (int i = 0; i < 5; ++i) {
                 ImGui::PushID(i);
-                const ImVec2 p = ImGui::GetCursorScreenPos();
-                if (ImGui::InvisibleButton("##tab", ImVec2(sidebar_w, row_h - 4))) layout.activeTab = i;
-                const ImU32 color = layout.activeTab == i ? IM_COL32(173, 255, 236, 255) : IM_COL32(111, 146, 159, 255);
-                DrawVectorIcon(nav, icons[i], ImVec2(p.x + (compact ? sidebar_w * 0.5f : 20), p.y + (compact ? 14 : 21)), color, 17);
+                const ImVec2 p(nav_origin.x + tab_w * i, nav_origin.y);
+                ImGui::SetCursorScreenPos(p);
+                if (ImGui::InvisibleButton("##tab", ImVec2(tab_w, nav_h))) layout.activeTab = i;
+                const bool active = layout.activeTab == i;
+                const ImU32 color = active ? IM_COL32(173, 255, 236, 255) : IM_COL32(111, 146, 159, 255);
                 const char* label = compact ? short_tabs[i] : tabs[i];
-                const float font_size = compact ? 10.5f : 12.0f;
+                const float font_size = compact ? 10.0f : 11.5f;
                 const float text_w = ImGui::GetFont()->CalcTextSizeA(font_size, FLT_MAX, 0, label).x;
-                nav->AddText(ImGui::GetFont(), font_size, ImVec2(p.x + (compact ? (sidebar_w - text_w) * 0.5f : 36), p.y + (compact ? 29 : 14)), color, label);
+                nav->AddText(ImGui::GetFont(), font_size, ImVec2(p.x + (tab_w - text_w) * 0.5f, p.y + 16.0f), color, label);
+                if (active) nav->AddRectFilled(ImVec2(p.x + 10.0f, p.y + nav_h - 3.0f), ImVec2(p.x + tab_w - 10.0f, p.y + nav_h), IM_COL32(82, 234, 207, 255), 2.0f);
                 ImGui::PopID();
             }
         }
         ImGui::EndChild();
         ImGui::PopStyleColor();
-        const float content_x = origin.x + sidebar_w + 14;
-        ImGui::SetCursorScreenPos(ImVec2(content_x, body_y));
+        ImGui::SetCursorScreenPos(ImVec2(origin.x, body_y));
         ImGui::PushID(layout.activeTab);
         static float scroll_y[5] = {};
         static bool scrolling[5] = {};
-        if (ImGui::BeginChild("##page", ImVec2(width - sidebar_w - 14, body_h), false)) {
+        if (ImGui::BeginChild("##page", ImVec2(width, body_h), false)) {
             ImGui::TextColored(ImVec4(0.78f, 0.96f, 0.92f, 1), "%s", tabs[layout.activeTab]);
             ImGui::TextDisabled("%s", subtitles[layout.activeTab]);
             ImGui::Spacing();
