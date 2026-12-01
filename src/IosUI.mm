@@ -1,3 +1,4 @@
+// iOS arm64 Objective-C++ Dear ImGui overlay UI for RosModV2UI; existing backend feature integration.
 #import "IosUI.h"
 #import "MemoryCheats.h"
 #import <Foundation/Foundation.h>
@@ -1376,30 +1377,16 @@ void RenderMainMenu() {
         dl->AddRect(wp, ImVec2(wp.x + ws.x, wp.y + ws.y), IM_COL32(235, 245, 255, 22), 17.0f, 0, 1.0f);
         dl->AddLine(ImVec2(wp.x + 18.0f, wp.y + 1.0f), ImVec2(wp.x + ws.x - 18.0f, wp.y + 1.0f), 0x37FFFFFF, 1.0f);
 
-        // Header strip
+        // Terminal-style title bar from ImGuiIosShell; feature content remains backend-backed below.
         ImVec2 headerPos = ImGui::GetCursorScreenPos();
         float availW = ImGui::GetContentRegionAvail().x;
         ImGui::Dummy(ImVec2(availW, 36.0f));
 
-        ImVec2 chipMin(headerPos.x + 2.0f, headerPos.y + 4.0f);
-        ImVec2 chipMax(chipMin.x + 28.0f, chipMin.y + 28.0f);
-        dl->AddRectFilled(chipMin, chipMax, IM_COL32(70, 221, 225, 35), 8.0f);
-        DrawVectorIcon(dl, 13, ImVec2(chipMin.x + 14.0f, chipMin.y + 14.0f), IM_COL32(239, 205, 128, 255), 20.0f);
-
-        ImFont* titleFont = gHeaderTitleFont ? gHeaderTitleFont : ImGui::GetFont();
-        const char* titleTxt = "0xposeidon";
-        ImVec2 titlePos(chipMax.x + 8.0f, headerPos.y + 5.0f);
-        dl->AddText(titleFont, 14.5f, titlePos, IM_COL32(243, 242, 247, 255), titleTxt);
-        dl->AddText(ImGui::GetFont(), 9.0f, ImVec2(titlePos.x, titlePos.y + 16.0f), IM_COL32(181, 165, 201, 255), "Dev@lyhor123");
-
-        // "VIP" pill badge right of title
-        ImVec2 titleSz = titleFont->CalcTextSizeA(14.5f, FLT_MAX, 0.0f, titleTxt);
-        ImVec2 vipMin(titlePos.x + titleSz.x + 8.0f, titlePos.y + 1.0f);
-        ImVec2 vipMax(vipMin.x + 30.0f, vipMin.y + 16.0f);
-        if (vipMax.x < wp.x + ws.x - 48.0f) {
-            dl->AddRectFilled(vipMin, vipMax, IM_COL32(21, 58, 66, 255), 6.0f);
-            dl->AddText(ImGui::GetFont(), 10.5f, ImVec2(vipMin.x + 6.0f, vipMin.y + 2.0f), IM_COL32(135, 237, 225, 255), "VIP");
-        }
+        dl->AddCircleFilled(ImVec2(headerPos.x + 12.0f, headerPos.y + 18.0f), 5.0f, IM_COL32(255, 95, 86, 255), 16);
+        dl->AddCircleFilled(ImVec2(headerPos.x + 29.0f, headerPos.y + 18.0f), 5.0f, IM_COL32(255, 189, 46, 255), 16);
+        dl->AddCircleFilled(ImVec2(headerPos.x + 46.0f, headerPos.y + 18.0f), 5.0f, IM_COL32(39, 201, 63, 255), 16);
+        dl->AddText(ImGui::GetFont(), 12.0f, ImVec2(headerPos.x + 62.0f, headerPos.y + 11.0f),
+                    IM_COL32(182, 194, 210, 255), "wrench@ios:~$ menu");
 
         // Top-right close circle button
         ImGui::SetCursorScreenPos(ImVec2(headerPos.x + availW - 36.0f, headerPos.y));
@@ -1421,7 +1408,7 @@ void RenderMainMenu() {
         layout.menuPosX = winPosTmp.x;
         layout.menuPosY = winPosTmp.y;
 
-        // Five tabs; loot filters have their own page.
+        // Feature navigation keeps the original five backend-backed pages.
         ImGui::SetCursorScreenPos(ImVec2(headerPos.x, headerPos.y + 44.0f));
         ImVec2 tabBarPos = ImGui::GetCursorScreenPos();
         float tabW = std::max(availW, 60.0f);
@@ -1437,7 +1424,7 @@ void RenderMainMenu() {
         for (int i = 0; i < 5; ++i) {
             if (i > 0) ImGui::SameLine(0.0f, 0.0f);
             bool sel = (layout.activeTab == i);
-            ImGui::PushStyleColor(ImGuiCol_Button, sel ? ImVec4(0.16f, 0.69f, 0.72f, 0.32f) : ImVec4(0, 0, 0, 0));
+            ImGui::PushStyleColor(ImGuiCol_Button, sel ? ImVec4(0.16f, 0.69f, 0.72f, 0.32f) : ImVec4(0.04f, 0.06f, 0.09f, 0.20f));
             ImGui::PushStyleColor(ImGuiCol_Text, sel ? ImVec4(0.99f, 1.00f, 1.00f, 1.00f) : ImVec4(0.65f, 0.72f, 0.82f, 1.00f));
             if (ImGui::Button(compactTabs ? kCompactTabs[i] : kFullTabs[i], ImVec2(btnW, 32.0f))) {
                 layout.activeTab = i;
