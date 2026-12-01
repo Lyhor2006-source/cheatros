@@ -86,6 +86,6 @@ if not compiler:
 binary = args.output_dir / ('fly_controls.exe' if os.name == 'nt' else 'fly_controls')
 subprocess.run([compiler, '-std=c++17', '-O2', '-I' + str(ROOT / 'include'),
                 '-I' + str(args.imgui), str(cpp)] + [str(args.imgui / name) for name in
-                ('imgui.cpp', 'imgui_draw.cpp', 'imgui_tables.cpp', 'imgui_widgets.cpp')]
+                ('imgui.cpp', 'imgui_draw.cpp', 'imgui_tables.cpp', 'imgui_widgets.cpp')] + [str(ROOT / 'src/ui/Theme.cpp'), str(ROOT / 'src/ui/Widgets.cpp')]
                + ['-o', str(binary)], check=True)
 subprocess.run([str(binary.resolve())], check=True)

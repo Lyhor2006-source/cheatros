@@ -88,5 +88,6 @@ binary = out / ('poseidon_ui.exe' if os.name == 'nt' else 'poseidon_ui')
 subprocess.run([os.environ.get('CXX', 'c++'), '-std=c++17', '-O2',
                 '-I'+str(root/'include'), '-I'+str(root/'tools'), '-I'+str(args.imgui), str(cpp)]
                + [str(args.imgui / n) for n in ('imgui.cpp','imgui_draw.cpp','imgui_tables.cpp','imgui_widgets.cpp')]
+               + [str(root / 'src/ui/Theme.cpp'), str(root / 'src/ui/Widgets.cpp')]
                + ['-o', str(binary)], check=True)
 subprocess.run([str(binary)], cwd=out, check=True)

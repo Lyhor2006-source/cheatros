@@ -232,6 +232,6 @@ if not compiler:
 binary = args.output_dir/('esp_offscreen.exe' if os.name=='nt' else 'esp_offscreen')
 command = [compiler, '-std=c++17', '-O2', '-I'+str(ROOT/'include'), '-I'+str(args.imgui),
            str(cpp)] + [str(args.imgui/name) for name in
-           ('imgui.cpp','imgui_draw.cpp','imgui_tables.cpp','imgui_widgets.cpp')] + ['-o',str(binary)]
+           ('imgui.cpp','imgui_draw.cpp','imgui_tables.cpp','imgui_widgets.cpp')] + [str(ROOT/'src/ui/Theme.cpp'), str(ROOT/'src/ui/Widgets.cpp'), '-o',str(binary)]
 subprocess.run(command,check=True)
 subprocess.run([str(binary),str(args.output_dir)],check=True)
