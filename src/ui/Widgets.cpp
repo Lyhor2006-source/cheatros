@@ -260,7 +260,6 @@ bool SliderPercent(const char* id, const char* label, float* value01) {
             *value01 = nv;
             changed = true;
         }
-        Frame().out.lockScroll = true;
     }
 
     const float x0 = tp.x + knobR;
@@ -419,11 +418,6 @@ bool TextField(const char* id, const char* caption, char* buffer, std::size_t ca
     ImGui::PopStyleColor(2);
     ImGui::PopStyleVar(3);
     ImGui::PopFont();
-
-    if (active) {
-        Frame().out.lockScroll = true;
-        if (Frame().in.keyboardHeight > 0.f) ImGui::SetScrollHereY(0.6f);
-    }
 
     ImGui::PopID();
     return changed;
