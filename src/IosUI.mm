@@ -1335,12 +1335,13 @@ void RenderMainMenu() {
     float screenH = io.DisplaySize.y;
     float scale = std::clamp(layout.uiScale, 0.70f, 1.20f);
 
-    float targetW = std::clamp(640.0f, 340.0f, std::max(340.0f, screenW - 16.0f));
+    float minW = std::min(340.0f, std::max(260.0f, screenW - 12.0f));
+    float targetW = std::clamp(640.0f, minW, std::max(minW, screenW - 16.0f));
     float targetH = std::clamp(screenH * 0.80f, 180.0f, std::max(180.0f, screenH - 16.0f));
 
     if (layout.menuWidth <= 0.0f) layout.menuWidth = targetW;
     if (layout.menuHeight <= 0.0f) layout.menuHeight = targetH;
-    layout.menuWidth = std::clamp(layout.menuWidth, 340.0f, std::max(340.0f, screenW - 12.0f));
+    layout.menuWidth = std::clamp(layout.menuWidth, minW, std::max(minW, screenW - 12.0f));
     layout.menuHeight = std::clamp(layout.menuHeight, 180.0f, std::max(180.0f, screenH - 12.0f));
 
     if (layout.menuPosX < 0.0f || layout.menuPosY < 0.0f) {
