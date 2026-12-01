@@ -52,7 +52,10 @@ int main() {
         for(int tab=0;tab<5;++tab) {
             const float width=ctx.layout.menuWidth-28;
             const bool compact=width<440;
-            io.MousePos=ImVec2(ctx.layout.menuPosX+40,ctx.layout.menuPosY+68+tab*(compact?50:46)+20);
+            const float nav_h=compact?42:46;
+            const float tab_w=width/5.0f;
+            io.MousePos=ImVec2(ctx.layout.menuPosX+tab*tab_w+tab_w*0.5f,
+                               ctx.layout.menuPosY+66+nav_h*0.5f);
             io.MouseDown[0]=true; frame(); io.MouseDown[0]=false; frame();
             assert(ctx.layout.activeTab==tab);
             for(int n=0;n<25;++n) frame();
