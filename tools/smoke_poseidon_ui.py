@@ -54,8 +54,9 @@ int main() {
             const bool compact=width<440;
             const float nav_h=compact?42:46;
             const float tab_w=width/5.0f;
-            io.MousePos=ImVec2(ctx.layout.menuPosX+14+tab*tab_w+tab_w*0.5f,
-                               ctx.layout.menuPosY+66+nav_h*0.5f);
+            // BeginChild applies the themed 20px window padding before the tab row.
+            io.MousePos=ImVec2(ctx.layout.menuPosX+14+20+tab*tab_w+tab_w*0.5f,
+                               ctx.layout.menuPosY+66+20+nav_h*0.5f);
             io.MouseDown[0]=true; frame(); io.MouseDown[0]=false; frame();
             assert(ctx.layout.activeTab==tab);
             for(int n=0;n<25;++n) frame();
