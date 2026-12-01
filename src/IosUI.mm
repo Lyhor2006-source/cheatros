@@ -1447,25 +1447,6 @@ void RenderMainMenu() {
         ImGui::EndChild();
         ImGui::PopID();
 
-        // Scrollable tab content container
-        static float sTabScrollY = 0.0f;
-        static bool sTabScrolling = false;
-        ImVec2 rem = ImGui::GetContentRegionAvail();
-        ImGui::PushID(layout.activeTab);
-        if (ImGui::BeginChild("##TabScrollContent", ImVec2(rem.x, std::max(rem.y - 24.0f, 40.0f)), false, ImGuiWindowFlags_AlwaysVerticalScrollbar)) {
-            HandleFingerScroll(&sTabScrollY, &sTabScrolling,
-                !ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel));
-            switch (layout.activeTab) {
-                case 0: RenderEspTab(); break;
-                case 1: RenderAimTab(); break;
-                case 2: RenderMemoryTab(); break;
-                case 3: RenderVisualGunTab(); break;
-                case 4: RenderSettingsTab(); break;
-            }
-        }
-        ImGui::EndChild();
-        ImGui::PopID();
-
         // Bottom separator + 3-line resize grip
         ImVec2 bot = ImGui::GetCursorScreenPos();
         dl->AddLine(ImVec2(bot.x, bot.y + 4.0f), ImVec2(bot.x + availW, bot.y + 4.0f), IM_COL32(48, 55, 67, 180), 1.0f);
