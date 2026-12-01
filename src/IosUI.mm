@@ -6,6 +6,8 @@
 
 #include "imgui_internal.h"
 #include "EspDraw.h"
+#include "ui/Theme.h"
+#include "ui/Widgets.h"
 #include <algorithm>
 #include <cctype>
 #include <cmath>
@@ -311,49 +313,50 @@ static bool RectContains(ImVec2 origin, float w, float h, float px, float py) {
 }
 
 void ApplyTheme() {
+    ui::ApplyStyle();
     ImGuiStyle& s = ImGui::GetStyle();
     s.WindowPadding = ImVec2(12.0f, 8.0f);
-    s.WindowRounding = 18.0f;
+    s.WindowRounding = 16.0f;
     s.WindowBorderSize = 1.0f;
     s.ChildRounding = 10.0f;
     s.ChildBorderSize = 0.0f;
     s.PopupRounding = 10.0f;
     s.PopupBorderSize = 1.0f;
     s.FramePadding = ImVec2(10.0f, 8.0f);
-    s.FrameRounding = 7.0f;
+    s.FrameRounding = 8.0f;
     s.FrameBorderSize = 0.0f;
     s.ItemSpacing = ImVec2(8.0f, 4.0f);
-    s.ScrollbarSize = 8.0f;
-    s.ScrollbarRounding = 8.0f;
+    s.ScrollbarSize = 6.0f;
+    s.ScrollbarRounding = 6.0f;
     s.GrabRounding = 6.0f;
 
     ImVec4* c = s.Colors;
-    c[ImGuiCol_Text]                 = ImVec4(0.91f, 0.93f, 0.97f, 1.00f);
-    c[ImGuiCol_TextDisabled]         = ImVec4(0.53f, 0.58f, 0.67f, 1.00f);
-    c[ImGuiCol_WindowBg]             = ImVec4(0.035f, 0.05f, 0.075f, 0.22f);
+    c[ImGuiCol_Text]                 = ImGui::ColorConvertU32ToFloat4(ui::col::Text);
+    c[ImGuiCol_TextDisabled]         = ImGui::ColorConvertU32ToFloat4(ui::col::TextDim);
+    c[ImGuiCol_WindowBg]             = ImGui::ColorConvertU32ToFloat4(ui::col::Window);
     c[ImGuiCol_ChildBg]              = ImVec4(0.00f, 0.00f, 0.00f, 0.00f);
-    c[ImGuiCol_PopupBg]              = ImVec4(0.10f, 0.12f, 0.16f, 0.99f);
-    c[ImGuiCol_Border]               = ImVec4(0.78f, 0.85f, 0.96f, 0.24f);
-    c[ImGuiCol_BorderShadow]         = ImVec4(0.00f, 0.00f, 0.00f, 0.15f);
-    c[ImGuiCol_FrameBg]              = ImVec4(0.04f, 0.06f, 0.09f, 0.42f);
-    c[ImGuiCol_FrameBgHovered]       = ImVec4(0.22f, 0.26f, 0.32f, 0.60f);
-    c[ImGuiCol_FrameBgActive]        = ImVec4(0.25f, 0.29f, 0.36f, 0.68f);
+    c[ImGuiCol_PopupBg]              = ImGui::ColorConvertU32ToFloat4(ui::col::CardBg);
+    c[ImGuiCol_Border]               = ImGui::ColorConvertU32ToFloat4(ui::col::PanelBorder);
+    c[ImGuiCol_BorderShadow]         = ImVec4(0.00f, 0.00f, 0.00f, 0.00f);
+    c[ImGuiCol_FrameBg]              = ImGui::ColorConvertU32ToFloat4(ui::col::InputBg);
+    c[ImGuiCol_FrameBgHovered]       = ImGui::ColorConvertU32ToFloat4(ui::col::NavSelectedBg);
+    c[ImGuiCol_FrameBgActive]        = ImGui::ColorConvertU32ToFloat4(ui::col::BtnSecondaryDown);
     c[ImGuiCol_TitleBg]              = c[ImGuiCol_WindowBg];
     c[ImGuiCol_TitleBgActive]        = c[ImGuiCol_WindowBg];
-    c[ImGuiCol_ScrollbarBg]          = ImVec4(0.04f, 0.05f, 0.07f, 0.12f);
-    c[ImGuiCol_ScrollbarGrab]        = ImVec4(0.30f, 0.34f, 0.42f, 0.90f);
-    c[ImGuiCol_ScrollbarGrabHovered] = ImVec4(0.20f, 0.51f, 0.56f, 1.00f);
-    c[ImGuiCol_ScrollbarGrabActive]  = ImVec4(0.27f, 0.73f, 0.75f, 1.00f);
-    c[ImGuiCol_CheckMark]            = ImVec4(0.28f, 0.87f, 0.88f, 1.00f);
-    c[ImGuiCol_SliderGrab]           = ImVec4(0.22f, 0.78f, 0.81f, 1.00f);
-    c[ImGuiCol_SliderGrabActive]     = ImVec4(0.59f, 0.98f, 0.95f, 1.00f);
-    c[ImGuiCol_Button]               = ImVec4(0.72f, 0.80f, 0.92f, 0.12f);
-    c[ImGuiCol_ButtonHovered]        = ImVec4(0.72f, 0.78f, 0.88f, 0.22f);
-    c[ImGuiCol_ButtonActive]         = ImVec4(0.16f, 0.69f, 0.72f, 0.32f);
-    c[ImGuiCol_Header]               = ImVec4(0.08f, 0.26f, 0.30f, 1.00f);
-    c[ImGuiCol_HeaderHovered]        = ImVec4(0.10f, 0.38f, 0.42f, 1.00f);
-    c[ImGuiCol_HeaderActive]         = ImVec4(0.12f, 0.48f, 0.51f, 1.00f);
-    c[ImGuiCol_Separator]            = ImVec4(0.23f, 0.26f, 0.32f, 0.80f);
+    c[ImGuiCol_ScrollbarBg]          = ImVec4(0.00f, 0.00f, 0.00f, 0.00f);
+    c[ImGuiCol_ScrollbarGrab]        = ImGui::ColorConvertU32ToFloat4(ui::col::TrackFill);
+    c[ImGuiCol_ScrollbarGrabHovered] = ImGui::ColorConvertU32ToFloat4(ui::col::TextDim);
+    c[ImGuiCol_ScrollbarGrabActive]  = ImGui::ColorConvertU32ToFloat4(ui::col::Accent);
+    c[ImGuiCol_CheckMark]            = ImGui::ColorConvertU32ToFloat4(ui::col::Accent);
+    c[ImGuiCol_SliderGrab]           = ImGui::ColorConvertU32ToFloat4(ui::col::Knob);
+    c[ImGuiCol_SliderGrabActive]     = ImGui::ColorConvertU32ToFloat4(ui::col::Accent);
+    c[ImGuiCol_Button]               = ImGui::ColorConvertU32ToFloat4(ui::col::BtnSecondary);
+    c[ImGuiCol_ButtonHovered]        = ImGui::ColorConvertU32ToFloat4(ui::col::BtnSecondaryDown);
+    c[ImGuiCol_ButtonActive]         = ImGui::ColorConvertU32ToFloat4(ui::col::NavSelectedBg);
+    c[ImGuiCol_Header]               = ImGui::ColorConvertU32ToFloat4(ui::col::NavSelectedBg);
+    c[ImGuiCol_HeaderHovered]        = ImGui::ColorConvertU32ToFloat4(ui::col::BtnSecondaryDown);
+    c[ImGuiCol_HeaderActive]         = ImGui::ColorConvertU32ToFloat4(ui::col::Accent);
+    c[ImGuiCol_Separator]            = ImGui::ColorConvertU32ToFloat4(ui::col::Divider);
 }
 
 void DrawBadgeBox(ImDrawList* draw, ImVec2 minPt, ImVec2 maxPt, bool active, ImU32 accentColor) {
@@ -573,9 +576,8 @@ void EndCard() {
     ImVec2 mx = ImGui::GetItemRectMax();
     ImDrawList* dl = ImGui::GetWindowDrawList();
     gCardSplitter.SetCurrentChannel(dl, 0);
-    dl->AddRectFilled(mn, mx, IM_COL32(228, 238, 255, 17), 10.0f);
-    dl->AddRect(mn, mx, IM_COL32(216, 232, 255, 46), 10.0f, 0, 1.0f);
-    dl->AddLine(ImVec2(mn.x + 11.0f, mn.y + 1.0f), ImVec2(mx.x - 11.0f, mn.y + 1.0f), 0x20FFFFFF, 1.0f);
+    dl->AddRectFilled(mn, mx, ui::col::CardBg, 12.0f);
+    dl->AddRect(mn, mx, ui::col::CardBorder, 12.0f, 0, 1.0f);
     gCardSplitter.Merge(dl);
     ImGui::PopID();
     ImGui::Spacing();
@@ -1359,7 +1361,7 @@ void RenderMainMenu() {
     // Keep the menu in the Metal pass. A UIKit blur behind a transparent MTKView
     // can force expensive live compositing as soon as the gesture opens it.
     layout.menuBackdropActive = false;
-    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.055f, 0.075f, 0.105f, 0.96f));
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImGui::ColorConvertU32ToFloat4(ui::col::Window));
     if (ImGui::Begin("##0xposeidonMainWindow", nullptr, winFlags)) {
         ImGui::SetWindowFontScale(scale);
         ImVec2 wp = ImGui::GetWindowPos();
@@ -1374,19 +1376,27 @@ void RenderMainMenu() {
         layout.menuBackdropH = ws.y;
 
         ImDrawList* dl = ImGui::GetWindowDrawList();
-        dl->AddRect(wp, ImVec2(wp.x + ws.x, wp.y + ws.y), IM_COL32(235, 245, 255, 22), 17.0f, 0, 1.0f);
-        dl->AddLine(ImVec2(wp.x + 18.0f, wp.y + 1.0f), ImVec2(wp.x + ws.x - 18.0f, wp.y + 1.0f), 0x37FFFFFF, 1.0f);
+        dl->AddRect(wp, ImVec2(wp.x + ws.x, wp.y + ws.y), ui::col::PanelBorder, 16.0f, 0, 1.0f);
 
         // Terminal-style title bar from ImGuiIosShell; feature content remains backend-backed below.
         ImVec2 headerPos = ImGui::GetCursorScreenPos();
         float availW = ImGui::GetContentRegionAvail().x;
-        ImGui::Dummy(ImVec2(availW, 36.0f));
+        ImGui::Dummy(ImVec2(availW, 38.0f));
 
-        dl->AddCircleFilled(ImVec2(headerPos.x + 12.0f, headerPos.y + 18.0f), 5.0f, IM_COL32(255, 95, 86, 255), 16);
-        dl->AddCircleFilled(ImVec2(headerPos.x + 29.0f, headerPos.y + 18.0f), 5.0f, IM_COL32(255, 189, 46, 255), 16);
-        dl->AddCircleFilled(ImVec2(headerPos.x + 46.0f, headerPos.y + 18.0f), 5.0f, IM_COL32(39, 201, 63, 255), 16);
-        dl->AddText(ImGui::GetFont(), 12.0f, ImVec2(headerPos.x + 62.0f, headerPos.y + 11.0f),
-                    IM_COL32(182, 194, 210, 255), "wrench@ios:~$ menu");
+        dl->AddCircleFilled(ImVec2(headerPos.x + 12.0f, headerPos.y + 19.0f), 5.5f, ui::col::DotRed, 16);
+        dl->AddCircleFilled(ImVec2(headerPos.x + 30.0f, headerPos.y + 19.0f), 5.5f, ui::col::DotYellow, 16);
+        dl->AddCircleFilled(ImVec2(headerPos.x + 48.0f, headerPos.y + 19.0f), 5.5f, ui::col::DotGreen, 16);
+        dl->AddText(ImGui::GetFont(), 12.0f, ImVec2(headerPos.x + 68.0f, headerPos.y + 12.0f),
+                    ui::col::TextDim, "wrench@ios:~$ ");
+        float prefixW = ImGui::CalcTextSize("wrench@ios:~$ ").x;
+        dl->AddText(ImGui::GetFont(), 12.0f, ImVec2(headerPos.x + 68.0f + prefixW, headerPos.y + 12.0f),
+                    ui::col::Text, "menu");
+        if ((static_cast<int>(ImGui::GetTime() * 2.0) % 2) == 0) {
+            float cmdW = ImGui::CalcTextSize("menu").x;
+            float cx = headerPos.x + 68.0f + prefixW + cmdW + 3.0f;
+            dl->AddRectFilled(ImVec2(cx, headerPos.y + 12.0f), ImVec2(cx + 6.0f, headerPos.y + 24.0f), ui::col::Text);
+        }
+        dl->AddLine(ImVec2(wp.x, headerPos.y + 38.0f), ImVec2(wp.x + ws.x, headerPos.y + 38.0f), ui::col::Divider, 1.0f);
 
         // Top-right close circle button
         ImGui::SetCursorScreenPos(ImVec2(headerPos.x + availW - 36.0f, headerPos.y));
@@ -1410,23 +1420,25 @@ void RenderMainMenu() {
 
         // ImGuiIosShell navigation rail. Each entry still dispatches to the
         // production feature page, so the redesign does not drop behavior.
-        const float railW = availW < 360.0f ? 72.0f : 124.0f;
+        const bool compactRail = availW < 380.0f;
+        const float railW = compactRail ? 52.0f : 136.0f;
         const float bodyTop = headerPos.y + 44.0f;
-        const float bodyH = std::max(ImGui::GetContentRegionAvail().y - 8.0f, 80.0f);
-        dl->AddRectFilled(ImVec2(headerPos.x, bodyTop), ImVec2(headerPos.x + railW, bodyTop + bodyH), IM_COL32(10, 14, 22, 150), 10.0f);
-        dl->AddLine(ImVec2(headerPos.x + railW + 4.0f, bodyTop), ImVec2(headerPos.x + railW + 4.0f, bodyTop + bodyH), IM_COL32(48, 55, 67, 220), 1.0f);
+        const float footerH = 26.0f;
+        const float bodyH = std::max(ImGui::GetContentRegionAvail().y - footerH - 8.0f, 80.0f);
+        dl->AddLine(ImVec2(headerPos.x + railW + 4.0f, bodyTop), ImVec2(headerPos.x + railW + 4.0f, bodyTop + bodyH), ui::col::Divider, 1.0f);
 
         layout.activeTab = std::clamp(layout.activeTab, 0, 4);
-        static const char* kRailLabels[5] = {"ESP", "AIM", "MEMORY", "LOOT", "SETTINGS"};
+        static const char* kRailLabels[5] = {"ESP", "Aimbot", "Memory", "Loot", "Settings"};
+        static const char* kRailIds[5] = {"nav_esp", "nav_aim", "nav_mem", "nav_loot", "nav_cfg"};
+        static const ui::Icon kRailIcons[5] = {ui::Icon::Monitor, ui::Icon::Shield, ui::Icon::Chip, ui::Icon::Plus, ui::Icon::Gear};
+        ImGui::PushItemWidth(railW - 8.0f);
         for (int i = 0; i < 5; ++i) {
-            ImGui::SetCursorScreenPos(ImVec2(headerPos.x + 8.0f, bodyTop + 10.0f + i * 42.0f));
-            const bool selected = layout.activeTab == i;
-            ImGui::PushStyleColor(ImGuiCol_Button, selected ? ImVec4(0.16f, 0.69f, 0.72f, 0.32f) : ImVec4(0, 0, 0, 0));
-            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.16f, 0.69f, 0.72f, 0.22f));
-            ImGui::PushStyleColor(ImGuiCol_Text, selected ? ImVec4(0.99f, 1.0f, 1.0f, 1.0f) : ImVec4(0.65f, 0.72f, 0.82f, 1.0f));
-            if (ImGui::Button(kRailLabels[i], ImVec2(railW - 16.0f, 32.0f))) layout.activeTab = i;
-            ImGui::PopStyleColor(3);
+            ImGui::SetCursorScreenPos(ImVec2(headerPos.x + 2.0f, bodyTop + 6.0f + i * 40.0f));
+            if (ui::NavItem(kRailIds[i], kRailLabels[i], kRailIcons[i], layout.activeTab == i, compactRail)) {
+                layout.activeTab = i;
+            }
         }
+        ImGui::PopItemWidth();
 
         ImGui::SetCursorScreenPos(ImVec2(headerPos.x + railW + 14.0f, bodyTop));
         ImVec2 contentSize(std::max(availW - railW - 18.0f, 80.0f), bodyH);
@@ -1447,11 +1459,18 @@ void RenderMainMenu() {
         ImGui::EndChild();
         ImGui::PopID();
 
-        // Bottom separator + 3-line resize grip
-        ImVec2 bot = ImGui::GetCursorScreenPos();
-        dl->AddLine(ImVec2(bot.x, bot.y + 4.0f), ImVec2(bot.x + availW, bot.y + 4.0f), IM_COL32(48, 55, 67, 180), 1.0f);
+        // Bottom footer + 3-line resize grip
+        const float fy = wp.y + ws.y - footerH;
+        const float fcy = fy + footerH * 0.5f;
+        dl->AddLine(ImVec2(wp.x, fy), ImVec2(wp.x + ws.x, fy), ui::col::Divider, 1.0f);
+        dl->AddCircleFilled(ImVec2(wp.x + 16.0f, fcy), 3.5f, ui::col::Green, 12);
+        dl->AddText(ImGui::GetFont(), 10.5f, ImVec2(wp.x + 26.0f, fcy - 5.5f), ui::col::TextDim, "READY");
+        char fpsBuf[32];
+        std::snprintf(fpsBuf, sizeof(fpsBuf), "%.1f FPS", io.Framerate);
+        float fpsW = ImGui::CalcTextSize(fpsBuf).x;
+        dl->AddText(ImGui::GetFont(), 10.5f, ImVec2(wp.x + ws.x - 24.0f - fpsW, fcy - 5.5f), ui::col::TextFaint, fpsBuf);
         ImVec2 br(wp.x + ws.x - 6.0f, wp.y + ws.y - 6.0f);
-        ImU32 gripCol = IM_COL32(112, 123, 143, 255);
+        ImU32 gripCol = ui::col::TextFaint;
         dl->AddLine(ImVec2(br.x - 4.0f, br.y), ImVec2(br.x, br.y - 4.0f), gripCol, 1.5f);
         dl->AddLine(ImVec2(br.x - 8.0f, br.y), ImVec2(br.x, br.y - 8.0f), gripCol, 1.5f);
         dl->AddLine(ImVec2(br.x - 12.0f, br.y), ImVec2(br.x, br.y - 12.0f), gripCol, 1.5f);

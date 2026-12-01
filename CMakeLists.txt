@@ -29,6 +29,8 @@ set(ROSMODV2_UI_SOURCES
     src/CaptureContainerView.mm
     src/RyomenXOverlayView.mm
     src/IosUI.mm
+    src/ui/Theme.cpp
+    src/ui/Widgets.cpp
     src/MachMemory.cpp
     src/GuardedRecoil.cpp
     src/MemoryCheats.cpp
