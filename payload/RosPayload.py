@@ -4634,9 +4634,13 @@ def _pb_fly_tick(me, config):
         poses = const.PlayerPose
         safe_poses = (poses.STAND, poses.SQUAT, poses.CRAWL)
         # Ordinary jumping/falling is allowed; scripted traversal owns its physics.
-        if (character is None or not getattr(move, 'chInScene', False) or
-                not getattr(move, '_active', False) or
-                getattr(move, '_pose', None) not in safe_poses or
+        # Private movement flags differ across v146 builds. Only reject an
+        # explicitly reported invalid state; missing fields remain usable.
+        ch_in_scene = getattr(move, 'chInScene', None)
+        active = getattr(move, '_active', None)
+        pose = getattr(move, '_pose', None)
+        if (character is None or ch_in_scene is False or active is False or
+                (pose is not None and pose not in safe_poses) or
                 any(getattr(move, name, False) for name in
                     ('inVehicle', 'inLandVehicle', '_observer', '_useParachute',
                      '_useGlider', 'inFollowPlaneState')) or

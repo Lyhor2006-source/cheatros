@@ -1408,32 +1408,44 @@ void RenderMainMenu() {
         layout.menuPosX = winPosTmp.x;
         layout.menuPosY = winPosTmp.y;
 
-        // Feature navigation keeps the original five backend-backed pages.
-        ImGui::SetCursorScreenPos(ImVec2(headerPos.x, headerPos.y + 44.0f));
-        ImVec2 tabBarPos = ImGui::GetCursorScreenPos();
-        float tabW = std::max(availW, 60.0f);
-        dl->AddRectFilled(tabBarPos, ImVec2(tabBarPos.x + tabW, tabBarPos.y + 32.0f), IM_COL32(10, 14, 22, 58), 9.0f);
+        // ImGuiIosShell navigation rail. Each entry still dispatches to the
+        // production feature page, so the redesign does not drop behavior.
+        const float railW = availW < 360.0f ? 72.0f : 124.0f;
+        const float bodyTop = headerPos.y + 44.0f;
+        const float bodyH = std::max(ImGui::GetContentRegionAvail().y - 8.0f, 80.0f);
+        dl->AddRectFilled(ImVec2(headerPos.x, bodyTop), ImVec2(headerPos.x + railW, bodyTop + bodyH), IM_COL32(10, 14, 22, 150), 10.0f);
+        dl->AddLine(ImVec2(headerPos.x + railW + 4.0f, bodyTop), ImVec2(headerPos.x + railW + 4.0f, bodyTop + bodyH), IM_COL32(48, 55, 67, 220), 1.0f);
 
-        bool compactTabs = (tabW < 340.0f);
-        static const char* kFullTabs[5] = {"ESP", "Aim", "Memory", "Visual Gun", "Settings"};
-        static const char* kCompactTabs[5] = {"ESP", "Aim", "Mem", "Gun", "Set"};
-        float btnW = tabW / 5.0f;
         layout.activeTab = std::clamp(layout.activeTab, 0, 4);
-
-        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(4.0f, 6.0f));
+        static const char* kRailLabels[5] = {"ESP", "AIM", "MEMORY", "LOOT", "SETTINGS"};
         for (int i = 0; i < 5; ++i) {
-            if (i > 0) ImGui::SameLine(0.0f, 0.0f);
-            bool sel = (layout.activeTab == i);
-            ImGui::PushStyleColor(ImGuiCol_Button, sel ? ImVec4(0.16f, 0.69f, 0.72f, 0.32f) : ImVec4(0.04f, 0.06f, 0.09f, 0.20f));
-            ImGui::PushStyleColor(ImGuiCol_Text, sel ? ImVec4(0.99f, 1.00f, 1.00f, 1.00f) : ImVec4(0.65f, 0.72f, 0.82f, 1.00f));
-            if (ImGui::Button(compactTabs ? kCompactTabs[i] : kFullTabs[i], ImVec2(btnW, 32.0f))) {
-                layout.activeTab = i;
-            }
-            ImGui::PopStyleColor(2);
+            ImGui::SetCursorScreenPos(ImVec2(headerPos.x + 8.0f, bodyTop + 10.0f + i * 42.0f));
+            const bool selected = layout.activeTab == i;
+            ImGui::PushStyleColor(ImGuiCol_Button, selected ? ImVec4(0.16f, 0.69f, 0.72f, 0.32f) : ImVec4(0, 0, 0, 0));
+            ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.16f, 0.69f, 0.72f, 0.22f));
+            ImGui::PushStyleColor(ImGuiCol_Text, selected ? ImVec4(0.99f, 1.0f, 1.0f, 1.0f) : ImVec4(0.65f, 0.72f, 0.82f, 1.0f));
+            if (ImGui::Button(kRailLabels[i], ImVec2(railW - 16.0f, 32.0f))) layout.activeTab = i;
+            ImGui::PopStyleColor(3);
         }
-        ImGui::PopStyleVar(1);
 
-        ImGui::Dummy(ImVec2(0.0f, 2.0f));
+        ImGui::SetCursorScreenPos(ImVec2(headerPos.x + railW + 14.0f, bodyTop));
+        ImVec2 contentSize(std::max(availW - railW - 18.0f, 80.0f), bodyH);
+        static float sTabScrollY = 0.0f;
+        static bool sTabScrolling = false;
+        ImGui::PushID(layout.activeTab);
+        if (ImGui::BeginChild("##ShellFeatureContent", contentSize, false, ImGuiWindowFlags_AlwaysVerticalScrollbar)) {
+            HandleFingerScroll(&sTabScrollY, &sTabScrolling,
+                !ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel));
+            switch (layout.activeTab) {
+                case 0: RenderEspTab(); break;
+                case 1: RenderAimTab(); break;
+                case 2: RenderMemoryTab(); break;
+                case 3: RenderVisualGunTab(); break;
+                case 4: RenderSettingsTab(); break;
+            }
+        }
+        ImGui::EndChild();
+        ImGui::PopID();
 
         // Scrollable tab content container
         static float sTabScrollY = 0.0f;
