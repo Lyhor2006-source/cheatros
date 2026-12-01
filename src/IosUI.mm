@@ -1,4 +1,3 @@
-// Objective-C++17; ROS v146 iOS ARM64; Metal / Dear ImGui 1.85 / NeoX-BigWorld.
 #import "IosUI.h"
 #import "MemoryCheats.h"
 #import <Foundation/Foundation.h>
@@ -312,17 +311,17 @@ static bool RectContains(ImVec2 origin, float w, float h, float px, float py) {
 
 void ApplyTheme() {
     ImGuiStyle& s = ImGui::GetStyle();
-    s.WindowPadding = ImVec2(20.0f, 16.0f);
-    s.WindowRounding = 28.0f;
+    s.WindowPadding = ImVec2(12.0f, 8.0f);
+    s.WindowRounding = 18.0f;
     s.WindowBorderSize = 1.0f;
-    s.ChildRounding = 18.0f;
+    s.ChildRounding = 10.0f;
     s.ChildBorderSize = 0.0f;
     s.PopupRounding = 10.0f;
     s.PopupBorderSize = 1.0f;
-    s.FramePadding = ImVec2(14.0f, 12.0f);
-    s.FrameRounding = 13.0f;
+    s.FramePadding = ImVec2(10.0f, 8.0f);
+    s.FrameRounding = 7.0f;
     s.FrameBorderSize = 0.0f;
-    s.ItemSpacing = ImVec2(10.0f, 8.0f);
+    s.ItemSpacing = ImVec2(8.0f, 4.0f);
     s.ScrollbarSize = 8.0f;
     s.ScrollbarRounding = 8.0f;
     s.GrabRounding = 6.0f;
@@ -330,14 +329,14 @@ void ApplyTheme() {
     ImVec4* c = s.Colors;
     c[ImGuiCol_Text]                 = ImVec4(0.91f, 0.93f, 0.97f, 1.00f);
     c[ImGuiCol_TextDisabled]         = ImVec4(0.53f, 0.58f, 0.67f, 1.00f);
-    c[ImGuiCol_WindowBg]             = ImVec4(0.045f, 0.055f, 0.090f, 0.985f);
+    c[ImGuiCol_WindowBg]             = ImVec4(0.035f, 0.05f, 0.075f, 0.22f);
     c[ImGuiCol_ChildBg]              = ImVec4(0.00f, 0.00f, 0.00f, 0.00f);
     c[ImGuiCol_PopupBg]              = ImVec4(0.10f, 0.12f, 0.16f, 0.99f);
     c[ImGuiCol_Border]               = ImVec4(0.78f, 0.85f, 0.96f, 0.24f);
     c[ImGuiCol_BorderShadow]         = ImVec4(0.00f, 0.00f, 0.00f, 0.15f);
-    c[ImGuiCol_FrameBg]              = ImVec4(0.075f, 0.105f, 0.145f, 0.94f);
-    c[ImGuiCol_FrameBgHovered]       = ImVec4(0.11f, 0.16f, 0.20f, 0.98f);
-    c[ImGuiCol_FrameBgActive]        = ImVec4(0.13f, 0.20f, 0.24f, 1.00f);
+    c[ImGuiCol_FrameBg]              = ImVec4(0.04f, 0.06f, 0.09f, 0.42f);
+    c[ImGuiCol_FrameBgHovered]       = ImVec4(0.22f, 0.26f, 0.32f, 0.60f);
+    c[ImGuiCol_FrameBgActive]        = ImVec4(0.25f, 0.29f, 0.36f, 0.68f);
     c[ImGuiCol_TitleBg]              = c[ImGuiCol_WindowBg];
     c[ImGuiCol_TitleBgActive]        = c[ImGuiCol_WindowBg];
     c[ImGuiCol_ScrollbarBg]          = ImVec4(0.04f, 0.05f, 0.07f, 0.12f);
@@ -347,9 +346,9 @@ void ApplyTheme() {
     c[ImGuiCol_CheckMark]            = ImVec4(0.28f, 0.87f, 0.88f, 1.00f);
     c[ImGuiCol_SliderGrab]           = ImVec4(0.22f, 0.78f, 0.81f, 1.00f);
     c[ImGuiCol_SliderGrabActive]     = ImVec4(0.59f, 0.98f, 0.95f, 1.00f);
-    c[ImGuiCol_Button]               = ImVec4(0.09f, 0.13f, 0.18f, 0.96f);
-    c[ImGuiCol_ButtonHovered]        = ImVec4(0.12f, 0.20f, 0.24f, 1.00f);
-    c[ImGuiCol_ButtonActive]         = ImVec4(0.18f, 0.62f, 0.62f, 0.70f);
+    c[ImGuiCol_Button]               = ImVec4(0.72f, 0.80f, 0.92f, 0.12f);
+    c[ImGuiCol_ButtonHovered]        = ImVec4(0.72f, 0.78f, 0.88f, 0.22f);
+    c[ImGuiCol_ButtonActive]         = ImVec4(0.16f, 0.69f, 0.72f, 0.32f);
     c[ImGuiCol_Header]               = ImVec4(0.08f, 0.26f, 0.30f, 1.00f);
     c[ImGuiCol_HeaderHovered]        = ImVec4(0.10f, 0.38f, 0.42f, 1.00f);
     c[ImGuiCol_HeaderActive]         = ImVec4(0.12f, 0.48f, 0.51f, 1.00f);
@@ -481,16 +480,12 @@ void DrawVectorIcon(ImDrawList* draw, int iconId, ImVec2 center, ImU32 color, fl
             draw->AddLine(pt(-2.0f, 8.0f), pt(2.0f, 8.0f), color, 1.65f * s);
             break;
         }
-        case 13: { // Poseidon trident, drawn without textures.
-            draw->AddLine(pt(0, -11), pt(0, 11), color, 2.0f * s);
-            draw->AddLine(pt(-8, -8), pt(-8, 0), color, 1.8f * s);
-            draw->AddLine(pt(8, -8), pt(8, 0), color, 1.8f * s);
-            draw->AddBezierCubic(pt(-8, 0), pt(-8, 8), pt(8, 8), pt(8, 0), color, 1.8f * s, 12);
-            for (float x : {-8.0f, 0.0f, 8.0f}) {
-                const float y = x == 0 ? -11.0f : -8.0f;
-                draw->AddLine(pt(x - 3, y + 3), pt(x, y), color, 1.8f * s);
-                draw->AddLine(pt(x + 3, y + 3), pt(x, y), color, 1.8f * s);
-            }
+        case 13: { // Crown / Brand Header Emblem
+            ImVec2 crown[] = {
+                pt(-10.0f, -5.0f), pt(-6.0f, -2.0f), pt(-2.0f, -5.0f),
+                pt(0.0f, 5.0f), pt(5.0f, -5.0f), pt(10.0f, -5.0f), pt(7.0f, 5.0f)
+            };
+            draw->AddPolyline(crown, 7, color, ImDrawFlags_Closed, 1.7f * s);
             break;
         }
         default: {
@@ -502,7 +497,7 @@ void DrawVectorIcon(ImDrawList* draw, int iconId, ImVec2 center, ImU32 color, fl
 
 void DrawBrandOrSpecialWidget(ImDrawList* draw, int iconId, ImVec2 pos) {
     if (!draw) return;
-    ImU32 cyan = IM_COL32(82, 234, 207, 255);
+    ImU32 cyan = IM_COL32(70, 221, 225, 255);
     switch (iconId) {
         case 0: // Radar / eye dot
             draw->AddCircleFilled(pos, 2.8f, cyan, 16);
@@ -577,8 +572,8 @@ void EndCard() {
     ImVec2 mx = ImGui::GetItemRectMax();
     ImDrawList* dl = ImGui::GetWindowDrawList();
     gCardSplitter.SetCurrentChannel(dl, 0);
-    dl->AddRectFilled(mn, mx, IM_COL32(17, 39, 51, 255), 10.0f);
-    dl->AddRect(mn, mx, IM_COL32(43, 78, 88, 155), 10.0f, 0, 1.0f);
+    dl->AddRectFilled(mn, mx, IM_COL32(228, 238, 255, 17), 10.0f);
+    dl->AddRect(mn, mx, IM_COL32(216, 232, 255, 46), 10.0f, 0, 1.0f);
     dl->AddLine(ImVec2(mn.x + 11.0f, mn.y + 1.0f), ImVec2(mx.x - 11.0f, mn.y + 1.0f), 0x20FFFFFF, 1.0f);
     gCardSplitter.Merge(dl);
     ImGui::PopID();
@@ -595,8 +590,7 @@ bool ToggleSwitch(const char* label, bool* value, const char* badgeText, ImU32 b
     ImFont* font = ImGui::GetFont();
     float fontSz = ImGui::GetFontSize();
     ImVec2 txtSz = font->CalcTextSizeA(fontSz, FLT_MAX, wrapW, label);
-    const bool has_badge = badgeText && badgeText[0];
-    float rowH = std::max(txtSz.y + (has_badge ? fontSz * 0.85f + 14.0f : 10.0f), 34.0f);
+    float rowH = std::max(txtSz.y + 10.0f, 34.0f);
 
     ImGui::PushID(label);
     bool pressed = ImGui::InvisibleButton("##switch", ImVec2(availW, rowH));
@@ -610,13 +604,13 @@ bool ToggleSwitch(const char* label, bool* value, const char* badgeText, ImU32 b
     ImDrawList* dl = ImGui::GetWindowDrawList();
     ImVec2 rowMax(pos.x + availW, pos.y + rowH);
     if (hovered) {
-        dl->AddRectFilled(pos, rowMax, IM_COL32(82, 234, 207, 16), 5.0f);
+        dl->AddRectFilled(pos, rowMax, IM_COL32(70, 221, 225, 16), 5.0f);
     }
 
-    float textY = has_badge ? pos.y + 5.0f : pos.y + (rowH - txtSz.y) * 0.5f;
+    float textY = pos.y + (rowH - txtSz.y) * 0.5f;
     dl->AddText(font, fontSz, ImVec2(pos.x + 4.0f, textY), IM_COL32(231, 235, 243, 255), label, nullptr, wrapW);
-    if (has_badge) {
-        dl->AddText(font, fontSz * 0.85f, ImVec2(pos.x + 4.0f, textY + txtSz.y + 3.0f), badgeColor, badgeText);
+    if (badgeText && badgeText[0]) {
+        dl->AddText(font, fontSz * 0.85f, ImVec2(pos.x + 8.0f + txtSz.x, textY + 1.0f), badgeColor, badgeText);
     }
 
     bool on = (value && *value);
@@ -624,17 +618,10 @@ bool ToggleSwitch(const char* label, bool* value, const char* badgeText, ImU32 b
     ImVec2 trackMax(trackMin.x + pillW, trackMin.y + pillH);
     dl->AddRectFilled(
         trackMin, trackMax,
-        on ? IM_COL32(82, 234, 207, 255) : IM_COL32(57, 65, 81, 255),
+        on ? IM_COL32(70, 221, 225, 255) : IM_COL32(57, 65, 81, 255),
         10.0f);
 
-    ImGuiStorage* storage = ImGui::GetStateStorage();
-    const ImGuiID animation_id = ImGui::GetID("##switch_motion");
-    float position = storage->GetFloat(animation_id, on ? 1.0f : 0.0f);
-    const float target = on ? 1.0f : 0.0f;
-    position += (target - position) * std::min(1.0f, ImGui::GetIO().DeltaTime * 22.0f);
-    if (std::fabs(position - target) < 0.005f) position = target;
-    storage->SetFloat(animation_id, position);
-    float knobX = trackMin.x + 10.0f + position * (pillW - 20.0f);
+    float knobX = on ? (trackMax.x - 10.0f) : (trackMin.x + 10.0f);
     float knobY = trackMin.y + pillH * 0.5f;
     dl->AddCircleFilled(
         ImVec2(knobX, knobY), 7.5f,
@@ -730,17 +717,17 @@ bool LabeledSlider(const char* id, const char* label, float* value, float minVal
     std::snprintf(buf, sizeof(buf), fmt, *value);
     ImVec2 valSz = ImGui::CalcTextSize(buf);
     ImDrawList* dl = ImGui::GetWindowDrawList();
-    dl->AddText(ImVec2(p.x + availW - valSz.x, p.y), IM_COL32(82, 234, 207, 255), buf);
+    dl->AddText(ImVec2(p.x + availW - valSz.x, p.y), IM_COL32(70, 221, 225, 255), buf);
 
     float norm = (maxVal > minVal) ? std::clamp((*value - minVal) / (maxVal - minVal), 0.0f, 1.0f) : 0.0f;
     float cy = trackOrigin.y + 13.0f;
     dl->AddRectFilled(ImVec2(trackOrigin.x, cy - 2.0f), ImVec2(trackOrigin.x + trackW, cy + 2.0f), IM_COL32(56, 64, 80, 255), 2.0f);
     if (norm > 0.0f) {
-        dl->AddRectFilled(ImVec2(trackOrigin.x, cy - 2.0f), ImVec2(trackOrigin.x + trackW * norm, cy + 2.0f), IM_COL32(82, 234, 207, 255), 2.0f);
+        dl->AddRectFilled(ImVec2(trackOrigin.x, cy - 2.0f), ImVec2(trackOrigin.x + trackW * norm, cy + 2.0f), IM_COL32(70, 221, 225, 255), 2.0f);
     }
     ImVec2 knobCenter(trackOrigin.x + trackW * norm, cy);
-    dl->AddCircleFilled(knobCenter, 6.5f, IM_COL32(82, 234, 207, 255), 16);
-    dl->AddCircle(knobCenter, 6.5f, IM_COL32(203, 255, 240, 230), 16, 1.0f);
+    dl->AddCircleFilled(knobCenter, 6.5f, IM_COL32(70, 221, 225, 255), 16);
+    dl->AddCircle(knobCenter, 6.5f, IM_COL32(255, 220, 161, 230), 16, 1.0f);
 
     ImGui::PopID();
     ImGui::Spacing();
@@ -833,7 +820,7 @@ void RenderFeatureRow(IosUIBridge::MemoryFeature feature, const char* customLabe
         badgeCol = IM_COL32(255, 80, 90, 255);
     } else if (st.enabled) {
         badge = st.active ? "Active" : "Enabled";
-        badgeCol = IM_COL32(82, 234, 207, 255);
+        badgeCol = IM_COL32(70, 221, 225, 255);
     }
 
     bool val = st.enabled;
@@ -867,7 +854,7 @@ void RenderFeatureToggle(const char* label, bool* localState, IosUIBridge::Memor
         badgeCol = IM_COL32(255, 80, 90, 255);
     } else if (st.enabled) {
         badge = st.active ? "Active" : "Enabled";
-        badgeCol = IM_COL32(82, 234, 207, 255);
+        badgeCol = IM_COL32(70, 221, 225, 255);
     }
     ImGui::BeginDisabled(st.pending);
     if (ToggleSwitch(label, localState, badge, badgeCol) && be) {
@@ -887,9 +874,9 @@ void RenderEspTab() {
     ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, ImVec2(5.0f, 4.0f));
     if (ImGui::BeginTable("##visuals_grid", cols, ImGuiTableFlags_SizingStretchSame)) {
         ImGui::TableNextColumn();
-        BeginCard("##esp_master", "RADAR OVERLAY", 0, true);
-        ToggleSwitch("Player radar", &esp.masterEsp, nullptr, IM_COL32(175, 180, 195, 255));
-        static const char* kStyles[] = {"Abyss", "Tide"};
+        BeginCard("##esp_master", "PLAYER ESP", 0, true);
+        ToggleSwitch("Master ESP", &esp.masterEsp, nullptr, IM_COL32(175, 180, 195, 255));
+        static const char* kStyles[] = {"Presentation: CrownPulse", "Presentation: VideoTrace"};
         LabeledCombo("Style", "##esp_style", &esp.style, kStyles, 2);
 
         ImVec2 lp = ImGui::GetCursorScreenPos();
@@ -909,7 +896,7 @@ void RenderEspTab() {
         ToggleSwitch("Hide Bots", &esp.hideBots, nullptr, IM_COL32(175, 180, 195, 255));
         ToggleSwitch("Team ID", &esp.teamId, nullptr, IM_COL32(175, 180, 195, 255));
         ToggleSwitch("Player ID", &esp.playerId, nullptr, IM_COL32(175, 180, 195, 255));
-        ToggleSwitch("Encounter counter", &esp.playerCount, nullptr, IM_COL32(175, 180, 195, 255));
+        ToggleSwitch("Player Count Hub", &esp.playerCount, nullptr, IM_COL32(175, 180, 195, 255));
         EndCard();
 
         ImGui::TableNextColumn();
@@ -923,7 +910,7 @@ void RenderEspTab() {
         ImGui::GetWindowDrawList()->AddLine(lp2, ImVec2(lp2.x + lw2, lp2.y), IM_COL32(60, 68, 83, 180), 1.0f);
         ImGui::Dummy(ImVec2(lw2, 1.0f));
 
-        if (ToggleSwitch("Wide camera", &esp.ipadView, nullptr, IM_COL32(175, 180, 195, 255)) && ctx.backend) {
+        if (ToggleSwitch("iPad View", &esp.ipadView, nullptr, IM_COL32(175, 180, 195, 255)) && ctx.backend) {
             ctx.backend->SetIpadView(esp.ipadView, esp.cameraFovDeg);
         }
         if (esp.ipadView) {
@@ -945,8 +932,8 @@ void RenderAimTab() {
     ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, ImVec2(5.0f, 4.0f));
     if (ImGui::BeginTable("##aim_grid", cols, ImGuiTableFlags_SizingStretchSame)) {
         ImGui::TableNextColumn();
-        BeginCard("##aim_master", "TARGET ASSIST", 3, false);
-        ToggleSwitch("Target assist", &aim.masterAim, nullptr, IM_COL32(175, 180, 195, 255));
+        BeginCard("##aim_master", "AIM ASSIST", 3, false);
+        ToggleSwitch("Master Aim", &aim.masterAim, nullptr, IM_COL32(175, 180, 195, 255));
         static const char* kTriggers[] = {"Trigger: Always", "Trigger: Scoped", "Trigger: Hip Firing", "Trigger: Scoped or Firing"};
         LabeledCombo("Trigger Mode", "##aim_trigger", &aim.triggerMode, kTriggers, 4);
         EndCard();
@@ -974,8 +961,8 @@ void RenderAimTab() {
         EndCard();
         BeginCard("##aim_silent", "SILENT AIM", 3, false);
         ToggleSwitch("Silent Aim", &aim.silentAim, nullptr, IM_COL32(175, 180, 195, 255));
-        ToggleSwitch("All-angle Silent Aim", &aim.silent360, nullptr, IM_COL32(175, 180, 195, 255));
-        if (ToggleSwitch("Focus selected player", &aim.silentTargetOnly, nullptr, IM_COL32(175, 180, 195, 255)) && aim.silentTargetOnly) {
+        ToggleSwitch("360 Silent Aim", &aim.silent360, nullptr, IM_COL32(175, 180, 195, 255));
+        if (ToggleSwitch("Aim Silent 360 Target", &aim.silentTargetOnly, nullptr, IM_COL32(175, 180, 195, 255)) && aim.silentTargetOnly) {
             aim.masterAim = true;
             SaveSettings();
         }
@@ -1044,7 +1031,7 @@ void RenderAimTab() {
 void RenderVisualGunTab() {
     auto& ctx = IosUIBridge::GetContext();
     auto& visual = ctx.visualGun;
-    BeginCard("##visual_gun_master", "LOOT RADAR", 5, true);
+    BeginCard("##visual_gun_master", "VISUAL GUN", 5, true);
     ToggleSwitch("Ground Item ESP", &visual.enabled, nullptr, IM_COL32(175, 180, 195, 255));
     LabeledSlider("##loot_range", "Display Distance", &visual.rangeMeters, 10.0f, 1000.0f, "%.0fm");
     EndCard();
@@ -1140,7 +1127,7 @@ void RenderMemoryTab() {
         RenderFeatureRow(IosUIBridge::MemoryFeature::NoFallDamage, "No Fall");
         EndCard();
 
-        BeginCard("##fast", "QUICK ACTIONS", 5, false);
+        BeginCard("##fast", "FAST MODE", 5, false);
         // SpeedHack: custom toggle that passes slider value as param
         {
             auto* be = ctx.backend;
@@ -1175,7 +1162,7 @@ void RenderMemoryTab() {
         EndCard();
 
         ImGui::TableNextColumn();
-        BeginCard("##unlimited", "RESOURCES", 1, false);
+        BeginCard("##unlimited", "UNLIMITED", 1, false);
         static bool unlimAmmo = false;
         RenderFeatureToggle("Unlimited Ammo", &unlimAmmo, IosUIBridge::MemoryFeature::UnlimitedAmmo);
         if (IosUIBridge::GetContext().backend) {
@@ -1277,7 +1264,7 @@ void RenderSettingsTab() {
         }
 
         ToggleSwitch("Crosshair", &ctx.layout.crosshair, nullptr, IM_COL32(175, 180, 195, 255));
-        ToggleSwitch("Signature", &ctx.layout.watermark, nullptr, IM_COL32(175, 180, 195, 255));
+        ToggleSwitch("Watermark", &ctx.layout.watermark, nullptr, IM_COL32(175, 180, 195, 255));
         ToggleSwitch("Hide Recording", &ctx.layout.hideRecording, nullptr, IM_COL32(175, 180, 195, 255));
         LabeledSlider("##menu_scale", "Text size", &ctx.layout.uiScale, 0.70f, 1.20f, "%.2fx");
 
@@ -1285,7 +1272,7 @@ void RenderSettingsTab() {
         ImGui::GetWindowDrawList()->AddLine(lp2, ImVec2(lp2.x + bw, lp2.y), IM_COL32(60, 68, 83, 180), 1.0f);
         ImGui::Dummy(ImVec2(bw, 1.0f));
 
-        ToggleSwitch("Quick controls", &ctx.layout.showFeatureIcons, nullptr, IM_COL32(175, 180, 195, 255));
+        ToggleSwitch("Feature Icons", &ctx.layout.showFeatureIcons, nullptr, IM_COL32(175, 180, 195, 255));
 
         if (ImGui::Button("Reset floating positions", ImVec2(std::max(ImGui::GetContentRegionAvail().x - 4.0f, 1.0f), 30.0f))) {
             ctx.layout.islandPosX = -1.0f;
@@ -1299,8 +1286,7 @@ void RenderSettingsTab() {
 
         ImGui::TableNextColumn();
         BeginCard("##settings_actions", "ACTIONS", 1, true);
-        ImGui::TextColored(ImVec4(0.45f, 0.90f, 0.88f, 1.00f), "0xposeidon");
-        ImGui::TextDisabled("Dev@lyhor123");
+        ImGui::TextColored(ImVec4(0.45f, 0.90f, 0.88f, 1.00f), "Status: Standalone Overlay Active");
         ImGui::Spacing();
         float bw2 = std::max(ImGui::GetContentRegionAvail().x - 4.0f, 1.0f);
         if (ImGui::Button("Copy consumables report", ImVec2(bw2, 36.0f))) {
@@ -1309,7 +1295,7 @@ void RenderSettingsTab() {
             PushToast("Consumables report copied");
         }
         ImGui::Spacing();
-        if (ImGui::Button("Save profile", ImVec2(bw2, 32.0f))) {
+        if (ImGui::Button("Save Settings Now", ImVec2(bw2, 32.0f))) {
             SaveSettings();
             PushToast("Settings saved successfully");
         }
@@ -1319,7 +1305,7 @@ void RenderSettingsTab() {
             ctx.layout.menuOpen = false;
         }
         ImGui::Spacing();
-        if (ImGui::Button("Reset profile", ImVec2(bw2, 30.0f))) {
+        if (ImGui::Button("Reset Settings", ImVec2(bw2, 30.0f))) {
             ctx.esp = IosUIBridge::EspSettings{};
             ctx.aim = IosUIBridge::AimSettings{};
             if (be) be->ResetAllSettings();
@@ -1333,98 +1319,142 @@ void RenderSettingsTab() {
 }
 
 void RenderMainMenu() {
-    auto& layout = IosUIBridge::GetContext().layout;
-    const ImGuiStyle saved_style = ImGui::GetStyle();
+    auto& ctx = IosUIBridge::GetContext();
+    auto& layout = ctx.layout;
+
+
+    ImGuiStyle savedStyle = ImGui::GetStyle();
     ApplyTheme();
+
     ImGuiIO& io = ImGui::GetIO();
-    const float screen_w = io.DisplaySize.x, screen_h = io.DisplaySize.y;
-    const float max_w = std::max(1.0f, screen_w - 12.0f);
-    const float max_h = std::max(1.0f, screen_h - 12.0f);
-    if (layout.menuWidth <= 0.0f) layout.menuWidth = std::min(620.0f, max_w);
-    if (layout.menuHeight <= 0.0f) layout.menuHeight = std::min(540.0f, max_h);
-    layout.menuWidth = std::clamp(layout.menuWidth, std::min(360.0f, max_w), max_w);
-    layout.menuHeight = std::clamp(layout.menuHeight, std::min(270.0f, max_h), max_h);
+    float screenW = io.DisplaySize.x;
+    float screenH = io.DisplaySize.y;
+    float scale = std::clamp(layout.uiScale, 0.70f, 1.20f);
+
+    float targetW = (screenW < screenH) ? 520.0f : (screenH >= 600.0f ? 420.0f : 340.0f);
+    targetW = std::clamp(targetW, 1.0f, std::min(std::max(screenW - 12.0f, 1.0f), 260.0f * 2.0f));
+    float targetH = std::clamp(screenH * 0.80f, 1.0f, std::max(screenH - 12.0f, 1.0f));
+
+    if (layout.menuWidth <= 0.0f) layout.menuWidth = std::max(targetW, 420.0f);
+    if (layout.menuHeight <= 0.0f) layout.menuHeight = targetH;
+    layout.menuWidth = std::clamp(layout.menuWidth, 260.0f, std::max(260.0f, screenW - 12.0f));
+    layout.menuHeight = std::clamp(layout.menuHeight, 180.0f, std::max(180.0f, screenH - 12.0f));
+
     if (layout.menuPosX < 0.0f || layout.menuPosY < 0.0f) {
-        layout.menuPosX = (screen_w - layout.menuWidth) * 0.5f;
-        layout.menuPosY = (screen_h - layout.menuHeight) * 0.5f;
+        layout.menuPosX = (screenW - layout.menuWidth) * 0.5f;
+        layout.menuPosY = (screenH - layout.menuHeight) * 0.5f;
     }
-    layout.menuPosX = std::clamp(layout.menuPosX, 6.0f, std::max(6.0f, screen_w - layout.menuWidth - 6.0f));
-    layout.menuPosY = std::clamp(layout.menuPosY, 6.0f, std::max(6.0f, screen_h - layout.menuHeight - 6.0f));
+    layout.menuPosX = std::clamp(layout.menuPosX, 6.0f, std::max(6.0f, screenW - layout.menuWidth - 6.0f));
+    layout.menuPosY = std::clamp(layout.menuPosY, 6.0f, std::max(6.0f, screenH - layout.menuHeight - 6.0f));
+
     ImGui::SetNextWindowPos(ImVec2(layout.menuPosX, layout.menuPosY), ImGuiCond_Always);
     ImGui::SetNextWindowSize(ImVec2(layout.menuWidth, layout.menuHeight), ImGuiCond_Always);
-    const ImGuiWindowFlags flags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
-        ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollbar |
-        ImGuiWindowFlags_NoScrollWithMouse | ImGuiWindowFlags_NoBringToFrontOnFocus;
-    layout.menuBackdropActive = false;
-    if (ImGui::Begin("##0xposeidon", nullptr, flags)) {
-        ImGui::SetWindowFontScale(std::clamp(layout.uiScale, 0.70f, 1.20f));
-        const ImVec2 wp = ImGui::GetWindowPos(), ws = ImGui::GetWindowSize();
-        ImDrawList* dl = ImGui::GetWindowDrawList();
-        const ImVec2 origin(wp.x + 14.0f, wp.y + 12.0f);
-        const float width = ws.x - 28.0f;
-        dl->AddRectFilledMultiColor(ImVec2(wp.x + 1, wp.y + 1), ImVec2(wp.x + ws.x - 1, wp.y + 72),
-            IM_COL32(19, 54, 66, 255), IM_COL32(10, 25, 38, 255),
-            IM_COL32(9, 21, 32, 255), IM_COL32(9, 21, 32, 255));
-        dl->AddRectFilled(origin, ImVec2(origin.x + 38, origin.y + 38), IM_COL32(40, 215, 200, 25), 12);
-        DrawVectorIcon(dl, 13, ImVec2(origin.x + 19, origin.y + 19), IM_COL32(96, 244, 218, 255), 27);
-        ImFont* title_font = gHeaderTitleFont ? gHeaderTitleFont : ImGui::GetFont();
-        dl->AddText(title_font, 24.0f, ImVec2(origin.x + 48, origin.y - 1), IM_COL32(244, 247, 251, 255), "0xposeidon");
-        dl->AddText(ImGui::GetFont(), 12.0f, ImVec2(origin.x + 49, origin.y + 25), IM_COL32(145, 160, 184, 255), "Dev@lyhor123");
-        dl->AddText(ImGui::GetFont(), 14.0f, ImVec2(wp.x + ws.x - 118, origin.y + 11), IM_COL32(102, 228, 215, 255), "LIVE");
-        ImGui::SetCursorScreenPos(ImVec2(wp.x + ws.x - 52, origin.y));
-        if (ImGui::InvisibleButton("##close", ImVec2(38, 38))) layout.menuOpen = false;
-        const ImVec2 center(wp.x + ws.x - 33, origin.y + 19);
-        dl->AddCircleFilled(center, 17, ImGui::IsItemHovered() ? IM_COL32(45, 81, 91, 255) : IM_COL32(23, 43, 55, 255), 20);
-        dl->AddLine(ImVec2(center.x - 4, center.y - 4), ImVec2(center.x + 4, center.y + 4), IM_COL32(182, 211, 215, 255), 1.5f);
-        dl->AddLine(ImVec2(center.x + 4, center.y - 4), ImVec2(center.x - 4, center.y + 4), IM_COL32(182, 211, 215, 255), 1.5f);
-        ImVec2 position = wp;
-        const bool in_header = io.MousePos.x >= wp.x && io.MousePos.x < wp.x + ws.x - 58 &&
-            io.MousePos.y >= wp.y && io.MousePos.y < wp.y + 58;
-        HandleWindowDrag(ws, in_header, true, &position, screen_w, screen_h, true);
-        layout.menuPosX = position.x;
-        layout.menuPosY = position.y;
 
-        static const char* tabs[] = {"Radar", "Targeting", "Powers", "Loot", "Console"};
-        static const char* short_tabs[] = {"Radar", "Aim", "Powers", "Loot", "Setup"};
-        static const char* subtitles[] = {"Read the battlefield", "Precision controls", "Movement & abilities", "Find what matters", "Make it yours"};
-        static const int icons[] = {2, 3, 6, 5, 1};
-        layout.activeTab = std::clamp(layout.activeTab, 0, 4);
-        const bool compact = width < 440.0f;
-        const float body_y = wp.y + 78.0f;
-        const float body_h = std::max(40.0f, ws.y - 110.0f);
-        const float nav_h = compact ? 42.0f : 46.0f;
-        ImGui::SetCursorScreenPos(ImVec2(origin.x, wp.y + 66.0f));
-        ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.035f, 0.075f, 0.098f, 1));
-        if (ImGui::BeginChild("##navigation", ImVec2(width, nav_h), false)) {
-            ImDrawList* nav = ImGui::GetWindowDrawList();
-            const ImVec2 nav_origin = ImGui::GetCursorScreenPos();
-            const float tab_w = width / 5.0f;
-            for (int i = 0; i < 5; ++i) {
-                ImGui::PushID(i);
-                const ImVec2 p(nav_origin.x + tab_w * i, nav_origin.y);
-                ImGui::SetCursorScreenPos(p);
-                if (ImGui::InvisibleButton("##tab", ImVec2(tab_w, nav_h))) layout.activeTab = i;
-                const bool active = layout.activeTab == i;
-                const ImU32 color = active ? IM_COL32(173, 255, 236, 255) : IM_COL32(111, 146, 159, 255);
-                const char* label = compact ? short_tabs[i] : tabs[i];
-                const float font_size = compact ? 10.0f : 11.5f;
-                const float text_w = ImGui::GetFont()->CalcTextSizeA(font_size, FLT_MAX, 0, label).x;
-                nav->AddText(ImGui::GetFont(), font_size, ImVec2(p.x + (tab_w - text_w) * 0.5f, p.y + 16.0f), color, label);
-                if (active) nav->AddRectFilled(ImVec2(p.x + 10.0f, p.y + nav_h - 3.0f), ImVec2(p.x + tab_w - 10.0f, p.y + nav_h), IM_COL32(82, 234, 207, 255), 2.0f);
-                ImGui::PopID();
-            }
+    ImGuiWindowFlags winFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
+                                ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings |
+                                ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse |
+                                ImGuiWindowFlags_NoBringToFrontOnFocus | ImGuiWindowFlags_NoNavFocus;
+
+    // Keep the menu in the Metal pass. A UIKit blur behind a transparent MTKView
+    // can force expensive live compositing as soon as the gesture opens it.
+    layout.menuBackdropActive = false;
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.055f, 0.075f, 0.105f, 0.96f));
+    if (ImGui::Begin("##0xposeidonMainWindow", nullptr, winFlags)) {
+        ImGui::SetWindowFontScale(scale);
+        ImVec2 wp = ImGui::GetWindowPos();
+        ImVec2 ws = ImGui::GetWindowSize();
+        layout.menuPosX = wp.x;
+        layout.menuPosY = wp.y;
+        layout.menuWidth = ws.x;
+        layout.menuHeight = ws.y;
+        layout.menuBackdropX = wp.x;
+        layout.menuBackdropY = wp.y;
+        layout.menuBackdropW = ws.x;
+        layout.menuBackdropH = ws.y;
+
+        ImDrawList* dl = ImGui::GetWindowDrawList();
+        dl->AddRect(wp, ImVec2(wp.x + ws.x, wp.y + ws.y), IM_COL32(235, 245, 255, 22), 17.0f, 0, 1.0f);
+        dl->AddLine(ImVec2(wp.x + 18.0f, wp.y + 1.0f), ImVec2(wp.x + ws.x - 18.0f, wp.y + 1.0f), 0x37FFFFFF, 1.0f);
+
+        // Header strip
+        ImVec2 headerPos = ImGui::GetCursorScreenPos();
+        float availW = ImGui::GetContentRegionAvail().x;
+        ImGui::Dummy(ImVec2(availW, 36.0f));
+
+        ImVec2 chipMin(headerPos.x + 2.0f, headerPos.y + 4.0f);
+        ImVec2 chipMax(chipMin.x + 28.0f, chipMin.y + 28.0f);
+        dl->AddRectFilled(chipMin, chipMax, IM_COL32(70, 221, 225, 35), 8.0f);
+        DrawVectorIcon(dl, 13, ImVec2(chipMin.x + 14.0f, chipMin.y + 14.0f), IM_COL32(239, 205, 128, 255), 20.0f);
+
+        ImFont* titleFont = gHeaderTitleFont ? gHeaderTitleFont : ImGui::GetFont();
+        const char* titleTxt = "0xposeidon";
+        ImVec2 titlePos(chipMax.x + 8.0f, headerPos.y + 5.0f);
+        dl->AddText(titleFont, 14.5f, titlePos, IM_COL32(243, 242, 247, 255), titleTxt);
+        dl->AddText(ImGui::GetFont(), 9.0f, ImVec2(titlePos.x, titlePos.y + 16.0f), IM_COL32(181, 165, 201, 255), "Dev@lyhor123");
+
+        // "VIP" pill badge right of title
+        ImVec2 titleSz = titleFont->CalcTextSizeA(14.5f, FLT_MAX, 0.0f, titleTxt);
+        ImVec2 vipMin(titlePos.x + titleSz.x + 8.0f, titlePos.y + 1.0f);
+        ImVec2 vipMax(vipMin.x + 30.0f, vipMin.y + 16.0f);
+        if (vipMax.x < wp.x + ws.x - 48.0f) {
+            dl->AddRectFilled(vipMin, vipMax, IM_COL32(21, 58, 66, 255), 6.0f);
+            dl->AddText(ImGui::GetFont(), 10.5f, ImVec2(vipMin.x + 6.0f, vipMin.y + 2.0f), IM_COL32(135, 237, 225, 255), "VIP");
         }
-        ImGui::EndChild();
-        ImGui::PopStyleColor();
-        ImGui::SetCursorScreenPos(ImVec2(origin.x, body_y));
+
+        // Top-right close circle button
+        ImGui::SetCursorScreenPos(ImVec2(headerPos.x + availW - 36.0f, headerPos.y));
+        if (ImGui::InvisibleButton("##CloseBtn", ImVec2(36.0f, 36.0f))) {
+            layout.menuOpen = false;
+        }
+        bool closeHov = ImGui::IsItemHovered();
+        ImVec2 closeCenter(headerPos.x + availW - 18.0f, headerPos.y + 18.0f);
+        dl->AddCircleFilled(closeCenter, 14.0f, closeHov ? IM_COL32(220, 230, 245, 48) : IM_COL32(220, 230, 245, 22), 24);
+        dl->AddLine(ImVec2(closeCenter.x - 4.5f, closeCenter.y - 4.5f), ImVec2(closeCenter.x + 4.5f, closeCenter.y + 4.5f), IM_COL32(188, 196, 210, 255), 1.4f);
+        dl->AddLine(ImVec2(closeCenter.x + 4.5f, closeCenter.y - 4.5f), ImVec2(closeCenter.x - 4.5f, closeCenter.y + 4.5f), IM_COL32(188, 196, 210, 255), 1.4f);
+
+        // Drag header region
+        ImVec2 mPos = io.MousePos;
+        bool inHeader = (mPos.x >= wp.x + 4.0f && mPos.x <= wp.x + ws.x - 44.0f &&
+                         mPos.y >= wp.y + 4.0f && mPos.y <= wp.y + 46.0f);
+        ImVec2 winPosTmp = wp;
+        HandleWindowDrag(ws, inHeader, true, &winPosTmp, screenW, screenH, true);
+        layout.menuPosX = winPosTmp.x;
+        layout.menuPosY = winPosTmp.y;
+
+        // Five tabs; loot filters have their own page.
+        ImGui::SetCursorScreenPos(ImVec2(headerPos.x, headerPos.y + 44.0f));
+        ImVec2 tabBarPos = ImGui::GetCursorScreenPos();
+        float tabW = std::max(availW, 60.0f);
+        dl->AddRectFilled(tabBarPos, ImVec2(tabBarPos.x + tabW, tabBarPos.y + 32.0f), IM_COL32(10, 14, 22, 58), 9.0f);
+
+        bool compactTabs = (tabW < 340.0f);
+        static const char* kFullTabs[5] = {"ESP", "Aim", "Memory", "Visual Gun", "Settings"};
+        static const char* kCompactTabs[5] = {"ESP", "Aim", "Mem", "Gun", "Set"};
+        float btnW = tabW / 5.0f;
+        layout.activeTab = std::clamp(layout.activeTab, 0, 4);
+
+        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(4.0f, 6.0f));
+        for (int i = 0; i < 5; ++i) {
+            if (i > 0) ImGui::SameLine(0.0f, 0.0f);
+            bool sel = (layout.activeTab == i);
+            ImGui::PushStyleColor(ImGuiCol_Button, sel ? ImVec4(0.16f, 0.69f, 0.72f, 0.32f) : ImVec4(0, 0, 0, 0));
+            ImGui::PushStyleColor(ImGuiCol_Text, sel ? ImVec4(0.99f, 1.00f, 1.00f, 1.00f) : ImVec4(0.65f, 0.72f, 0.82f, 1.00f));
+            if (ImGui::Button(compactTabs ? kCompactTabs[i] : kFullTabs[i], ImVec2(btnW, 32.0f))) {
+                layout.activeTab = i;
+            }
+            ImGui::PopStyleColor(2);
+        }
+        ImGui::PopStyleVar(1);
+
+        ImGui::Dummy(ImVec2(0.0f, 2.0f));
+
+        // Scrollable tab content container
+        static float sTabScrollY = 0.0f;
+        static bool sTabScrolling = false;
+        ImVec2 rem = ImGui::GetContentRegionAvail();
         ImGui::PushID(layout.activeTab);
-        static float scroll_y[5] = {};
-        static bool scrolling[5] = {};
-        if (ImGui::BeginChild("##page", ImVec2(width, body_h), false)) {
-            ImGui::TextColored(ImVec4(0.78f, 0.96f, 0.92f, 1), "%s", tabs[layout.activeTab]);
-            ImGui::TextDisabled("%s", subtitles[layout.activeTab]);
-            ImGui::Spacing();
-            HandleFingerScroll(&scroll_y[layout.activeTab], &scrolling[layout.activeTab],
+        if (ImGui::BeginChild("##TabScrollContent", ImVec2(rem.x, std::max(rem.y - 24.0f, 40.0f)), false, ImGuiWindowFlags_AlwaysVerticalScrollbar)) {
+            HandleFingerScroll(&sTabScrollY, &sTabScrolling,
                 !ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel));
             switch (layout.activeTab) {
                 case 0: RenderEspTab(); break;
@@ -1436,15 +1466,21 @@ void RenderMainMenu() {
         }
         ImGui::EndChild();
         ImGui::PopID();
-        const float footer_y = wp.y + ws.y - 24;
-        dl->AddLine(ImVec2(origin.x, footer_y - 4), ImVec2(origin.x + width, footer_y - 4), IM_COL32(37, 65, 77, 255));
-        dl->AddCircleFilled(ImVec2(origin.x + 4, footer_y + 7), 2.5f, IM_COL32(84, 227, 189, 255), 12);
-        dl->AddText(ImGui::GetFont(), 10.0f, ImVec2(origin.x + 13, footer_y + 1), IM_COL32(107, 149, 160, 255), "POSEIDON / CONTROL DECK");
+
+        // Bottom separator + 3-line resize grip
+        ImVec2 bot = ImGui::GetCursorScreenPos();
+        dl->AddLine(ImVec2(bot.x, bot.y + 4.0f), ImVec2(bot.x + availW, bot.y + 4.0f), IM_COL32(48, 55, 67, 180), 1.0f);
+        ImVec2 br(wp.x + ws.x - 6.0f, wp.y + ws.y - 6.0f);
+        ImU32 gripCol = IM_COL32(112, 123, 143, 255);
+        dl->AddLine(ImVec2(br.x - 4.0f, br.y), ImVec2(br.x, br.y - 4.0f), gripCol, 1.5f);
+        dl->AddLine(ImVec2(br.x - 8.0f, br.y), ImVec2(br.x, br.y - 8.0f), gripCol, 1.5f);
+        dl->AddLine(ImVec2(br.x - 12.0f, br.y), ImVec2(br.x, br.y - 12.0f), gripCol, 1.5f);
     }
     ImGui::End();
-    ImGui::GetStyle() = saved_style;
-}
+    ImGui::PopStyleColor();
 
+    ImGui::GetStyle() = savedStyle;
+}
 
 void RenderDynamicIsland(ImDrawList* draw, ImVec2 displaySize, int players, int bots) {
     if (!draw) return;
@@ -1479,7 +1515,7 @@ void RenderDynamicIsland(ImDrawList* draw, ImVec2 displaySize, int players, int 
     draw->AddRect(
         ImVec2(origin.x - 1.0f, origin.y - 1.0f),
         ImVec2(endPt.x + 1.0f, endPt.y + 1.0f),
-        IM_COL32(82, 234, 207, glowA), pillH * 0.5f, 0, 1.0f);
+        IM_COL32(70, 221, 225, glowA), pillH * 0.5f, 0, 1.0f);
     draw->AddRectFilled(ImVec2(origin.x, origin.y + 2.0f), ImVec2(endPt.x, endPt.y + 2.0f), 0x55000000, pillH * 0.5f);
     draw->AddRectFilled(origin, endPt, IM_COL32(14, 23, 34, 245), pillH * 0.5f);
     draw->AddRect(origin, endPt, IM_COL32(87, 139, 158, 110), pillH * 0.5f, 0, 1.0f);
@@ -1824,7 +1860,7 @@ void RenderFloatingHUD() {
         for (int i = 0; i < 3; ++i) {
             const ImRect rect = FlyControlRect(i, w, h);
             fg->AddRectFilled(rect.Min, rect.Max, IM_COL32(25, 40, 50, 230), 8.0f);
-            fg->AddRect(rect.Min, rect.Max, IM_COL32(82, 234, 207, 220), 8.0f);
+            fg->AddRect(rect.Min, rect.Max, IM_COL32(70, 221, 225, 220), 8.0f);
             const ImVec2 size = ImGui::CalcTextSize(labels[i]);
             fg->AddText(ImVec2(rect.Min.x + (64.0f - size.x) * 0.5f,
                                rect.Min.y + (40.0f - size.y) * 0.5f), IM_COL32_WHITE, labels[i]);
@@ -1838,7 +1874,7 @@ void RenderFloatingHUD() {
         static const int kFeatIcons[2] = {9, 10};
         static const char* kFeatLabels[2] = {"Fast Move", "No Fall"};
         static const ImU32 kFeatColors[2] = {
-            IM_COL32(82, 234, 207, 255),
+            IM_COL32(70, 221, 225, 255),
             IM_COL32(135, 237, 190, 255),
         };
         ImFont* font = ImGui::GetFont();
