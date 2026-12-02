@@ -166,6 +166,7 @@ header = r'''
 #include <vector>
 namespace IosUIBridge { UiContext& GetContext() { static UiContext ctx; return ctx; } }
 namespace Aimbot { void DrawFovCircle(ImDrawList*,ImVec2) {} }
+namespace KeyAuth { bool IsAuthorized() { return true; } }
 '''
 main = r'''
 static int Draw() {
