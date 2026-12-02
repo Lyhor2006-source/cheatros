@@ -8,6 +8,7 @@ bool IsBusy();
 bool IsTampered();
 const char* GetStatusMessage();
 const char* GetDeviceId();
+const char* GetRemainingTimeText();
 void Activate(const char* key);
 void Logout();
 

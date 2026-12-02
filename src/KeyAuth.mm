@@ -118,6 +118,21 @@ void PerformActivation(NSString* keyStr) {
 
               if (ok && !IsTampered()) {
                   [[NSUserDefaults standardUserDefaults] setObject:keyStr forKey:kSavedKeyDefaults];
+                  id expObj = resp[@"expires_at"];
+                  if ([expObj isKindOfClass:[NSString class]] && [(NSString*)expObj length] > 0) {
+                      NSISO8601DateFormatter* iso = [[NSISO8601DateFormatter alloc] init];
+                      iso.formatOptions = NSISO8601DateFormatWithInternetDateTime | NSISO8601DateFormatWithFractionalSeconds;
+                      NSDate* d = [iso dateFromString:(NSString*)expObj];
+                      if (!d) {
+                          iso.formatOptions = NSISO8601DateFormatWithInternetDateTime;
+                          d = [iso dateFromString:(NSString*)expObj];
+                      }
+                      if (d) {
+                          [[NSUserDefaults standardUserDefaults] setDouble:[d timeIntervalSince1970] forKey:@"poseidon_key_exp_v1"];
+                      }
+                  } else {
+                      [[NSUserDefaults standardUserDefaults] setDouble:0.0 forKey:@"poseidon_key_exp_v1"];
+                  }
                   [[NSUserDefaults standardUserDefaults] synchronize];
                   std::lock_guard<std::mutex> lock(gMutex);
                   gStatus = "Authorized";
@@ -138,6 +153,14 @@ void Init() {
     static std::once_flag once;
     std::call_once(once, []() {
         ApplyAntiDebug();
+        NSString* bundleId = [[NSBundle mainBundle] bundleIdentifier];
+        if (!bundleId || ![bundleId isEqualToString:@"pro.hariki.ros"]) {
+            gTampered.store(true);
+            gAuthorized.store(false);
+            std::lock_guard<std::mutex> lock(gMutex);
+            gStatus = "Unsupported app";
+            return;
+        }
         NSString* idfv = [[[UIDevice currentDevice] identifierForVendor] UUIDString];
         if (idfv && idfv.length > 0) {
             gDeviceId = [idfv UTF8String];
@@ -173,6 +196,29 @@ bool IsTampered() {
 const char* GetStatusMessage() {
     std::lock_guard<std::mutex> lock(gMutex);
     return gStatus.c_str();
+}
+
+const char* GetRemainingTimeText() {
+    static thread_local std::string buf;
+    double expEpoch = [[NSUserDefaults standardUserDefaults] doubleForKey:@"poseidon_key_exp_v1"];
+    if (expEpoch <= 0.0) {
+        buf = "Lifetime";
+        return buf.c_str();
+    }
+    double rem = expEpoch - [[NSDate date] timeIntervalSince1970];
+    if (rem <= 0.0) {
+        buf = "Expired";
+        return buf.c_str();
+    }
+    long long totalSec = static_cast<long long>(rem);
+    long long days = totalSec / 86400;
+    long long hours = (totalSec % 86400) / 3600;
+    long long mins = (totalSec % 3600) / 60;
+    long long secs = totalSec % 60;
+    char tmp[64];
+    std::snprintf(tmp, sizeof(tmp), "%lldd %02lldh %02lldm %02llds", days, hours, mins, secs);
+    buf = tmp;
+    return buf.c_str();
 }
 
 const char* GetDeviceId() {

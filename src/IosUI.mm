@@ -101,6 +101,10 @@ void SaveSettings() {
     dict[@"lines"] = @(esp.snaplines);
     dict[@"line_origin"] = @(esp.snaplineOrigin);
     dict[@"esp_range"] = @(esp.espRangeMeters);
+    dict[@"xray"] = @(esp.xray);
+    dict[@"xray_part"] = @(esp.xrayPart);
+    dict[@"xray_rgb"] = @(esp.xrayRgb);
+    dict[@"xray_color"] = @[@(esp.xrayColor[0]), @(esp.xrayColor[1]), @(esp.xrayColor[2]), @(esp.xrayColor[3])];
 
     // Layout settings
     dict[@"scale"] = @(layout.uiScale);
@@ -217,6 +221,16 @@ void LoadSettings() {
     readBool(@"lines", esp.snaplines);
     readInt(@"line_origin", esp.snaplineOrigin);
     readFloat(@"esp_range", esp.espRangeMeters);
+    readBool(@"xray", esp.xray);
+    readInt(@"xray_part", esp.xrayPart);
+    readBool(@"xray_rgb", esp.xrayRgb);
+    id xrayColObj = dict[@"xray_color"];
+    if ([xrayColObj isKindOfClass:[NSArray class]] && [(NSArray*)xrayColObj count] == 4) {
+        NSArray* arr = (NSArray*)xrayColObj;
+        for (int i = 0; i < 4; ++i) {
+            if ([arr[i] isKindOfClass:[NSNumber class]]) esp.xrayColor[i] = [arr[i] floatValue];
+        }
+    }
 
     readFloat(@"scale", layout.uiScale);
     readBool(@"crosshair", layout.crosshair);
@@ -1056,12 +1070,25 @@ void RenderVisualGunTab() {
     static const char* names[] = {"Guns", "Ammo", "Components"};
     static PickerFingerScroll scrolling[3];
     const float buttonWidth = std::max(1.0f, (ImGui::GetContentRegionAvail().x - 8.0f) / 3.0f);
+    static const ImVec4 kTabActiveColors[3] = {
+        ImVec4(0.86f, 0.48f, 0.14f, 0.95f), // Guns: amber
+        ImVec4(0.14f, 0.68f, 0.44f, 0.95f), // Ammo: emerald
+        ImVec4(0.54f, 0.34f, 0.86f, 0.95f), // Components: violet
+    };
+    static const ImVec4 kTabIdleColors[3] = {
+        ImVec4(0.24f, 0.16f, 0.10f, 0.85f),
+        ImVec4(0.10f, 0.22f, 0.17f, 0.85f),
+        ImVec4(0.18f, 0.13f, 0.26f, 0.85f),
+    };
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.0f);
     for (int i = 0; i < 3; ++i) {
-        if (i) ImGui::SameLine(0, 4);
-        ImGui::PushStyleColor(ImGuiCol_Button, i == category ? ImVec4(.10f,.42f,.44f,.95f) : ImVec4(.12f,.16f,.21f,.8f));
-        if (ImGui::Button(names[i], ImVec2(buttonWidth, 36))) category = i;
-        ImGui::PopStyleColor();
+        if (i) ImGui::SameLine(0, 6);
+        ImGui::PushStyleColor(ImGuiCol_Button, i == category ? kTabActiveColors[i] : kTabIdleColors[i]);
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, kTabActiveColors[i]);
+        if (ImGui::Button(names[i], ImVec2(buttonWidth, 34))) category = i;
+        ImGui::PopStyleColor(2);
     }
+    ImGui::PopStyleVar();
     ImGui::Spacing();
     ImGui::PushID(category);
     BeginCard("##loot_selection", "ITEM FILTER", 5, false);
@@ -1172,8 +1199,11 @@ void RenderMemoryTab() {
             be->SetSpeedMultiplier(ctx.layout.speedMultiplier);
         }
         RenderFeatureRow(IosUIBridge::MemoryFeature::FastParachute);
-        if (ImGui::Button("Jump", ImVec2(std::max(ImGui::GetContentRegionAvail().x - 4.0f, 1.0f), 30.0f)) && be) {
-            be->ExecuteTeleportAction("parachute_jump", "player", -1);
+        static bool sEnemyScale = false;
+        static float sEnemyScaleVal = 3.0f;
+        ToggleSwitch("Enemy Scale", &sEnemyScale, nullptr, IM_COL32(255, 165, 80, 255));
+        if (sEnemyScale) {
+            LabeledSlider("##enemy_scale", "Enemy Scale", &sEnemyScaleVal, 1.0f, 10.0f, "%.1fx");
         }
         EndCard();
 
@@ -1181,15 +1211,6 @@ void RenderMemoryTab() {
         BeginCard("##unlimited", "UNLIMITED", 1, false);
         static bool unlimAmmo = false;
         RenderFeatureToggle("Unlimited Ammo", &unlimAmmo, IosUIBridge::MemoryFeature::UnlimitedAmmo);
-        if (IosUIBridge::GetContext().backend) {
-            auto st = IosUIBridge::GetContext().backend->GetMemoryFeatureStatus(
-                IosUIBridge::MemoryFeature::UnlimitedAmmo);
-            if (st.enabled && !st.detail.empty()) {
-                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.45f, 0.90f, 0.72f, 0.75f));
-                ImGui::TextWrapped("%s", st.detail.c_str());
-                ImGui::PopStyleColor(1);
-            }
-        }
         constexpr bool showAmmoReportButton = false;
         if (showAmmoReportButton && ImGui::Button("Copy ammo report")) {
             const std::string report = ctx.backend ? ctx.backend->GetAmmoDiagnosticReport() : std::string();
@@ -1209,14 +1230,6 @@ void RenderMemoryTab() {
         }
         ImGui::Spacing();
         RenderFeatureRow(IosUIBridge::MemoryFeature::UnlimitedConsumables, "Unlimited Consumables (Diagnostic Only)");
-        if (ctx.backend) {
-            const auto state = ctx.backend->GetMemoryFeatureStatus(IosUIBridge::MemoryFeature::UnlimitedConsumables);
-            if (state.enabled && !state.detail.empty()) {
-                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(1.0f, 0.78f, 0.42f, 1.0f));
-                ImGui::TextWrapped("%s", state.detail.c_str());
-                ImGui::PopStyleColor();
-            }
-        }
         if (ImGui::Button("Copy consumables report")) {
             const std::string report = ctx.backend ? ctx.backend->GetConsumableDiagnosticReport() : "Engine unavailable";
             NSString* text = [[NSString alloc] initWithBytes:report.data()
@@ -1235,15 +1248,6 @@ void RenderMemoryTab() {
         BeginCard("##healer_aim", "HEALER ASSIST", 1, false);
         static bool healerAim = false;
         RenderFeatureToggle("Healer Aim", &healerAim, IosUIBridge::MemoryFeature::HealerAim);
-        if (IosUIBridge::GetContext().backend) {
-            auto st = IosUIBridge::GetContext().backend->GetMemoryFeatureStatus(
-                IosUIBridge::MemoryFeature::HealerAim);
-            if (st.enabled && !st.detail.empty()) {
-                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.45f, 0.90f, 0.72f, 0.75f));
-                ImGui::TextUnformatted(st.detail.c_str());
-                ImGui::PopStyleColor(1);
-            }
-        }
         EndCard();
 
         ImGui::EndTable();
@@ -1262,14 +1266,6 @@ void RenderSettingsTab() {
         ImGui::TableNextColumn();
         BeginCard("##settings_display", "DISPLAY", 2, true);
         float bw = std::max(ImGui::GetContentRegionAvail().x - 4.0f, 1.0f);
-        if (ImGui::Button("Start ESP / Aim Engine", ImVec2(bw, 32.0f))) {
-            ctx.layout.engineStarted = !ctx.layout.engineStarted;
-            if (be) be->SetEngineEnabled(ctx.layout.engineStarted);
-        }
-
-        ImVec2 lp1 = ImGui::GetCursorScreenPos();
-        ImGui::GetWindowDrawList()->AddLine(lp1, ImVec2(lp1.x + bw, lp1.y), IM_COL32(60, 68, 83, 180), 1.0f);
-        ImGui::Dummy(ImVec2(bw, 1.0f));
 
         if (ImGui::Button("Reset menu layout", ImVec2(bw, 32.0f))) {
             ctx.layout.menuPosX = -1.0f;
@@ -1279,9 +1275,7 @@ void RenderSettingsTab() {
             ctx.layout.uiScale = 1.0f;
         }
 
-        ToggleSwitch("Crosshair", &ctx.layout.crosshair, nullptr, IM_COL32(175, 180, 195, 255));
-        ToggleSwitch("Watermark", &ctx.layout.watermark, nullptr, IM_COL32(175, 180, 195, 255));
-        ToggleSwitch("Hide Recording", &ctx.layout.hideRecording, nullptr, IM_COL32(175, 180, 195, 255));
+        ToggleSwitch("StreamerMode", &ctx.layout.hideRecording, nullptr, IM_COL32(175, 180, 195, 255));
         LabeledSlider("##menu_scale", "Text size", &ctx.layout.uiScale, 0.70f, 1.20f, "%.2fx");
         float maxMenuW = std::max(420.0f, ImGui::GetIO().DisplaySize.x - 16.0f);
         if (ctx.layout.menuWidth <= 0.0f) ctx.layout.menuWidth = std::min(828.0f, maxMenuW);
@@ -1309,22 +1303,12 @@ void RenderSettingsTab() {
         ImGui::TableNextColumn();
         BeginCard("##settings_actions", "ACTIONS", 1, true);
         ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::Green), "Status: Standalone Overlay Active");
+        ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::TextDim), "Key Expires: %s", KeyAuth::GetRemainingTimeText());
         ImGui::Spacing();
         float bw2 = std::max(ImGui::GetContentRegionAvail().x - 4.0f, 1.0f);
-        if (ImGui::Button("Copy consumables report", ImVec2(bw2, 36.0f))) {
-            const std::string report = ctx.backend ? ctx.backend->GetConsumableDiagnosticReport() : "Engine unavailable";
-            [UIPasteboard generalPasteboard].string = [NSString stringWithUTF8String:report.c_str()];
-            PushToast("Consumables report copied");
-        }
-        ImGui::Spacing();
         if (ImGui::Button("Save Settings Now", ImVec2(bw2, 32.0f))) {
             SaveSettings();
             PushToast("Settings saved successfully");
-        }
-        ImGui::Spacing();
-
-        if (ImGui::Button("Hide Menu", ImVec2(bw2, 30.0f))) {
-            ctx.layout.menuOpen = false;
         }
         ImGui::Spacing();
         if (ImGui::Button("Reset Settings", ImVec2(bw2, 30.0f))) {
@@ -1944,7 +1928,7 @@ void RenderFloatingHUD() {
     }
 
     // Quick Feature Icon pills
-    if (layout.showFeatureIcons && !layout.menuOpen) {
+    if (false && layout.showFeatureIcons && !layout.menuOpen) {
         static const int kFeatIcons[2] = {9, 10};
         static const char* kFeatLabels[2] = {"Fast Move", "No Fall"};
         static const ImU32 kFeatColors[2] = {
@@ -2038,7 +2022,7 @@ bool IsPointInMenuOrFloatingHUD(float x, float y, float viewW, float viewH) {
         return true;
     }
 
-    if (layout.showFeatureIcons && !layout.menuOpen) {
+    if (false && layout.showFeatureIcons && !layout.menuOpen) {
         for (int i = 0; i < 2; ++i) {
             if (RectContains(GetFeatureIconPos(i, viewW, viewH), 94.0f, 30.0f, x, y)) return true;
         }
@@ -2070,7 +2054,7 @@ void OnTouchBegan(float x, float y, float viewW, float viewH) {
         }
     }
 
-    if (layout.showFeatureIcons && !layout.menuOpen) {
+    if (false && layout.showFeatureIcons && !layout.menuOpen) {
         for (int i = 0; i < 2; ++i) {
             ImVec2 fp = GetFeatureIconPos(i, viewW, viewH);
             if (RectContains(fp, 94.0f, 30.0f, x, y)) { gDraggedHudKind = 10 + i; gDragOrigPos = fp; return; }
