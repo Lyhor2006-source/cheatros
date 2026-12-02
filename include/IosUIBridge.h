@@ -120,6 +120,10 @@ struct EspSettings {
     float espRangeMeters = 400.0f; // [50 .. 3000]
     bool ipadView = false;
     float cameraFovDeg = 95.0f;    // [80 .. 130]
+    bool xray = false;
+    int xrayPart = 0;              // 0: Full Body, 1: Head, 2: Body, 3: Legs
+    bool xrayRgb = false;
+    float xrayColor[4] = {1.0f, 0.25f, 0.35f, 0.75f};
 };
 
 struct AimSettings {

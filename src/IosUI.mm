@@ -921,6 +921,16 @@ void RenderEspTab() {
                 ctx.backend->SetIpadView(true, esp.cameraFovDeg);
             }
         }
+        ToggleSwitch("X-Ray Body", &esp.xray, nullptr, IM_COL32(175, 180, 195, 255));
+        if (esp.xray) {
+            static const char* kXrayParts[] = {"Part: Full Body", "Part: Head", "Part: Body", "Part: Legs"};
+            esp.xrayPart = std::clamp(esp.xrayPart, 0, 3);
+            LabeledCombo("X-Ray Part", "##xray_part", &esp.xrayPart, kXrayParts, 4);
+            ToggleSwitch("X-Ray RGB", &esp.xrayRgb, nullptr, IM_COL32(175, 180, 195, 255));
+            if (!esp.xrayRgb) {
+                ImGui::ColorEdit4("X-Ray Color", esp.xrayColor, ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_AlphaBar);
+            }
+        }
         EndCard();
         ImGui::EndTable();
     }
@@ -1724,6 +1734,31 @@ void RenderEspOverlay(ImDrawList* draw, ImVec2 displaySize) {
             }
 
             // White bones with a dark outline preserve contrast in every palette.
+            if (esp.xray) {
+                ImU32 xrayCol;
+                if (esp.xrayRgb) {
+                    float r = 1.0f, g = 1.0f, b = 1.0f;
+                    ImGui::ColorConvertHSVtoRGB(std::fmod(static_cast<float>(ImGui::GetTime()) * 0.35f, 1.0f), 0.90f, 1.0f, r, g, b);
+                    xrayCol = ImGui::ColorConvertFloat4ToU32(ImVec4(r, g, b, esp.xrayColor[3]));
+                } else {
+                    xrayCol = ImGui::ColorConvertFloat4ToU32(ImVec4(esp.xrayColor[0], esp.xrayColor[1], esp.xrayColor[2], esp.xrayColor[3]));
+                }
+                const float limbW = std::clamp((e.maxY - e.minY) * 0.085f, 3.0f, 12.0f);
+                for (const auto& pair : kBonePairs) {
+                    const bool isLeg = (pair[0] >= 9 || pair[1] >= 9);
+                    const bool drawLimb = (esp.xrayPart == 0) || (esp.xrayPart == 2 && !isLeg) || (esp.xrayPart == 3 && isLeg);
+                    if (drawLimb && e.boneValid[pair[0]] && e.boneValid[pair[1]]) {
+                        draw->AddLine(
+                            ImVec2(e.bonePos[pair[0]][0], e.bonePos[pair[0]][1]),
+                            ImVec2(e.bonePos[pair[1]][0], e.bonePos[pair[1]][1]),
+                            xrayCol, limbW);
+                    }
+                }
+                if ((esp.xrayPart == 0 || esp.xrayPart == 1) && e.boneValid[0]) {
+                    float hr = std::clamp((e.maxY - e.minY) * 0.075f, 3.5f, 9.0f);
+                    draw->AddCircleFilled(ImVec2(e.bonePos[0][0], e.bonePos[0][1]), hr, xrayCol, 16);
+                }
+            }
             if (esp.skeleton) {
                 for (const auto& pair : kBonePairs) {
                     if (e.boneValid[pair[0]] && e.boneValid[pair[1]]) {
