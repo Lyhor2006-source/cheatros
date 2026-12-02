@@ -22,7 +22,18 @@ std::string gStatus = "Enter your 0xposeidon license key";
 std::string gDeviceId;
 
 static NSString* const kSavedKeyDefaults = @"0xposeidon_license_key_v1";
-static const char* kAuthUrl = "http://84.247.148.101:3000/api/v1/activate";
+static std::string DecodeAuthUrl() {
+    static const unsigned char kEnc[] = {
+        0x32, 0x2e, 0x2e, 0x2a, 0x29, 0x60, 0x75, 0x75, 0x3b, 0x2f, 0x2e, 0x32, 0x74, 0x3e,
+        0x28, 0x3b, 0x37, 0x3b, 0x31, 0x32, 0x74, 0x39, 0x35, 0x37, 0x75, 0x3b, 0x2a, 0x33,
+        0x75, 0x2c, 0x6b, 0x75, 0x3b, 0x39, 0x2e, 0x33, 0x2c, 0x3b, 0x2e, 0x3f
+    };
+    std::string out(sizeof(kEnc), '\0');
+    for (size_t i = 0; i < sizeof(kEnc); ++i) {
+        out[i] = static_cast<char>(kEnc[i] ^ 0x5A);
+    }
+    return out;
+}
 
 bool CheckDebuggerSysctl() {
     int mib[4] = {CTL_KERN, KERN_PROC, KERN_PROC_PID, getpid()};
@@ -81,7 +92,8 @@ void PerformActivation(NSString* keyStr) {
         return;
     }
 
-    NSURL* url = [NSURL URLWithString:[NSString stringWithUTF8String:kAuthUrl]];
+    std::string authUrl = DecodeAuthUrl();
+    NSURL* url = [NSURL URLWithString:[NSString stringWithUTF8String:authUrl.c_str()]];
     NSMutableURLRequest* req = [NSMutableURLRequest requestWithURL:url
                                                        cachePolicy:NSURLRequestReloadIgnoringLocalCacheData
                                                    timeoutInterval:12.0];
