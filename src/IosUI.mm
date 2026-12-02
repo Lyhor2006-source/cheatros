@@ -627,7 +627,7 @@ bool ToggleSwitch(const char* label, bool* value, const char* badgeText, ImU32 b
     float knobY = trackMin.y + pillH * 0.5f;
     dl->AddCircleFilled(
         ImVec2(knobX, knobY), 7.5f,
-        on ? ui::col::Knob : ui::col::TextDim,
+        on ? IM_COL32(18, 18, 22, 255) : ui::col::TextDim,
         20);
 
     ImGui::PopID();

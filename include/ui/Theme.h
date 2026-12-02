@@ -16,7 +16,7 @@ inline constexpr ImU32 Text      = IM_COL32(245, 245, 247, 255);
 inline constexpr ImU32 TextDim   = IM_COL32(142, 142, 149, 255);
 inline constexpr ImU32 TextFaint = IM_COL32(88, 88, 95, 255);
 
-inline constexpr ImU32 Accent = IM_COL32(0, 122, 255, 255);
+inline constexpr ImU32 Accent = IM_COL32(245, 245, 247, 255);
 inline constexpr ImU32 Green  = IM_COL32(48, 209, 88, 255);
 inline constexpr ImU32 Amber  = IM_COL32(255, 189, 46, 255);
 
