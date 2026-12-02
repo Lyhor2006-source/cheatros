@@ -1450,11 +1450,13 @@ void RenderMainMenu() {
             float pasteW = 96.0f;
             float actW = std::max(fullW - pasteW - 8.0f, 80.0f);
             if (ui::Button("##paste_key", "Paste", ui::ButtonStyle::Secondary, ui::Icon::Plus, pasteW)) {
+#ifdef __OBJC__
                 NSString* clip = [UIPasteboard generalPasteboard].string;
                 if (clip && clip.length > 0) {
                     NSString* trimmed = [clip stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
                     std::snprintf(sKeyBuf, sizeof(sKeyBuf), "%s", [trimmed UTF8String]);
                 }
+#endif
             }
             ImGui::SameLine(0.0f, 8.0f);
             if (!KeyAuth::IsBusy()) {
