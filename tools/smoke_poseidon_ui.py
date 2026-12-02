@@ -24,6 +24,7 @@ bool IsBusy() { return false; }
 bool IsTampered() { return false; }
 const char* GetStatusMessage() { return "Authorized"; }
 const char* GetDeviceId() { return "headless-test"; }
+const char* GetRemainingTimeText() { return "1d 00h 00m 00s"; }
 void Activate(const char*) {}
 void Logout() {}
 }''')
