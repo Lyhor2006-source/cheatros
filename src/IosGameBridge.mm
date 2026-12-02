@@ -487,7 +487,7 @@ private:
             fbW, fbH,                                               // c[20..21]
             std::clamp(aim.aimRangeMeters, 5.0f, 500.0f),           // c[23]
             (!aim.targetBots || esp.hideBots) ? 1 : 0,              // c[25]
-            esp.skeleton ? 1 : 0,                                   // c[26]
+            (esp.skeleton || esp.xray) ? 1 : 0,                     // c[26]
             esp.ipadView ? 1 : 0,                                   // c[27]
             esp.cameraFovDeg,                                       // c[28]
             speedOn,                                                // c[29]
