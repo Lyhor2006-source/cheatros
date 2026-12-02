@@ -555,10 +555,7 @@ void BeginCard(const char* id, const char* title, int iconId, bool accentBorder)
     ImGui::PushItemWidth(std::max(availW - 16.0f, 1.0f));
     ImGui::BeginGroup();
 
-    ImVec2 p = ImGui::GetCursorScreenPos();
-    DrawBrandOrSpecialWidget(dl, iconId, ImVec2(p.x + 8.0f, p.y + 8.0f));
-    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + 20.0f);
-    ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.70f, 0.76f, 0.86f, 1.0f));
+    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(ui::col::TextDim));
     ImGui::TextUnformatted(title);
     ImGui::PopStyleColor(1);
     ImGui::Dummy(ImVec2(0.0f, 2.0f));
@@ -607,11 +604,11 @@ bool ToggleSwitch(const char* label, bool* value, const char* badgeText, ImU32 b
     ImDrawList* dl = ImGui::GetWindowDrawList();
     ImVec2 rowMax(pos.x + availW, pos.y + rowH);
     if (hovered) {
-        dl->AddRectFilled(pos, rowMax, IM_COL32(70, 221, 225, 16), 5.0f);
+        dl->AddRectFilled(pos, rowMax, ui::col::NavSelectedBg, 6.0f);
     }
 
     float textY = pos.y + (rowH - txtSz.y) * 0.5f;
-    dl->AddText(font, fontSz, ImVec2(pos.x + 4.0f, textY), IM_COL32(231, 235, 243, 255), label, nullptr, wrapW);
+    dl->AddText(font, fontSz, ImVec2(pos.x + 4.0f, textY), ui::col::Text, label, nullptr, wrapW);
     if (badgeText && badgeText[0]) {
         dl->AddText(font, fontSz * 0.85f, ImVec2(pos.x + 8.0f + txtSz.x, textY + 1.0f), badgeColor, badgeText);
     }
@@ -621,14 +618,14 @@ bool ToggleSwitch(const char* label, bool* value, const char* badgeText, ImU32 b
     ImVec2 trackMax(trackMin.x + pillW, trackMin.y + pillH);
     dl->AddRectFilled(
         trackMin, trackMax,
-        on ? IM_COL32(70, 221, 225, 255) : IM_COL32(57, 65, 81, 255),
+        on ? ui::col::Accent : ui::col::Track,
         10.0f);
 
     float knobX = on ? (trackMax.x - 10.0f) : (trackMin.x + 10.0f);
     float knobY = trackMin.y + pillH * 0.5f;
     dl->AddCircleFilled(
         ImVec2(knobX, knobY), 7.5f,
-        on ? IM_COL32(239, 255, 254, 255) : IM_COL32(164, 174, 192, 255),
+        on ? ui::col::Knob : ui::col::TextDim,
         20);
 
     ImGui::PopID();
@@ -636,15 +633,18 @@ bool ToggleSwitch(const char* label, bool* value, const char* badgeText, ImU32 b
 }
 
 bool LabeledCombo(const char* label, const char* id, int* current, const char* const items[], int count) {
+    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(ui::col::TextDim));
     ImGui::TextUnformatted(label);
-    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 5.0f);
-    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(8.0f, 5.0f));
-    ImGui::PushStyleColor(ImGuiCol_FrameBg, ImVec4(0.04f, 0.06f, 0.09f, 0.42f));
-    ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImVec4(0.17f, 0.20f, 0.26f, 0.65f));
-    ImGui::PushStyleColor(ImGuiCol_Border, ImVec4(0.27f, 0.31f, 0.40f, 0.85f));
-    ImGui::PushStyleColor(ImGuiCol_PopupBg, ImVec4(0.10f, 0.12f, 0.16f, 0.99f));
-    ImGui::PushStyleColor(ImGuiCol_Header, ImVec4(0.08f, 0.32f, 0.36f, 0.75f));
-    ImGui::PushStyleColor(ImGuiCol_HeaderHovered, ImVec4(0.10f, 0.44f, 0.47f, 0.95f));
+    ImGui::PopStyleColor(1);
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 8.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(10.0f, 7.0f));
+    ImGui::PushStyleColor(ImGuiCol_FrameBg, ImGui::ColorConvertU32ToFloat4(ui::col::InputBg));
+    ImGui::PushStyleColor(ImGuiCol_FrameBgHovered, ImGui::ColorConvertU32ToFloat4(ui::col::NavSelectedBg));
+    ImGui::PushStyleColor(ImGuiCol_Border, ImGui::ColorConvertU32ToFloat4(ui::col::InputBorder));
+    ImGui::PushStyleColor(ImGuiCol_PopupBg, ImGui::ColorConvertU32ToFloat4(ui::col::CardBg));
+    ImGui::PushStyleColor(ImGuiCol_Header, ImGui::ColorConvertU32ToFloat4(ui::col::NavSelectedBg));
+    ImGui::PushStyleColor(ImGuiCol_HeaderHovered, ImGui::ColorConvertU32ToFloat4(ui::col::Accent));
 
     ImGui::SetNextItemWidth(std::max(ImGui::GetContentRegionAvail().x - 4.0f, 1.0f));
     const char* preview = (*current >= 0 && *current < count) ? items[*current] : "";
@@ -665,7 +665,7 @@ bool LabeledCombo(const char* label, const char* id, int* current, const char* c
     }
 
     ImGui::PopStyleColor(6);
-    ImGui::PopStyleVar(2);
+    ImGui::PopStyleVar(3);
     ImGui::Spacing();
     return changed;
 }
@@ -903,8 +903,7 @@ void RenderEspTab() {
         ImGui::TableNextColumn();
         BeginCard("##esp_detail", "DISPLAY", 2, true);
         LabeledSlider("##esp_range", "ESP Range", &esp.espRangeMeters, 50.0f, 3000.0f, "%.0fm");
-        static const char* kBoxStyles[] = {"2D Box (Standard)", "Corner Box (Brackets)", "3D Box (Perspective)"};
-        LabeledCombo("Box Style", "##box_style", &esp.boxStyle, kBoxStyles, 3);
+        esp.boxStyle = 0;
 
         ImVec2 lp2 = ImGui::GetCursorScreenPos();
         float lw2 = std::max(ImGui::GetContentRegionAvail().x - 4.0f, 1.0f);
@@ -1271,6 +1270,9 @@ void RenderSettingsTab() {
         float maxMenuW = std::max(420.0f, ImGui::GetIO().DisplaySize.x - 16.0f);
         if (ctx.layout.menuWidth <= 0.0f) ctx.layout.menuWidth = std::min(640.0f, maxMenuW);
         LabeledSlider("##menu_width", "Menu width", &ctx.layout.menuWidth, 340.0f, maxMenuW, "%.0f px");
+        float maxMenuH = std::max(280.0f, ImGui::GetIO().DisplaySize.y - 16.0f);
+        if (ctx.layout.menuHeight <= 0.0f) ctx.layout.menuHeight = std::min(ImGui::GetIO().DisplaySize.y * 0.88f, maxMenuH);
+        LabeledSlider("##menu_height", "Menu height", &ctx.layout.menuHeight, 240.0f, maxMenuH, "%.0f px");
 
         ImVec2 lp2 = ImGui::GetCursorScreenPos();
         ImGui::GetWindowDrawList()->AddLine(lp2, ImVec2(lp2.x + bw, lp2.y), IM_COL32(60, 68, 83, 180), 1.0f);
@@ -1336,8 +1338,8 @@ void RenderMainMenu() {
     float scale = std::clamp(layout.uiScale, 0.70f, 1.20f);
 
     float minW = std::min(340.0f, std::max(260.0f, screenW - 12.0f));
-    float targetW = std::clamp(640.0f, minW, std::max(minW, screenW - 16.0f));
-    float targetH = std::clamp(screenH * 0.80f, 180.0f, std::max(180.0f, screenH - 16.0f));
+    float targetW = std::clamp(720.0f, minW, std::max(minW, screenW - 16.0f));
+    float targetH = std::clamp(screenH * 0.88f, 220.0f, std::max(220.0f, screenH - 16.0f));
 
     if (layout.menuWidth <= 0.0f) layout.menuWidth = targetW;
     if (layout.menuHeight <= 0.0f) layout.menuHeight = targetH;
@@ -1388,12 +1390,12 @@ void RenderMainMenu() {
         dl->AddCircleFilled(ImVec2(headerPos.x + 30.0f, headerPos.y + 19.0f), 5.5f, ui::col::DotYellow, 16);
         dl->AddCircleFilled(ImVec2(headerPos.x + 48.0f, headerPos.y + 19.0f), 5.5f, ui::col::DotGreen, 16);
         dl->AddText(ImGui::GetFont(), 12.0f, ImVec2(headerPos.x + 68.0f, headerPos.y + 12.0f),
-                    ui::col::TextDim, "wrench@ios:~$ ");
-        float prefixW = ImGui::CalcTextSize("wrench@ios:~$ ").x;
+                    ui::col::TextDim, "0xposeidon ");
+        float prefixW = ImGui::CalcTextSize("0xposeidon ").x;
         dl->AddText(ImGui::GetFont(), 12.0f, ImVec2(headerPos.x + 68.0f + prefixW, headerPos.y + 12.0f),
-                    ui::col::Text, "menu");
+                    ui::col::Text, "Dev@lyhor123");
         if ((static_cast<int>(ImGui::GetTime() * 2.0) % 2) == 0) {
-            float cmdW = ImGui::CalcTextSize("menu").x;
+            float cmdW = ImGui::CalcTextSize("Dev@lyhor123").x;
             float cx = headerPos.x + 68.0f + prefixW + cmdW + 3.0f;
             dl->AddRectFilled(ImVec2(cx, headerPos.y + 12.0f), ImVec2(cx + 6.0f, headerPos.y + 24.0f), ui::col::Text);
         }
@@ -1524,13 +1526,13 @@ void RenderDynamicIsland(ImDrawList* draw, ImVec2 displaySize, int players, int 
     } else {
         float midX = origin.x + pillW * 0.5f;
         float midY = origin.y + pillH * 0.5f;
-        draw->AddLine(ImVec2(midX, midY - 6.0f), ImVec2(midX, midY + 6.0f), IM_COL32(80, 83, 95, 210), 1.0f);
+        draw->AddLine(ImVec2(midX, midY - 6.0f), ImVec2(midX, midY + 6.0f), ui::col::Divider, 1.0f);
 
-        DrawVectorIcon(draw, 0, ImVec2(origin.x + 18.0f, midY), IM_COL32(255, 139, 158, 255), 14.0f);
-        draw->AddText(font, 13.5f, ImVec2(origin.x + 29.0f, midY - pSz.y * 0.5f), IM_COL32(255, 139, 158, 255), pBuf);
+        ui::DrawIcon(draw, ui::Icon::Shield, ImVec2(origin.x + 18.0f, midY), 14.0f, ui::col::Accent);
+        draw->AddText(font, 13.5f, ImVec2(origin.x + 29.0f, midY - pSz.y * 0.5f), ui::col::Text, pBuf);
 
-        DrawVectorIcon(draw, 1, ImVec2(midX + 14.0f, midY), IM_COL32(135, 237, 190, 255), 14.0f);
-        draw->AddText(font, 13.5f, ImVec2(midX + 25.0f, midY - bSz.y * 0.5f), IM_COL32(135, 237, 190, 255), bBuf);
+        ui::DrawIcon(draw, ui::Icon::Chip, ImVec2(midX + 14.0f, midY), 14.0f, ui::col::Green);
+        draw->AddText(font, 13.5f, ImVec2(midX + 25.0f, midY - bSz.y * 0.5f), ui::col::TextDim, bBuf);
     }
 }
 
