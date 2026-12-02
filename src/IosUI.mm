@@ -1446,12 +1446,23 @@ void RenderMainMenu() {
             ui::SectionLabel("0XPOSEIDON LICENSE");
             ui::TextField("##key_input", "License Key", sKeyBuf, sizeof(sKeyBuf), "Enter key...", false);
             ui::Gap(8.0f);
+            float fullW = std::max(availW - 32.0f, 120.0f);
+            float pasteW = 96.0f;
+            float actW = std::max(fullW - pasteW - 8.0f, 80.0f);
+            if (ui::Button("##paste_key", "Paste", ui::ButtonStyle::Secondary, ui::Icon::Plus, pasteW)) {
+                NSString* clip = [UIPasteboard generalPasteboard].string;
+                if (clip && clip.length > 0) {
+                    NSString* trimmed = [clip stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+                    std::snprintf(sKeyBuf, sizeof(sKeyBuf), "%s", [trimmed UTF8String]);
+                }
+            }
+            ImGui::SameLine(0.0f, 8.0f);
             if (!KeyAuth::IsBusy()) {
-                if (ui::Button("##activate_btn", "Activate Key", ui::ButtonStyle::Primary, ui::Icon::Shield, std::max(availW - 32.0f, 120.0f))) {
+                if (ui::Button("##activate_btn", "Activate Key", ui::ButtonStyle::Primary, ui::Icon::Shield, actW)) {
                     KeyAuth::Activate(sKeyBuf);
                 }
             } else {
-                ui::Button("##activate_busy", "Verifying...", ui::ButtonStyle::Secondary, ui::Icon::Pulse, std::max(availW - 32.0f, 120.0f));
+                ui::Button("##activate_busy", "Verifying...", ui::ButtonStyle::Secondary, ui::Icon::Pulse, actW);
             }
             ui::Gap(10.0f);
             ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::TextDim), "Status: %s", KeyAuth::GetStatusMessage());
