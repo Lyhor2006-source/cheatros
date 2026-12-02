@@ -692,9 +692,22 @@ bool LabeledSlider(const char* id, const char* label, float* value, float minVal
     float availW = std::max(ImGui::GetContentRegionAvail().x - 4.0f, 1.0f);
     ImGui::TextUnformatted(label);
 
-    ImVec2 trackOrigin = ImGui::GetCursorScreenPos();
-    float trackW = std::max(ImGui::GetContentRegionAvail().x - 4.0f, 1.0f);
     ImGui::PushID(id);
+    const float btnW = 24.0f;
+    const float gap = 6.0f;
+    const float step = (maxVal - minVal) * 0.05f;
+    bool changed = false;
+
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 6.0f);
+    if (ImGui::Button("-", ImVec2(btnW, 24.0f))) {
+        *value = std::clamp(*value - step, minVal, maxVal);
+        changed = true;
+        SaveSettings();
+    }
+    ImGui::SameLine(0.0f, gap);
+
+    ImVec2 trackOrigin = ImGui::GetCursorScreenPos();
+    float trackW = std::max(availW - (btnW + gap) * 2.0f, 20.0f);
     ImGui::InvisibleButton("##slider", ImVec2(trackW, 26.0f));
 
     ImGuiID sliderID = ImGui::GetID("##slider");
@@ -721,7 +734,6 @@ bool LabeledSlider(const char* id, const char* label, float* value, float minVal
         sSliderHasDragged = false;
     }
 
-    bool changed = false;
     if (ImGui::IsItemActive() && sActiveSliderID == sliderID && sSliderHasDragged) {
         float mouseX = ImGui::GetIO().MousePos.x;
         float t = std::clamp((mouseX - trackOrigin.x) / trackW, 0.0f, 1.0f);
@@ -732,6 +744,14 @@ bool LabeledSlider(const char* id, const char* label, float* value, float minVal
             SaveSettings();
         }
     }
+
+    ImGui::SameLine(0.0f, gap);
+    if (ImGui::Button("+", ImVec2(btnW, 24.0f))) {
+        *value = std::clamp(*value + step, minVal, maxVal);
+        changed = true;
+        SaveSettings();
+    }
+    ImGui::PopStyleVar();
 
     char buf[32];
     std::snprintf(buf, sizeof(buf), fmt, *value);
