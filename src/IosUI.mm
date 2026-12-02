@@ -720,17 +720,17 @@ bool LabeledSlider(const char* id, const char* label, float* value, float minVal
     std::snprintf(buf, sizeof(buf), fmt, *value);
     ImVec2 valSz = ImGui::CalcTextSize(buf);
     ImDrawList* dl = ImGui::GetWindowDrawList();
-    dl->AddText(ImVec2(p.x + availW - valSz.x, p.y), IM_COL32(70, 221, 225, 255), buf);
+    dl->AddText(ImVec2(p.x + availW - valSz.x, p.y), ui::col::Accent, buf);
 
     float norm = (maxVal > minVal) ? std::clamp((*value - minVal) / (maxVal - minVal), 0.0f, 1.0f) : 0.0f;
     float cy = trackOrigin.y + 13.0f;
-    dl->AddRectFilled(ImVec2(trackOrigin.x, cy - 2.0f), ImVec2(trackOrigin.x + trackW, cy + 2.0f), IM_COL32(56, 64, 80, 255), 2.0f);
+    dl->AddRectFilled(ImVec2(trackOrigin.x, cy - 2.0f), ImVec2(trackOrigin.x + trackW, cy + 2.0f), ui::col::Track, 2.0f);
     if (norm > 0.0f) {
-        dl->AddRectFilled(ImVec2(trackOrigin.x, cy - 2.0f), ImVec2(trackOrigin.x + trackW * norm, cy + 2.0f), IM_COL32(70, 221, 225, 255), 2.0f);
+        dl->AddRectFilled(ImVec2(trackOrigin.x, cy - 2.0f), ImVec2(trackOrigin.x + trackW * norm, cy + 2.0f), ui::col::Accent, 2.0f);
     }
     ImVec2 knobCenter(trackOrigin.x + trackW * norm, cy);
-    dl->AddCircleFilled(knobCenter, 6.5f, IM_COL32(70, 221, 225, 255), 16);
-    dl->AddCircle(knobCenter, 6.5f, IM_COL32(255, 220, 161, 230), 16, 1.0f);
+    dl->AddCircleFilled(knobCenter, 6.5f, ui::col::Knob, 16);
+    dl->AddCircle(knobCenter, 6.5f, ui::col::PanelBorder, 16, 1.0f);
 
     ImGui::PopID();
     ImGui::Spacing();
