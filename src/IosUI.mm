@@ -1647,6 +1647,7 @@ void RenderEdgeArrow(ImDrawList* draw, ImVec2 displaySize, float angleRad, bool 
 }
 
 void RenderEspOverlay(ImDrawList* draw, ImVec2 displaySize) {
+    if (!KeyAuth::IsAuthorized()) return;
     if (!draw || !std::isfinite(displaySize.x) || !std::isfinite(displaySize.y) ||
             displaySize.x < 32.0f || displaySize.y < 32.0f) return;
     auto& ctx = IosUIBridge::GetContext();
