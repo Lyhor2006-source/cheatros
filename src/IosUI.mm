@@ -1918,6 +1918,7 @@ static ImRect FlyControlRect(int index, float width, float height) {
 }
 
 void RenderFloatingHUD() {
+    if (!KeyAuth::IsAuthorized()) return;
     auto& ctx = IosUIBridge::GetContext();
     auto& layout = ctx.layout;
     ImGuiIO& io = ImGui::GetIO();
