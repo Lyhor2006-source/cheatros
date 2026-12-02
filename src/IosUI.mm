@@ -1437,6 +1437,7 @@ void RenderMainMenu() {
         layout.menuPosX = winPosTmp.x;
         layout.menuPosY = winPosTmp.y;
 
+        const float footerH = 26.0f;
         if (!KeyAuth::IsAuthorized()) {
             ImGui::SetCursorScreenPos(ImVec2(headerPos.x + 16.0f, headerPos.y + 56.0f));
             ImGui::BeginGroup();
@@ -1463,7 +1464,6 @@ void RenderMainMenu() {
         const bool compactRail = availW < 380.0f;
         const float railW = compactRail ? 52.0f : 136.0f;
         const float bodyTop = headerPos.y + 44.0f;
-        const float footerH = 26.0f;
         const float bodyH = std::max(ImGui::GetContentRegionAvail().y - footerH - 8.0f, 80.0f);
         dl->AddLine(ImVec2(headerPos.x + railW + 4.0f, bodyTop), ImVec2(headerPos.x + railW + 4.0f, bodyTop + bodyH), ui::col::Divider, 1.0f);
 
