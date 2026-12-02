@@ -593,14 +593,16 @@ bool ToggleSwitch(const char* label, bool* value, const char* badgeText, ImU32 b
     float rowH = std::max(txtSz.y + 10.0f, 34.0f);
 
     ImGui::PushID(label);
-    bool pressed = ImGui::InvisibleButton("##switch", ImVec2(availW, rowH));
+    ImGui::SetCursorScreenPos(ImVec2(pos.x + availW - pillW - 8.0f, pos.y));
+    bool pressed = ImGui::InvisibleButton("##switch", ImVec2(pillW + 8.0f, rowH));
+    bool hovered = ImGui::IsItemHovered();
+    ImGui::SetCursorScreenPos(pos);
+    ImGui::Dummy(ImVec2(availW, rowH));
     if (pressed && value) {
         *value = !(*value);
         PushToast((*value) ? (std::string(label) + " ON").c_str() : (std::string(label) + " OFF").c_str());
         SaveSettings();
     }
-
-    bool hovered = ImGui::IsItemHovered();
     ImDrawList* dl = ImGui::GetWindowDrawList();
     ImVec2 rowMax(pos.x + availW, pos.y + rowH);
     if (hovered) {
@@ -2043,9 +2045,7 @@ void OnTouchEnded(float x, float y, float viewW, float viewH) {
     if (be) be->SetFlyVerticalInput(0.0f);
 
     if (gDraggedHudKind >= 0 && !gDragMoved) {
-        if (gDraggedHudKind == 1) {
-            ctx.layout.menuOpen = !ctx.layout.menuOpen;
-        } else if (gDraggedHudKind >= 10 && gDraggedHudKind <= 11 && be) {
+        if (gDraggedHudKind >= 10 && gDraggedHudKind <= 11 && be) {
             int idx = gDraggedHudKind - 10;
             if (idx == 0) {
                 bool nxt = !be->GetMemoryFeatureStatus(IosUIBridge::MemoryFeature::SpeedHack).enabled;
