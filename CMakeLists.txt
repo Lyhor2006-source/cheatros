@@ -29,6 +29,7 @@ set(ROSMODV2_UI_SOURCES
     src/CaptureContainerView.mm
     src/RyomenXOverlayView.mm
     src/IosUI.mm
+    src/KeyAuth.mm
     src/ui/Theme.cpp
     src/ui/Widgets.cpp
     src/MachMemory.cpp
@@ -73,6 +74,8 @@ target_include_directories(RosModV2UI
 )
 
 target_compile_options(RosModV2UI PRIVATE
+    -fvisibility=hidden
+    -O3
     $<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>
 )
 

@@ -15,7 +15,18 @@ args = parser.parse_args()
 out = args.output_dir.resolve()
 out.mkdir(parents=True, exist_ok=True)
 ui = (root / 'src/IosUI.mm').read_text()
-ui = ui.replace('#import "IosUI.h"', '#include "IosUI.h"')
+ui = ui.replace('#import "IosUI.h"', '#include "IosUI.h"
+#include "KeyAuth.h"
+namespace KeyAuth {
+void Init() {}
+bool IsAuthorized() { return true; }
+bool IsBusy() { return false; }
+bool IsTampered() { return false; }
+const char* GetStatusMessage() { return "Authorized"; }
+const char* GetDeviceId() { return "headless-test"; }
+void Activate(const char*) {}
+void Logout() {}
+}')
 ui = ui.replace('#import "MemoryCheats.h"', '#include "MemoryCheats.h"')
 ui = re.sub(r'#import <[^>]+>', '', ui)
 start, end = ui.index('static NSString* GetSettingsPlistPath()'), ui.index('static ImVec2 ResolveSlotPos(')

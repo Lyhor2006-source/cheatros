@@ -1,5 +1,6 @@
 // iOS arm64 Objective-C++ Dear ImGui overlay UI for RosModV2UI; existing backend feature integration.
 #import "IosUI.h"
+#import "KeyAuth.h"
 #import "MemoryCheats.h"
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
@@ -26,7 +27,7 @@ UiContext& GetContext() {
 namespace Aimbot {
 
 void DrawFovCircle(ImDrawList* draw, ImVec2 center) {
-    if (!draw) return;
+    if (!draw || !KeyAuth::IsAuthorized()) return;
     const auto& aim = IosUIBridge::GetContext().aim;
     const bool healer = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::HealerAim).enabled;
     if ((!aim.masterAim && !healer) || !aim.showFovCircle) return;
@@ -1436,6 +1437,27 @@ void RenderMainMenu() {
         layout.menuPosX = winPosTmp.x;
         layout.menuPosY = winPosTmp.y;
 
+        if (!KeyAuth::IsAuthorized()) {
+            ImGui::SetCursorScreenPos(ImVec2(headerPos.x + 16.0f, headerPos.y + 56.0f));
+            ImGui::BeginGroup();
+            ImGui::PushItemWidth(std::max(availW - 32.0f, 120.0f));
+            static char sKeyBuf[128] = "";
+            ui::SectionLabel("0XPOSEIDON LICENSE");
+            ui::TextField("##key_input", "License Key", sKeyBuf, sizeof(sKeyBuf), "Enter key...", false);
+            ui::Gap(8.0f);
+            if (!KeyAuth::IsBusy()) {
+                if (ui::Button("##activate_btn", "Activate Key", ui::ButtonStyle::Primary, ui::Icon::Shield, std::max(availW - 32.0f, 120.0f))) {
+                    KeyAuth::Activate(sKeyBuf);
+                }
+            } else {
+                ui::Button("##activate_busy", "Verifying...", ui::ButtonStyle::Secondary, ui::Icon::Pulse, std::max(availW - 32.0f, 120.0f));
+            }
+            ui::Gap(10.0f);
+            ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::TextDim), "Status: %s", KeyAuth::GetStatusMessage());
+            ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::TextFaint), "HWID: %s", KeyAuth::GetDeviceId());
+            ImGui::PopItemWidth();
+            ImGui::EndGroup();
+        } else {
         // ImGuiIosShell navigation rail. Each entry still dispatches to the
         // production feature page, so the redesign does not drop behavior.
         const bool compactRail = availW < 380.0f;
@@ -1476,6 +1498,7 @@ void RenderMainMenu() {
         }
         ImGui::EndChild();
         ImGui::PopID();
+        }
 
         // Bottom footer + 3-line resize grip
         const float fy = wp.y + ws.y - footerH;
@@ -1500,7 +1523,7 @@ void RenderMainMenu() {
 }
 
 void RenderDynamicIsland(ImDrawList* draw, ImVec2 displaySize, int players, int bots) {
-    if (!draw) return;
+    if (!draw || !KeyAuth::IsAuthorized()) return;
     auto& ctx = IosUIBridge::GetContext();
     auto& layout = ctx.layout;
 
@@ -1938,6 +1961,7 @@ void RenderFloatingHUD() {
 }
 
 void RenderFrame() {
+    KeyAuth::Init();
     auto& ctx = IosUIBridge::GetContext();
     auto& layout = ctx.layout;
     ImGuiIO& io = ImGui::GetIO();
