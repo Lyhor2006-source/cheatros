@@ -32,9 +32,9 @@ void DrawFovCircle(ImDrawList* draw, ImVec2 center) {
     if ((!aim.masterAim && !healer) || !aim.showFovCircle) return;
 
     float r = aim.fovRadiusPx;
-    draw->AddCircle(center, r, IM_COL32(155, 95, 255, 24), 128, 7.0f);
-    draw->AddCircle(center, r, IM_COL32(169, 112, 255, 235), 128, 1.8f);
-    draw->AddCircle(center, std::max(r - 2.0f, 1.0f), IM_COL32(215, 187, 255, 45), 128, 0.8f);
+    draw->AddCircle(center, r, IM_COL32(245, 245, 247, 24), 128, 7.0f);
+    draw->AddCircle(center, r, IM_COL32(245, 245, 247, 210), 128, 1.8f);
+    draw->AddCircle(center, std::max(r - 2.0f, 1.0f), IM_COL32(245, 245, 247, 45), 128, 0.8f);
 }
 
 } // namespace Aimbot
@@ -894,8 +894,9 @@ void RenderEspTab() {
         ToggleSwitch("Distance", &esp.distance, nullptr, IM_COL32(175, 180, 195, 255));
         ToggleSwitch("Edge Arrows", &esp.edgeArrows, nullptr, IM_COL32(175, 180, 195, 255));
         ToggleSwitch("Snaplines", &esp.snaplines, nullptr, IM_COL32(175, 180, 195, 255));
-        static const char* kOrigins[] = {"Line: Top", "Line: Crosshair", "Line: Bottom", "Line: Count hub"};
-        LabeledCombo("Snapline Origin", "##line_origin", &esp.snaplineOrigin, kOrigins, 4);
+        static const char* kOrigins[] = {"Line: Top", "Line: Crosshair", "Line: Bottom"};
+        esp.snaplineOrigin = std::clamp(esp.snaplineOrigin, 0, 2);
+        LabeledCombo("Snapline Origin", "##line_origin", &esp.snaplineOrigin, kOrigins, 3);
         ToggleSwitch("Hide Bots", &esp.hideBots, nullptr, IM_COL32(175, 180, 195, 255));
         esp.teamId = false;
         esp.playerId = false;
@@ -940,27 +941,6 @@ void RenderAimTab() {
         LabeledCombo("Trigger Mode", "##aim_trigger", &aim.triggerMode, kTriggers, 4);
         EndCard();
 
-        BeginCard("##aim_tuning", "AIM TUNING", 2, false);
-        LabeledSlider("##fov_radius", "FOV", &aim.fovRadiusPx, 30.0f, 450.0f, "%.0f px");
-        LabeledSlider("##aim_dist", "Aim Range", &aim.aimRangeMeters, 10.0f, 1000.0f, "%.0fm");
-        aim.aimPower = std::clamp(aim.aimPower, 10.0f, 100.0f);
-        LabeledSlider("##aim_power", "Aim Assist", &aim.aimPower, 10.0f, 100.0f, "%.0f%%");
-        EndCard();
-
-        ImGui::TableNextColumn();
-        BeginCard("##aim_targeting", "TARGETING", 3, false);
-        ToggleSwitch("Visible Check", &aim.visibleCheck, nullptr, IM_COL32(175, 180, 195, 255));
-        ToggleSwitch("Ignore Knocked", &aim.ignoreKnocked, nullptr, IM_COL32(175, 180, 195, 255));
-        ToggleSwitch("Target Bots", &aim.targetBots, nullptr, IM_COL32(175, 180, 195, 255));
-        ToggleSwitch("FOV Circle", &aim.showFovCircle, nullptr, IM_COL32(175, 180, 195, 255));
-        ToggleSwitch("Aim Line", &aim.showAimLine, nullptr, IM_COL32(175, 180, 195, 255));
-        if (aim.showAimLine) {
-            static const char* kAimLineModes[] = {"Always", "Firing Only", "Firing or Scoped"};
-            LabeledCombo("Aim Line Mode", "##aim_line_mode", &aim.aimLineMode, kAimLineModes, 3);
-        }
-        static const char* kBones[] = {"Bone: Head", "Bone: Chest", "Bone: Pelvis", "Dynamic Crosshair"};
-        LabeledCombo("Target Bone", "##aim_bone", &aim.targetBone, kBones, 4);
-        EndCard();
         BeginCard("##aim_silent", "SILENT AIM", 3, false);
         ToggleSwitch("Silent Aim", &aim.silentAim, nullptr, IM_COL32(175, 180, 195, 255));
         ToggleSwitch("360 Silent Aim", &aim.silent360, nullptr, IM_COL32(175, 180, 195, 255));
@@ -1008,6 +988,7 @@ void RenderAimTab() {
         }
         LabeledSlider("##silent_dist", "Silent Aim Distance", &aim.silentDistMeters, 10.0f, 1000.0f, "%.0fm");
         EndCard();
+
         BeginCard("##aim_weapon", "WEAPON CONTROL", 6, false);
         ToggleSwitch("Rapid Fire", &aim.rapidFire, nullptr, IM_COL32(175, 180, 195, 255));
         LabeledSlider("##rapid_fire_speed", "Rapid Fire Speed", &aim.rapidFireMultiplier, 1.0f, 20.0f, "%.1fx");
@@ -1024,6 +1005,28 @@ void RenderAimTab() {
             const auto state = backend->GetMemoryFeatureStatus(IosUIBridge::MemoryFeature::NoRecoil);
             if (!state.detail.empty()) ImGui::TextWrapped("%s", state.detail.c_str());
         }
+        EndCard();
+
+        ImGui::TableNextColumn();
+        BeginCard("##aim_config", "AIM CONFIG", 2, false);
+        LabeledSlider("##fov_radius", "FOV", &aim.fovRadiusPx, 30.0f, 450.0f, "%.0f px");
+        LabeledSlider("##aim_dist", "Aim Range", &aim.aimRangeMeters, 10.0f, 1000.0f, "%.0fm");
+        aim.aimPower = std::clamp(aim.aimPower, 10.0f, 100.0f);
+        LabeledSlider("##aim_power", "Aim Assist", &aim.aimPower, 10.0f, 100.0f, "%.0f%%");
+        EndCard();
+
+        BeginCard("##aim_targeting", "TARGETING", 3, false);
+        ToggleSwitch("Visible Check", &aim.visibleCheck, nullptr, IM_COL32(175, 180, 195, 255));
+        ToggleSwitch("Ignore Knocked", &aim.ignoreKnocked, nullptr, IM_COL32(175, 180, 195, 255));
+        ToggleSwitch("Target Bots", &aim.targetBots, nullptr, IM_COL32(175, 180, 195, 255));
+        ToggleSwitch("FOV Circle", &aim.showFovCircle, nullptr, IM_COL32(175, 180, 195, 255));
+        ToggleSwitch("Aim Line", &aim.showAimLine, nullptr, IM_COL32(175, 180, 195, 255));
+        if (aim.showAimLine) {
+            static const char* kAimLineModes[] = {"Always", "Firing Only", "Firing or Scoped"};
+            LabeledCombo("Aim Line Mode", "##aim_line_mode", &aim.aimLineMode, kAimLineModes, 3);
+        }
+        static const char* kBones[] = {"Bone: Head", "Bone: Chest", "Bone: Pelvis", "Dynamic Crosshair"};
+        LabeledCombo("Target Bone", "##aim_bone", &aim.targetBone, kBones, 4);
         EndCard();
         ImGui::EndTable();
     }
@@ -1270,10 +1273,10 @@ void RenderSettingsTab() {
         ToggleSwitch("Hide Recording", &ctx.layout.hideRecording, nullptr, IM_COL32(175, 180, 195, 255));
         LabeledSlider("##menu_scale", "Text size", &ctx.layout.uiScale, 0.70f, 1.20f, "%.2fx");
         float maxMenuW = std::max(420.0f, ImGui::GetIO().DisplaySize.x - 16.0f);
-        if (ctx.layout.menuWidth <= 0.0f) ctx.layout.menuWidth = std::min(640.0f, maxMenuW);
+        if (ctx.layout.menuWidth <= 0.0f) ctx.layout.menuWidth = std::min(828.0f, maxMenuW);
         LabeledSlider("##menu_width", "Menu width", &ctx.layout.menuWidth, 340.0f, maxMenuW, "%.0f px");
         float maxMenuH = std::max(280.0f, ImGui::GetIO().DisplaySize.y - 16.0f);
-        if (ctx.layout.menuHeight <= 0.0f) ctx.layout.menuHeight = std::min(ImGui::GetIO().DisplaySize.y * 0.88f, maxMenuH);
+        if (ctx.layout.menuHeight <= 0.0f) ctx.layout.menuHeight = std::min(374.0f, maxMenuH);
         LabeledSlider("##menu_height", "Menu height", &ctx.layout.menuHeight, 240.0f, maxMenuH, "%.0f px");
 
         ImVec2 lp2 = ImGui::GetCursorScreenPos();
@@ -1340,8 +1343,8 @@ void RenderMainMenu() {
     float scale = std::clamp(layout.uiScale, 0.70f, 1.20f);
 
     float minW = std::min(340.0f, std::max(260.0f, screenW - 12.0f));
-    float targetW = std::clamp(720.0f, minW, std::max(minW, screenW - 16.0f));
-    float targetH = std::clamp(screenH * 0.88f, 220.0f, std::max(220.0f, screenH - 16.0f));
+    float targetW = std::clamp(828.0f, minW, std::max(minW, screenW - 16.0f));
+    float targetH = std::clamp(374.0f, 220.0f, std::max(220.0f, screenH - 16.0f));
 
     if (layout.menuWidth <= 0.0f) layout.menuWidth = targetW;
     if (layout.menuHeight <= 0.0f) layout.menuHeight = targetH;
@@ -1514,9 +1517,9 @@ void RenderDynamicIsland(ImDrawList* draw, ImVec2 displaySize, int players, int 
     layout.hubBackdropW = pillW;
     layout.hubBackdropH = pillH;
 
-    draw->AddRectFilled(ImVec2(origin.x, origin.y + 2.0f), ImVec2(endPt.x, endPt.y + 2.0f), 0x66000000, pillH * 0.5f);
-    draw->AddRectFilled(origin, endPt, ui::col::Window, pillH * 0.5f);
-    draw->AddRect(origin, endPt, ui::col::PanelBorder, pillH * 0.5f, 0, 1.0f);
+    draw->AddRectFilled(ImVec2(origin.x, origin.y + 2.0f), ImVec2(endPt.x, endPt.y + 2.0f), 0x66000000, 8.0f);
+    draw->AddRectFilled(origin, endPt, ui::col::Window, 8.0f);
+    draw->AddRect(origin, endPt, ui::col::PanelBorder, 8.0f, 0, 1.0f);
 
     if (hasToast) {
         draw->PushClipRect(ImVec2(origin.x + 8.0f, origin.y), ImVec2(endPt.x - 8.0f, endPt.y), true);
@@ -1530,10 +1533,10 @@ void RenderDynamicIsland(ImDrawList* draw, ImVec2 displaySize, int players, int 
         float midY = origin.y + pillH * 0.5f;
         draw->AddLine(ImVec2(midX, midY - 6.0f), ImVec2(midX, midY + 6.0f), ui::col::Divider, 1.0f);
 
-        ui::DrawIcon(draw, ui::Icon::Shield, ImVec2(origin.x + 18.0f, midY), 14.0f, ui::col::Accent);
+        ui::DrawIcon(draw, ui::Icon::Bars, ImVec2(origin.x + 18.0f, midY), 14.0f, ui::col::Text);
         draw->AddText(font, 13.5f, ImVec2(origin.x + 29.0f, midY - pSz.y * 0.5f), ui::col::Text, pBuf);
 
-        ui::DrawIcon(draw, ui::Icon::Chip, ImVec2(midX + 14.0f, midY), 14.0f, ui::col::Green);
+        ui::DrawIcon(draw, ui::Icon::Pulse, ImVec2(midX + 14.0f, midY), 14.0f, ui::col::Green);
         draw->AddText(font, 13.5f, ImVec2(midX + 25.0f, midY - bSz.y * 0.5f), ui::col::TextDim, bBuf);
     }
 }
