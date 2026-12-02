@@ -936,14 +936,22 @@ void RenderEspTab() {
                 ctx.backend->SetIpadView(true, esp.cameraFovDeg);
             }
         }
-        ToggleSwitch("X-Ray Body", &esp.xray, nullptr, IM_COL32(175, 180, 195, 255));
+        if (ToggleSwitch("X-Ray Body", &esp.xray, nullptr, IM_COL32(175, 180, 195, 255))) {
+            SaveSettings();
+        }
         if (esp.xray) {
             static const char* kXrayParts[] = {"Part: Full Body", "Part: Head", "Part: Body", "Part: Legs"};
             esp.xrayPart = std::clamp(esp.xrayPart, 0, 3);
-            LabeledCombo("X-Ray Part", "##xray_part", &esp.xrayPart, kXrayParts, 4);
-            ToggleSwitch("X-Ray RGB", &esp.xrayRgb, nullptr, IM_COL32(175, 180, 195, 255));
+            if (LabeledCombo("X-Ray Part", "##xray_part", &esp.xrayPart, kXrayParts, 4)) {
+                SaveSettings();
+            }
+            if (ToggleSwitch("X-Ray RGB", &esp.xrayRgb, nullptr, IM_COL32(175, 180, 195, 255))) {
+                SaveSettings();
+            }
             if (!esp.xrayRgb) {
-                ImGui::ColorEdit4("X-Ray Color", esp.xrayColor, ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_AlphaBar);
+                if (ImGui::ColorEdit4("X-Ray Color", esp.xrayColor, ImGuiColorEditFlags_NoInputs | ImGuiColorEditFlags_AlphaBar)) {
+                    SaveSettings();
+                }
             }
         }
         EndCard();
