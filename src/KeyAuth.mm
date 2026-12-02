@@ -154,7 +154,7 @@ void Init() {
     std::call_once(once, []() {
         ApplyAntiDebug();
         NSString* bundleId = [[NSBundle mainBundle] bundleIdentifier];
-        if (!bundleId || ![bundleId isEqualToString:@"pro.hariki.ros"]) {
+        if (!bundleId || ![bundleId containsString:@"pro.hariki.ros"]) {
             gTampered.store(true);
             gAuthorized.store(false);
             std::lock_guard<std::mutex> lock(gMutex);
