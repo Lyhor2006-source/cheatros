@@ -4818,10 +4818,12 @@ def _pb_nr_local_ammo(me, key, magazine):
     record = dict(player=me, key=key[:3], magazine=magazine, hooks={}, real_reload=True)
 
     def refill():
-        if record.get('transferring') or not _pb_nr_enabled():
+        if record.get('transferring') or record.get('failed') or not _pb_nr_enabled():
             return False
         try:
             if BigWorld.player() is not me or _PB_AR_STATE.get('local_ammo') is not record:
+                return False
+            if vars(magazine).get('decBulletFromMagazine') is not record['hooks']['decBulletFromMagazine']['applied']:
                 return False
             selected = _pb_ar_probe(me)
             if not selected or selected[0] is None or selected[0][:3] != key[:3] or selected[6] is not magazine:
@@ -4835,8 +4837,12 @@ def _pb_nr_local_ammo(me, key, magazine):
             # Never retry a partially completed transfer inside this call.
             record['transferring'] = True
             transfer(amount)
+            sync = getattr(magazine, 'syncBullet', None)
+            if callable(sync) and magazine.bullet_count > 0:
+                sync()
             return magazine.bullet_count > 0
         except Exception as error:
+            record['failed'] = True
             _PB_AR_STATE['detail'] = 'Instant reload failed: ' + type(error).__name__
             return False
         finally:
@@ -4844,7 +4850,9 @@ def _pb_nr_local_ammo(me, key, magazine):
 
     def decrement(this, *args, **kwargs):
         result = original(*args, **kwargs)
-        refill()
+        if refill() and isinstance(result, (int, float)) and not isinstance(result, bool):
+            # Native returns remaining rounds; a stale zero can trigger reload.
+            return magazine.bullet_count
         return result
 
     record['refill'] = refill
@@ -4900,11 +4908,12 @@ def _pb_auto_reload(me, c):
     # identity must not rearm an empty magazine's one-shot request latch.
     key = key[:3]
     if no_reload_on:
-        record = _pb_nr_local_ammo(me, key, magazine) if magazine is not None else None
+        record = _pb_ar_local_ammo(me, key, magazine) if magazine is not None else None
         if record is None:
             _PB_AR_STATE['detail'] = 'Instant reload unavailable: native magazine methods missing'
             return
-        record['refill']()
+        if isinstance(record, dict):
+            record['refill']()
         _PB_AR_STATE.update(valid_gun=True, key=key, state='instant_reload', requested=False)
         return
     if unlim_on and (magazine is None or not _pb_ar_local_ammo(me, key, magazine)):
