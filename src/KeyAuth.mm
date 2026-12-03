@@ -5,9 +5,11 @@
 
 #include <array>
 #include <atomic>
+#include <chrono>
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <ctime>
 #include <dlfcn.h>
 #include <mach-o/dyld.h>
 #include <mutex>
@@ -22,6 +24,8 @@ namespace {
 std::atomic<bool> gAuthorized{false};
 std::atomic<bool> gBusy{false};
 std::atomic<bool> gTampered{false};
+std::atomic<double> gExpiryEpoch{0.0};
+std::atomic<long long> gLastTamperCheckMs{0};
 std::mutex gMutex;
 std::string gStatus = "Enter your 0xposeidon license key";
 std::string gDeviceId;
@@ -201,9 +205,12 @@ void PerformActivation(NSString* keyStr) {
                           gBusy.store(false);
                           return;
                       } else {
-                          [[NSUserDefaults standardUserDefaults] setDouble:[d timeIntervalSince1970] forKey:@"poseidon_key_exp_v1"];
+                          double expVal = [d timeIntervalSince1970];
+                          gExpiryEpoch.store(expVal, std::memory_order_relaxed);
+                          [[NSUserDefaults standardUserDefaults] setDouble:expVal forKey:@"poseidon_key_exp_v1"];
                       }
                   } else {
+                      gExpiryEpoch.store(0.0, std::memory_order_relaxed);
                       [[NSUserDefaults standardUserDefaults] setDouble:0.0 forKey:@"poseidon_key_exp_v1"];
                   }
                   [[NSUserDefaults standardUserDefaults] synchronize];
@@ -262,9 +269,9 @@ void Init() {
 }
 
 bool IsAuthorized() {
-    if (!gAuthorized.load() || IsTampered()) return false;
-    double expiry = [[NSUserDefaults standardUserDefaults] doubleForKey:@"poseidon_key_exp_v1"];
-    if (expiry > 0 && [[NSDate date] timeIntervalSince1970] >= expiry) {
+    if (!gAuthorized.load(std::memory_order_relaxed) || IsTampered()) return false;
+    double expiry = gExpiryEpoch.load(std::memory_order_relaxed);
+    if (expiry > 0.0 && static_cast<double>(std::time(nullptr)) >= expiry) {
         gAuthorized.store(false);
         return false;
     }
@@ -276,7 +283,15 @@ bool IsBusy() {
 }
 
 bool IsTampered() {
-    if (gTampered.load()) return true;
+    if (gTampered.load(std::memory_order_relaxed)) return true;
+    const long long nowMs = std::chrono::duration_cast<std::chrono::milliseconds>(
+                                std::chrono::steady_clock::now().time_since_epoch())
+                                .count();
+    const long long prevMs = gLastTamperCheckMs.load(std::memory_order_relaxed);
+    if (prevMs != 0 && (nowMs - prevMs) < 10000) {
+        return false;
+    }
+    gLastTamperCheckMs.store(nowMs, std::memory_order_relaxed);
     if (CheckDebuggerSysctl() || CheckInjectedDylibs() || CheckSuspiciousEnv()) {
         gTampered.store(true);
         gAuthorized.store(false);
