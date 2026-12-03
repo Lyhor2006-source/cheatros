@@ -4801,10 +4801,10 @@ def _pb_enemy_scale(me, allc, c):
     _PB_ENEMY_SCALE_ACTIVE = on
 
 
-def _pb_nr_local_ammo(me, key, magazine):
+def _pb_nr_local_ammo(me, key, magazine, freeze=False):
     record = _PB_AR_STATE.get('local_ammo')
     if record is not None:
-        if (record.get('real_reload') and record['player'] is me and
+        if (record.get('real_reload') and record.get('freeze', False) == freeze and record['player'] is me and
                 record['key'] == key[:3] and record['magazine'] is magazine and
                 all(vars(magazine).get(n) is h['applied'] for n, h in record['hooks'].items())):
             return record
@@ -4815,15 +4815,49 @@ def _pb_nr_local_ammo(me, key, magazine):
     count_to_reload = getattr(magazine, 'getCountOfBulletToReload', None)
     if not all(callable(fn) for fn in (original, transfer, count_to_reload)):
         return None
-    record = dict(player=me, key=key[:3], magazine=magazine, hooks={}, real_reload=True)
+    record = dict(player=me, key=key[:3], magazine=magazine, hooks={}, real_reload=True, freeze=freeze)
+
+    def active():
+        current = _pb_rf_config()
+        if not current or not (_pb_nr_enabled(current) or (len(current) > 61 and current[61] >= 0.5)):
+            return False
+        if bool(len(current) > 61 and current[61] >= 0.5) != freeze:
+            return False
+        if BigWorld.player() is not me or _PB_AR_STATE.get('local_ammo') is not record:
+            return False
+        if not all(vars(magazine).get(n) is h['applied'] for n, h in record['hooks'].items()):
+            return False
+        selected = _pb_ar_probe(me)
+        return bool(selected and selected[0] is not None and selected[0][:3] == key[:3] and selected[6] is magazine)
+
+    def frozen_transfer(this, count=None):
+        if not active():
+            return transfer(count)
+        # Preserve current reserve, including pickups, without inventory refunds.
+        reserve = max(0, int(this.ammo_box_bullet_count))
+        missing = max(0, int(this.magazine_capacity) - int(this.bullet_count))
+        amount = min(reserve, missing)
+        if count is not None:
+            amount = min(amount, max(0, int(count)))
+        this.bullet_count += amount
+        if amount:
+            try:
+                me.dtsWeaponMagazineBullets[key[0]] = this.bullet_count
+            except Exception:
+                pass
+            notify = getattr(getattr(this, '_bag', None), '_notifyUIChange', None)
+            if callable(notify):
+                notify()
+            sync = getattr(this, 'syncBullet', None)
+            if callable(sync):
+                sync()
+        return this.bullet_count
 
     def refill():
         if record.get('transferring') or record.get('failed') or not _pb_nr_enabled():
             return False
         try:
-            if BigWorld.player() is not me or _PB_AR_STATE.get('local_ammo') is not record:
-                return False
-            if vars(magazine).get('decBulletFromMagazine') is not record['hooks']['decBulletFromMagazine']['applied']:
+            if not active():
                 return False
             selected = _pb_ar_probe(me)
             if not selected or selected[0] is None or selected[0][:3] != key[:3] or selected[6] is not magazine:
@@ -4836,9 +4870,12 @@ def _pb_nr_local_ammo(me, key, magazine):
             # Native transfer owns reserve deduction, inventory notification and HUD.
             # Never retry a partially completed transfer inside this call.
             record['transferring'] = True
-            transfer(amount)
+            if freeze:
+                frozen_transfer(magazine, amount)
+            else:
+                transfer(amount)
             sync = getattr(magazine, 'syncBullet', None)
-            if callable(sync) and magazine.bullet_count > 0:
+            if not freeze and callable(sync) and magazine.bullet_count > 0:
                 sync()
             return magazine.bullet_count > 0
         except Exception as error:
@@ -4864,6 +4901,12 @@ def _pb_nr_local_ammo(me, key, magazine):
     _PB_AR_STATE['local_ammo'] = record
     try:
         magazine.decBulletFromMagazine = applied
+        if freeze:
+            name = 'addBulletToMagazine'
+            applied_transfer = frozen_transfer.__get__(magazine, type(magazine))
+            record['hooks'][name] = dict(present=name in namespace,
+                                         previous=namespace.get(name), applied=applied_transfer)
+            setattr(magazine, name, applied_transfer)
         return record
     except Exception:
         _pb_ar_restore_local_ammo()
@@ -4874,21 +4917,22 @@ def _pb_auto_reload(me, c):
     import time
     ar_on = bool(c and len(c) > 43 and c[43] >= 0.5)
     no_reload_on = bool(c and len(c) > 55 and c[55] >= 0.5)
-    # Instant reload always consumes real ammunition, even if both toggles are set.
-    unlim_on = bool(c and len(c) > 44 and c[44] >= 0.5) and not no_reload_on
+    freeze_on = bool(c and len(c) > 61 and c[61] >= 0.5)
+    # The explicit magazine controls take priority over hidden Unlimited Ammo.
+    unlim_on = bool(c and len(c) > 44 and c[44] >= 0.5) and not (no_reload_on or freeze_on)
     _PB_AR_STATE['reserve_mode'] = unlim_on
     _PB_AR_STATE['no_reload_on'] = no_reload_on
     _PB_AR_STATE['ar_on'] = ar_on
     _PB_AR_STATE['unlim_on'] = unlim_on
     record = _PB_AR_STATE.get('local_ammo')
-    if (record and bool(record.get('real_reload')) != no_reload_on) or not (unlim_on or no_reload_on):
+    if (record and bool(record.get('real_reload')) != (no_reload_on or freeze_on)) or not (unlim_on or no_reload_on or freeze_on):
         restored = _pb_ar_restore_local_ammo()
     else:
         restored = True
     if not restored:
         _PB_AR_STATE['detail'] = 'Ammo hook restoration pending'
         return
-    if not (ar_on or unlim_on or no_reload_on):
+    if not (ar_on or unlim_on or no_reload_on or freeze_on):
         _PB_AR_STATE.update(valid_gun=False, state='idle', reload_seen=False,
                             key=None, requested=False, detail='Disabled')
         _PB_AR_STATE.pop('reload_events', None)
@@ -4907,15 +4951,15 @@ def _pb_auto_reload(me, c):
     # Runtime wrappers can change identity each tick. Logical equipped-weapon
     # identity must not rearm an empty magazine's one-shot request latch.
     key = key[:3]
-    if no_reload_on:
-        record = _pb_ar_local_ammo(me, key, magazine) if magazine is not None else None
+    if no_reload_on or freeze_on:
+        record = _pb_nr_local_ammo(me, key, magazine, freeze_on) if magazine is not None else None
         if record is None:
             _PB_AR_STATE['detail'] = 'Instant reload unavailable: native magazine methods missing'
             return
-        if isinstance(record, dict):
+        if no_reload_on:
             record['refill']()
-        _PB_AR_STATE.update(valid_gun=True, key=key, state='instant_reload', requested=False)
-        return
+            _PB_AR_STATE.update(valid_gun=True, key=key, state='instant_reload', requested=False)
+            return
     if unlim_on and (magazine is None or not _pb_ar_local_ammo(me, key, magazine)):
         _PB_AR_STATE['detail'] = 'Native magazine hooks unavailable; unchanged'
         return

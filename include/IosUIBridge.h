@@ -136,6 +136,7 @@ struct AimSettings {
     bool autoFire = false;
     bool rapidFire = false;
     bool noReload = false;
+    bool freezeMagazine = false;
     float rapidFireMultiplier = 5.0f; // Native attack interval divided by 1..20.
     bool silentAim = false;
     bool silentAimV2 = false;

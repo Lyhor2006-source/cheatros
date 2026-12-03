@@ -1,101 +1,79 @@
-# Python 3; ROS 1.610637.617289; BigWorld Python 2 payload mechanics.
+"""Isolated instant reload: real reserve, synchronous transfer, lifecycle."""
 import ast
 from pathlib import Path
 from types import SimpleNamespace as Obj
-
 source = Path(__file__).resolve().parents[1] / 'payload' / 'RosPayload.py'
-names = {'_pb_nr_enabled', '_pb_ar_local_ammo', '_pb_ar_restore_local_ammo', '_pb_auto_reload'}
-functions = [n for n in ast.parse(source.read_text()).body
-             if isinstance(n, ast.FunctionDef) and n.name in names]
-
-
+names = {'_pb_nr_enabled', '_pb_nr_local_ammo', '_pb_ar_local_ammo', '_pb_ar_restore_local_ammo', '_pb_auto_reload'}
+functions = [n for n in ast.parse(source.read_text()).body if isinstance(n, ast.FunctionDef) and n.name in names]
 class Magazine:
-    def __init__(self, capacity):
+    def __init__(self, capacity, reserve):
         self.bullet_count = self.magazine_capacity = capacity
-        self.ammo_box_bullet_count = 0
-        self.native_calls = 0
-
+        self.ammo_box_bullet_count = reserve
     def decBulletFromMagazine(self):
-        self.native_calls += 1
-        self.bullet_count = max(0, self.bullet_count - 1)
+        assert self.bullet_count > 0
+        self.bullet_count -= 1
         return self.bullet_count
-
-    def addBulletToMagazine(self, count=None):
-        raise AssertionError('Unexpected native reserve transfer')
-
     def getCountOfBulletToReload(self):
-        return 0
-
+        return min(self.ammo_box_bullet_count, self.magazine_capacity - self.bullet_count)
+    def addBulletToMagazine(self, count=None):
+        amount = self.getCountOfBulletToReload()
+        if count is not None: amount = min(amount, count)
+        self.bullet_count += amount
+        self.ammo_box_bullet_count -= amount
     def isAmmoBoxEmpty(self):
-        return True
-
-
+        return self.ammo_box_bullet_count == 0
 for capacity in (30, 5, 1):
-    mag = Magazine(capacity)
-    player = Obj(dtsWeaponMagazineBullets=[capacity, 77])
+  for unlimited in (False, True):
+    mag = Magazine(capacity, capacity * 2 + 1)
+    player = Obj()
     selected, current_player = [mag], [player]
+    fresh, loading = [True], [False]
     config = [0] * 56
-    config[55] = 1
-    fresh = [True]
-    calls = []
-    state = dict(key=None, state='idle')
-
+    config[55], config[44] = 1, int(unlimited)
+    state, requests = {}, []
     def probe(me):
         m = selected[0]
-        if m is None:
-            return None
-        return (0, 1003, 20003), m.bullet_count, m.magazine_capacity, [], [], 1003, m
-
+        return ((0, 1003, 20003), m.bullet_count, m.magazine_capacity, [], [], 1003, m)
     env = dict(_PB_AR_STATE=state, _pb_ar_probe=probe,
-               BigWorld=Obj(player=lambda: current_player[0]),
-               _pb_rf_config=lambda: config if fresh[0] else None,
-               _pb_ar_install_ws_hooks=lambda: None,
-               _pb_ar_is_reloading=lambda *args: False,
-               _pb_ar_trigger_reload=lambda *args: calls.append('reload') or True)
+        BigWorld=Obj(player=lambda: current_player[0]),
+        _pb_rf_config=lambda: config if fresh[0] else None,
+        _pb_ar_install_ws_hooks=lambda: None,
+        _pb_ar_is_reloading=lambda *args: loading[0],
+        _pb_ar_trigger_reload=lambda *args: requests.append('reload') or True)
     exec(compile(ast.Module(body=functions, type_ignores=[]), str(source), 'exec'), env)
-    tick = env['_pb_auto_reload']
-    tick(player, config)
-    # No Reload now uses real ammo (does not freeze magazine or block native consumption).
-    mag.decBulletFromMagazine()
-    tick(player, config)
-    assert mag.bullet_count == capacity - 1 and mag.native_calls == 1
-    assert player.dtsWeaponMagazineBullets == [capacity, 77]
-
-    # Expired UI heartbeat and player loss delegate to native consumption immediately.
-    fresh[0] = False
-    mag.decBulletFromMagazine()
-    assert mag.bullet_count == capacity - 2 and mag.native_calls == 2
-    fresh[0] = True
-    current_player[0] = None
-    mag.decBulletFromMagazine()
-    assert mag.native_calls == 3
-    current_player[0] = player
-
-    # An empty magazine stays empty until a native reload transfer arrives.
-    mag.bullet_count = 0
-    mag.decBulletFromMagazine()
-    assert mag.bullet_count == 0
-
-    # Turning No Reload off while Unlimited Ammo stays on resumes its old depletion.
-    config[44], config[55] = 1, 0
-    tick(player, config)
-    mag.decBulletFromMagazine()
-    assert mag.bullet_count == 0 and mag.native_calls == 4
-    print('No Reload passed: capacity', capacity)
-    raise SystemExit(0)
-    tick(player, config)
-    assert state.get('local_ammo') is None and mag.ammo_box_bullet_count == 0
+    tick = lambda: env['_pb_auto_reload'](player, config)
+    tick()
+    total = mag.bullet_count + mag.ammo_box_bullet_count
+    for shot in range(total):
+        assert mag.bullet_count > 0
+        assert mag.decBulletFromMagazine() == mag.bullet_count
+        assert mag.bullet_count + mag.ammo_box_bullet_count == total - shot - 1
+        if shot < total - 1: assert mag.bullet_count > 0
+    assert mag.bullet_count == mag.ammo_box_bullet_count == 0
+    for _ in range(20): tick()
+    assert not requests
+    mag.ammo_box_bullet_count = 1
+    tick()
+    assert mag.bullet_count == 1 and mag.ammo_box_bullet_count == 0
+    for condition in ('stale', 'player', 'selection', 'reloading'):
+        mag.bullet_count, mag.ammo_box_bullet_count = 1, capacity
+        fresh[0] = condition != 'stale'
+        current_player[0] = None if condition == 'player' else player
+        selected[0] = Magazine(capacity, 0) if condition == 'selection' else mag
+        loading[0] = condition == 'reloading'
+        mag.decBulletFromMagazine()
+        assert mag.bullet_count == 0 and mag.ammo_box_bullet_count == capacity
+    fresh[0], current_player[0], selected[0], loading[0] = True, player, mag, False
+    config[55] = config[44] = 0
+    tick()
     assert 'decBulletFromMagazine' not in vars(mag)
-
-    # Preserve externally replaced bindings and real pickups on disable.
-    selected[0] = mag
-    tick(player, config)
+    assert mag.ammo_box_bullet_count == capacity
+    config[55] = 1
+    tick()
+    assert mag.bullet_count == capacity and mag.ammo_box_bullet_count == 0
     replacement = lambda: 123
     mag.decBulletFromMagazine = replacement
-    mag.ammo_box_bullet_count = 999
     config[55] = 0
-    tick(player, config)
+    tick()
     assert mag.decBulletFromMagazine is replacement
-    assert mag.ammo_box_bullet_count == 999
-    assert not state.get('local_ammo')
-    print('No Reload passed: capacity', capacity)
+    print('Instant reload passed: capacity=%d unlimited_toggle=%s' % (capacity, unlimited))

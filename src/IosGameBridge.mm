@@ -70,7 +70,7 @@ public:
             ctx.layout.engineStarted ||
             ctx.esp.masterEsp ||
             ctx.visualGun.enabled || (ctx.layout.activeTab == 3 && ctx.layout.menuOpen) ||
-            ctx.aim.masterAim || ctx.aim.rapidFire || ctx.aim.noReload ||
+            ctx.aim.masterAim || ctx.aim.rapidFire || ctx.aim.noReload || ctx.aim.freezeMagazine ||
             ctx.aim.silentAim || ctx.aim.silent360 || ctx.aim.silentTargetOnly ||
             ctx.esp.ipadView ||
             ctx.layout.enemyScale ||
@@ -91,10 +91,12 @@ public:
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::UnlimitedConsumables).enabled ||
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::HealerAim).enabled;
 
-        if (rapidFireWasEnabled_ != ctx.aim.rapidFire || noReloadWasEnabled_ != ctx.aim.noReload) {
+        if (rapidFireWasEnabled_ != ctx.aim.rapidFire || noReloadWasEnabled_ != ctx.aim.noReload ||
+                freezeMagazineWasEnabled_ != ctx.aim.freezeMagazine) {
             WriteAimConfig(screenW, screenH);
             rapidFireWasEnabled_ = ctx.aim.rapidFire;
             noReloadWasEnabled_ = ctx.aim.noReload;
+            freezeMagazineWasEnabled_ = ctx.aim.freezeMagazine;
         }
         if (!wantRuntime) {
             entities_.clear();
@@ -561,7 +563,7 @@ private:
         char buf[1024];
         std::snprintf(
             buf, sizeof(buf),
-            "%d %d %.2f %.2f %.2f %d %d %d %.2f %.2f %.2f 0 0 %d %d 1 %.2f %.2f 0 0 %.2f %.2f 0 %.2f 1 %d %d %d %.2f %d %.2f 0 %d 0 0 0 %d %d 0 0 0.00 0 0 %d %d %d %.2f %d %llu %llu %d %d %d %d %.2f %d %d %.2f %.2f %d %.2f\n",
+            "%d %d %.2f %.2f %.2f %d %d %d %.2f %.2f %.2f 0 0 %d %d 1 %.2f %.2f 0 0 %.2f %.2f 0 %.2f 1 %d %d %d %.2f %d %.2f 0 %d 0 0 0 %d %d 0 0 0.00 0 0 %d %d %d %.2f %d %llu %llu %d %d %d %d %.2f %d %d %.2f %.2f %d %.2f %d\n",
             aim.masterAim ? 1 : 0,                                  // c[0]
             aim.triggerMode,                                        // c[1]
             aim.fovRadiusPx,                                        // c[2]
@@ -604,7 +606,8 @@ private:
             std::clamp(lay.flySpeed, 1.0f, 10.0f),                    // c[57]
             flyVerticalInput_.load(std::memory_order_relaxed),      // c[58]
             lay.enemyScale ? 1 : 0,                                 // c[59]
-            std::clamp(lay.enemyScaleVal, 1.0f, 10.0f));            // c[60]
+            std::clamp(lay.enemyScaleVal, 1.0f, 10.0f),             // c[60]
+            (aim.freezeMagazine && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0); // c[61]
 
         const std::string tmpPath = cfgPath_ + ".new";
         FILE* fp = std::fopen(tmpPath.c_str(), "wb");
@@ -831,6 +834,7 @@ private:
     uint64_t tickCount_ = 0;
     bool rapidFireWasEnabled_ = false;
     bool noReloadWasEnabled_ = false;
+    bool freezeMagazineWasEnabled_ = false;
     bool autoStarted_ = false;
     bool payloadInjected_ = false;
     bool inBattle_ = false;
