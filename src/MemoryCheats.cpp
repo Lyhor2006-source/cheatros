@@ -1,6 +1,7 @@
 #include "MemoryCheats.h"
 #include "MachMemory.h"
 #include "GuardedRecoil.h"
+#include "ScopeControls.h"
 
 #include <algorithm>
 #include <array>
@@ -21,6 +22,12 @@ namespace MemoryCheats {
 namespace {
 
 constexpr size_t kFeatureCount = static_cast<size_t>(IosUIBridge::MemoryFeature::Count);
+ScopeControls::Controller<uint32_t> gScopeController(
+    [](uintptr_t address, uint32_t& value) { return MachMemory::ReadValue(address, &value); },
+    [](uintptr_t address, uint32_t value) { return MachMemory::WriteValue(address, value); });
+ScopeControls::Controller<double> gScopeHeightController(
+    [](uintptr_t address, double& value) { return MachMemory::ReadValue(address, &value); },
+    [](uintptr_t address, double value) { return MachMemory::WriteValue(address, value); });
 
 struct FeatureRuntimeState {
     bool enabled = false;
@@ -465,6 +472,40 @@ void ExecuteTask(const WorkerTask& task) {
     using MF = IosUIBridge::MemoryFeature;
     const size_t idx = static_cast<size_t>(task.feature);
 
+    if (task.feature == MF::AutoScope || task.feature == MF::HighScope) {
+        size_t applied = 0, retained = 0;
+        if (task.feature == MF::AutoScope) {
+            if (!task.enable) gScopeController.restore();
+            else {
+                const auto value = ScopeControls::scope_id(task.param);
+                if (gScopeController.count()) applied = gScopeController.update(value);
+                else {
+                    const auto hits = MachMemory::GroupScan(QueryPreferredRegions(MachMemory::GetRegionMode()),
+                        {MachMemory::SearchItem::Dword(1280), MachMemory::SearchItem::Dword(20053)}, 0, 512, 64, true);
+                    applied = gScopeController.apply(hits, 1280U, value);
+                }
+            }
+            retained = gScopeController.count();
+        } else {
+            if (!task.enable) gScopeHeightController.restore();
+            else {
+                const double value = ScopeControls::height(task.param);
+                if (gScopeHeightController.count()) applied = gScopeHeightController.update(value);
+                else {
+                    const auto hits = MachMemory::GroupScan(QueryPreferredRegions(MachMemory::GetRegionMode()),
+                        {MachMemory::SearchItem::Double(19.4), MachMemory::SearchItem::Float(1.945f)}, 0, 512, 64, true);
+                    applied = gScopeHeightController.apply(hits, 19.4, value);
+                }
+            }
+            retained = gScopeHeightController.count();
+        }
+        std::lock_guard<std::mutex> lock(gStateMutex);
+        if (!task.enable) SetResultLocked(task.feature, false, false, retained != 0, retained ? "Scope restore pending" : "OFF");
+        else SetResultLocked(task.feature, applied != 0 || retained != 0, applied != 0, applied == 0,
+            applied ? "ACTIVE" : "Scope data unavailable (enter match)");
+        return;
+    }
+
     if (task.probeOnly) {
         auto candidates = ScanFastParachuteAddrs();
         if (!candidates.empty()) {
@@ -534,15 +575,10 @@ void ExecuteTask(const WorkerTask& task) {
         return;
     }
 
-    // Auto-Reload / Unlimited Ammo: handled cleanly inside BigWorld Python runtime
+    // Auto-Reload is handled inside the BigWorld Python runtime
     if (task.feature == MF::AutoReload) {
         std::lock_guard<std::mutex> lock(gStateMutex);
         SetResultLocked(task.feature, true, true, false, "ACTIVE (Auto-Reload)");
-        return;
-    }
-    if (task.feature == MF::UnlimitedAmmo) {
-        std::lock_guard<std::mutex> lock(gStateMutex);
-        SetResultLocked(task.feature, true, false, false, "Local ammo cycle enabled; native reload timing");
         return;
     }
     if (task.feature == MF::UnlimitedConsumables) {
@@ -711,26 +747,6 @@ void ExecuteTask(const WorkerTask& task) {
                 2, 512, 64, true);
             matched = hits.size();
             applied = ApplyDwordToTargets(newPatches, hits, 20031U);
-            break;
-        }
-        case MF::AutoScope: {
-            auto hits = MachMemory::GroupScan(
-                regions,
-                {MachMemory::SearchItem::Dword(1280),
-                 MachMemory::SearchItem::Dword(20053)},
-                0, 512, 64, true);
-            matched = hits.size();
-            applied = ApplyDwordToTargets(newPatches, hits, 1274U);
-            break;
-        }
-        case MF::HighScope: {
-            auto hits = MachMemory::GroupScan(
-                regions,
-                {MachMemory::SearchItem::Double(19.4),
-                 MachMemory::SearchItem::Float(1.945f)},
-                0, 512, 64, true);
-            matched = hits.size();
-            applied = ApplyDoubleToTargets(newPatches, hits, 95.0);
             break;
         }
         case MF::FastShot: {
@@ -981,6 +997,8 @@ void Shutdown() {
         gWorkerThread.join();
     }
     gRecoilController.Restore();
+    gScopeController.restore();
+    gScopeHeightController.restore();
     gInitialized = false;
 }
 
@@ -1000,7 +1018,7 @@ IosUIBridge::FeatureStatus GetStatus(IosUIBridge::MemoryFeature feature) {
 
 bool RequestFeature(IosUIBridge::MemoryFeature feature, bool enable, float param) {
     const size_t idx = static_cast<size_t>(feature);
-    if (idx >= kFeatureCount) return false;
+    if (idx >= kFeatureCount || idx == 0x26) return false;
     Initialize();
     if (feature == IosUIBridge::MemoryFeature::NoRecoil) {
         param = std::isfinite(param) ? std::clamp(param, 0.0f, 1.0f) : 1.0f;
@@ -1066,7 +1084,6 @@ const char* GetFeatureName(IosUIBridge::MemoryFeature feature) {
         case MF::InfiniteBreath:  return "Infinite Breath";
         case MF::AntiCheatShield: return "Anti-Cheat Shield";
         case MF::AutoReload:      return "Auto Reload";
-        case MF::UnlimitedAmmo:   return "Unlimited Ammo";
         case MF::UnlimitedConsumables: return "Unlimited Consumables (Test)";
         case MF::HealerAim:       return "Healer Aim";
         default:                  return "Feature";

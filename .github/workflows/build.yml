@@ -35,6 +35,8 @@ jobs:
           /tmp/guarded_recoil_checks
           c++ -std=c++17 -O2 -Iinclude tools/smoke_loot_protocol.cpp -o /tmp/loot_protocol_checks
           /tmp/loot_protocol_checks
+          c++ -std=c++17 -O2 -Iinclude tools/smoke_scope_controls.cpp -o /tmp/scope_controls_checks
+          /tmp/scope_controls_checks
 
       - name: Verify aim modes and native reload behavior
         run: |
@@ -45,7 +47,6 @@ jobs:
           python3 tools/smoke_dynamic_bone.py
           python3 tools/smoke_rostopia.py
           python3 tools/smoke_healer_aim.py
-          python3 tools/smoke_local_ammo_cycle.py
           python3 tools/smoke_reload.py
           python3 tools/smoke_no_reload.py
           python3 tools/smoke_freeze_magazine.py

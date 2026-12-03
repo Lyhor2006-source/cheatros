@@ -86,6 +86,6 @@ Reproduce the bounded archive/method audit:
 python artifacts\consumables-v4\audit_ammo_comparison.py
 Output: artifacts\consumables-v4\ammo_consumable_comparison.json
 Lexical scan results: artifacts\consumables-v4\infinite_reference_scan.json
-Additional check: python tools\smoke_local_ammo_cycle.py
+Historical ammo check: smoke_local_ammo_cycle.py (retired with the legacy ammo feature; use smoke_freeze_magazine.py).
 Result: passes for capacities 30, 5 and 1; these are isolated tests.
 No new runtime hook, build, deployment or phone attachment was performed.

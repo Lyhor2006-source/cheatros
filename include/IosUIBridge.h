@@ -87,7 +87,7 @@ enum class MemoryFeature : int {
     InfiniteBreath  = 0x23,
     AntiCheatShield = 0x24,
     AutoReload      = 0x25,
-    UnlimitedAmmo   = 0x26,
+    // 0x26 reserved; removed ammo feature.
     HealerAim       = 0x27,
     UnlimitedConsumables = 0x28,
     Count           = 0x29,
@@ -137,6 +137,8 @@ struct AimSettings {
     bool rapidFire = false;
     bool noReload = false;
     bool freezeMagazine = false;
+    int scopeType = 0; // Red Dot, 2x, 4x, 8x.
+    float scopeHeight = 95.0f;
     float rapidFireMultiplier = 5.0f; // Native attack interval divided by 1..20.
     bool silentAim = false;
     bool silentAimV2 = false;

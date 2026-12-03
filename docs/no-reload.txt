@@ -1,7 +1,7 @@
 Freeze Magazine and No Reload
 
 Aim > Weapon Control > Freeze Magazine starts disabled (config field 61).
-The old Unlimited Ammo control remains hidden. Freeze Magazine replaces its
+The old Unlimited Ammo feature has been removed; config field 44 is reserved. Freeze Magazine replaces its
 visible use case without inventing a reserve count or suppressing shot handling.
 
 Example with AKM 30/60:
@@ -21,9 +21,8 @@ reload transfer's inventory consumption, then updates the magazine HUD and
 syncBullet when available. No Reload refills after native decrement and returns
 the updated remaining-round count so callers do not see a stale empty magazine.
 Owned bindings restore on disable, weapon change or player loss. Stale heartbeat
-and lost binding ownership delegate to native transfer. The explicit controls
-take priority over the hidden legacy Unlimited Ammo toggle.
+and lost binding ownership delegate to native transfer. Old config field 44 is ignored and cannot activate legacy ammo hooks.
 
 Checks: smoke_freeze_magazine.py, smoke_no_reload.py, smoke_reload.py,
-smoke_local_ammo_cycle.py, smoke_rapid_fire.py and the production UI smoke test.
+smoke_rapid_fire.py and the production UI smoke test.
 These isolated checks do not establish server acceptance or device behavior.

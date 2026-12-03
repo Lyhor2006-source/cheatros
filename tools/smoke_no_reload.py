@@ -3,7 +3,7 @@ import ast
 from pathlib import Path
 from types import SimpleNamespace as Obj
 source = Path(__file__).resolve().parents[1] / 'payload' / 'RosPayload.py'
-names = {'_pb_nr_enabled', '_pb_nr_local_ammo', '_pb_ar_local_ammo', '_pb_ar_restore_local_ammo', '_pb_auto_reload'}
+names = {'_pb_nr_enabled', '_pb_nr_local_ammo', '_pb_ar_restore_local_ammo', '_pb_auto_reload'}
 functions = [n for n in ast.parse(source.read_text()).body if isinstance(n, ast.FunctionDef) and n.name in names]
 class Magazine:
     def __init__(self, capacity, reserve):
@@ -23,13 +23,13 @@ class Magazine:
     def isAmmoBoxEmpty(self):
         return self.ammo_box_bullet_count == 0
 for capacity in (30, 5, 1):
-  for unlimited in (False, True):
+  for legacy_flag in (False, True):
     mag = Magazine(capacity, capacity * 2 + 1)
     player = Obj()
     selected, current_player = [mag], [player]
     fresh, loading = [True], [False]
     config = [0] * 56
-    config[55], config[44] = 1, int(unlimited)
+    config[55], config[44] = 1, int(legacy_flag)
     state, requests = {}, []
     def probe(me):
         m = selected[0]
@@ -76,4 +76,9 @@ for capacity in (30, 5, 1):
     config[55] = 0
     tick()
     assert mag.decBulletFromMagazine is replacement
-    print('Instant reload passed: capacity=%d unlimited_toggle=%s' % (capacity, unlimited))
+    print('Instant reload passed: capacity=%d reserved44=%s' % (capacity, legacy_flag))
+
+# Removed config field 44 alone cannot install ammo hooks or request reload.
+config[55], config[44] = 0, 1
+tick()
+assert not state.get('local_ammo') and not requests

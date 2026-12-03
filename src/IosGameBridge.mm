@@ -87,7 +87,6 @@ public:
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::SuperJump).enabled ||
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::ZeroGravity).enabled ||
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::AutoReload).enabled ||
-            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::UnlimitedAmmo).enabled ||
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::UnlimitedConsumables).enabled ||
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::HealerAim).enabled;
 
@@ -200,7 +199,6 @@ public:
             }
         }
         if ((feature == IosUIBridge::MemoryFeature::HealerAim ||
-             feature == IosUIBridge::MemoryFeature::UnlimitedAmmo ||
              feature == IosUIBridge::MemoryFeature::AutoReload) && status.enabled) {
             const bool healer = feature == IosUIBridge::MemoryFeature::HealerAim;
             const std::string path = baseDir_ + (healer ? "/healer_status.txt" : "/ammo_status.txt");
@@ -556,7 +554,6 @@ private:
         const int noFallOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::NoFallDamage).enabled ? 1 : 0;
         const int camWideOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::IpadView).enabled ? 1 : 0;
         const int autoReloadOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::AutoReload).enabled ? 1 : 0;
-        const int unlimitedAmmoOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::UnlimitedAmmo).enabled ? 1 : 0;
         const int healerAimOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::HealerAim).enabled ? 1 : 0;
         const int consumablesOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::UnlimitedConsumables).enabled ? 1 : 0;
 
@@ -590,7 +587,7 @@ private:
             0,                                                      // c[36] reserved; Fast Parachute uses native memory patch
             camWideOn,                                              // c[37]
             autoReloadOn,                                           // c[43]
-            unlimitedAmmoOn,                                        // c[44]
+            0,                                                      // c[44] reserved; removed ammo feature
             healerAimOn,                                            // c[45]
             std::clamp(aim.silentDistMeters, 10.0f, 1000.0f),          // c[46]
             aim.silentTargetOnly ? 1 : 0,                            // c[47]

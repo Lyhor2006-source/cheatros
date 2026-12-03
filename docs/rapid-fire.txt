@@ -34,7 +34,7 @@ is not used by these controls.
 
 Checks:
 python tools/smoke_rapid_fire.py
-python tools/smoke_local_ammo_cycle.py
+python tools/smoke_freeze_magazine.py
 python tools/smoke_reload.py
 python tools/embed_payload.py
 Python 2.7 and Python 3 payload syntax checks.

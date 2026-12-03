@@ -4,7 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace as Obj
 root = Path(__file__).resolve().parents[1]
 source = root / 'payload/RosPayload.py'
-names = {'_pb_nr_enabled', '_pb_nr_local_ammo', '_pb_ar_local_ammo', '_pb_ar_restore_local_ammo', '_pb_auto_reload'}
+names = {'_pb_nr_enabled', '_pb_nr_local_ammo', '_pb_ar_restore_local_ammo', '_pb_auto_reload'}
 functions = [n for n in ast.parse(source.read_text()).body if isinstance(n, ast.FunctionDef) and n.name in names]
 class Magazine:
     def __init__(self, capacity, reserve):

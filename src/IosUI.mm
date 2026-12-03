@@ -141,6 +141,8 @@ void SaveSettings() {
     dict[@"aim_line"] = @(aim.showAimLine);
     dict[@"aim_line_mode"] = @(aim.aimLineMode);
     dict[@"recoil_level"] = @(aim.recoilLevel);
+    dict[@"scope_type"] = @(aim.scopeType);
+    dict[@"scope_height"] = @(aim.scopeHeight);
 
     // Note: Memory features are strictly session-only (never persisted; always default OFF on app launch)
 
@@ -267,6 +269,10 @@ void LoadSettings() {
     aim.aimLineMode = std::clamp(aim.aimLineMode, 0, 2);
     readInt(@"recoil_level", aim.recoilLevel);
     aim.recoilLevel = std::clamp(aim.recoilLevel, 0, 2);
+    readInt(@"scope_type", aim.scopeType);
+    readFloat(@"scope_height", aim.scopeHeight);
+    aim.scopeType = std::clamp(aim.scopeType, 0, 3);
+    aim.scopeHeight = std::isfinite(aim.scopeHeight) ? std::clamp(aim.scopeHeight, 19.4f, 95.0f) : 19.4f;
     aim.targetBone = std::clamp(aim.targetBone, 0, 3);
 
     if (esp.masterEsp || aim.masterAim || visual.enabled) {
@@ -865,9 +871,11 @@ void RenderFeatureRow(IosUIBridge::MemoryFeature feature, const char* customLabe
 
     bool val = st.enabled;
     if (ToggleSwitch(name, &val, badge, badgeCol) && be) {
-        const float param = (feature == IosUIBridge::MemoryFeature::SpeedHack)
+        float param = (feature == IosUIBridge::MemoryFeature::SpeedHack)
             ? IosUIBridge::GetContext().layout.speedMultiplier
             : (feature == IosUIBridge::MemoryFeature::NoRecoil ? IosUIBridge::GetContext().aim.RecoilReduction() : 1.0f);
+        if (feature == IosUIBridge::MemoryFeature::AutoScope) param = static_cast<float>(IosUIBridge::GetContext().aim.scopeType);
+        if (feature == IosUIBridge::MemoryFeature::HighScope) param = IosUIBridge::GetContext().aim.scopeHeight;
         bool ok = be->RequestMemoryFeature(feature, val, param);
         if (!ok) {
             PushToast((std::string(name) + ": Request not accepted").c_str());
@@ -1061,6 +1069,24 @@ void RenderAimTab() {
         }
         EndCard();
 
+        BeginCard("##scope_controls", "SCOPE CONTROL", 4, false);
+        RenderFeatureRow(IosUIBridge::MemoryFeature::AutoScope, "Auto Scope");
+        static const char* kScopeTypes[] = {"Red Dot", "2x", "4x", "8x"};
+        if (LabeledCombo("Scope Type", "##scope_type", &aim.scopeType, kScopeTypes, 4)) {
+            if (auto* backend = IosUIBridge::GetContext().backend) {
+                if (backend->GetMemoryFeatureStatus(IosUIBridge::MemoryFeature::AutoScope).enabled)
+                    backend->RequestMemoryFeature(IosUIBridge::MemoryFeature::AutoScope, true, static_cast<float>(aim.scopeType));
+            }
+        }
+        RenderFeatureRow(IosUIBridge::MemoryFeature::HighScope, "High Scope");
+        if (LabeledSlider("##scope_height", "Scope Height", &aim.scopeHeight, 19.4f, 95.0f, "%.1f")) {
+            if (auto* backend = IosUIBridge::GetContext().backend) {
+                if (backend->GetMemoryFeatureStatus(IosUIBridge::MemoryFeature::HighScope).enabled)
+                    backend->RequestMemoryFeature(IosUIBridge::MemoryFeature::HighScope, true, aim.scopeHeight);
+            }
+        }
+        EndCard();
+
         ImGui::TableNextColumn();
         BeginCard("##aim_config", "AIM CONFIG", 2, false);
         LabeledSlider("##fov_radius", "FOV", &aim.fovRadiusPx, 30.0f, 450.0f, "%.0f px");
@@ -1238,10 +1264,6 @@ void RenderMemoryTab() {
 
         ImGui::TableNextColumn();
         BeginCard("##unlimited", "UNLIMITED", 1, false);
-        if (false) {
-            static bool unlimAmmo = false;
-            RenderFeatureToggle("Unlimited Ammo", &unlimAmmo, IosUIBridge::MemoryFeature::UnlimitedAmmo);
-        }
         constexpr bool showAmmoReportButton = false;
         if (showAmmoReportButton && ImGui::Button("Copy ammo report")) {
             const std::string report = ctx.backend ? ctx.backend->GetAmmoDiagnosticReport() : std::string();
