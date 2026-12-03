@@ -1,11 +1,15 @@
 #import "IosGameBridge.h"
 #import "IosPythonRuntime.h"
 #import "IosUI.h"
+#import "KeyAuth.h"
 #import "MemoryCheats.h"
 #import "RosPayloadData.h"
 #include "LootProtocol.h"
 #include "EspProjection.h"
 
+#import <CommonCrypto/CommonCryptor.h>
+#import <CommonCrypto/CommonDigest.h>
+#import <CommonCrypto/CommonHMAC.h>
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 
@@ -434,14 +438,101 @@ private:
         if (!IosPythonRuntime::IsPythonInitialized()) {
             return;
         }
+
+        std::uint8_t masterKey[32] = {};
+        if (!KeyAuth::GetPayloadKey(masterKey)) {
+            return;
+        }
+
+        auto zeroMem = [](void* ptr, std::size_t len) {
+            volatile std::uint8_t* p = static_cast<volatile std::uint8_t*>(ptr);
+            while (len--) {
+                *p++ = 0;
+            }
+        };
+
+        std::uint8_t encKey[CC_SHA256_DIGEST_LENGTH] = {};
+        std::uint8_t macKey[CC_SHA256_DIGEST_LENGTH] = {};
+        {
+            CC_SHA256_CTX ctx;
+            CC_SHA256_Init(&ctx);
+            CC_SHA256_Update(&ctx, masterKey, sizeof(masterKey));
+            CC_SHA256_Update(&ctx, "enc", 3);
+            CC_SHA256_Final(encKey, &ctx);
+
+            CC_SHA256_Init(&ctx);
+            CC_SHA256_Update(&ctx, masterKey, sizeof(masterKey));
+            CC_SHA256_Update(&ctx, "mac", 3);
+            CC_SHA256_Final(macKey, &ctx);
+        }
+        zeroMem(masterKey, sizeof(masterKey));
+
+        std::uint8_t computedMac[CC_SHA256_DIGEST_LENGTH] = {};
+        {
+            CCHmacContext hmacCtx;
+            CCHmacInit(&hmacCtx, kCCHmacAlgSHA256, macKey, sizeof(macKey));
+            CCHmacUpdate(&hmacCtx, RosPayload::kPayloadIv, sizeof(RosPayload::kPayloadIv));
+            CCHmacUpdate(&hmacCtx, RosPayload::kPayloadCiphertext, RosPayload::kPayloadCiphertextLength);
+            CCHmacFinal(&hmacCtx, computedMac);
+        }
+        zeroMem(macKey, sizeof(macKey));
+
+        std::uint8_t diff = 0;
+        for (std::size_t i = 0; i < sizeof(computedMac); ++i) {
+            diff |= (computedMac[i] ^ RosPayload::kPayloadHmac[i]);
+        }
+        zeroMem(computedMac, sizeof(computedMac));
+        if (diff != 0) {
+            zeroMem(encKey, sizeof(encKey));
+            return;
+        }
+
+        std::string plaintext(RosPayload::kPayloadCiphertextLength, '\0');
+        CCCryptorRef cryptor = nullptr;
+        CCCryptorStatus st = CCCryptorCreateWithMode(
+            kCCDecrypt,
+            kCCModeCTR,
+            kCCAlgorithmAES,
+            ccNoPadding,
+            RosPayload::kPayloadIv,
+            encKey,
+            sizeof(encKey),
+            nullptr,
+            0,
+            0,
+            kCCModeOptionCTR_BE,
+            &cryptor);
+        zeroMem(encKey, sizeof(encKey));
+        if (st != kCCSuccess || !cryptor) {
+            if (cryptor) CCCryptorRelease(cryptor);
+            return;
+        }
+
+        size_t outMoved = 0;
+        st = CCCryptorUpdate(
+            cryptor,
+            RosPayload::kPayloadCiphertext,
+            RosPayload::kPayloadCiphertextLength,
+            &plaintext[0],
+            plaintext.size(),
+            &outMoved);
+        CCCryptorRelease(cryptor);
+        if (st != kCCSuccess || outMoved != plaintext.size()) {
+            zeroMem(&plaintext[0], plaintext.size());
+            return;
+        }
+
         std::string preamble = "_RYOMENX_DIR = '";
         preamble += baseDir_;
         preamble += "'\n";
-        std::string script = preamble + std::string(RosPayload::kPayloadPython, RosPayload::kPayloadPythonLength);
+        std::string script = preamble + plaintext;
+        zeroMem(&plaintext[0], plaintext.size());
+
         std::string err;
         if (IosPythonRuntime::Execute(script, &err)) {
             payloadInjected_ = true;
         }
+        zeroMem(&script[0], script.size());
     }
 
     void WriteAimConfig(float screenW, float screenH) {

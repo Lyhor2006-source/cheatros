@@ -2,9 +2,13 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 
+#include <array>
 #include <atomic>
+#include <cstdint>
+#include <cstdlib>
 #include <cstring>
 #include <dlfcn.h>
+#include <mach-o/dyld.h>
 #include <mutex>
 #include <string>
 #include <sys/sysctl.h>
@@ -20,6 +24,41 @@ std::atomic<bool> gTampered{false};
 std::mutex gMutex;
 std::string gStatus = "Enter your 0xposeidon license key";
 std::string gDeviceId;
+std::array<std::uint8_t, 32> gPayloadKey{};
+bool gHasPayloadKey = false;
+
+void SecureZero(void* ptr, std::size_t len) {
+    volatile std::uint8_t* p = static_cast<volatile std::uint8_t*>(ptr);
+    while (len--) {
+        *p++ = 0;
+    }
+}
+
+void ClearPayloadKeyLocked() {
+    SecureZero(gPayloadKey.data(), gPayloadKey.size());
+    gHasPayloadKey = false;
+}
+
+bool ParseHexKey(NSString* hexStr, std::array<std::uint8_t, 32>& outKey) {
+    if (![hexStr isKindOfClass:[NSString class]] || hexStr.length != 64) {
+        return false;
+    }
+    const char* s = [hexStr UTF8String];
+    if (!s) return false;
+    auto hexVal = [](char c) -> int {
+        if (c >= '0' && c <= '9') return c - '0';
+        if (c >= 'a' && c <= 'f') return 10 + (c - 'a');
+        if (c >= 'A' && c <= 'F') return 10 + (c - 'A');
+        return -1;
+    };
+    for (std::size_t i = 0; i < 32; ++i) {
+        int hi = hexVal(s[i * 2]);
+        int lo = hexVal(s[i * 2 + 1]);
+        if (hi < 0 || lo < 0) return false;
+        outKey[i] = static_cast<std::uint8_t>((hi << 4) | lo);
+    }
+    return true;
+}
 
 static NSString* const kSavedKeyDefaults = @"0xposeidon_license_key_v1";
 static std::string DecodeAuthUrl() {
@@ -46,13 +85,39 @@ bool CheckDebuggerSysctl() {
     return false;
 }
 
+bool CheckInjectedDylibs() {
+    static const char* const kSuspects[] = {
+        "FridaGadget", "frida-agent", "cycript", "RevealServer",
+        "Substrate", "Substitute", "ellekit", "TweakInject"
+    };
+    const uint32_t count = _dyld_image_count();
+    for (uint32_t i = 0; i < count; ++i) {
+        const char* name = _dyld_get_image_name(i);
+        if (!name) continue;
+        for (const char* suspect : kSuspects) {
+            if (std::strstr(name, suspect) != nullptr) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+bool CheckSuspiciousEnv() {
+    const char* dyldInsert = std::getenv("DYLD_INSERT_LIBRARIES");
+    if (dyldInsert && dyldInsert[0] != '\0') return true;
+    const char* safeMode = std::getenv("MSSafeMode");
+    if (safeMode && safeMode[0] != '\0') return true;
+    return false;
+}
+
 void ApplyAntiDebug() {
     using ptrace_fn = int (*)(int, pid_t, caddr_t, int);
     auto fn = reinterpret_cast<ptrace_fn>(dlsym(RTLD_DEFAULT, "ptrace"));
     if (fn) {
         fn(31 /* PT_DENY_ATTACH */, 0, nullptr, 0);
     }
-    if (CheckDebuggerSysctl()) {
+    if (CheckDebuggerSysctl() || CheckInjectedDylibs() || CheckSuspiciousEnv()) {
         gTampered.store(true);
         gAuthorized.store(false);
     }
@@ -127,18 +192,36 @@ void PerformActivation(NSString* keyStr) {
                           iso.formatOptions = NSISO8601DateFormatWithInternetDateTime;
                           d = [iso dateFromString:(NSString*)expObj];
                       }
-                      if (d) {
+                      if (!d || [d timeIntervalSinceNow] <= 0) {
+                          std::lock_guard<std::mutex> lock(gMutex);
+                          gStatus = "Invalid or expired license";
+                          gAuthorized.store(false);
+                          gBusy.store(false);
+                          return;
+                      } else {
                           [[NSUserDefaults standardUserDefaults] setDouble:[d timeIntervalSince1970] forKey:@"poseidon_key_exp_v1"];
                       }
                   } else {
                       [[NSUserDefaults standardUserDefaults] setDouble:0.0 forKey:@"poseidon_key_exp_v1"];
                   }
                   [[NSUserDefaults standardUserDefaults] synchronize];
+                  std::array<std::uint8_t, 32> parsedKey{};
+                  bool hasKey = ParseHexKey(resp[@"payload_key"], parsedKey);
                   std::lock_guard<std::mutex> lock(gMutex);
-                  gStatus = "Authorized";
-                  gAuthorized.store(true);
+                  if (hasKey) {
+                      gPayloadKey = parsedKey;
+                      gHasPayloadKey = true;
+                      SecureZero(parsedKey.data(), parsedKey.size());
+                      gStatus = "Authorized";
+                      gAuthorized.store(true);
+                  } else {
+                      ClearPayloadKeyLocked();
+                      gStatus = "Missing payload key from server";
+                      gAuthorized.store(false);
+                  }
               } else {
                   std::lock_guard<std::mutex> lock(gMutex);
+                  ClearPayloadKeyLocked();
                   gStatus = msg ? [msg UTF8String] : "Invalid or expired key";
                   gAuthorized.store(false);
               }
@@ -175,8 +258,13 @@ void Init() {
 }
 
 bool IsAuthorized() {
-    if (IsTampered()) return false;
-    return gAuthorized.load();
+    if (!gAuthorized.load() || IsTampered()) return false;
+    double expiry = [[NSUserDefaults standardUserDefaults] doubleForKey:@"poseidon_key_exp_v1"];
+    if (expiry > 0 && [[NSDate date] timeIntervalSince1970] >= expiry) {
+        gAuthorized.store(false);
+        return false;
+    }
+    return true;
 }
 
 bool IsBusy() {
@@ -185,12 +273,29 @@ bool IsBusy() {
 
 bool IsTampered() {
     if (gTampered.load()) return true;
-    if (CheckDebuggerSysctl()) {
+    if (CheckDebuggerSysctl() || CheckInjectedDylibs() || CheckSuspiciousEnv()) {
         gTampered.store(true);
         gAuthorized.store(false);
+        std::lock_guard<std::mutex> lock(gMutex);
+        ClearPayloadKeyLocked();
         return true;
     }
     return false;
+}
+
+bool GetPayloadKey(std::uint8_t outKey[32]) {
+    if (!outKey) return false;
+    if (!IsAuthorized()) {
+        SecureZero(outKey, 32);
+        return false;
+    }
+    std::lock_guard<std::mutex> lock(gMutex);
+    if (!gHasPayloadKey) {
+        SecureZero(outKey, 32);
+        return false;
+    }
+    std::memcpy(outKey, gPayloadKey.data(), 32);
+    return true;
 }
 
 const char* GetStatusMessage() {
@@ -239,6 +344,7 @@ void Logout() {
     [[NSUserDefaults standardUserDefaults] synchronize];
     gAuthorized.store(false);
     std::lock_guard<std::mutex> lock(gMutex);
+    ClearPayloadKeyLocked();
     gStatus = "Logged out";
 }
 
