@@ -1241,8 +1241,10 @@ void RenderMemoryTab() {
 
         ImGui::TableNextColumn();
         BeginCard("##unlimited", "UNLIMITED", 1, false);
-        static bool unlimAmmo = false;
-        RenderFeatureToggle("Unlimited Ammo", &unlimAmmo, IosUIBridge::MemoryFeature::UnlimitedAmmo);
+        if (false) {
+            static bool unlimAmmo = false;
+            RenderFeatureToggle("Unlimited Ammo", &unlimAmmo, IosUIBridge::MemoryFeature::UnlimitedAmmo);
+        }
         constexpr bool showAmmoReportButton = false;
         if (showAmmoReportButton && ImGui::Button("Copy ammo report")) {
             const std::string report = ctx.backend ? ctx.backend->GetAmmoDiagnosticReport() : std::string();

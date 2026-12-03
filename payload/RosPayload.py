@@ -4759,13 +4759,12 @@ def _pb_auto_reload(me, c):
     no_reload_on = bool(c and len(c) > 55 and c[55] >= 0.5)
     _PB_AR_STATE['reserve_mode'] = unlim_on
     _PB_AR_STATE['no_reload_on'] = no_reload_on
-    unlim_on = unlim_on or no_reload_on
     _PB_AR_STATE['ar_on'] = ar_on
     _PB_AR_STATE['unlim_on'] = unlim_on
     if not unlim_on and not _pb_ar_restore_local_ammo():
         _PB_AR_STATE['detail'] = 'Ammo hook restoration pending'
         return
-    if not (ar_on or unlim_on):
+    if not (ar_on or unlim_on or no_reload_on):
         _PB_AR_STATE.update(valid_gun=False, state='idle', reload_seen=False,
                             key=None, requested=False, detail='Disabled')
         _PB_AR_STATE.pop('reload_events', None)
