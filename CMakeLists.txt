@@ -75,8 +75,14 @@ target_include_directories(RosModV2UI
 
 target_compile_options(RosModV2UI PRIVATE
     -fvisibility=hidden
+    -fvisibility-inlines-hidden
     -O3
     $<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>
+)
+
+add_custom_command(TARGET RosModV2UI POST_BUILD
+    COMMAND strip -x "$<TARGET_FILE:RosModV2UI>"
+    COMMENT "Stripping non-essential symbols from RosModV2UI.dylib"
 )
 
 if(APPLE)

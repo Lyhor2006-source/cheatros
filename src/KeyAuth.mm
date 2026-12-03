@@ -1,4 +1,5 @@
 #import "KeyAuth.h"
+#include "ObfStr.h"
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 
@@ -86,34 +87,35 @@ bool CheckDebuggerSysctl() {
 }
 
 bool CheckInjectedDylibs() {
-    static const char* const kSuspects[] = {
-        "FridaGadget", "frida-agent", "cycript", "RevealServer",
-        "Substrate", "Substitute", "ellekit", "TweakInject"
-    };
     const uint32_t count = _dyld_image_count();
     for (uint32_t i = 0; i < count; ++i) {
         const char* name = _dyld_get_image_name(i);
         if (!name) continue;
-        for (const char* suspect : kSuspects) {
-            if (std::strstr(name, suspect) != nullptr) {
-                return true;
-            }
+        if (std::strstr(name, OBF_STR("FridaGadget")) ||
+            std::strstr(name, OBF_STR("frida-agent")) ||
+            std::strstr(name, OBF_STR("cycript")) ||
+            std::strstr(name, OBF_STR("RevealServer")) ||
+            std::strstr(name, OBF_STR("Substrate")) ||
+            std::strstr(name, OBF_STR("Substitute")) ||
+            std::strstr(name, OBF_STR("ellekit")) ||
+            std::strstr(name, OBF_STR("TweakInject"))) {
+            return true;
         }
     }
     return false;
 }
 
 bool CheckSuspiciousEnv() {
-    const char* dyldInsert = std::getenv("DYLD_INSERT_LIBRARIES");
+    const char* dyldInsert = std::getenv(OBF_STR("DYLD_INSERT_LIBRARIES"));
     if (dyldInsert && dyldInsert[0] != '\0') return true;
-    const char* safeMode = std::getenv("MSSafeMode");
+    const char* safeMode = std::getenv(OBF_STR("MSSafeMode"));
     if (safeMode && safeMode[0] != '\0') return true;
     return false;
 }
 
 void ApplyAntiDebug() {
     using ptrace_fn = int (*)(int, pid_t, caddr_t, int);
-    auto fn = reinterpret_cast<ptrace_fn>(dlsym(RTLD_DEFAULT, "ptrace"));
+    auto fn = reinterpret_cast<ptrace_fn>(dlsym(RTLD_DEFAULT, OBF_STR("ptrace")));
     if (fn) {
         fn(31 /* PT_DENY_ATTACH */, 0, nullptr, 0);
     }
@@ -206,7 +208,8 @@ void PerformActivation(NSString* keyStr) {
                   }
                   [[NSUserDefaults standardUserDefaults] synchronize];
                   std::array<std::uint8_t, 32> parsedKey{};
-                  bool hasKey = ParseHexKey(resp[@"payload_key"], parsedKey);
+                  NSString* pkField = [NSString stringWithUTF8String:OBF_STR("payload_key")];
+                  bool hasKey = ParseHexKey(resp[pkField], parsedKey);
                   std::lock_guard<std::mutex> lock(gMutex);
                   if (hasKey) {
                       gPayloadKey = parsedKey;
@@ -237,7 +240,8 @@ void Init() {
     std::call_once(once, []() {
         ApplyAntiDebug();
         NSString* bundleId = [[NSBundle mainBundle] bundleIdentifier];
-        if (!bundleId || ![bundleId containsString:@"pro.hariki.ros"]) {
+        NSString* expectedBundle = [NSString stringWithUTF8String:OBF_STR("pro.hariki.ros")];
+        if (!bundleId || ![bundleId containsString:expectedBundle]) {
             gTampered.store(true);
             gAuthorized.store(false);
             std::lock_guard<std::mutex> lock(gMutex);

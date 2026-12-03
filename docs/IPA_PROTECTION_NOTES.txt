@@ -1,0 +1,49 @@
+cheatros / RosModV2UI.dylib Protection Architecture
+=====================================================
+
+1. Build-Time Payload Encryption (tools/embed_payload.py)
+---------------------------------------------------------
+- Source payload: payload/RosPayload.py (241,914 bytes)
+- Output: src/RosPayloadData.cpp (kPayloadIv[16], kPayloadHmac[32], kPayloadCiphertext[])
+- Cipher: AES-256-CTR + HMAC-SHA256 (Encrypt-then-MAC)
+- Key derivation from 32-byte server master key:
+    enc_key = SHA256(master_key || "enc")
+    mac_key = SHA256(master_key || "mac")
+    tag     = HMAC-SHA256(mac_key, iv || ciphertext)
+- The 32-byte master key is NEVER embedded in RosModV2UI.dylib.
+- To reproduce a build with a specific server key, set:
+    RYOMENX_PAYLOAD_KEY=<64-char-hex>
+
+2. Server-Gated Key Delivery (src/KeyAuth.mm, include/KeyAuth.h)
+----------------------------------------------------------------
+- KeyAuth::PerformActivation() sends activation_key + device_id + build to the auth server.
+- On success, the server must return "payload_key": "<64-char-hex>".
+- If payload_key is missing or invalid, activation fails closed ("Missing payload key from server").
+- The key is held only in memory (gPayloadKey) and zeroed on Logout() or tamper detection.
+- Patching KeyAuth::IsAuthorized() to return true does NOT populate gPayloadKey;
+  KeyAuth::GetPayloadKey() still returns false.
+
+3. Anti-Tamper & Anti-Debug (src/KeyAuth.mm)
+--------------------------------------------
+- ptrace(PT_DENY_ATTACH) at init.
+- sysctl(KERN_PROC_PID) P_TRACED check.
+- _dyld_image_count() / _dyld_get_image_name() scan for:
+    FridaGadget, frida-agent, cycript, RevealServer,
+    Substrate, Substitute, ellekit, TweakInject.
+- Environment variable checks for DYLD_INSERT_LIBRARIES and MSSafeMode.
+- Any tamper trigger sets gTampered = true, gAuthorized = false, and zeros gPayloadKey.
+
+4. In-Memory Decryption & Execution (src/IosGameBridge.mm)
+----------------------------------------------------------
+- TryInjectPayload() requests the 32-byte key via KeyAuth::GetPayloadKey().
+- Derives enc_key and mac_key via CC_SHA256.
+- Verifies kPayloadHmac in constant time via CCHmac (kCCHmacAlgSHA256).
+- Decrypts kPayloadCiphertext in memory via CCCryptorCreateWithMode(kCCDecrypt, kCCModeCTR, kCCAlgorithmAES).
+- Executes via IosPythonRuntime::Execute(), then immediately zeros masterKey, encKey, macKey, plaintext, and script buffers.
+
+5. Symbol Stripping & Compile-Time String Encryption (CMakeLists.txt, include/ObfStr.h)
+-------------------------------------------------------------------------------------
+- CMakeLists.txt compiles with -fvisibility=hidden -fvisibility-inlines-hidden and runs `strip -x` post-build.
+- include/ObfStr.h provides OBF_STR("...") constexpr XOR string encryption so sensitive strings
+  (FridaGadget, Substrate, DYLD_INSERT_LIBRARIES, ptrace, payload_key, pro.hariki.ros)
+  do not appear in __TEXT,__cstring and are zeroed on stack destruction.
