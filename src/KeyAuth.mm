@@ -219,7 +219,7 @@ void PerformActivation(NSString* keyStr) {
                       gAuthorized.store(true);
                   } else {
                       ClearPayloadKeyLocked();
-                      gStatus = "Missing payload key from server";
+                      gStatus = "Authorization failed";
                       gAuthorized.store(false);
                   }
               } else {
