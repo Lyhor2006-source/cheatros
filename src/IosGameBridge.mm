@@ -91,11 +91,13 @@ public:
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::HealerAim).enabled;
 
         if (rapidFireWasEnabled_ != ctx.aim.rapidFire || noReloadWasEnabled_ != ctx.aim.noReload ||
-                freezeMagazineWasEnabled_ != ctx.aim.freezeMagazine) {
+                freezeMagazineWasEnabled_ != ctx.aim.freezeMagazine ||
+                enemyScaleWasEnabled_ != ctx.layout.enemyScale) {
             WriteAimConfig(screenW, screenH);
             rapidFireWasEnabled_ = ctx.aim.rapidFire;
             noReloadWasEnabled_ = ctx.aim.noReload;
             freezeMagazineWasEnabled_ = ctx.aim.freezeMagazine;
+            enemyScaleWasEnabled_ = ctx.layout.enemyScale;
         }
         if (!wantRuntime) {
             entities_.clear();
@@ -602,7 +604,7 @@ private:
             (MemoryCheats::GetFlyEnabled() && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[56]
             std::clamp(lay.flySpeed, 1.0f, 10.0f),                    // c[57]
             flyVerticalInput_.load(std::memory_order_relaxed),      // c[58]
-            lay.enemyScale ? 1 : 0,                                 // c[59]
+            (lay.enemyScale && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[59]
             std::clamp(lay.enemyScaleVal, 1.0f, 10.0f),             // c[60]
             (aim.freezeMagazine && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0); // c[61]
 
@@ -832,6 +834,7 @@ private:
     bool rapidFireWasEnabled_ = false;
     bool noReloadWasEnabled_ = false;
     bool freezeMagazineWasEnabled_ = false;
+    bool enemyScaleWasEnabled_ = false;
     bool autoStarted_ = false;
     bool payloadInjected_ = false;
     bool inBattle_ = false;

@@ -26,7 +26,7 @@ class PickupItem(TrainingDummy): pass
 class BattleGroundPlayer(RostopiaPlayAvatar): pass
 class BattleGroundLobbyPlayer(RostopiaPlayAvatar): pass
 
-published={};actions=[];callbacks=[];empty=[]
+published={};actions=[];callbacks=[];empty=[];scale_calls=[];scale_restores=[]
 config=[0.0]*53;config[8:11]=[100,100,250]
 env=dict(unicode=str,_RYOMENX_DIR='runtime',_PB_GEN=1,_PB_PATH='esp',_PB_STAT='stat',_PB_T=0,
          _PB_BMAP={},_PB_SKEL=[],_PB_BS={'s':None},_PB_TRG={'aim':0},_PB_SIL={'t':None},
@@ -38,19 +38,33 @@ env=dict(unicode=str,_RYOMENX_DIR='runtime',_PB_GEN=1,_PB_PATH='esp',_PB_STAT='s
          _pb_weapon_kind=lambda e:4,_pb_actions=lambda *args:actions.append(args),
          _pb_aim_line_frame=lambda *args:(0,0,0,0,0),_pb_target_session=lambda me:123,
          _pb_empty=lambda:empty.append(True))
+env.update(_pb_enemy_scale=lambda me, entities, cfg:scale_calls.append((me, entities, cfg)),
+           _pb_rf_config=lambda:config, _pb_es_restore=lambda:scale_restores.append(True))
 exec(compile(ast.Module(body=functions,type_ignores=[]),str(source),'exec'),env)
 for cls in (RostopiaPlayAvatar,RostopiaEditAvatar,GenericPlayableAvatar,BattleGroundPlayer,BattleGroundLobbyPlayer):
     player=cls();dummy=TrainingDummy();pickup=PickupItem();pickup.id=3
     env['BigWorld']=Obj(player=lambda:player,entities={1:player,2:dummy,3:pickup},
                         callback=lambda *args:callbacks.append(args))
-    published.clear();actions.clear();empty.clear()
+    published.clear();actions.clear();empty.clear();scale_calls.clear()
     assert env['_pb_gameplay_player'](player)
     env['_pb_esp'](1)
     assert actions and actions[0][0] is player and not empty
+    assert scale_calls and dummy in scale_calls[0][1] and pickup in scale_calls[0][1]
     assert len(actions[0][1])==1 and actions[0][1][0][0] is dummy
     assert len(published['esp'].splitlines())==2
     assert len(published['esp'].splitlines()[0].split())==22
     print('runtime dispatch passed:',cls.__name__)
+# Aim's bot filter cannot prevent model scaling from seeing the entity.
+config[25]=1;dummy.nickname='Bot';actions.clear();scale_calls.clear()
+env['_pb_esp'](1)
+assert dummy in scale_calls[0][1] and not actions[0][2]
+config[25]=0;dummy.nickname='Training target'
+# Scaling errors must not abort unrelated ESP/action dispatch.
+def scale_failure(*args): raise RuntimeError('native model unavailable')
+env['_pb_enemy_scale']=scale_failure;actions.clear()
+env['_pb_esp'](1)
+assert actions and scale_restores
+env['_pb_enemy_scale']=lambda *args:None
 assert not env['_pb_gameplay_player'](LobbyPreviewAvatar())
 assert not env['_pb_gameplay_player'](Obj(position=Vec(),camCtrlComp=Obj()))
 assert not env['_pb_gameplay_player'](Obj(position=Vec(float('nan'),0,0)))

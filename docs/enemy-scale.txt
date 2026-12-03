@@ -1,0 +1,33 @@
+Enemy Scale - native transform fix
+
+Root cause: the previous implementation wrote model.scale, world_scale and
+set_scale, silently swallowing missing/rejected attributes. Recovered v146
+AvatarHero.updateAvatarModelScale and PlayerAvatarHero.updateAvatarModelScale
+both assign Vector3.one * modelScaleRatio * 0.01 to
+self.gameObject.transform.localScale. Neither method uses those old fields.
+Evidence: selected_modules/00550.json (entities/AvatarHero.py), marshal offsets
+1169 and 12374 under analysis_v146/consumable_re. The existing partial opcode
+map resolves both methods completely; no game code was executed to inspect it.
+
+The controller now reads/writes localScale using the native vector type and
+verifies readback. The slider is a multiplier of each model's real original
+scale, including non-unit and nonuniform models. It never multiplies its own
+previous result. Native model changes establish a fresh baseline; transform
+proxy churn and replacement restore before recapturing the baseline.
+
+Scaling runs directly from the full entity collection before projection and
+independently of aim, bot-display filters, movement and reload controllers.
+Only confirmed combat enemies qualify. Teammates, the local player, unknown
+relations and noncombat objects are excluded. Disable, stale config, scene
+exit, target loss and team changes restore owned values. External changes are
+preserved. Failed restoration retries; rejected writes are not counted active.
+
+The bridge publishes enable/disable immediately, including when Enemy Scale
+is the last runtime feature switched off, and disables it in the background.
+Runtime diagnostics: Library/Caches/RyomenX/enemy_scale_status.txt reports eligible,
+applied, failed and pending-restoration counts. This is readback verification,
+not proof of visible rendering or server-side collision changes.
+
+Checks: smoke_enemy_scale.py, smoke_rostopia.py and smoke_esp_scope.py, plus
+existing No Reload/Freeze Magazine regression tests. Device visual validation
+requires the rebuilt dylib to be installed and a live enemy in the scene.

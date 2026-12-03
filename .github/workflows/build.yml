@@ -50,6 +50,7 @@ jobs:
           python3 tools/smoke_reload.py
           python3 tools/smoke_no_reload.py
           python3 tools/smoke_freeze_magazine.py
+          python3 tools/smoke_enemy_scale.py
           python3 tools/smoke_rapid_fire.py
           python3 tools/smoke_fly.py
           python3 tools/smoke_weapon_probe.py

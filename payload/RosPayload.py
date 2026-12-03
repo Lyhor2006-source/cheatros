@@ -191,6 +191,8 @@ def _pb_empty():
         _pb_fly_restore()
     if '_pb_rf_restore' in globals():
         _pb_rf_restore()
+    if '_pb_es_restore' in globals():
+        _pb_es_restore()
     globals().pop('_PB_LOOT', None)
     globals().pop('_PB_CONSUMABLES', None)
     if '_PB_UC_TEST' in globals():
@@ -4647,55 +4649,114 @@ def _pb_rf_tick(me, config):
         _pb_rf_restore()
 
 
-_PB_ENEMY_SCALE_ACTIVE = False
+# Restore an earlier payload instance before replacing its ownership records.
+if '_pb_es_restore' in globals():
+    _pb_es_restore()
+_PB_ES_STATE = {'records': {}, 'scene': None, 'status_at': 0.0}
 
 
-def _pb_make_vec3(x, y, z):
-    for mod_name, ctor_name in (('math3d', 'vector'), ('Math', 'Vector3')):
+def _pb_es_components(vector):
+    import math
+    values = tuple(float(getattr(vector, axis)) for axis in ('x', 'y', 'z'))
+    if not all(not math.isnan(v) and not math.isinf(v) and v > 0 for v in values):
+        raise ValueError('Invalid model scale')
+    return values
+
+
+def _pb_es_equal(left, right):
+    return all(abs(a - b) <= max(1.0, abs(b)) * 0.00001 for a, b in zip(left, right))
+
+
+def _pb_es_write(transform, values):
+    current = transform.localScale
+    # Use the transform's native Vector3 type, not a math3d tuple/model field.
+    try:
+        value = type(current)(*values)
+    except Exception:
+        value = current * 1.0
+        value.x, value.y, value.z = values
+    transform.localScale = value
+    return _pb_es_equal(_pb_es_components(transform.localScale), values)
+
+
+def _pb_es_restore(keep=None):
+    records = _PB_ES_STATE['records']
+    for token, record in list(records.items()):
+        if keep is not None and token in keep:
+            continue
         try:
-            mod = __import__(mod_name)
-            ctor = getattr(mod, ctor_name, None)
-            if ctor is not None:
-                return ctor(float(x), float(y), float(z))
+            current = _pb_es_components(record['transform'].localScale)
+            if _pb_es_equal(current, record['applied']):
+                if not _pb_es_write(record['transform'], record['base']):
+                    continue
+            # A native/external change owns the current value; preserve it.
+            records.pop(token, None)
         except Exception:
+            # Retry a transiently unavailable transform on the next tick.
             pass
-    return (float(x), float(y), float(z))
 
 
-def _pb_enemy_scale(me, allc, c):
-    global _PB_ENEMY_SCALE_ACTIVE
-    on = bool(c and len(c) > 59 and c[59] >= 0.5)
-    if not on and not _PB_ENEMY_SCALE_ACTIVE:
+def _pb_enemy_scale(me, entities, c):
+    import math, time
+    state = _PB_ES_STATE
+    on = bool(c and len(c) > 60 and c[59] >= 0.5)
+    multiplier = float(c[60]) if on else 1.0
+    on = on and not math.isnan(multiplier) and not math.isinf(multiplier) and _pb_gameplay_player(me)
+    multiplier = max(1.0, min(10.0, multiplier)) if on else 1.0
+    scene = (me, getattr(me, 'spaceID', None)) if on else None
+    if not on or state['scene'] != scene:
+        _pb_es_restore()
+    state['scene'] = scene
+    if not on:
         return
-    scale = max(1.0, min(10.0, float(c[60]))) if (on and len(c) > 60) else 1.0
-    s = scale if on else 1.0
-    target = _pb_make_vec3(s, s, s)
-    for e, kn, vis, p, dist in (allc or []):
+    active, eligible, failed = set(), 0, 0
+    first_error = ''
+    for entity in entities:
         try:
-            if _pb_enemy(me, e) != 1:
+            if not _pb_combat_entity(entity) or _pb_enemy(me, entity) != 1:
                 continue
-            m = getattr(e, 'model', None) or getattr(e, 'charModel', None)
-            if m is not None:
-                try:
-                    m.scale = target
-                except Exception:
-                    pass
-                try:
-                    m.world_scale = target
-                except Exception:
-                    pass
-                fn = getattr(m, 'set_scale', None)
-                if callable(fn):
-                    try:
-                        fn(target)
-                    except Exception:
-                        try:
-                            fn(s, s, s)
-                        except Exception:
-                            pass
+            eligible += 1
+            game_object = getattr(entity, 'gameObject', None)
+            transform = getattr(game_object, 'transform', None)
+            if transform is None:
+                continue
+            token = getattr(entity, 'id', None) or id(entity)
+            record = state['records'].get(token)
+            if record is not None and record['transform'] is not transform:
+                # Restore before reading a replacement/proxy's baseline so a
+                # fresh wrapper around the same native transform cannot compound.
+                _pb_es_restore(set(state['records']) - set((token,)))
+                if token in state['records']:
+                    failed += 1
+                    continue
+                record = None
+            current = _pb_es_components(transform.localScale)
+            if record is None:
+                record = {'transform': transform, 'base': current, 'applied': current}
+                state['records'][token] = record
+            elif not _pb_es_equal(current, record['applied']):
+                # Respawn/skin/native scale changes establish a new baseline.
+                record['base'] = current
+            target = tuple(v * multiplier for v in record['base'])
+            record['applied'] = target
+            if _pb_es_equal(current, target) or _pb_es_write(transform, target):
+                active.add(token)
+            else:
+                failed += 1
+                first_error = first_error or 'native scale write not accepted'
+        except Exception as error:
+            failed += 1
+            first_error = first_error or type(error).__name__
+    _pb_es_restore(active)
+    now = time.time()
+    if now - state['status_at'] >= 1.0:
+        state['status_at'] = now
+        try:
+            _pb_publish(_RYOMENX_DIR + '/enemy_scale_status.txt',
+                        'Enemy Scale %.1fx | eligible %d | applied %d | failed %d | pending restore %d | %s' %
+                        (multiplier, eligible, len(active), failed, len(state['records']) - len(active), first_error))
         except Exception:
             pass
-    _PB_ENEMY_SCALE_ACTIVE = on
 
 
 def _pb_nr_local_ammo(me, key, magazine, freeze=False):
@@ -6057,8 +6118,6 @@ def _pb_actions(me, cands, allc, tm_cands=None):
 
         _pb_auto_reload(me, cfg_now)
 
-        _pb_enemy_scale(me, allc, cfg_now)
-
     except Exception:
 
         pass
@@ -6578,6 +6637,13 @@ def _pb_esp(g):
             _pb_runtime_context(me)
         except Exception:
             pass
+        # Scale independently of aim filters, projection and ammo controllers.
+        if '_pb_enemy_scale' in globals():
+            try:
+                _pb_enemy_scale(me, list(BigWorld.entities.values()), _pb_rf_config())
+            except Exception:
+                _pb_es_restore()
+
         if not _pb_gameplay_player(me):
 
             raise _PBNotBattle('not playable scene')
