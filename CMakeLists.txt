@@ -61,7 +61,7 @@ add_library(RosModV2UI SHARED
 set_target_properties(RosModV2UI PROPERTIES
     PREFIX ""
     SUFFIX ".dylib"
-    OUTPUT_NAME "RosModV2UI"
+    OUTPUT_NAME "0xposeidon"
     MACOSX_RPATH ON
     INSTALL_NAME_DIR "@rpath"
 )

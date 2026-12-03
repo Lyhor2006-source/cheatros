@@ -1189,12 +1189,14 @@ void RenderMemoryTab() {
     if (ImGui::BeginTable("##memory_grid", cols, ImGuiTableFlags_SizingStretchSame)) {
         ImGui::TableNextColumn();
         BeginCard("##movement", "MOVEMENT", 0, false);
-        bool fly = be && be->GetFlyEnabled();
-        if (ToggleSwitch("Fly", &fly, nullptr, IM_COL32(175, 180, 195, 255)) && be) {
-            be->SetFlyEnabled(fly);
+        if (false) {
+            bool fly = be && be->GetFlyEnabled();
+            if (ToggleSwitch("Fly", &fly, nullptr, IM_COL32(175, 180, 195, 255)) && be) {
+                be->SetFlyEnabled(fly);
+            }
+            LabeledSlider("##fly_speed", "Fly Vertical Speed", &ctx.layout.flySpeed, 1.0f, 10.0f, "%.1f");
+            ImGui::TextWrapped("Close the menu. Hold UP or DOWN; release to hover. OFF restores gravity.");
         }
-        LabeledSlider("##fly_speed", "Fly Vertical Speed", &ctx.layout.flySpeed, 1.0f, 10.0f, "%.1f");
-        ImGui::TextWrapped("Close the menu. Hold UP or DOWN; release to hover. OFF restores gravity.");
         RenderFeatureRow(IosUIBridge::MemoryFeature::NoFallDamage, "No Fall");
         EndCard();
 
@@ -1227,11 +1229,13 @@ void RenderMemoryTab() {
             be->SetSpeedMultiplier(ctx.layout.speedMultiplier);
         }
         RenderFeatureRow(IosUIBridge::MemoryFeature::FastParachute);
-        static bool sEnemyScale = false;
-        static float sEnemyScaleVal = 3.0f;
-        ToggleSwitch("Enemy Scale", &sEnemyScale, nullptr, IM_COL32(255, 165, 80, 255));
-        if (sEnemyScale) {
-            LabeledSlider("##enemy_scale", "Enemy Scale", &sEnemyScaleVal, 1.0f, 10.0f, "%.1fx");
+        if (false) {
+            static bool sEnemyScale = false;
+            static float sEnemyScaleVal = 3.0f;
+            ToggleSwitch("Enemy Scale", &sEnemyScale, nullptr, IM_COL32(255, 165, 80, 255));
+            if (sEnemyScale) {
+                LabeledSlider("##enemy_scale", "Enemy Scale", &sEnemyScaleVal, 1.0f, 10.0f, "%.1fx");
+            }
         }
         EndCard();
 
@@ -1256,18 +1260,20 @@ void RenderMemoryTab() {
                 }
             }
         }
-        ImGui::Spacing();
-        RenderFeatureRow(IosUIBridge::MemoryFeature::UnlimitedConsumables, "Unlimited Consumables (Diagnostic Only)");
-        if (ImGui::Button("Copy consumables report")) {
-            const std::string report = ctx.backend ? ctx.backend->GetConsumableDiagnosticReport() : "Engine unavailable";
-            NSString* text = [[NSString alloc] initWithBytes:report.data()
-                                                    length:report.size()
-                                                  encoding:NSUTF8StringEncoding];
-            if (text) {
-                [UIPasteboard generalPasteboard].string = text;
-                PushToast("Consumables report copied");
-            } else {
-                PushToast("Consumables report encoding error");
+        if (false) {
+            ImGui::Spacing();
+            RenderFeatureRow(IosUIBridge::MemoryFeature::UnlimitedConsumables, "Unlimited Consumables (Diagnostic Only)");
+            if (ImGui::Button("Copy consumables report")) {
+                const std::string report = ctx.backend ? ctx.backend->GetConsumableDiagnosticReport() : "Engine unavailable";
+                NSString* text = [[NSString alloc] initWithBytes:report.data()
+                                                        length:report.size()
+                                                      encoding:NSUTF8StringEncoding];
+                if (text) {
+                    [UIPasteboard generalPasteboard].string = text;
+                    PushToast("Consumables report copied");
+                } else {
+                    PushToast("Consumables report encoding error");
+                }
             }
         }
         EndCard();
@@ -1316,7 +1322,9 @@ void RenderSettingsTab() {
         ImGui::GetWindowDrawList()->AddLine(lp2, ImVec2(lp2.x + bw, lp2.y), IM_COL32(60, 68, 83, 180), 1.0f);
         ImGui::Dummy(ImVec2(bw, 1.0f));
 
-        ToggleSwitch("Feature Icons", &ctx.layout.showFeatureIcons, nullptr, IM_COL32(175, 180, 195, 255));
+        if (false) {
+            ToggleSwitch("Feature Icons", &ctx.layout.showFeatureIcons, nullptr, IM_COL32(175, 180, 195, 255));
+        }
 
         if (ImGui::Button("Reset floating positions", ImVec2(std::max(ImGui::GetContentRegionAvail().x - 4.0f, 1.0f), 30.0f))) {
             ctx.layout.islandPosX = -1.0f;
@@ -1418,8 +1426,8 @@ void RenderMainMenu() {
         dl->AddCircleFilled(ImVec2(headerPos.x + 30.0f, headerPos.y + 19.0f), 5.5f, ui::col::DotYellow, 16);
         dl->AddCircleFilled(ImVec2(headerPos.x + 48.0f, headerPos.y + 19.0f), 5.5f, ui::col::DotGreen, 16);
         dl->AddText(ImGui::GetFont(), 12.0f, ImVec2(headerPos.x + 68.0f, headerPos.y + 12.0f),
-                    ui::col::TextDim, "0xposeidon ");
-        float prefixW = ImGui::CalcTextSize("0xposeidon ").x;
+                    ui::col::TextDim, "RosHairiki Dev@0xposeidon ");
+        float prefixW = ImGui::CalcTextSize("RosHairiki Dev@0xposeidon ").x;
         dl->AddText(ImGui::GetFont(), 12.0f, ImVec2(headerPos.x + 68.0f + prefixW, headerPos.y + 12.0f),
                     ui::col::Text, "Dev@lyhor123");
         if ((static_cast<int>(ImGui::GetTime() * 2.0) % 2) == 0) {
