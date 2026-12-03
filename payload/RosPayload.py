@@ -4755,18 +4755,31 @@ def _pb_rf_tick(me, config):
 _PB_ENEMY_SCALE_ACTIVE = False
 
 
+def _pb_make_vec3(x, y, z):
+    for mod_name, ctor_name in (('math3d', 'vector'), ('Math', 'Vector3')):
+        try:
+            mod = __import__(mod_name)
+            ctor = getattr(mod, ctor_name, None)
+            if ctor is not None:
+                return ctor(float(x), float(y), float(z))
+        except Exception:
+            pass
+    return (float(x), float(y), float(z))
+
+
 def _pb_enemy_scale(me, allc, c):
     global _PB_ENEMY_SCALE_ACTIVE
     on = bool(c and len(c) > 59 and c[59] >= 0.5)
     if not on and not _PB_ENEMY_SCALE_ACTIVE:
         return
     scale = max(1.0, min(10.0, float(c[60]))) if (on and len(c) > 60) else 1.0
-    target = (scale, scale, scale) if on else (1.0, 1.0, 1.0)
+    s = scale if on else 1.0
+    target = _pb_make_vec3(s, s, s)
     for e, kn, vis, p, dist in (allc or []):
         try:
             if _pb_enemy(me, e) != 1:
                 continue
-            m = getattr(e, 'model', None)
+            m = getattr(e, 'model', None) or getattr(e, 'charModel', None)
             if m is not None:
                 m.scale = target
         except Exception:
