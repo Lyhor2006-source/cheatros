@@ -336,11 +336,13 @@ const char* GetRemainingTimeText() {
     }
     long long totalSec = static_cast<long long>(rem);
     long long days = totalSec / 86400;
-    long long hours = (totalSec % 86400) / 3600;
-    long long mins = (totalSec % 3600) / 60;
-    long long secs = totalSec % 60;
     char tmp[64];
-    std::snprintf(tmp, sizeof(tmp), "%lldd %02lldh %02lldm %02llds", days, hours, mins, secs);
+    if (days >= 1) {
+        std::snprintf(tmp, sizeof(tmp), "%lld day%s left", days, days == 1 ? "" : "s");
+    } else {
+        long long hours = totalSec / 3600;
+        std::snprintf(tmp, sizeof(tmp), "%lldh left", hours);
+    }
     buf = tmp;
     return buf.c_str();
 }
