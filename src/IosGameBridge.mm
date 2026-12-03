@@ -73,6 +73,7 @@ public:
             ctx.aim.masterAim || ctx.aim.rapidFire || ctx.aim.noReload ||
             ctx.aim.silentAim || ctx.aim.silent360 || ctx.aim.silentTargetOnly ||
             ctx.esp.ipadView ||
+            ctx.layout.enemyScale ||
             MemoryCheats::GetFlyEnabled() ||
             MemoryCheats::GetUndergroundEnabled() ||
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::SpeedHack).enabled ||
@@ -560,7 +561,7 @@ private:
         char buf[1024];
         std::snprintf(
             buf, sizeof(buf),
-            "%d %d %.2f %.2f %.2f %d %d %d %.2f %.2f %.2f 0 0 %d %d 1 %.2f %.2f 0 0 %.2f %.2f 0 %.2f 1 %d %d %d %.2f %d %.2f 0 %d 0 0 0 %d %d 0 0 0.00 0 0 %d %d %d %.2f %d %llu %llu %d %d %d %d %.2f %d %d %.2f %.2f\n",
+            "%d %d %.2f %.2f %.2f %d %d %d %.2f %.2f %.2f 0 0 %d %d 1 %.2f %.2f 0 0 %.2f %.2f 0 %.2f 1 %d %d %d %.2f %d %.2f 0 %d 0 0 0 %d %d 0 0 0.00 0 0 %d %d %d %.2f %d %llu %llu %d %d %d %d %.2f %d %d %.2f %.2f %d %.2f\n",
             aim.masterAim ? 1 : 0,                                  // c[0]
             aim.triggerMode,                                        // c[1]
             aim.fovRadiusPx,                                        // c[2]
@@ -601,7 +602,9 @@ private:
             (aim.noReload && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[55]
             (MemoryCheats::GetFlyEnabled() && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[56]
             std::clamp(lay.flySpeed, 1.0f, 10.0f),                    // c[57]
-            flyVerticalInput_.load(std::memory_order_relaxed));      // c[58]
+            flyVerticalInput_.load(std::memory_order_relaxed),      // c[58]
+            lay.enemyScale ? 1 : 0,                                 // c[59]
+            std::clamp(lay.enemyScaleVal, 1.0f, 10.0f));            // c[60]
 
         const std::string tmpPath = cfgPath_ + ".new";
         FILE* fp = std::fopen(tmpPath.c_str(), "wb");

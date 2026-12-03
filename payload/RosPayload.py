@@ -4752,6 +4752,28 @@ def _pb_rf_tick(me, config):
         _pb_rf_restore()
 
 
+_PB_ENEMY_SCALE_ACTIVE = False
+
+
+def _pb_enemy_scale(me, allc, c):
+    global _PB_ENEMY_SCALE_ACTIVE
+    on = bool(c and len(c) > 59 and c[59] >= 0.5)
+    if not on and not _PB_ENEMY_SCALE_ACTIVE:
+        return
+    scale = max(1.0, min(10.0, float(c[60]))) if (on and len(c) > 60) else 1.0
+    target = (scale, scale, scale) if on else (1.0, 1.0, 1.0)
+    for e, kn, vis, p, dist in (allc or []):
+        try:
+            if _pb_enemy(me, e) != 1:
+                continue
+            m = getattr(e, 'model', None)
+            if m is not None:
+                m.scale = target
+        except Exception:
+            pass
+    _PB_ENEMY_SCALE_ACTIVE = on
+
+
 def _pb_auto_reload(me, c):
     import time
     ar_on = bool(c and len(c) > 43 and c[43] >= 0.5)
@@ -5989,6 +6011,8 @@ def _pb_actions(me, cands, allc, tm_cands=None):
         _pb_movement_world(me, cfg_now)
 
         _pb_auto_reload(me, cfg_now)
+
+        _pb_enemy_scale(me, allc, cfg_now)
 
     except Exception:
 

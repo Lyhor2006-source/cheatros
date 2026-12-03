@@ -1229,13 +1229,9 @@ void RenderMemoryTab() {
             be->SetSpeedMultiplier(ctx.layout.speedMultiplier);
         }
         RenderFeatureRow(IosUIBridge::MemoryFeature::FastParachute);
-        if (false) {
-            static bool sEnemyScale = false;
-            static float sEnemyScaleVal = 3.0f;
-            ToggleSwitch("Enemy Scale", &sEnemyScale, nullptr, IM_COL32(255, 165, 80, 255));
-            if (sEnemyScale) {
-                LabeledSlider("##enemy_scale", "Enemy Scale", &sEnemyScaleVal, 1.0f, 10.0f, "%.1fx");
-            }
+        ToggleSwitch("Enemy Scale", &ctx.layout.enemyScale, nullptr, IM_COL32(255, 165, 80, 255));
+        if (ctx.layout.enemyScale) {
+            LabeledSlider("##enemy_scale", "Enemy Scale", &ctx.layout.enemyScaleVal, 1.0f, 10.0f, "%.1fx");
         }
         EndCard();
 
