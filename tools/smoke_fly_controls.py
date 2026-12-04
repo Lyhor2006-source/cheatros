@@ -88,8 +88,8 @@ int main() {
             IosUI::OnTouchBegan(p.x,p.y,size.x,size.y);
             IosUI::OnTouchCancelled(); assert(backend.vertical==0);
         }
-        auto p=IosUI::FlyControlRect(2,size.x,size.y).GetCenter();
-        IosUI::OnTouchBegan(p.x,p.y,size.x,size.y); assert(!backend.fly && backend.vertical==0);
+        auto p=IosUI::FlyControlRect(0,size.x,size.y).GetCenter();
+        backend.SetFlyEnabled(false);
         assert(!IosUI::IsPointInMenuOrFloatingHUD(p.x,p.y,size.x,size.y));
         IosUI::OnTouchEnded(p.x,p.y,size.x,size.y);
         backend.fly=true; ctx.layout.menuOpen=true;
@@ -97,7 +97,7 @@ int main() {
         IosUI::OnTouchBegan(p.x,p.y,size.x,size.y); assert(backend.vertical==0);
     }
     ImGui::DestroyContext();
-    std::cout << "Fly controls: drag, saved position, edge clamps, hold/release/cancel and OFF passed in three viewports\n";
+    std::cout << "Fly controls: drag, saved position, edge clamps, hold/release/cancel and disabled gating passed in three viewports\n";
 }
 '''
 cpp = args.output_dir / 'fly_controls.cpp'

@@ -16,7 +16,8 @@ the recovered setter, and verifies the body Y result. It reports unavailable
 setters, rejected writes, invalid state, and runtime/key failures in the menu.
 Existing scene/controller restoration and terrain collision ownership remain.
 
-Floating control group: round UP/DOWN icons, OFF, and a dotted drag handle.
+Floating control group: two arrow icons in a blue/violet capsule and a center
+drag grip. No text labels or third button; use the menu toggle to disable Fly.
 Positions are saved as normalized travel coordinates and clamped on resize.
 Holding an arrow controls vertical input; dragging the handle never does.
 

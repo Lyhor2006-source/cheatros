@@ -1226,7 +1226,7 @@ void RenderMemoryTab() {
                 be->SetFlyEnabled(fly);
             }
             LabeledSlider("##fly_speed", "Fly Vertical Speed", &ctx.layout.flySpeed, 1.0f, 10.0f, "%.1f");
-            ImGui::TextWrapped("Hold the arrows to move up or down. Drag the dotted handle to move the controls. Release to hover; OFF restores movement.");
+            ImGui::TextWrapped("Hold the arrows to move up or down. Drag the center grip to move the controls. Release to hover; disable Fly here to restore movement.");
             if (fly && be) ImGui::TextWrapped("Fly: %s", be->GetFlyStatus().c_str());
         }
         RenderFeatureRow(IosUIBridge::MemoryFeature::NoFallDamage, "No Fall");
@@ -1967,23 +1967,22 @@ void RenderEspOverlay(ImDrawList* draw, ImVec2 displaySize) {
 
 static ImRect FlyDockRect(float width, float height) {
     const auto& layout = IosUIBridge::GetContext().layout;
-    const float travelX = std::max(0.0f, width - 80.0f);
-    const float travelY = std::max(0.0f, height - 210.0f);
+    const float travelX = std::max(0.0f, width - 184.0f);
+    const float travelY = std::max(0.0f, height - 84.0f);
     const float x = std::isfinite(layout.flyDockX) && layout.flyDockX >= 0.0f
         ? std::clamp(layout.flyDockX, 0.0f, 1.0f) : 0.12f;
     const float y = std::isfinite(layout.flyDockY) && layout.flyDockY >= 0.0f
         ? std::clamp(layout.flyDockY, 0.0f, 1.0f) : 0.30f;
     const ImVec2 pos(8.0f + travelX * x, 8.0f + travelY * y);
-    return ImRect(pos, ImVec2(pos.x + 64.0f, pos.y + 194.0f));
+    return ImRect(pos, ImVec2(pos.x + 168.0f, pos.y + 68.0f));
 }
 
 static ImRect FlyControlRect(int index, float width, float height) {
     const ImVec2 pos = FlyDockRect(width, height).Min;
-    if (index == 3) return ImRect(pos, ImVec2(pos.x + 64.0f, pos.y + 34.0f));
-    if (index == 2) return ImRect(ImVec2(pos.x + 5.0f, pos.y + 158.0f),
-                                  ImVec2(pos.x + 59.0f, pos.y + 190.0f));
-    const ImVec2 start(pos.x + 5.0f, pos.y + 36.0f + index * 60.0f);
-    return ImRect(start, ImVec2(start.x + 54.0f, start.y + 54.0f));
+    if (index == 3) return ImRect(ImVec2(pos.x + 66.0f, pos.y + 6.0f),
+                                  ImVec2(pos.x + 102.0f, pos.y + 62.0f));
+    const ImVec2 start(pos.x + 6.0f + index * 100.0f, pos.y + 6.0f);
+    return ImRect(start, ImVec2(start.x + 56.0f, start.y + 56.0f));
 }
 
 void RenderFloatingHUD() {
@@ -1997,34 +1996,32 @@ void RenderFloatingHUD() {
 
     if (ctx.backend && ctx.backend->GetFlyEnabled() && !layout.menuOpen) {
         const ImRect dock = FlyDockRect(w, h);
-        fg->AddRectFilled(ImVec2(dock.Min.x + 2, dock.Min.y + 3),
-                          ImVec2(dock.Max.x + 2, dock.Max.y + 3), IM_COL32(0, 0, 0, 90), 28.0f);
-        fg->AddRectFilled(dock.Min, dock.Max, IM_COL32(13, 22, 35, 215), 28.0f);
+        fg->AddRectFilled(ImVec2(dock.Min.x - 2, dock.Min.y + 4),
+                          ImVec2(dock.Max.x + 2, dock.Max.y + 8), IM_COL32(0, 0, 0, 50), 38.0f);
+        fg->AddRectFilled(dock.Min, dock.Max, IM_COL32(15, 23, 40, 205), 34.0f);
+        fg->AddRect(dock.Min, dock.Max, IM_COL32(164, 198, 237, 78), 34.0f, 0, 1.0f);
         const ImRect handle = FlyControlRect(3, w, h);
-        for (int row = 0; row < 2; ++row) for (int col = 0; col < 3; ++col)
-            fg->AddCircleFilled(ImVec2(handle.Min.x + 24 + col * 8, handle.Min.y + 13 + row * 8),
-                                1.8f, IM_COL32(155, 179, 198, 240), 8);
-        const char* labels[] = {"UP", "DOWN", "OFF"};
-        for (int i = 0; i < 3; ++i) {
+        for (int row = 0; row < 3; ++row) for (int col = 0; col < 2; ++col)
+            fg->AddCircleFilled(ImVec2(handle.GetCenter().x - 3.5f + col * 7,
+                                       handle.GetCenter().y - 7 + row * 7),
+                                1.5f, IM_COL32(164, 184, 212, gDraggedHudKind == 33 ? 255 : 150), 10);
+        for (int i = 0; i < 2; ++i) {
             const ImRect rect = FlyControlRect(i, w, h);
             const bool held = gDraggedHudKind == 30 + i &&
                 rect.Contains(io.MousePos) && !gDragMoved;
             const ImVec2 center = rect.GetCenter();
-            if (i < 2) {
-                fg->AddCircleFilled(center, 26.0f, held ? IM_COL32(37, 151, 174, 250) : IM_COL32(28, 51, 67, 245), 40);
-                fg->AddCircle(center, 26.0f, IM_COL32(92, 225, 232, held ? 255 : 170), 40, 1.4f);
-                const float tipY = center.y + (i == 0 ? -13.0f : -1.0f);
-                const float wingY = center.y + (i == 0 ? -5.0f : -9.0f);
-                fg->AddLine(ImVec2(center.x, center.y - 13), ImVec2(center.x, center.y - 1), IM_COL32_WHITE, 2.4f);
-                fg->AddLine(ImVec2(center.x - 6, wingY), ImVec2(center.x, tipY), IM_COL32_WHITE, 2.4f);
-                fg->AddLine(ImVec2(center.x + 6, wingY), ImVec2(center.x, tipY), IM_COL32_WHITE, 2.4f);
-            } else {
-                fg->AddRectFilled(rect.Min, rect.Max, IM_COL32(64, 35, 44, 235), 16.0f);
-            }
-            const ImVec2 size = ImGui::CalcTextSize(labels[i]);
-            fg->AddText(ImVec2(center.x - size.x * 0.5f,
-                               i < 2 ? center.y + 3 : center.y - size.y * 0.5f),
-                        i < 2 ? IM_COL32_WHITE : IM_COL32(255, 165, 170, 255), labels[i]);
+            const ImU32 accent = i == 0 ? IM_COL32(101, 211, 255, held ? 255 : 170)
+                                        : IM_COL32(176, 156, 255, held ? 255 : 170);
+            fg->AddCircleFilled(center, 28.0f, i == 0 ? IM_COL32(36, 102, 144, held ? 235 : 95)
+                                                                  : IM_COL32(91, 66, 157, held ? 235 : 95), 64);
+            fg->AddCircle(center, 27.5f, accent, 64, held ? 2.0f : 1.0f);
+            fg->AddCircle(ImVec2(center.x, center.y - 0.5f), 24.0f, IM_COL32(225, 238, 255, held ? 50 : 20), 64, 1.0f);
+            const float sign = i == 0 ? -1.0f : 1.0f;
+            const ImVec2 tip(center.x, center.y + sign * 10.0f);
+            const ImU32 ink = IM_COL32(240, 247, 255, 255);
+            fg->AddLine(ImVec2(center.x, center.y - sign * 10.0f), tip, ink, 2.8f);
+            fg->AddLine(ImVec2(center.x - 8, center.y + sign * 2), tip, ink, 2.8f);
+            fg->AddLine(ImVec2(center.x + 8, center.y + sign * 2), tip, ink, 2.8f);
         }
     } else if (ctx.backend) {
         ctx.backend->SetFlyVerticalInput(0.0f);
@@ -2107,7 +2104,7 @@ bool IsPointInMenuOrFloatingHUD(float x, float y, float viewW, float viewH) {
     const auto& layout = ctx.layout;
 
     if (ctx.backend && ctx.backend->GetFlyEnabled() && !layout.menuOpen) {
-        for (int i = 0; i < 4; ++i) {
+        for (int i : {0, 1, 3}) {
             if (FlyControlRect(i, viewW, viewH).Contains(ImVec2(x, y))) return true;
         }
     }
@@ -2146,10 +2143,9 @@ void OnTouchBegan(float x, float y, float viewW, float viewH) {
     gDragTouchStart = ImVec2(x, y);
 
     if (ctx.backend && ctx.backend->GetFlyEnabled() && !layout.menuOpen) {
-        for (int i = 0; i < 4; ++i) {
+        for (int i : {0, 1, 3}) {
             if (!FlyControlRect(i, viewW, viewH).Contains(ImVec2(x, y))) continue;
-            if (i == 2) ctx.backend->SetFlyEnabled(false);
-            else if (i == 3) {
+            if (i == 3) {
                 gDraggedHudKind = 33;
                 gDragOrigPos = FlyDockRect(viewW, viewH).Min;
                 ctx.backend->SetFlyVerticalInput(0.0f);
@@ -2191,8 +2187,8 @@ void OnTouchMoved(float x, float y, float viewW, float viewH) {
         const float dx = x - gDragTouchStart.x, dy = y - gDragTouchStart.y;
         if (dx * dx + dy * dy > 36.0f) gDragMoved = true;
         if (gDragMoved) {
-            ctx.layout.flyDockX = std::clamp((gDragOrigPos.x + dx - 8.0f) / std::max(1.0f, viewW - 80.0f), 0.0f, 1.0f);
-            ctx.layout.flyDockY = std::clamp((gDragOrigPos.y + dy - 8.0f) / std::max(1.0f, viewH - 210.0f), 0.0f, 1.0f);
+            ctx.layout.flyDockX = std::clamp((gDragOrigPos.x + dx - 8.0f) / std::max(1.0f, viewW - 184.0f), 0.0f, 1.0f);
+            ctx.layout.flyDockY = std::clamp((gDragOrigPos.y + dy - 8.0f) / std::max(1.0f, viewH - 84.0f), 0.0f, 1.0f);
         }
         return;
     }
