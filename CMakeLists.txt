@@ -80,13 +80,7 @@ target_compile_options(RosModV2UI PRIVATE
     -fvisibility=hidden
     -fvisibility-inlines-hidden
     -O3
-    -flto
     $<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>
-)
-
-target_link_options(RosModV2UI PRIVATE
-    -flto
-    -Wl,-dead_strip
 )
 
 add_custom_command(TARGET RosModV2UI POST_BUILD
