@@ -617,12 +617,16 @@ private:
             (lay.walkThroughWalls && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[62]
             (lay.underwaterWalk && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0); // c[63]
 
-        const std::string tmpPath = cfgPath_ + ".new";
-        FILE* fp = std::fopen(tmpPath.c_str(), "wb");
-        if (fp) {
-            std::fwrite(buf, 1, std::strlen(buf), fp);
-            std::fclose(fp);
-            std::rename(tmpPath.c_str(), cfgPath_.c_str());
+        std::string aimText(buf);
+        if (aimText != lastAimConfig_) {
+            const std::string tmpPath = cfgPath_ + ".new";
+            FILE* fp = std::fopen(tmpPath.c_str(), "wb");
+            if (fp) {
+                std::fwrite(aimText.data(), 1, aimText.size(), fp);
+                std::fclose(fp);
+                std::rename(tmpPath.c_str(), cfgPath_.c_str());
+                lastAimConfig_ = std::move(aimText);
+            }
         }
         const auto& visual = ctx.visualGun;
         std::ostringstream loot;
@@ -825,6 +829,7 @@ private:
     std::string baseDir_;
     std::vector<IosUIBridge::LootEntry> lootEntries_, lootCatalog_;
     std::string lastLootConfig_;
+    std::string lastAimConfig_;
     std::chrono::steady_clock::time_point lastLootFrame_{};
     uint64_t battleSession_ = 0;
     IosUIBridge::AimLineTarget aimLineTarget_;

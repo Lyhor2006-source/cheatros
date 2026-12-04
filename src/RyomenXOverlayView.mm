@@ -90,7 +90,7 @@ void RyomenXSetCaptureProtectionEnabled(RyomenXOverlayView* overlay, BOOL enable
     }
 
     NSInteger maxFps = [UIScreen mainScreen].maximumFramesPerSecond;
-    self.preferredFramesPerSecond = std::min<NSInteger>(maxFps > 0 ? maxFps : 60, 120);
+    self.preferredFramesPerSecond = 60;
     self.contentScaleFactor = std::min<CGFloat>([UIScreen mainScreen].scale, 2.0);
     self.autoResizeDrawable = YES;
     self.delegate = self;
