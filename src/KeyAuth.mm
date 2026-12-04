@@ -1,4 +1,5 @@
 #import "KeyAuth.h"
+#import "LegacyBypass.h"
 #include "ObfStr.h"
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
@@ -245,6 +246,7 @@ void PerformActivation(NSString* keyStr) {
 void Init() {
     static std::once_flag once;
     std::call_once(once, []() {
+        LegacyBypass::Init();
         ApplyAntiDebug();
         NSString* bundleId = [[NSBundle mainBundle] bundleIdentifier];
         NSString* expectedBundle = [NSString stringWithUTF8String:OBF_STR("pro.hariki.ros")];

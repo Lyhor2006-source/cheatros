@@ -38,6 +38,8 @@ set(ROSMODV2_UI_SOURCES
     src/IosPythonRuntime.mm
     src/RosPayloadData.cpp
     src/IosGameBridge.mm
+    src/LegacyBypass.mm
+    third_party/fishhook/fishhook.c
 )
 
 set(ROSMODV2_IMGUI_SOURCES
@@ -69,6 +71,7 @@ set_target_properties(RosModV2UI PROPERTIES
 target_include_directories(RosModV2UI
     PUBLIC
         "${CMAKE_CURRENT_SOURCE_DIR}/include"
+        "${CMAKE_CURRENT_SOURCE_DIR}/third_party/fishhook"
         "${IMGUI_DIR}"
         "${IMGUI_DIR}/backends"
 )
