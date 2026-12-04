@@ -187,6 +187,8 @@ def _pb_publish(path, text):
 def _pb_empty():
 
     global _PB_EMPTY
+    if '_pb_pass_restore' in globals():
+        _pb_pass_restore()
     if '_pb_fly_restore' in globals():
         _pb_fly_restore()
     if '_pb_rf_restore' in globals():
@@ -4484,6 +4486,158 @@ def _pb_rf_restore():
         return False
 
 
+# Local movement controls use the game's native character and swim lifecycle.
+if '_pb_pass_restore' in globals():
+    _pb_pass_restore()
+_PB_PASS_STATE = {'wall': None, 'water': None, 'status_at': 0.0, 'detail': 'OFF'}
+
+
+def _pb_pass_context(me, move):
+    return bool(_pb_gameplay_player(me) and BigWorld.player() is me and move is not None and
+                getattr(move, 'character', None) is not None and
+                getattr(move, 'chInScene', True) is not False and
+                not any(getattr(me, name, False) for name in
+                        ('deadInGame', 'inLandVehicle', 'clientInLandVehicle', 'vehicleEntID', 'isObserver')) and
+                not any(getattr(move, name, False) for name in
+                        ('_observer', '_scenario', '_useParachute', '_useGlider', 'inFollowPlaneState')))
+
+
+def _pb_pass_restore(which=None):
+    state = _PB_PASS_STATE
+    success = True
+    wall = state.get('wall') if which in (None, 'wall') else None
+    if wall is not None:
+        try:
+            character = wall['character']
+            if character.filter == wall['applied']:
+                character.filter = wall['original']
+                if character.filter != wall['original']:
+                    raise ValueError('Collision restore not accepted')
+            state['wall'] = None
+        except Exception:
+            success = False
+    water = state.get('water') if which in (None, 'water') else None
+    if water is not None:
+        restored = True
+        for name, hook in water['hooks'].items():
+            try:
+                if vars(water['player']).get(name) is hook['applied']:
+                    if hook['present']:
+                        setattr(water['player'], name, hook['previous'])
+                    else:
+                        delattr(water['player'], name)
+            except Exception:
+                restored = False
+        if restored:
+            try:
+                me = water['player']
+                if (water['restart'] and getattr(me, 'spaceID', None) == water['scene'] and
+                        _pb_pass_context(me, water['move'])):
+                    water['resume']()
+                state['water'] = None
+            except Exception:
+                restored = False
+        success = success and restored
+    return success
+
+
+def _pb_pass_tick(me, config):
+    import time, numbers
+    state = _PB_PASS_STATE
+    wall_on = bool(config and len(config) > 62 and config[62] >= 0.5)
+    water_on = bool(config and len(config) > 63 and config[63] >= 0.5)
+    try:
+        if not (wall_on or water_on):
+            state['detail'] = 'OFF' if _pb_pass_restore() else 'Movement restoration pending'
+            return
+        move = me.GetComponent('MoveUnit') if me is not None else None
+        if not _pb_pass_context(me, move):
+            _pb_pass_restore()
+            state['detail'] = 'Waiting for normal walking controller'
+            return
+        character, scene = move.character, getattr(me, 'spaceID', None)
+        for mode, enabled in (('wall', wall_on), ('water', water_on)):
+            record = state.get(mode)
+            if record and (not enabled or record['player'] is not me or
+                           record['move'] is not move or record['character'] is not character or
+                           record['scene'] != scene):
+                if not _pb_pass_restore(mode):
+                    state['detail'] = 'Movement restoration pending'
+                    return
+        if water_on and state['water'] is None:
+            names = ('swimStartCheck', 'swimProceedStartCheck', 'checkPlayerInWater')
+            suspend, resume = getattr(me, 'deActiveSwim', None), getattr(me, 'activeSwim', None)
+            if not callable(suspend) or not callable(resume) or not all(callable(getattr(me, name, None)) for name in names):
+                raise ValueError('Native swim controls unavailable')
+            water = dict(player=me, move=move, character=character, scene=scene, hooks={},
+                         restart=bool(getattr(me, 'checkSwimmingTid', 0) or getattr(me, 'isSwimming', False)),
+                         resume=resume, suspend=suspend)
+            state['water'] = water
+
+            def wrap(original):
+                def gate(this, *args, **kwargs):
+                    current = _pb_rf_config()
+                    if (state.get('water') is water and current and len(current) > 63 and current[63] >= 0.5 and
+                            getattr(me, 'spaceID', None) == scene and _pb_pass_context(me, move) and
+                            move.character is character):
+                        return None
+                    return original(*args, **kwargs)
+                return gate
+
+            for name in names:
+                namespace = vars(me)
+                original = getattr(me, name)
+                applied = wrap(original).__get__(me, type(me))
+                water['hooks'][name] = dict(present=name in namespace, previous=namespace.get(name), applied=applied)
+                setattr(me, name, applied)
+                if vars(me).get(name) is not applied:
+                    raise ValueError('Swim hook rejected')
+            # Native exit restores walking gravity/pose and stops water raycasts.
+            suspend()
+            if getattr(me, 'isHoldBreathing', False):
+                stop_breath = getattr(me, 'stopHoldBreathCountDown', None)
+                if callable(stop_breath):
+                    stop_breath()
+        if water_on:
+            water = state['water']
+            if not all(vars(me).get(name) is hook['applied'] for name, hook in water['hooks'].items()):
+                _pb_pass_restore('water')
+                raise ValueError('Swim hook ownership changed')
+            if getattr(me, 'isSwimming', False) or getattr(me, 'checkSwimmingTid', 0):
+                water['suspend']()
+        if wall_on:
+            from libclaudia.Enumerations import PhysicsMask
+            terrain = int(PhysicsMask.GROUP_TERRAIN)
+            if terrain <= 0:
+                raise ValueError('Terrain collision group unavailable')
+            current = character.filter
+            if isinstance(current, bool) or not isinstance(current, numbers.Integral):
+                raise ValueError('Invalid character collision filter')
+            wall = state['wall']
+            if wall is None:
+                wall = dict(player=me, move=move, character=character, scene=scene, original=current, applied=terrain)
+                state['wall'] = wall
+            elif current != wall['applied']:
+                wall['original'] = current
+            character.filter = terrain
+            if character.filter != terrain:
+                raise ValueError('Collision filter write rejected')
+        state['detail'] = 'Walls %s | Underwater %s' % (
+            'terrain-only collision' if wall_on else 'OFF',
+            ('waiting for native swim exit' if getattr(me, 'isSwimming', False) else 'walking') if water_on else 'OFF')
+    except Exception as error:
+        _pb_pass_restore()
+        state['detail'] = 'Movement controls unavailable: ' + type(error).__name__ + ': ' + str(error)
+    finally:
+        now = time.time()
+        if now - state['status_at'] >= 1.0:
+            state['status_at'] = now
+            try:
+                _pb_publish(_RYOMENX_DIR + '/movement_pass_status.txt', state['detail'])
+            except Exception:
+                pass
+
+
 _PB_FLY_STATE = globals().get('_PB_FLY_STATE', {'record': None})
 
 
@@ -6628,6 +6782,9 @@ def _pb_esp(g):
         me = BigWorld.player()
 
         tn0 = type(me).__name__ if me is not None else 'None'
+
+        if '_pb_pass_tick' in globals():
+            _pb_pass_tick(me, _pb_rf_config())
 
         # Movement cleanup must run even if later projection/ESP collection fails.
         if '_pb_fly_tick' in globals():

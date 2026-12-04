@@ -74,6 +74,7 @@ public:
             ctx.aim.silentAim || ctx.aim.silent360 || ctx.aim.silentTargetOnly ||
             ctx.esp.ipadView ||
             ctx.layout.enemyScale ||
+            ctx.layout.walkThroughWalls || ctx.layout.underwaterWalk ||
             MemoryCheats::GetFlyEnabled() ||
             MemoryCheats::GetUndergroundEnabled() ||
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::SpeedHack).enabled ||
@@ -92,12 +93,16 @@ public:
 
         if (rapidFireWasEnabled_ != ctx.aim.rapidFire || noReloadWasEnabled_ != ctx.aim.noReload ||
                 freezeMagazineWasEnabled_ != ctx.aim.freezeMagazine ||
-                enemyScaleWasEnabled_ != ctx.layout.enemyScale) {
+                enemyScaleWasEnabled_ != ctx.layout.enemyScale ||
+                wallWalkWasEnabled_ != ctx.layout.walkThroughWalls ||
+                underwaterWalkWasEnabled_ != ctx.layout.underwaterWalk) {
             WriteAimConfig(screenW, screenH);
             rapidFireWasEnabled_ = ctx.aim.rapidFire;
             noReloadWasEnabled_ = ctx.aim.noReload;
             freezeMagazineWasEnabled_ = ctx.aim.freezeMagazine;
             enemyScaleWasEnabled_ = ctx.layout.enemyScale;
+            wallWalkWasEnabled_ = ctx.layout.walkThroughWalls;
+            underwaterWalkWasEnabled_ = ctx.layout.underwaterWalk;
         }
         if (!wantRuntime) {
             entities_.clear();
@@ -171,6 +176,8 @@ public:
             MemoryCheats::RequestFeature(IosUIBridge::MemoryFeature::NoRecoil, true, ctx.aim.RecoilReduction());
         ctx.layout.speedMultiplier = 2.0f;
         ctx.layout.flySpeed = 3.0f;
+        ctx.layout.walkThroughWalls = false;
+        ctx.layout.underwaterWalk = false;
         MemoryCheats::SetFlyEnabled(false);
         MemoryCheats::SetUndergroundEnabled(false);
         flyVerticalInput_.store(0.0f, std::memory_order_relaxed);
@@ -562,7 +569,7 @@ private:
         char buf[1024];
         std::snprintf(
             buf, sizeof(buf),
-            "%d %d %.2f %.2f %.2f %d %d %d %.2f %.2f %.2f 0 0 %d %d 1 %.2f %.2f 0 0 %.2f %.2f 0 %.2f 1 %d %d %d %.2f %d %.2f 0 %d 0 0 0 %d %d 0 0 0.00 0 0 %d %d %d %.2f %d %llu %llu %d %d %d %d %.2f %d %d %.2f %.2f %d %.2f %d\n",
+            "%d %d %.2f %.2f %.2f %d %d %d %.2f %.2f %.2f 0 0 %d %d 1 %.2f %.2f 0 0 %.2f %.2f 0 %.2f 1 %d %d %d %.2f %d %.2f 0 %d 0 0 0 %d %d 0 0 0.00 0 0 %d %d %d %.2f %d %llu %llu %d %d %d %d %.2f %d %d %.2f %.2f %d %.2f %d %d %d\n",
             aim.masterAim ? 1 : 0,                                  // c[0]
             aim.triggerMode,                                        // c[1]
             aim.fovRadiusPx,                                        // c[2]
@@ -606,7 +613,9 @@ private:
             flyVerticalInput_.load(std::memory_order_relaxed),      // c[58]
             (lay.enemyScale && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[59]
             std::clamp(lay.enemyScaleVal, 1.0f, 10.0f),             // c[60]
-            (aim.freezeMagazine && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0); // c[61]
+            (aim.freezeMagazine && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[61]
+            (lay.walkThroughWalls && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[62]
+            (lay.underwaterWalk && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0); // c[63]
 
         const std::string tmpPath = cfgPath_ + ".new";
         FILE* fp = std::fopen(tmpPath.c_str(), "wb");
@@ -835,6 +844,8 @@ private:
     bool noReloadWasEnabled_ = false;
     bool freezeMagazineWasEnabled_ = false;
     bool enemyScaleWasEnabled_ = false;
+    bool wallWalkWasEnabled_ = false;
+    bool underwaterWalkWasEnabled_ = false;
     bool autoStarted_ = false;
     bool payloadInjected_ = false;
     bool inBattle_ = false;

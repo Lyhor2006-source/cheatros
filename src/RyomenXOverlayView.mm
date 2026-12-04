@@ -2,6 +2,7 @@
 #import "CaptureContainerView.h"
 #import "BrandAssets.h"
 #import "IosGameBridge.h"
+#import "KeyAuth.h"
 #import "IosUI.h"
 #import "IosUIBridge.h"
 
@@ -390,7 +391,8 @@ void RyomenXSetCaptureProtectionEnabled(RyomenXOverlayView* overlay, BOOL enable
             RyomenXSetCaptureProtectionEnabled(self, ctx.layout.hideRecording ? YES : NO);
         }
 
-        if (ctx.backend) {
+        KeyAuth::Init();
+        if (ctx.backend && KeyAuth::IsAuthorized()) {
             ctx.backend->TickFrame(w, h, dt);
         }
 

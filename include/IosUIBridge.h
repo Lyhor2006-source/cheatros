@@ -191,6 +191,8 @@ struct UiLayoutState {
     float speedMultiplier = 2.0f; // [1.1 .. 50.0]
     float flySpeed = 3.0f; // Vertical speed, [1.0 .. 10.0].
     bool enemyScale = false;
+    bool walkThroughWalls = false;
+    bool underwaterWalk = false;
     float enemyScaleVal = 3.0f;
 
     // Floating widget saved normalized/absolute offsets (-1, -1 = auto default)

@@ -1227,6 +1227,11 @@ void RenderMemoryTab() {
         RenderFeatureRow(IosUIBridge::MemoryFeature::NoFallDamage, "No Fall");
         EndCard();
 
+        BeginCard("##pass_through", "PASS THROUGH", 2, false);
+        ToggleSwitch("Walk Through Walls", &ctx.layout.walkThroughWalls, nullptr, IM_COL32(175, 180, 195, 255));
+        ToggleSwitch("Underwater Walk", &ctx.layout.underwaterWalk, nullptr, IM_COL32(175, 180, 195, 255));
+        EndCard();
+
         BeginCard("##fast", "FAST MODE", 5, false);
         // SpeedHack: custom toggle that passes slider value as param
         {

@@ -53,6 +53,7 @@ jobs:
           python3 tools/smoke_enemy_scale.py
           python3 tools/smoke_rapid_fire.py
           python3 tools/smoke_fly.py
+          python3 tools/smoke_pass_through.py
           python3 tools/smoke_weapon_probe.py
           python3 tools/smoke_visual_gun.py
           python3 tools/smoke_esp_scope.py
