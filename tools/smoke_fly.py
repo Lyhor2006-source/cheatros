@@ -3,6 +3,7 @@ import ast
 import sys
 from pathlib import Path
 from types import SimpleNamespace as NS
+from unittest.mock import patch
 
 source = Path(__file__).resolve().parents[1] / 'payload' / 'RosPayload.py'
 tree = ast.parse(source.read_text(encoding='utf-8'))
@@ -18,7 +19,19 @@ class Character:
     def __init__(self):
         self.gravity = 9.8
         self.verticalVelocity = -2.0
-        self.position = Vec(2.0, 8.0, 4.0)
+        self._position = Vec(2.0, 12.0, 4.0)
+        self.accept_position = True
+        self.position_writes = 0
+
+    @property
+    def position(self):
+        return self._position
+
+    @position.setter
+    def position(self, value):
+        self.position_writes += 1
+        if self.accept_position:
+            self._position = value
 
     def setGravity(self, value):
         self.gravity = value
@@ -31,8 +44,11 @@ class Move:
         self.characterParams = NS(gravity=9.8)
         self.chInScene, self._active, self._pose = True, True, 1
         self._offsetHeight = 2.0
+        self.setter_calls = 0
     def setCharacterPosNoTeleport(self, pos):
-        self.character.position = Vec(pos.x, pos.y - self._offsetHeight, pos.z)
+        # v146 adds the capsule offset; the old decoder mislabeled opcode 0x43.
+        self.setter_calls += 1
+        self.character.position = Vec(pos.x, pos.y + self._offsetHeight, pos.z)
 move = Move()
 player = NS(spaceID=1, position=Vec(2.0, 10.0, 4.0), GetComponent=lambda name: move)
 current = [player]
@@ -100,19 +116,46 @@ move._pose = 99
 tick(player, config)
 assert env['_PB_FLY_STATE']['record'] is None
 move._pose = 1
-saved_setter = move.setCharacterPosNoTeleport
-move.setCharacterPosNoTeleport = lambda pos: None
+replacement.accept_position = False
 tick(player, config)
 assert 'write rejected' in env['_PB_FLY_STATE']['detail']
 assert replacement.gravity == 9.8
+replacement.accept_position = True
+# Flight uses body coordinates, so an absent entity setter is not a failure.
 move.setCharacterPosNoTeleport = None
 tick(player, config)
-assert 'setter unavailable' in env['_PB_FLY_STATE']['detail']
-move.setCharacterPosNoTeleport = saved_setter
+assert env['_PB_FLY_STATE']['record'] is not None
+assert replacement.gravity == 0.0
+assert move.setter_calls == 0
 config[58] = -1.0
 replacement.position = Vec(2.0, -1.0, 4.0)
 tick(player, config)
 assert replacement.position.y < -1.0
 tick(player, None)
 assert replacement.gravity == 9.8
-print('Fly: native body position, height offset, rejected writes, controls, clamps and restoration passed')
+
+# Exact displacement must not depend on capsule offset, pose height or sign.
+for offset in (-2.0, 0.0, 2.0):
+    move._offsetHeight = offset
+    replacement.position = Vec(5.0, 12.0, 7.0)
+    config[57:59] = [3.0, 0.0]
+    with patch('time.time', return_value=1000.0):
+        tick(player, config)
+    for step, direction in enumerate((1.0, 0.0, -1.0), 1):
+        config[58] = direction
+        before = replacement.position.y
+        with patch('time.time', return_value=1000.0 + step * 0.02):
+            tick(player, config)
+        assert env['_PB_FLY_STATE']['record'] is not None
+        assert abs(replacement.position.y - before - 0.06 * direction) < 1e-6
+        assert (replacement.position.x, replacement.position.z) == (5.0, 7.0)
+    tick(player, None)
+    assert replacement.gravity == 9.8
+del move._offsetHeight
+config[58] = 1.0
+tick(player, config)
+assert env['_PB_FLY_STATE']['record'] is not None
+assert move.setter_calls == 0
+tick(player, None)
+assert replacement.gravity == 9.8
+print('Fly: direct native body writes, exact displacement, offset independence, rejected writes, controls, clamps and restoration passed')

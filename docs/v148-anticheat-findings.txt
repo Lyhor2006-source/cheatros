@@ -1,0 +1,101 @@
+ROS Hariki v148: protection-change findings
+
+RESULT
+The supplied v148 packages contain a materially updated HK.framework with new
+process-trace/debugger checks, recurring inspection scheduling, and a vault
+failure path. The three profiles share exactly the same HK executable-code
+section. This is a static-code finding, not a verified runtime ban or bypass.
+
+INPUTS
+Folder: D:\Ryomanx\ROSHAIRIKI_ORIGINAL\original_hairiki
+Balanced 6GB IPA SHA256:
+5eeedfcd185d4281bfe7a8895e1292d25f55de52e4b65a9225ea68619ce12467
+Lite 4GB IPA SHA256:
+d65d395e828885379347fb05540e1c39b1b9913724b4c8199b079f616301d211
+Ultra 8GB IPA SHA256:
+9c22d0c3b3696dfce299a97aa6626e6e860779a143e94d6f9810c1304eca50d1
+
+COMPLETE PACKAGE COMPARISON
+All 1,215 ZIP members in each package were decompressed and SHA256 hashed.
+Each profile differs from the saved, previously measured original-v146
+inventory in seven members; 1,208 member contents match. No member was added
+or removed.
+
+Changed members:
+Payload/client.app/Frameworks/HK.framework/Assets.bin
+Payload/client.app/Frameworks/HK.framework/HK
+Payload/client.app/Frameworks/HK.framework/Info.plist
+Payload/client.app/Info.plist
+Payload/client.app/res/sound/sound_g89/tps_new.fev
+Payload/client.app/res/sound/tps.fev
+Payload/client.app/ros_hariki.default.json
+
+The main client executable, script.npk, and rosauthhook.dylib are byte-identical
+to the original-v146 fingerprints. The original v146 IPA is no longer at its
+recorded path; comparison uses its saved complete member inventory. The
+extracted original HK was independently rehashed and matches that inventory.
+
+HK CODE
+Original-v146 __TEXT,__text size: 467544 bytes.
+v148 __TEXT,__text size: 536352 bytes.
+v148 __TEXT,__text SHA256, identical for Balanced/Lite/Ultra:
+418393a7d3518170bcb3a9b3bf90b86b75cc08ec286f99db6282132a1eba30cd
+
+Across the v148 profiles only HK and Assets.bin differ. Their executable
+code sections match; profile-specific resources and strings differ.
+
+CONFIRMED STATIC PROTECTION PATHS
+1. The native initializer at preferred address 0x1bf94 calls 0x4ac4. That
+   routine reads process state using getpid/sysctl, tests a process-state bit,
+   registers an add-image callback, and schedules delayed/recurring work.
+   Interpreting its sysctl process-state test as debugger/trace detection is
+   an analyst inference supported by the call pattern and repeated bit test.
+2. Routine 0x93b0 repeats process-state checks and dispatches further inspection
+   routines according to a counter. Routine 0x952c also checks initialization
+   state and process-trace state. Their failure branches schedule a shared
+   delayed callback. The final callback's runtime effect was not established.
+3. Initializer code loads HK.framework/Assets.bin, decodes a vault container,
+   and validates its header and entry bounds. Failure reaches the routine
+   at 0x4000 with reason vault:corrupt. That routine defaults to tamper:vault
+   and schedules asynchronous work and a delayed failure callback.
+4. Added imports/strings include sysctl, image enumeration/header APIs,
+   shared-cache-range inspection and CCHmac. Their presence alone is not a
+   separate proof of enforcement. Audio and motion features also changed;
+   the entire HK code-size increase must not be attributed to anti-cheat.
+
+PATCH/BUILD CONSEQUENCE
+The original-v146 HK hash and layout no longer match v148. The v146-only
+patcher must not be applied using its old locations: the code at those
+locations has changed meaning. No new HK bypass has been implemented or
+verified. The separate Fly source fix does not establish compatibility with
+the new protection paths.
+
+EVIDENCE
+Package comparison and variant inventories:
+artifacts/hariki-v148-audit/package_comparison.json
+Native section/import/string comparison:
+artifacts/hariki-v148-audit/hk_comparison.json
+Selected returned native Evidence and pseudocode:
+artifacts/hariki-v148-audit/native_evidence_excerpts.json
+
+REA archive inventory parent:
+ev_6aa496e88858df41097a3cd7ffbfd3dea3297ede2269ee43188d58a9ed1cb8b7
+REA startup function:
+ev_dcdb0a156c462c6d425bae05141d4b4b9ee976942918ea502239e37a034c6b7c
+REA tamper handler:
+ev_28ab7186f8658a59c51f3b525baca8c61f7e15984f3930f7f1d3a45ccb29e418
+REA process-check initialization:
+ev_cebbf4ef540b74bb9c5c504ab98304c3a575c221bb26d1a8be9e0ae82217e81c
+REA recurring-check routine:
+ev_479907e96af41ec1ac24316a8308a45dd37f2cd3683f2274934ef58af6fbfe3a
+REA readiness/process-check routine:
+ev_f7cfcb61d9667ce51b5b46f5cb6fc7c13f5014a26e3bf88b9c06c6ac9f6c1220
+
+LIMITS
+No device execution, live server enforcement trace, signing validation, or
+runtime-download comparison was performed. The main startup pseudocode view
+covered its first 20000 of 63999 UTF16 units; remaining startup behavior was
+not claimed as fully reviewed. The REA connection closed during a later
+native trace, preventing further tracing and canonical Evidence export.
+Package metadata and filenames do not authenticate vendor provenance.
+The three source IPAs have not been modified.

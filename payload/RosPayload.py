@@ -4740,31 +4740,26 @@ def _pb_fly_tick(me, config):
         record['last_at'] = now
         state['detail'] = 'Hover; input=0'
         if abs(direction) > 0.01:
-            # MoveUnit owns the physics body. Writing the entity transform alone
-            # is overwritten by the next physics update. The native setter takes
-            # entity-space Y and subtracts _offsetHeight before moving the body.
-            setter = getattr(move, 'setCharacterPosNoTeleport', None)
-            if not callable(setter):
-                raise ValueError('MoveUnit position setter unavailable')
+            # The native observer lift writes character.position in body space.
+            # Avoid the entity setter: its capsule offset is already included in
+            # this position, so converting it again can reject every movement.
             pos = character.position
-            offset = float(move._offsetHeight)
-            coords = (float(pos.x), float(pos.y), float(pos.z), offset)
+            coords = (float(pos.x), float(pos.y), float(pos.z))
             if any(math.isnan(v) or math.isinf(v) for v in coords):
                 raise ValueError('Invalid physics body position')
             body_y = coords[1] + speed * direction * elapsed
-            target_y = body_y + offset
             try:
                 import math3d
-                target = math3d.vector(coords[0], target_y, coords[2])
+                target = math3d.vector(coords[0], body_y, coords[2])
             except Exception:
-                target = type(pos)(coords[0], target_y, coords[2])
-            setter(target)
+                target = type(pos)(coords[0], body_y, coords[2])
+            character.position = target
             tolerance = max(0.001, abs(body_y - coords[1]) * 0.25)
             actual_y = float(character.position.y)
             if math.isnan(actual_y) or math.isinf(actual_y) or abs(actual_y - body_y) > tolerance:
                 raise ValueError('Physics body position write rejected')
-            state['detail'] = '%s; Y=%.2f; speed=%.1f' % (
-                'UP' if direction > 0 else 'DOWN', float(character.position.y) + offset, speed)
+            state['detail'] = '%s; body Y=%.2f; speed=%.1f' % (
+                'UP' if direction > 0 else 'DOWN', actual_y, speed)
     except Exception as error:
         _pb_fly_restore()
         state['detail'] = 'Fly failed: ' + type(error).__name__ + ': ' + str(error)[:160]
