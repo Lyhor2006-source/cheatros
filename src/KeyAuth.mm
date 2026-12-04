@@ -248,7 +248,8 @@ void Init() {
         ApplyAntiDebug();
         NSString* bundleId = [[NSBundle mainBundle] bundleIdentifier];
         NSString* expectedBundle = [NSString stringWithUTF8String:OBF_STR("pro.hariki.ros")];
-        if (!bundleId || ![bundleId containsString:expectedBundle]) {
+        NSString* legacyBundle = [NSString stringWithUTF8String:OBF_STR("net.roslegacy.ios")];
+        if (!bundleId || (![bundleId containsString:expectedBundle] && ![bundleId containsString:legacyBundle])) {
             gTampered.store(true);
             gAuthorized.store(false);
             std::lock_guard<std::mutex> lock(gMutex);
