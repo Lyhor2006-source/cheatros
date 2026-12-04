@@ -7,6 +7,7 @@ names={'_pb_pass_context','_pb_pass_restore','_pb_pass_tick'}
 functions=[n for n in ast.parse(source.read_text()).body if isinstance(n,ast.FunctionDef) and n.name in names]
 sys.modules['libclaudia']=Obj()
 sys.modules['libclaudia.Enumerations']=Obj(PhysicsMask=Obj(GROUP_TERRAIN=1))
+sys.modules['const']=Obj(PlayerPose=Obj(STAND=1,SQUAT=2,CRAWL=3))
 class Character:
     def __init__(self): self.filter=65535;self.gravity=9.8
 class Player:
@@ -73,3 +74,23 @@ c[62]=0;e['_pb_pass_tick'](p,c);assert p.move.character.filter==321
 p,c,s,current,fresh,e=setup();p.deActiveSwim=None;c[62:64]=[1,1];e['_pb_pass_tick'](p,c)
 assert 'unavailable' in s['detail'] and p.move.character.filter==65535
 print('Pass-through: native masks, swim exit/restart, heartbeat, vehicles, scene/body changes and external ownership passed')
+
+p,c,s,current,fresh,e=setup()
+c[56]=1
+e['_pb_pass_tick'](p,c)
+assert p.move.character.filter==65534 and s['wall']['mode']=='ground'
+c[62]=1
+e['_pb_pass_tick'](p,c)
+assert p.move.character.filter==65534
+c[56]=0
+e['_pb_pass_tick'](p,c)
+assert p.move.character.filter==1 and s['wall']['original']==65535
+c[62]=0
+e['_pb_pass_tick'](p,c)
+assert p.move.character.filter==65535 and s['wall'] is None
+c[56]=1
+e['_pb_pass_tick'](p,c)
+assert p.move.character.filter==65534
+e['_pb_pass_tick'](p,None)
+assert p.move.character.filter==65535
+print('Fly terrain collision: ground exclusion, wall coexistence and restoration passed')

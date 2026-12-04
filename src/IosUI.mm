@@ -1216,13 +1216,13 @@ void RenderMemoryTab() {
     if (ImGui::BeginTable("##memory_grid", cols, ImGuiTableFlags_SizingStretchSame)) {
         ImGui::TableNextColumn();
         BeginCard("##movement", "MOVEMENT", 0, false);
-        if (false) {
+        {
             bool fly = be && be->GetFlyEnabled();
             if (ToggleSwitch("Fly", &fly, nullptr, IM_COL32(175, 180, 195, 255)) && be) {
                 be->SetFlyEnabled(fly);
             }
             LabeledSlider("##fly_speed", "Fly Vertical Speed", &ctx.layout.flySpeed, 1.0f, 10.0f, "%.1f");
-            ImGui::TextWrapped("Close the menu. Hold UP or DOWN; release to hover. OFF restores gravity.");
+            ImGui::TextWrapped("Close the menu. Hold UP or DOWN to fly through terrain; release to hover. OFF restores gravity and collision.");
         }
         RenderFeatureRow(IosUIBridge::MemoryFeature::NoFallDamage, "No Fall");
         EndCard();

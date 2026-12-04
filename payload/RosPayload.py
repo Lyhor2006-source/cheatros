@@ -4546,8 +4546,9 @@ def _pb_pass_tick(me, config):
     state = _PB_PASS_STATE
     wall_on = bool(config and len(config) > 62 and config[62] >= 0.5)
     water_on = bool(config and len(config) > 63 and config[63] >= 0.5)
+    ground_on = bool(config and len(config) > 56 and config[56] >= 0.5)
     try:
-        if not (wall_on or water_on):
+        if not (wall_on or water_on or ground_on):
             state['detail'] = 'OFF' if _pb_pass_restore() else 'Movement restoration pending'
             return
         move = me.GetComponent('MoveUnit') if me is not None else None
@@ -4555,12 +4556,22 @@ def _pb_pass_tick(me, config):
             _pb_pass_restore()
             state['detail'] = 'Waiting for normal walking controller'
             return
+        if ground_on:
+            import const
+            pose = getattr(move, '_pose', None)
+            if (getattr(move, '_active', None) is False or
+                    (pose is not None and pose not in
+                     (const.PlayerPose.STAND, const.PlayerPose.SQUAT, const.PlayerPose.CRAWL)) or
+                    getattr(move, 'inVehicle', False) or getattr(me, 'isVaulting', False)):
+                ground_on = False
+        collision_mode = 'ground' if ground_on else 'wall' if wall_on else None
         character, scene = move.character, getattr(me, 'spaceID', None)
-        for mode, enabled in (('wall', wall_on), ('water', water_on)):
+        for mode, enabled in (('wall', collision_mode is not None), ('water', water_on)):
             record = state.get(mode)
             if record and (not enabled or record['player'] is not me or
                            record['move'] is not move or record['character'] is not character or
-                           record['scene'] != scene):
+                           record['scene'] != scene or
+                           (mode == 'wall' and record.get('mode', 'wall') != collision_mode)):
                 if not _pb_pass_restore(mode):
                     state['detail'] = 'Movement restoration pending'
                     return
@@ -4605,7 +4616,7 @@ def _pb_pass_tick(me, config):
                 raise ValueError('Swim hook ownership changed')
             if getattr(me, 'isSwimming', False) or getattr(me, 'checkSwimmingTid', 0):
                 water['suspend']()
-        if wall_on:
+        if collision_mode is not None:
             from libclaudia.Enumerations import PhysicsMask
             terrain = int(PhysicsMask.GROUP_TERRAIN)
             if terrain <= 0:
@@ -4615,15 +4626,18 @@ def _pb_pass_tick(me, config):
                 raise ValueError('Invalid character collision filter')
             wall = state['wall']
             if wall is None:
-                wall = dict(player=me, move=move, character=character, scene=scene, original=current, applied=terrain)
+                wall = dict(player=me, move=move, character=character, scene=scene,
+                            mode=collision_mode, original=current,
+                            applied=(current & ~terrain) if ground_on else terrain)
                 state['wall'] = wall
             elif current != wall['applied']:
                 wall['original'] = current
-            character.filter = terrain
-            if character.filter != terrain:
+                wall['applied'] = (current & ~terrain) if ground_on else terrain
+            character.filter = wall['applied']
+            if character.filter != wall['applied']:
                 raise ValueError('Collision filter write rejected')
-        state['detail'] = 'Walls %s | Underwater %s' % (
-            'terrain-only collision' if wall_on else 'OFF',
+        state['detail'] = 'Collision %s | Underwater %s' % (
+            'Fly through terrain' if ground_on else 'terrain-only walls' if wall_on else 'OFF',
             ('waiting for native swim exit' if getattr(me, 'isSwimming', False) else 'walking') if water_on else 'OFF')
     except Exception as error:
         _pb_pass_restore()
@@ -4660,7 +4674,7 @@ def _pb_fly_restore():
 
 
 def _pb_fly_tick(me, config):
-    import math
+    import math, time
     try:
         if (not config or len(config) <= 58 or not config[56] >= 0.5 or
                 not _pb_gameplay_player(me) or BigWorld.player() is not me):
@@ -4704,11 +4718,25 @@ def _pb_fly_tick(me, config):
             if any(math.isnan(v) or math.isinf(v) for v in (gravity, velocity)):
                 return
             record = dict(player=me, move=move, character=character, scene=scene,
-                          gravity=gravity, velocity=None)
+                          gravity=gravity, velocity=None, last_at=time.time())
             _PB_FLY_STATE['record'] = record
         character.setGravity(0.0)
-        record['velocity'] = speed * direction
-        character.verticalVelocity = record['velocity']
+        record['velocity'] = 0.0
+        character.verticalVelocity = 0.0
+        now = time.time()
+        elapsed = max(0.005, min(0.05, now - record['last_at']))
+        record['last_at'] = now
+        if abs(direction) > 0.01:
+            pos = me.position
+            target_y = float(pos.y) + speed * direction * elapsed
+            try:
+                import math3d
+                target = math3d.vector(float(pos.x), target_y, float(pos.z))
+            except Exception:
+                target = type(pos)(float(pos.x), target_y, float(pos.z))
+            me.position = target
+            if abs(float(me.position.y) - target_y) > 0.05:
+                raise ValueError('Fly position write rejected')
     except Exception:
         _pb_fly_restore()
 

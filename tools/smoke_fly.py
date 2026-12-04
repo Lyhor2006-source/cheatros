@@ -9,6 +9,9 @@ tree = ast.parse(source.read_text(encoding='utf-8'))
 names = ('_pb_fly_tick', '_pb_fly_restore')
 functions = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
 sys.modules['const'] = NS(PlayerPose=NS(STAND=1, SQUAT=2, CRAWL=3))
+class Vec:
+    def __init__(self, x, y, z): self.x, self.y, self.z = x, y, z
+sys.modules['math3d'] = NS(vector=Vec)
 
 
 class Character:
@@ -23,7 +26,7 @@ class Character:
 character = Character()
 move = NS(character=character, characterParams=NS(gravity=9.8),
           chInScene=True, _active=True, _pose=1)
-player = NS(spaceID=1, GetComponent=lambda name: move)
+player = NS(spaceID=1, position=Vec(2.0, 10.0, 4.0), GetComponent=lambda name: move)
 current = [player]
 env = dict(_PB_FLY_STATE={'record': None},
            BigWorld=NS(player=lambda: current[0]),
@@ -37,12 +40,18 @@ assert character.gravity == 9.8
 config[56] = 1.0
 for direction in (1.0, -1.0, 0.0):
     config[58] = direction
+    before = player.position.y
+    if env['_PB_FLY_STATE']['record']:
+        env['_PB_FLY_STATE']['record']['last_at'] -= 0.02
     tick(player, config)
     assert character.gravity == 0.0
-    assert character.verticalVelocity == 3.0 * direction
+    assert character.verticalVelocity == 0.0
+    assert (player.position.y - before) * direction > 0 if direction else player.position.y == before
 config[57], config[58] = 100.0, 4.0
+before = player.position.y
+env['_PB_FLY_STATE']['record']['last_at'] -= 0.02
 tick(player, config)
-assert character.verticalVelocity == 10.0
+assert 0.0 < player.position.y - before <= 0.5
 tick(player, None)
 assert character.gravity == 9.8 and character.verticalVelocity == 0.0
 for bad in (float('nan'), float('inf')):
@@ -81,4 +90,4 @@ assert replacement.gravity == 9.8
 move._pose = 99
 tick(player, config)
 assert env['_PB_FLY_STATE']['record'] is None
-print('Fly: controls, clamps, invalid config, native traversal, ownership and lifecycle passed')
+print('Fly: direct vertical position, controls, clamps, invalid config, traversal and lifecycle passed')
