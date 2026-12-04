@@ -312,6 +312,7 @@ void RyomenXSetCaptureProtectionEnabled(RyomenXOverlayView* overlay, BOOL enable
 
 - (void)touchesBegan:(NSSet<UITouch*>*)touches withEvent:(nullable UIEvent*)event {
     (void)event;
+    if (self.primary_touch) return;
     if (!self.primary_touch) {
         self.primary_touch = touches.anyObject;
     }

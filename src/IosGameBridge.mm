@@ -285,11 +285,28 @@ public:
     }
 
     void SetFlyVerticalInput(float dir) override {
-        const float clamped = std::clamp(dir, -1.0f, 1.0f);
+        const float clamped = std::isfinite(dir) ? std::clamp(dir, -1.0f, 1.0f) : 0.0f;
         if (std::fabs(clamped - flyVerticalInput_.load(std::memory_order_relaxed)) > 0.01f) {
             flyVerticalInput_.store(clamped, std::memory_order_relaxed);
             WriteAimConfig(lastW_, lastH_);
         }
+    }
+
+    std::string GetFlyStatus() override {
+        if (!GetFlyEnabled()) return "OFF";
+        if (!payloadInjected_) return injectionStatus_;
+        const std::string path = baseDir_ + "/fly_status.txt";
+        struct stat info{};
+        if (stat(path.c_str(), &info) == 0 && std::time(nullptr) - info.st_mtime <= 3) {
+            FILE* fp = std::fopen(path.c_str(), "rb");
+            if (fp) {
+                char text[384]{};
+                const size_t count = std::fread(text, 1, sizeof(text) - 1, fp);
+                std::fclose(fp);
+                if (count) return std::string(text, count);
+            }
+        }
+        return "Waiting for flight callback";
     }
 
     bool GetUndergroundEnabled() override {
@@ -446,11 +463,13 @@ private:
             InitializeStorage();
         }
         if (!IosPythonRuntime::IsPythonInitialized()) {
+            injectionStatus_ = "Python unavailable: " + IosPythonRuntime::GetDiagnostics();
             return;
         }
 
         std::uint8_t masterKey[32] = {};
         if (!KeyAuth::GetPayloadKey(masterKey)) {
+            injectionStatus_ = "Payload authorization pending";
             return;
         }
 
@@ -494,6 +513,7 @@ private:
         zeroMem(computedMac, sizeof(computedMac));
         if (diff != 0) {
             zeroMem(encKey, sizeof(encKey));
+            injectionStatus_ = "Payload key mismatch; install the matching build";
             return;
         }
 
@@ -515,6 +535,7 @@ private:
         zeroMem(encKey, sizeof(encKey));
         if (st != kCCSuccess || !cryptor) {
             if (cryptor) CCCryptorRelease(cryptor);
+            injectionStatus_ = "Payload decrypt initialization failed";
             return;
         }
 
@@ -529,6 +550,7 @@ private:
         CCCryptorRelease(cryptor);
         if (st != kCCSuccess || outMoved != plaintext.size()) {
             zeroMem(&plaintext[0], plaintext.size());
+            injectionStatus_ = "Payload decryption failed";
             return;
         }
 
@@ -541,6 +563,9 @@ private:
         std::string err;
         if (IosPythonRuntime::Execute(script, &err)) {
             payloadInjected_ = true;
+            injectionStatus_ = "Payload running";
+        } else {
+            injectionStatus_ = err;
         }
         zeroMem(&script[0], script.size());
     }
@@ -849,6 +874,7 @@ private:
     bool underwaterWalkWasEnabled_ = false;
     bool autoStarted_ = false;
     bool payloadInjected_ = false;
+    std::string injectionStatus_ = "Waiting for Python runtime";
     bool inBattle_ = false;
     bool hasSavedLoc_ = false;
     float localX_ = 0.0f, localY_ = 0.0f, localZ_ = 0.0f;

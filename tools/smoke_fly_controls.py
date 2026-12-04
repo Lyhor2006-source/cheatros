@@ -31,6 +31,7 @@ source = r'''
 #include "imgui_internal.h"
 #include <algorithm>
 #include <cassert>
+#include <cmath>
 #include <iostream>
 namespace IosUIBridge { UiContext& GetContext() { static UiContext value; return value; } }
 '''
@@ -38,12 +39,13 @@ source += backend + r'''
 namespace IosUI {
 int gDraggedHudKind=-1; bool gDragMoved=false;
 ImVec2 gDragTouchStart, gDragOrigPos;
-void SaveSettings() {}
+int saves=0;
+void SaveSettings() { ++saves; }
 void PushToast(const char*) {}
 ImVec2 GetFeatureIconPos(int,float,float) { return ImVec2(-100,-100); }
 ImRect GetIslandTouchRect(float,float) { return ImRect(ImVec2(-100,-100),ImVec2(-90,-90)); }
 '''
-for signature in ('static bool RectContains(', 'static ImRect FlyControlRect(',
+for signature in ('static bool RectContains(', 'static ImRect FlyDockRect(', 'static ImRect FlyControlRect(',
                   'bool IsPointInMenuOrFloatingHUD(', 'void OnTouchBegan(',
                   'void OnTouchMoved(', 'void OnTouchEnded(', 'void OnTouchCancelled('):
     source += function(signature) + '\n'
@@ -55,6 +57,26 @@ int main() {
     ctx.esp.playerCount=false; ctx.layout.showFeatureIcons=false;
     for (const auto size : {ImVec2(844,390),ImVec2(390,844),ImVec2(1024,768)}) {
         backend.fly=true; ctx.layout.menuOpen=false;
+        auto handle=IosUI::FlyControlRect(3,size.x,size.y).GetCenter();
+        assert(IosUI::IsPointInMenuOrFloatingHUD(handle.x,handle.y,size.x,size.y));
+        auto before=IosUI::FlyDockRect(size.x,size.y).Min;
+        IosUI::OnTouchBegan(handle.x,handle.y,size.x,size.y);
+        IosUI::OnTouchMoved(handle.x+40,handle.y+35,size.x,size.y);
+        auto after=IosUI::FlyDockRect(size.x,size.y).Min;
+        assert(after.x>before.x && after.y>before.y && backend.vertical==0);
+        int saved=IosUI::saves;
+        IosUI::OnTouchEnded(handle.x+40,handle.y+35,size.x,size.y);
+        assert(IosUI::saves==saved+1);
+        handle=IosUI::FlyControlRect(3,size.x,size.y).GetCenter();
+        IosUI::OnTouchBegan(handle.x,handle.y,size.x,size.y);
+        IosUI::OnTouchMoved(10000,10000,size.x,size.y);
+        auto bounds=IosUI::FlyDockRect(size.x,size.y);
+        assert(bounds.Max.x<=size.x-8 && bounds.Max.y<=size.y-8);
+        IosUI::OnTouchMoved(-10000,-10000,size.x,size.y);
+        assert(IosUI::FlyDockRect(size.x,size.y).Min.x>=8);
+        IosUI::OnTouchCancelled();
+        assert(backend.vertical==0 && IosUI::gDraggedHudKind==-1);
+        ctx.layout.flyDockX=0.3f; ctx.layout.flyDockY=0.3f;
         for (int index=0;index<2;++index) {
             const auto p=IosUI::FlyControlRect(index,size.x,size.y).GetCenter();
             assert(IosUI::IsPointInMenuOrFloatingHUD(p.x,p.y,size.x,size.y));
@@ -75,7 +97,7 @@ int main() {
         IosUI::OnTouchBegan(p.x,p.y,size.x,size.y); assert(backend.vertical==0);
     }
     ImGui::DestroyContext();
-    std::cout << "Fly controls: hold, leave, release, cancel, OFF and menu gating passed in three viewports\n";
+    std::cout << "Fly controls: drag, saved position, edge clamps, hold/release/cancel and OFF passed in three viewports\n";
 }
 '''
 cpp = args.output_dir / 'fly_controls.cpp'

@@ -4675,14 +4675,23 @@ def _pb_fly_restore():
 
 def _pb_fly_tick(me, config):
     import math, time
+    state = _PB_FLY_STATE
     try:
-        if (not config or len(config) <= 58 or not config[56] >= 0.5 or
-                not _pb_gameplay_player(me) or BigWorld.player() is not me):
+        if not config or len(config) <= 58:
             _pb_fly_restore()
+            state['detail'] = 'Waiting for fresh flight input'
+            return
+        if not config[56] >= 0.5:
+            state['detail'] = 'OFF' if _pb_fly_restore() else 'Gravity restoration pending'
+            return
+        if not _pb_gameplay_player(me) or BigWorld.player() is not me:
+            _pb_fly_restore()
+            state['detail'] = 'Enter a playable scene'
             return
         speed, direction = float(config[57]), float(config[58])
         if any(math.isnan(v) or math.isinf(v) for v in (speed, direction)):
             _pb_fly_restore()
+            state['detail'] = 'Invalid flight speed or input'
             return
         speed = max(1.0, min(10.0, speed))
         direction = max(-1.0, min(1.0, direction))
@@ -4693,6 +4702,7 @@ def _pb_fly_tick(me, config):
         if record and (record['player'] is not me or record['move'] is not move or
                        record['character'] is not character or record['scene'] != scene):
             if not _pb_fly_restore():
+                state['detail'] = 'Previous gravity restoration pending'
                 return
             record = None
         import const
@@ -4711,11 +4721,13 @@ def _pb_fly_tick(me, config):
                      '_useGlider', 'inFollowPlaneState')) or
                 getattr(me, 'isVaulting', False)):
             _pb_fly_restore()
+            state['detail'] = 'Waiting for walking controller; pose=' + str(pose)
             return
         if record is None:
             gravity = float(move.characterParams.gravity)
             velocity = float(character.verticalVelocity)
             if any(math.isnan(v) or math.isinf(v) for v in (gravity, velocity)):
+                state['detail'] = 'Invalid controller gravity or velocity'
                 return
             record = dict(player=me, move=move, character=character, scene=scene,
                           gravity=gravity, velocity=None, last_at=time.time())
@@ -4726,19 +4738,44 @@ def _pb_fly_tick(me, config):
         now = time.time()
         elapsed = max(0.005, min(0.05, now - record['last_at']))
         record['last_at'] = now
+        state['detail'] = 'Hover; input=0'
         if abs(direction) > 0.01:
-            pos = me.position
-            target_y = float(pos.y) + speed * direction * elapsed
+            # MoveUnit owns the physics body. Writing the entity transform alone
+            # is overwritten by the next physics update. The native setter takes
+            # entity-space Y and subtracts _offsetHeight before moving the body.
+            setter = getattr(move, 'setCharacterPosNoTeleport', None)
+            if not callable(setter):
+                raise ValueError('MoveUnit position setter unavailable')
+            pos = character.position
+            offset = float(move._offsetHeight)
+            coords = (float(pos.x), float(pos.y), float(pos.z), offset)
+            if any(math.isnan(v) or math.isinf(v) for v in coords):
+                raise ValueError('Invalid physics body position')
+            body_y = coords[1] + speed * direction * elapsed
+            target_y = body_y + offset
             try:
                 import math3d
-                target = math3d.vector(float(pos.x), target_y, float(pos.z))
+                target = math3d.vector(coords[0], target_y, coords[2])
             except Exception:
-                target = type(pos)(float(pos.x), target_y, float(pos.z))
-            me.position = target
-            if abs(float(me.position.y) - target_y) > 0.05:
-                raise ValueError('Fly position write rejected')
-    except Exception:
+                target = type(pos)(coords[0], target_y, coords[2])
+            setter(target)
+            tolerance = max(0.001, abs(body_y - coords[1]) * 0.25)
+            actual_y = float(character.position.y)
+            if math.isnan(actual_y) or math.isinf(actual_y) or abs(actual_y - body_y) > tolerance:
+                raise ValueError('Physics body position write rejected')
+            state['detail'] = '%s; Y=%.2f; speed=%.1f' % (
+                'UP' if direction > 0 else 'DOWN', float(character.position.y) + offset, speed)
+    except Exception as error:
         _pb_fly_restore()
+        state['detail'] = 'Fly failed: ' + type(error).__name__ + ': ' + str(error)[:160]
+    finally:
+        now = time.time()
+        if now - state.get('status_at', 0.0) >= 0.5:
+            state['status_at'] = now
+            try:
+                _pb_publish(_RYOMENX_DIR + '/fly_status.txt', state.get('detail', 'Waiting'))
+            except Exception:
+                pass
 
 
 def _pb_rf_config():

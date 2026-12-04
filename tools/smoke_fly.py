@@ -18,14 +18,22 @@ class Character:
     def __init__(self):
         self.gravity = 9.8
         self.verticalVelocity = -2.0
+        self.position = Vec(2.0, 8.0, 4.0)
 
     def setGravity(self, value):
         self.gravity = value
 
 
 character = Character()
-move = NS(character=character, characterParams=NS(gravity=9.8),
-          chInScene=True, _active=True, _pose=1)
+class Move:
+    def __init__(self):
+        self.character = character
+        self.characterParams = NS(gravity=9.8)
+        self.chInScene, self._active, self._pose = True, True, 1
+        self._offsetHeight = 2.0
+    def setCharacterPosNoTeleport(self, pos):
+        self.character.position = Vec(pos.x, pos.y - self._offsetHeight, pos.z)
+move = Move()
 player = NS(spaceID=1, position=Vec(2.0, 10.0, 4.0), GetComponent=lambda name: move)
 current = [player]
 env = dict(_PB_FLY_STATE={'record': None},
@@ -40,18 +48,19 @@ assert character.gravity == 9.8
 config[56] = 1.0
 for direction in (1.0, -1.0, 0.0):
     config[58] = direction
-    before = player.position.y
+    before = character.position.y
     if env['_PB_FLY_STATE']['record']:
         env['_PB_FLY_STATE']['record']['last_at'] -= 0.02
     tick(player, config)
     assert character.gravity == 0.0
     assert character.verticalVelocity == 0.0
-    assert (player.position.y - before) * direction > 0 if direction else player.position.y == before
+    assert (character.position.y - before) * direction > 0 if direction else character.position.y == before
+    assert player.position.y == 10.0, 'Must move the physics body rather than the entity transform'
 config[57], config[58] = 100.0, 4.0
-before = player.position.y
+before = character.position.y
 env['_PB_FLY_STATE']['record']['last_at'] -= 0.02
 tick(player, config)
-assert 0.0 < player.position.y - before <= 0.5
+assert 0.0 < character.position.y - before <= 0.5
 tick(player, None)
 assert character.gravity == 9.8 and character.verticalVelocity == 0.0
 for bad in (float('nan'), float('inf')):
@@ -90,4 +99,20 @@ assert replacement.gravity == 9.8
 move._pose = 99
 tick(player, config)
 assert env['_PB_FLY_STATE']['record'] is None
-print('Fly: direct vertical position, controls, clamps, invalid config, traversal and lifecycle passed')
+move._pose = 1
+saved_setter = move.setCharacterPosNoTeleport
+move.setCharacterPosNoTeleport = lambda pos: None
+tick(player, config)
+assert 'write rejected' in env['_PB_FLY_STATE']['detail']
+assert replacement.gravity == 9.8
+move.setCharacterPosNoTeleport = None
+tick(player, config)
+assert 'setter unavailable' in env['_PB_FLY_STATE']['detail']
+move.setCharacterPosNoTeleport = saved_setter
+config[58] = -1.0
+replacement.position = Vec(2.0, -1.0, 4.0)
+tick(player, config)
+assert replacement.position.y < -1.0
+tick(player, None)
+assert replacement.gravity == 9.8
+print('Fly: native body position, height offset, rejected writes, controls, clamps and restoration passed')

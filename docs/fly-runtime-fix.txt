@@ -1,0 +1,26 @@
+Hariki v146 Fly investigation
+
+The packaged Payload/client.app/script.npk SHA256 is
+ace464e41ae5f1d35cb864214aeabb1f7208c4b387477760c5a80f2983b1fe38.
+It matches the recovered script manifest in analysis_v146/consumable_re.
+
+Recovered entry 3056, helpers/move_unit.py, MoveUnit.setCharacterPosNoTeleport:
+offsets 24..49 construct math3d.vector(pos.x, pos.y - self._offsetHeight, pos.z)
+and assign self.character.position. The decoder labels the subtraction as
+inferred; a separate unknown opcode remains in the initial hasattr guard.
+This is static evidence, not an observation from the user's device.
+
+The earlier Fly tick assigned me.position. The revised tick reads the physics
+body, preserves its X/Z, converts body Y to entity Y using _offsetHeight, calls
+the recovered setter, and verifies the body Y result. It reports unavailable
+setters, rejected writes, invalid state, and runtime/key failures in the menu.
+Existing scene/controller restoration and terrain collision ownership remain.
+
+Floating control group: round UP/DOWN icons, OFF, and a dotted drag handle.
+Positions are saved as normalized travel coordinates and clamped on resize.
+Holding an arrow controls vertical input; dragging the handle never does.
+
+Local verification covers body/entity separation, height offset, rejected
+writes, below-zero Y, restoration, held-input release/cancel, drag persistence
+requests, viewport edges, and production UI renders. Actual flight and server
+correction still require an on-device test.

@@ -38,6 +38,8 @@ ui = re.sub(r'\[UIPasteboard generalPasteboard\]\.string = .*?;', '', ui)
 tree = ast.parse((root / 'tools/smoke_esp_offscreen.py').read_text())
 backend = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
                and any(isinstance(t, ast.Name) and t.id == 'BACKEND' for t in n.targets))
+backend = backend.replace('bool GetFlyEnabled() override { return false; }',
+                          'bool GetFlyEnabled() override { return true; }')
 header = r'''
 #include <cassert>
 #include <chrono>
@@ -86,6 +88,9 @@ int main() {
         io.MousePos=ImVec2(ctx.layout.menuPosX+ctx.layout.menuWidth-33,ctx.layout.menuPosY+31);
         io.MouseDown[0]=true; frame(); io.MouseDown[0]=false; frame();
         assert(!ctx.layout.menuOpen);
+        ImGui::NewFrame(); IosUI::RenderFloatingHUD(); ImGui::Render();
+        char floating[128]; std::snprintf(floating,sizeof(floating),"fly-floating-%dx%d.ppm",int(size.x),int(size.y));
+        SavePpm(floating);
     }
     const auto start=std::chrono::steady_clock::now();
     for(int n=0;n<600;++n) frame();

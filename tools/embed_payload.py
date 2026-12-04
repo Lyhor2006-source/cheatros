@@ -19,7 +19,7 @@ def get_master_key() -> bytes:
         if len(key) != 32:
             raise ValueError("RYOMENX_PAYLOAD_KEY must be 64 hex chars (32 bytes)")
         return key
-    return os.urandom(32)
+    raise ValueError("Set RYOMENX_PAYLOAD_KEY to the existing server key; refusing to generate an incompatible payload")
 
 
 def encrypt_payload(plaintext: bytes, master_key: bytes) -> tuple[bytes, bytes, bytes]:
@@ -66,4 +66,3 @@ if __name__ == "__main__":
     iv, tag, ciphertext = encrypt_payload(plaintext, master_key)
     OUTPUT.write_text(render(iv, tag, ciphertext), encoding="utf-8")
     print(f"Encrypted {len(plaintext)} bytes -> {OUTPUT.name}")
-    print(f"RYOMENX_PAYLOAD_KEY={master_key.hex()}")

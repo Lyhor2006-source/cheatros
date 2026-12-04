@@ -27,7 +27,7 @@ Push to `main` (or run **Actions -> Build iOS UI Dylib -> Run workflow**) on `ma
 
 ## Embedded game payload
 
-Edit `payload/RosPayload.py`, then run `python tools/embed_payload.py` before building. `src/RosPayloadData.cpp` is generated from that source. Run `python tools/smoke_reload.py` for the ammo/reload controller smoke check.
+Edit `payload/RosPayload.py`, set `RYOMENX_PAYLOAD_KEY` to the existing authorization server key, then run `python tools/embed_payload.py` before building. The script refuses missing keys so a rebuild cannot silently disable all Python features. `src/RosPayloadData.cpp` is generated from that source. Run `python tools/smoke_reload.py` for the ammo/reload controller smoke check.
 
 Unlimited Ammo uses owned methods on the selected local magazine: each shot reduces the local count; the game's reload sequence calls `addBulletToMagazine` to transfer rounds at its native time. The transfer honors per-shell counts and magazine capacity. It maintains a virtual reserve while replacing the native inventory-consuming transfer; there is no timeout refill and no camera or reload-speed change. Hooks and the virtual reserve are restored when disabled, switched, or leaving a match. Local behavior does not establish server acceptance. `ammo_status.txt` exposes counts and state; `ros_feature_diag.txt` records selected magazine fields and methods. Run `python tools/smoke_local_ammo_cycle.py` for 30-, 5-, and 1-round regression cases.
 On-device ROS Hariki diagnostics confirm the base healer weapon/rail ID as 90050 in slot 2. This ID is recognized even when the native weapon record has no name/model; other variants still require native name/model evidence.

@@ -120,6 +120,8 @@ void SaveSettings() {
     dict[@"vip_float_features"] = @(layout.showFeatureIcons);
     dict[@"vip_float_teleport"] = @(layout.showTeleportIcons);
     dict[@"memory_speed"] = @(layout.speedMultiplier);
+    dict[@"fly_dock_x"] = @(layout.flyDockX);
+    dict[@"fly_dock_y"] = @(layout.flyDockY);
 
     // Aim settings
     dict[@"auto_fire"] = @(aim.autoFire);
@@ -235,6 +237,8 @@ void LoadSettings() {
     }
 
     readFloat(@"scale", layout.uiScale);
+    readFloat(@"fly_dock_x", layout.flyDockX);
+    readFloat(@"fly_dock_y", layout.flyDockY);
     readBool(@"crosshair", layout.crosshair);
     readBool(@"watermark", layout.watermark);
     readBool(@"hide_record", layout.hideRecording);
@@ -1222,7 +1226,8 @@ void RenderMemoryTab() {
                 be->SetFlyEnabled(fly);
             }
             LabeledSlider("##fly_speed", "Fly Vertical Speed", &ctx.layout.flySpeed, 1.0f, 10.0f, "%.1f");
-            ImGui::TextWrapped("Close the menu. Hold UP or DOWN to fly through terrain; release to hover. OFF restores gravity and collision.");
+            ImGui::TextWrapped("Hold the arrows to move up or down. Drag the dotted handle to move the controls. Release to hover; OFF restores movement.");
+            if (fly && be) ImGui::TextWrapped("Fly: %s", be->GetFlyStatus().c_str());
         }
         RenderFeatureRow(IosUIBridge::MemoryFeature::NoFallDamage, "No Fall");
         EndCard();
@@ -1355,6 +1360,8 @@ void RenderSettingsTab() {
         if (ImGui::Button("Reset floating positions", ImVec2(std::max(ImGui::GetContentRegionAvail().x - 4.0f, 1.0f), 30.0f))) {
             ctx.layout.islandPosX = -1.0f;
             ctx.layout.islandPosY = -1.0f;
+            ctx.layout.flyDockX = -1.0f;
+            ctx.layout.flyDockY = -1.0f;
             for (int i = 0; i < 4; ++i) {
                 ctx.layout.featurePos[i][0] = -1.0f;
                 ctx.layout.featurePos[i][1] = -1.0f;
@@ -1958,9 +1965,25 @@ void RenderEspOverlay(ImDrawList* draw, ImVec2 displaySize) {
     }
 }
 
+static ImRect FlyDockRect(float width, float height) {
+    const auto& layout = IosUIBridge::GetContext().layout;
+    const float travelX = std::max(0.0f, width - 80.0f);
+    const float travelY = std::max(0.0f, height - 210.0f);
+    const float x = std::isfinite(layout.flyDockX) && layout.flyDockX >= 0.0f
+        ? std::clamp(layout.flyDockX, 0.0f, 1.0f) : 0.12f;
+    const float y = std::isfinite(layout.flyDockY) && layout.flyDockY >= 0.0f
+        ? std::clamp(layout.flyDockY, 0.0f, 1.0f) : 0.30f;
+    const ImVec2 pos(8.0f + travelX * x, 8.0f + travelY * y);
+    return ImRect(pos, ImVec2(pos.x + 64.0f, pos.y + 194.0f));
+}
+
 static ImRect FlyControlRect(int index, float width, float height) {
-    const ImVec2 pos(std::max(8.0f, width * 0.12f), std::max(8.0f, height * 0.30f) + index * 46.0f);
-    return ImRect(pos, ImVec2(pos.x + 64.0f, pos.y + 40.0f));
+    const ImVec2 pos = FlyDockRect(width, height).Min;
+    if (index == 3) return ImRect(pos, ImVec2(pos.x + 64.0f, pos.y + 34.0f));
+    if (index == 2) return ImRect(ImVec2(pos.x + 5.0f, pos.y + 158.0f),
+                                  ImVec2(pos.x + 59.0f, pos.y + 190.0f));
+    const ImVec2 start(pos.x + 5.0f, pos.y + 36.0f + index * 60.0f);
+    return ImRect(start, ImVec2(start.x + 54.0f, start.y + 54.0f));
 }
 
 void RenderFloatingHUD() {
@@ -1973,14 +1996,35 @@ void RenderFloatingHUD() {
     float h = io.DisplaySize.y;
 
     if (ctx.backend && ctx.backend->GetFlyEnabled() && !layout.menuOpen) {
+        const ImRect dock = FlyDockRect(w, h);
+        fg->AddRectFilled(ImVec2(dock.Min.x + 2, dock.Min.y + 3),
+                          ImVec2(dock.Max.x + 2, dock.Max.y + 3), IM_COL32(0, 0, 0, 90), 28.0f);
+        fg->AddRectFilled(dock.Min, dock.Max, IM_COL32(13, 22, 35, 215), 28.0f);
+        const ImRect handle = FlyControlRect(3, w, h);
+        for (int row = 0; row < 2; ++row) for (int col = 0; col < 3; ++col)
+            fg->AddCircleFilled(ImVec2(handle.Min.x + 24 + col * 8, handle.Min.y + 13 + row * 8),
+                                1.8f, IM_COL32(155, 179, 198, 240), 8);
         const char* labels[] = {"UP", "DOWN", "OFF"};
         for (int i = 0; i < 3; ++i) {
             const ImRect rect = FlyControlRect(i, w, h);
-            fg->AddRectFilled(rect.Min, rect.Max, IM_COL32(25, 40, 50, 230), 8.0f);
-            fg->AddRect(rect.Min, rect.Max, IM_COL32(70, 221, 225, 220), 8.0f);
+            const bool held = gDraggedHudKind == 30 + i &&
+                rect.Contains(io.MousePos) && !gDragMoved;
+            const ImVec2 center = rect.GetCenter();
+            if (i < 2) {
+                fg->AddCircleFilled(center, 26.0f, held ? IM_COL32(37, 151, 174, 250) : IM_COL32(28, 51, 67, 245), 40);
+                fg->AddCircle(center, 26.0f, IM_COL32(92, 225, 232, held ? 255 : 170), 40, 1.4f);
+                const float tipY = center.y + (i == 0 ? -13.0f : -1.0f);
+                const float wingY = center.y + (i == 0 ? -5.0f : -9.0f);
+                fg->AddLine(ImVec2(center.x, center.y - 13), ImVec2(center.x, center.y - 1), IM_COL32_WHITE, 2.4f);
+                fg->AddLine(ImVec2(center.x - 6, wingY), ImVec2(center.x, tipY), IM_COL32_WHITE, 2.4f);
+                fg->AddLine(ImVec2(center.x + 6, wingY), ImVec2(center.x, tipY), IM_COL32_WHITE, 2.4f);
+            } else {
+                fg->AddRectFilled(rect.Min, rect.Max, IM_COL32(64, 35, 44, 235), 16.0f);
+            }
             const ImVec2 size = ImGui::CalcTextSize(labels[i]);
-            fg->AddText(ImVec2(rect.Min.x + (64.0f - size.x) * 0.5f,
-                               rect.Min.y + (40.0f - size.y) * 0.5f), IM_COL32_WHITE, labels[i]);
+            fg->AddText(ImVec2(center.x - size.x * 0.5f,
+                               i < 2 ? center.y + 3 : center.y - size.y * 0.5f),
+                        i < 2 ? IM_COL32_WHITE : IM_COL32(255, 165, 170, 255), labels[i]);
         }
     } else if (ctx.backend) {
         ctx.backend->SetFlyVerticalInput(0.0f);
@@ -2063,7 +2107,7 @@ bool IsPointInMenuOrFloatingHUD(float x, float y, float viewW, float viewH) {
     const auto& layout = ctx.layout;
 
     if (ctx.backend && ctx.backend->GetFlyEnabled() && !layout.menuOpen) {
-        for (int i = 0; i < 3; ++i) {
+        for (int i = 0; i < 4; ++i) {
             if (FlyControlRect(i, viewW, viewH).Contains(ImVec2(x, y))) return true;
         }
     }
@@ -2102,9 +2146,14 @@ void OnTouchBegan(float x, float y, float viewW, float viewH) {
     gDragTouchStart = ImVec2(x, y);
 
     if (ctx.backend && ctx.backend->GetFlyEnabled() && !layout.menuOpen) {
-        for (int i = 0; i < 3; ++i) {
+        for (int i = 0; i < 4; ++i) {
             if (!FlyControlRect(i, viewW, viewH).Contains(ImVec2(x, y))) continue;
             if (i == 2) ctx.backend->SetFlyEnabled(false);
+            else if (i == 3) {
+                gDraggedHudKind = 33;
+                gDragOrigPos = FlyDockRect(viewW, viewH).Min;
+                ctx.backend->SetFlyVerticalInput(0.0f);
+            }
             else {
                 gDraggedHudKind = 30 + i;
                 ctx.backend->SetFlyVerticalInput(i == 0 ? 1.0f : -1.0f);
@@ -2127,6 +2176,26 @@ void OnTouchBegan(float x, float y, float viewW, float viewH) {
 }
 
 void OnTouchMoved(float x, float y, float viewW, float viewH) {
+    if (gDraggedHudKind >= 30 && gDraggedHudKind <= 33) {
+        auto& ctx = IosUIBridge::GetContext();
+        if (!ctx.backend || !ctx.backend->GetFlyEnabled() || ctx.layout.menuOpen) {
+            if (ctx.backend) ctx.backend->SetFlyVerticalInput(0.0f);
+            gDraggedHudKind = -1;
+            gDragMoved = false;
+            return;
+        }
+    }
+    if (gDraggedHudKind == 33) {
+        auto& ctx = IosUIBridge::GetContext();
+        if (ctx.backend) ctx.backend->SetFlyVerticalInput(0.0f);
+        const float dx = x - gDragTouchStart.x, dy = y - gDragTouchStart.y;
+        if (dx * dx + dy * dy > 36.0f) gDragMoved = true;
+        if (gDragMoved) {
+            ctx.layout.flyDockX = std::clamp((gDragOrigPos.x + dx - 8.0f) / std::max(1.0f, viewW - 80.0f), 0.0f, 1.0f);
+            ctx.layout.flyDockY = std::clamp((gDragOrigPos.y + dy - 8.0f) / std::max(1.0f, viewH - 210.0f), 0.0f, 1.0f);
+        }
+        return;
+    }
     if (gDraggedHudKind == 30 || gDraggedHudKind == 31) {
         auto* be = IosUIBridge::GetContext().backend;
         const int index = gDraggedHudKind - 30;
@@ -2187,6 +2256,7 @@ void OnTouchEnded(float x, float y, float viewW, float viewH) {
 
 void OnTouchCancelled() {
     if (auto* be = IosUIBridge::GetContext().backend) be->SetFlyVerticalInput(0.0f);
+    if (gDraggedHudKind == 33 && gDragMoved) SaveSettings();
     gDraggedHudKind = -1;
     gDragMoved = false;
 }

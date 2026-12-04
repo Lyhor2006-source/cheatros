@@ -190,6 +190,8 @@ struct UiLayoutState {
 
     float speedMultiplier = 2.0f; // [1.1 .. 50.0]
     float flySpeed = 3.0f; // Vertical speed, [1.0 .. 10.0].
+    float flyDockX = -1.0f; // Normalized travel range; negative selects default.
+    float flyDockY = -1.0f;
     bool enemyScale = false;
     bool walkThroughWalls = false;
     bool underwaterWalk = false;
@@ -286,6 +288,7 @@ struct IHostBackend {
     virtual bool GetFlyEnabled() = 0;
     virtual void SetFlyEnabled(bool enabled) = 0;
     virtual void SetFlyVerticalInput(float dir) { (void)dir; }
+    virtual std::string GetFlyStatus() { return "Waiting for flight data"; }
     virtual bool GetUndergroundEnabled() = 0;
     virtual void SetUndergroundEnabled(bool enabled) = 0;
     virtual bool GetPlaneFireEnabled() = 0;
