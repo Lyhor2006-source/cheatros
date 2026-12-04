@@ -1452,13 +1452,10 @@ void RenderMainMenu() {
         dl->AddCircleFilled(ImVec2(headerPos.x + 30.0f, headerPos.y + 19.0f), 5.5f, ui::col::DotYellow, 16);
         dl->AddCircleFilled(ImVec2(headerPos.x + 48.0f, headerPos.y + 19.0f), 5.5f, ui::col::DotGreen, 16);
         dl->AddText(ImGui::GetFont(), 12.0f, ImVec2(headerPos.x + 68.0f, headerPos.y + 12.0f),
-                    ui::col::TextDim, "RosHairiki Dev@0xposeidon ");
-        float prefixW = ImGui::CalcTextSize("RosHairiki Dev@0xposeidon ").x;
-        dl->AddText(ImGui::GetFont(), 12.0f, ImVec2(headerPos.x + 68.0f + prefixW, headerPos.y + 12.0f),
-                    ui::col::Text, "Dev@lyhor123");
+                    ui::col::Text, "RosHairiki Dev@0xposeidon");
+        float prefixW = ImGui::CalcTextSize("RosHairiki Dev@0xposeidon").x;
         if ((static_cast<int>(ImGui::GetTime() * 2.0) % 2) == 0) {
-            float cmdW = ImGui::CalcTextSize("Dev@lyhor123").x;
-            float cx = headerPos.x + 68.0f + prefixW + cmdW + 3.0f;
+            float cx = headerPos.x + 68.0f + prefixW + 3.0f;
             dl->AddRectFilled(ImVec2(cx, headerPos.y + 12.0f), ImVec2(cx + 6.0f, headerPos.y + 24.0f), ui::col::Text);
         }
         dl->AddLine(ImVec2(wp.x, headerPos.y + 38.0f), ImVec2(wp.x + ws.x, headerPos.y + 38.0f), ui::col::Divider, 1.0f);
