@@ -622,8 +622,10 @@ static void RosModV2UI_DylibEntry(void) {
         // Now safe to install hooks after dyld finishes
         NSLog(@"[RosModV2] Installing hooks on main thread after dyld complete");
         
-        // Install sysctl hooks FIRST, before game collects device info
-        SysctlHook::Install();
+        // TEMPORARY: Disable SysctlHook to avoid fishhook __DATA_CONST crash
+        // This means kern.uuid won't be spoofed, but other device IDs still are
+        // SysctlHook::Install();  // DISABLED
+        NSLog(@"[RosModV2] ⚠️ SysctlHook DISABLED - kern.uuid not spoofed");
         
         // Network-level device ID replacement (catches server-side checks)
         NetworkDeviceHook::Install();
