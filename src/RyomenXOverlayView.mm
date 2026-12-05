@@ -1,3 +1,4 @@
+// Objective-C++, ROS Hariki v146 client, iOS arm64, Metal overlay attachment.
 #import "RyomenXOverlayView.h"
 #import "CaptureContainerView.h"
 #import "BrandAssets.h"
@@ -5,9 +6,6 @@
 #import "KeyAuth.h"
 #import "IosUI.h"
 #import "IosUIBridge.h"
-#import "DeviceIdSpoofer.h"
-#import "SysctlHook.h"
-#import "NetworkDeviceHook.h"
 
 #import <QuartzCore/QuartzCore.h>
 #import <objc/runtime.h>
@@ -621,17 +619,6 @@ static void RosModV2UI_DylibEntry(void) {
     dispatch_async(dispatch_get_main_queue(), ^{
         // Now safe to install hooks after dyld finishes
         NSLog(@"[RosModV2] Installing hooks on main thread after dyld complete");
-        
-        // TEMPORARY: Disable SysctlHook to avoid fishhook __DATA_CONST crash
-        // This means kern.uuid won't be spoofed, but other device IDs still are
-        // SysctlHook::Install();  // DISABLED
-        NSLog(@"[RosModV2] ⚠️ SysctlHook DISABLED - kern.uuid not spoofed");
-        
-        // Network-level device ID replacement (catches server-side checks)
-        NetworkDeviceHook::Install();
-        
-        // Legacy UIDevice hook (kept for compatibility, but game doesn't use it)
-        DeviceIdSpoofer::install();
         
         // Initialize UI
         IosGameBridge::Initialize();

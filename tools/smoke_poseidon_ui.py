@@ -29,16 +29,6 @@ void Activate(const char*) {}
 void Logout() {}
 }''')
 ui = ui.replace('#import "MemoryCheats.h"', '#include "MemoryCheats.h"')
-ui = ui.replace('#import "DeviceIdSpoofer.h"', '''#include "DeviceIdSpoofer.h"
-namespace DeviceIdSpoofer {
-bool enabled_for_next_launch() { return false; }
-void set_enabled_for_next_launch(bool) {}
-bool active() { return false; }
-void rotate_for_next_launch() {}
-const char* detected_idfv() { return "headless-idfv"; }
-bool activate_now() { return false; }
-const char* status_message() { return "headless"; }
-}''')
 ui = re.sub(r'#import <[^>]+>', '', ui)
 start, end = ui.index('static NSString* GetSettingsPlistPath()'), ui.index('static ImVec2 ResolveSlotPos(')
 # Platform persistence/clipboard are excluded; rendering and controls are unchanged.
@@ -73,7 +63,7 @@ int main() {
         io.DisplaySize=size; ctx.layout.menuWidth=-1; ctx.layout.menuHeight=-1;
         ctx.layout.menuPosX=-1; ctx.layout.menuPosY=-1; ctx.layout.menuOpen=true;
         frame(); frame();
-        for(int tab=0;tab<5;++tab) {
+        for(int tab=0;tab<4;++tab) {
             const float width=ctx.layout.menuWidth-28;
             const float rail_w=width<360?72:124;
             // The new shell uses a vertical ImGuiIosShell navigation rail.
@@ -105,7 +95,7 @@ int main() {
     const auto start=std::chrono::steady_clock::now();
     for(int n=0;n<600;++n) frame();
     const double ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count()/600;
-    std::cout<<"15 page/viewport renders; sidebar clicks and close passed. Headless CPU ms/frame: "<<ms<<"\n";
+    std::cout<<"12 page/viewport renders; sidebar clicks and close passed. Headless CPU ms/frame: "<<ms<<"\n";
     ImGui::DestroyContext();
 }
 '''.replace('FONT_PATH', (root / 'assets/primary_font.ttf').as_posix())

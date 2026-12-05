@@ -1,3 +1,4 @@
+# CMake, ROS Hariki v146 client, iOS arm64 Objective-C++ overlay build.
 cmake_minimum_required(VERSION 3.20)
 project(0xposeidon LANGUAGES C CXX)
 
@@ -39,9 +40,6 @@ set(ROSMODV2_UI_SOURCES
     src/RosPayloadData.cpp
     src/IosGameBridge.mm
     src/LegacyBypass.mm
-    src/DeviceIdSpoofer.mm
-    src/SysctlHook.mm
-    src/NetworkDeviceHook.mm
     third_party/fishhook/fishhook.c
 )
 
@@ -66,7 +64,7 @@ add_library(RosModV2UI SHARED
 set_target_properties(RosModV2UI PROPERTIES
     PREFIX ""
     SUFFIX ".dylib"
-    OUTPUT_NAME "0xposeidon"
+    OUTPUT_NAME "RosModV2UI"
     MACOSX_RPATH ON
     INSTALL_NAME_DIR "@rpath"
 )

@@ -1,8 +1,7 @@
-// iOS arm64 Objective-C++ Dear ImGui overlay UI for RosModV2UI; existing backend feature integration.
+// Objective-C++, ROS Hariki v146 client, iOS arm64, Dear ImGui/Metal UI.
 #import "IosUI.h"
 #import "KeyAuth.h"
 #import "MemoryCheats.h"
-#import "DeviceIdSpoofer.h"
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 
@@ -143,7 +142,6 @@ void SaveSettings() {
     dict[@"fov_circle"] = @(aim.showFovCircle);
     dict[@"aim_line"] = @(aim.showAimLine);
     dict[@"aim_line_mode"] = @(aim.aimLineMode);
-    dict[@"recoil_level"] = @(aim.recoilLevel);
     dict[@"scope_type"] = @(aim.scopeType);
     dict[@"scope_height"] = @(aim.scopeHeight);
 
@@ -169,7 +167,7 @@ void LoadSettings() {
         NSUserDefaults* defs = [NSUserDefaults standardUserDefaults];
         dict = [defs dictionaryForKey:@"RyomenX.Settings.v1"];
     }
-    if (!dict) return;
+    if (!dict) dict = @{};
 
     auto& ctx = IosUIBridge::GetContext();
     auto& esp = ctx.esp;
@@ -272,8 +270,7 @@ void LoadSettings() {
     readBool(@"aim_line", aim.showAimLine);
     readInt(@"aim_line_mode", aim.aimLineMode);
     aim.aimLineMode = std::clamp(aim.aimLineMode, 0, 2);
-    readInt(@"recoil_level", aim.recoilLevel);
-    aim.recoilLevel = std::clamp(aim.recoilLevel, 0, 2);
+    aim.recoilLevel = 0;
     readInt(@"scope_type", aim.scopeType);
     readFloat(@"scope_height", aim.scopeHeight);
     aim.scopeType = std::clamp(aim.scopeType, 0, 3);
@@ -1055,19 +1052,10 @@ void RenderAimTab() {
         LabeledSlider("##silent_dist", "Silent Aim Distance", &aim.silentDistMeters, 10.0f, 1000.0f, "%.0fm");
         EndCard();
 
-        BeginCard("##aim_weapon", "WEAPON CONTROL", 7, false);
-        ToggleSwitch("Rapid Fire", &aim.rapidFire, nullptr, IM_COL32(175, 180, 195, 255));
-        LabeledSlider("##rapid_fire_speed", "Rapid Fire Speed", &aim.rapidFireMultiplier, 1.0f, 20.0f, "%.1fx");
-        ToggleSwitch("No Reload", &aim.noReload, nullptr, IM_COL32(175, 180, 195, 255));
+        BeginCard("##aim_weapon", "WEAPON CONTROL", 2, false);
         ToggleSwitch("Freeze Magazine", &aim.freezeMagazine, nullptr, IM_COL32(175, 180, 195, 255));
         RenderFeatureRow(IosUIBridge::MemoryFeature::NoRecoil, "No Recoil");
-        static const char* kRecoilLevels[] = {"Low", "Normal", "Strong"};
-        if (LabeledCombo("No Recoil Strength", "##recoil_strength", &aim.recoilLevel, kRecoilLevels, 3)) {
-            if (auto* backend = IosUIBridge::GetContext().backend) {
-                if (backend->GetMemoryFeatureStatus(IosUIBridge::MemoryFeature::NoRecoil).enabled)
-                    backend->RequestMemoryFeature(IosUIBridge::MemoryFeature::NoRecoil, true, aim.RecoilReduction());
-            }
-        }
+        ImGui::TextDisabled("Strength: Low");
         if (auto* backend = IosUIBridge::GetContext().backend) {
             const auto state = backend->GetMemoryFeatureStatus(IosUIBridge::MemoryFeature::NoRecoil);
             if (!state.detail.empty()) ImGui::TextWrapped("%s", state.detail.c_str());
@@ -1211,188 +1199,32 @@ void RenderVisualGunTab() {
     ImGui::PopID();
 }
 
-void RenderMemoryTab() {
+void ApplyRecommendedSettings() {
     auto& ctx = IosUIBridge::GetContext();
-    auto* be = ctx.backend;
-    float availW = ImGui::GetContentRegionAvail().x;
-    int cols = (availW >= 480.0f) ? 2 : 1;
+    auto& aim = ctx.aim;
+    auto& esp = ctx.esp;
 
-    ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, ImVec2(5.0f, 4.0f));
-    if (ImGui::BeginTable("##memory_grid", cols, ImGuiTableFlags_SizingStretchSame)) {
-        ImGui::TableNextColumn();
-        BeginCard("##movement", "MOVEMENT", 0, false);
-        {
-            bool fly = be && be->GetFlyEnabled();
-            if (ToggleSwitch("Fly", &fly, nullptr, IM_COL32(175, 180, 195, 255)) && be) {
-                be->SetFlyEnabled(fly);
-            }
-            LabeledSlider("##fly_speed", "Fly Vertical Speed", &ctx.layout.flySpeed, 1.0f, 10.0f, "%.1f");
-            ImGui::TextWrapped("Hold the arrows to move up or down. Drag the center grip to move the controls. Release to hover; disable Fly here to restore movement.");
-            if (fly && be) ImGui::TextWrapped("Fly: %s", be->GetFlyStatus().c_str());
-        }
-        RenderFeatureRow(IosUIBridge::MemoryFeature::NoFallDamage, "No Fall");
-        EndCard();
+    aim.masterAim = true;
+    aim.triggerMode = static_cast<int>(IosUIBridge::AimTriggerMode::ScopedOrFiring);
+    aim.fovRadiusPx = 100.0f;
+    aim.aimRangeMeters = 350.0f;
+    aim.aimPower = 40.0f;
+    aim.visibleCheck = true;
+    aim.ignoreKnocked = true;
+    aim.targetBots = true;
+    aim.showFovCircle = true;
+    aim.showAimLine = false;
+    aim.targetBone = 3;
+    aim.recoilLevel = 0;
 
-        BeginCard("##pass_through", "PASS THROUGH", 2, false);
-        ToggleSwitch("Walk Through Walls", &ctx.layout.walkThroughWalls, nullptr, IM_COL32(175, 180, 195, 255));
-        ToggleSwitch("Underwater Walk", &ctx.layout.underwaterWalk, nullptr, IM_COL32(175, 180, 195, 255));
-        EndCard();
+    esp.masterEsp = true;
+    esp.boxes = true;
+    esp.name = true;
+    esp.distance = true;
 
-        BeginCard("##fast", "FAST MODE", 5, false);
-        // SpeedHack: custom toggle that passes slider value as param
-        {
-            auto* be = ctx.backend;
-            IosUIBridge::FeatureStatus spSt = be
-                ? be->GetMemoryFeatureStatus(IosUIBridge::MemoryFeature::SpeedHack)
-                : IosUIBridge::FeatureStatus{};
-            const char* spBadge = spSt.pending ? "Applying..."
-                                : spSt.error   ? "Error"
-                                : spSt.enabled ? "Active"
-                                               : "Inactive";
-            ImU32 spBadgeCol = spSt.pending ? IM_COL32(255,198,107,255)
-                             : spSt.error   ? IM_COL32(255, 80, 90,255)
-                             : spSt.enabled ? IM_COL32( 70,221,225,255)
-                                           : IM_COL32(175,180,195,255);
-            bool spVal = spSt.enabled;
-            ImGui::BeginDisabled(spSt.pending);
-            if (ToggleSwitch("Fast Move", &spVal, spBadge, spBadgeCol) && be) {
-                be->RequestMemoryFeature(
-                    IosUIBridge::MemoryFeature::SpeedHack, spVal,
-                    ctx.layout.speedMultiplier);
-                PushToast(spVal ? "Fast Move requested" : "Fast Move off");
-            }
-            ImGui::EndDisabled();
-        }
-        if (LabeledSlider("##speed_slider", "Speed Multiplier", &ctx.layout.speedMultiplier, 1.1f, 50.0f, "%.1fx") && be) {
-            be->SetSpeedMultiplier(ctx.layout.speedMultiplier);
-        }
-        RenderFeatureRow(IosUIBridge::MemoryFeature::FastParachute);
-        ToggleSwitch("Enemy Scale", &ctx.layout.enemyScale, nullptr, IM_COL32(255, 165, 80, 255));
-        if (ctx.layout.enemyScale) {
-            LabeledSlider("##enemy_scale", "Enemy Scale", &ctx.layout.enemyScaleVal, 1.0f, 10.0f, "%.1fx");
-        }
-        EndCard();
-
-        ImGui::TableNextColumn();
-        BeginCard("##unlimited", "UNLIMITED", 1, false);
-        constexpr bool showAmmoReportButton = false;
-        if (showAmmoReportButton && ImGui::Button("Copy ammo report")) {
-            const std::string report = ctx.backend ? ctx.backend->GetAmmoDiagnosticReport() : std::string();
-            if (report.empty()) {
-                PushToast("Enter a match and wait for ammo data");
-            } else {
-                NSString* text = [[NSString alloc] initWithBytes:report.data()
-                                                       length:report.size()
-                                                     encoding:NSUTF8StringEncoding];
-                if (text) {
-                    [UIPasteboard generalPasteboard].string = text;
-                    PushToast("Ammo report copied");
-                } else {
-                    PushToast("Ammo report encoding error");
-                }
-            }
-        }
-        if (false) {
-            ImGui::Spacing();
-            RenderFeatureRow(IosUIBridge::MemoryFeature::UnlimitedConsumables, "Unlimited Consumables (Diagnostic Only)");
-            if (ImGui::Button("Copy consumables report")) {
-                const std::string report = ctx.backend ? ctx.backend->GetConsumableDiagnosticReport() : "Engine unavailable";
-                NSString* text = [[NSString alloc] initWithBytes:report.data()
-                                                        length:report.size()
-                                                      encoding:NSUTF8StringEncoding];
-                if (text) {
-                    [UIPasteboard generalPasteboard].string = text;
-                    PushToast("Consumables report copied");
-                } else {
-                    PushToast("Consumables report encoding error");
-                }
-            }
-        }
-        EndCard();
-
-        ImGui::TableNextColumn();
-        BeginCard("##healer_aim", "HEALER ASSIST", 1, false);
-        static bool healerAim = false;
-        RenderFeatureToggle("Healer Aim", &healerAim, IosUIBridge::MemoryFeature::HealerAim);
-        EndCard();
-
-        ImGui::EndTable();
-    }
-    ImGui::PopStyleVar(1);
-}
-
-void RenderDeviceSpooferControl() {
-    ImGui::Text("Device ID Spoofer (Unban)");
-    ImGui::Separator();
-    
-    bool is_active = DeviceIdSpoofer::active();
-    bool is_enabled = DeviceIdSpoofer::enabled_for_next_launch();
-    
-    if (is_active) {
-        ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::Green), "Status: Active (Unbanned)");
-    } else {
-        ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::Yellow), "Status: Inactive");
-    }
-    
-    ImGui::Spacing();
-    
-    // Show BOTH IDs for verification
-    ImGui::Text("Real Device ID (Hardware):");
-    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(ui::col::TextDim));
-    ImGui::TextWrapped("%s", DeviceIdSpoofer::detected_idfv());
-    ImGui::PopStyleColor();
-    
-    ImGui::Spacing();
-    ImGui::Text("Spoofed ID (Sent to Server):");
-    if (is_active) {
-#if defined(__APPLE__) && defined(__OBJC__)
-        @autoreleasepool {
-            UIDevice* device = [UIDevice currentDevice];
-            NSUUID* uuid = [device identifierForVendor];
-            NSString* spoofedStr = [uuid UUIDString];
-            ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(ui::col::Green));
-            ImGui::TextWrapped("%s", [spoofedStr UTF8String]);
-            ImGui::PopStyleColor();
-        }
-#else
-        ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(ui::col::Green));
-        ImGui::TextWrapped("(iOS runtime only)");
-        ImGui::PopStyleColor();
-#endif
-    } else {
-        ImGui::TextDisabled("(Not spoofed - using real ID)");
-    }
-    
-    ImGui::Separator();
-    
-    // Enable/Disable toggle
-    if (ImGui::Checkbox("Enable Device Spoofer", &is_enabled)) {
-        DeviceIdSpoofer::set_enabled_for_next_launch(is_enabled);
-        if (is_enabled && !is_active) {
-            PushToast("Spoofer enabled - restart app to apply");
-        } else if (!is_enabled) {
-            PushToast("Spoofer will be disabled on next restart");
-        }
-    }
-    
-    if (!is_active && is_enabled) {
-        ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::Yellow), "Restart required to activate");
-    }
-    
-    // Generate new ID button
-    if (ImGui::Button("Generate New Device ID", ImVec2(-1.0f, 0.0f))) {
-        DeviceIdSpoofer::rotate_for_next_launch();
-        DeviceIdSpoofer::set_enabled_for_next_launch(true);
-        PushToast("New device ID generated - restart to unban");
-    }
-    
-    if (ImGui::IsItemHovered()) {
-        ImGui::SetTooltip("Creates a fresh device ID to bypass device bans.\nRequires app restart.");
-    }
-    
-    ImGui::Spacing();
-    ImGui::TextDisabled("Status: %s", DeviceIdSpoofer::status_message());
-    ImGui::TextWrapped("Note: This spoofs the iOS IDFV sent to game servers. The game sees your spoofed ID, not your real hardware ID.");
+    ctx.layout.engineStarted = true;
+    if (ctx.backend) ctx.backend->SetEngineEnabled(true);
+    SaveSettings();
 }
 
 void RenderSettingsTab() {
@@ -1446,7 +1278,14 @@ void RenderSettingsTab() {
 
         ImGui::TableNextColumn();
         BeginCard("##settings_actions", "ACTIONS", 1, true);
-        RenderDeviceSpooferControl();
+        ImGui::TextUnformatted("Recommended settings");
+        ImGui::TextWrapped("Master Aim on. Scope or Firing, FOV 100px, range 350m, assist 40%%, Visible Check, Ignore Knocked, Target Bots, FOV Circle, Dynamic Crosshair. Aim Line off.");
+        ImGui::TextWrapped("ESP: Master, Boxes, Name, and Distance on. No Recoil strength: Low.");
+        float recommendedWidth = std::max(ImGui::GetContentRegionAvail().x - 4.0f, 1.0f);
+        if (ImGui::Button("Apply recommended settings", ImVec2(recommendedWidth, 32.0f))) {
+            ApplyRecommendedSettings();
+            PushToast("Recommended settings applied and saved");
+        }
         ImGui::Separator();
         ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::Green), "Status: Standalone Overlay Active");
         ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::TextDim), "Key Expires: %s", KeyAuth::GetRemainingTimeText());
@@ -1536,11 +1375,11 @@ void RenderMainMenu() {
         dl->AddCircleFilled(ImVec2(headerPos.x + 30.0f, headerPos.y + 19.0f), 5.5f, ui::col::DotYellow, 16);
         dl->AddCircleFilled(ImVec2(headerPos.x + 48.0f, headerPos.y + 19.0f), 5.5f, ui::col::DotGreen, 16);
         dl->AddText(ImGui::GetFont(), 12.0f, ImVec2(headerPos.x + 68.0f, headerPos.y + 12.0f),
-                    ui::col::Text, "RosHairiki Dev@0xposeidon");
-        float prefixW = ImGui::CalcTextSize("RosHairiki Dev@0xposeidon").x;
+                    IM_COL32(255, 255, 255, 255), "Dev@Oxposeidon_c2");
+        float prefixW = ImGui::CalcTextSize("Dev@Oxposeidon_c2").x;
         if ((static_cast<int>(ImGui::GetTime() * 2.0) % 2) == 0) {
             float cx = headerPos.x + 68.0f + prefixW + 3.0f;
-            dl->AddRectFilled(ImVec2(cx, headerPos.y + 12.0f), ImVec2(cx + 6.0f, headerPos.y + 24.0f), ui::col::Text);
+            dl->AddRectFilled(ImVec2(cx, headerPos.y + 12.0f), ImVec2(cx + 6.0f, headerPos.y + 24.0f), IM_COL32(255, 255, 255, 255));
         }
         dl->AddLine(ImVec2(wp.x, headerPos.y + 38.0f), ImVec2(wp.x + ws.x, headerPos.y + 38.0f), ui::col::Divider, 1.0f);
 
@@ -1597,7 +1436,6 @@ void RenderMainMenu() {
             ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::TextDim), "Status: %s", KeyAuth::GetStatusMessage());
             ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::TextFaint), "HWID: %s", KeyAuth::GetDeviceId());
             ImGui::Separator();
-            RenderDeviceSpooferControl();
             ImGui::PopItemWidth();
             ImGui::EndGroup();
         } else {
@@ -1609,12 +1447,12 @@ void RenderMainMenu() {
         const float bodyH = std::max(ImGui::GetContentRegionAvail().y - footerH - 8.0f, 80.0f);
         dl->AddLine(ImVec2(headerPos.x + railW + 4.0f, bodyTop), ImVec2(headerPos.x + railW + 4.0f, bodyTop + bodyH), ui::col::Divider, 1.0f);
 
-        layout.activeTab = std::clamp(layout.activeTab, 0, 4);
-        static const char* kRailLabels[5] = {"ESP", "Aimbot", "Memory", "Loot", "Settings"};
-        static const char* kRailIds[5] = {"nav_esp", "nav_aim", "nav_mem", "nav_loot", "nav_cfg"};
-        static const ui::Icon kRailIcons[5] = {ui::Icon::Monitor, ui::Icon::Shield, ui::Icon::Chip, ui::Icon::Plus, ui::Icon::Gear};
+        layout.activeTab = std::clamp(layout.activeTab, 0, 3);
+        static const char* kRailLabels[4] = {"ESP", "Aimbot", "Loot", "Settings"};
+        static const char* kRailIds[4] = {"nav_esp", "nav_aim", "nav_loot", "nav_cfg"};
+        static const ui::Icon kRailIcons[4] = {ui::Icon::Monitor, ui::Icon::Shield, ui::Icon::Plus, ui::Icon::Gear};
         ImGui::PushItemWidth(railW - 8.0f);
-        for (int i = 0; i < 5; ++i) {
+        for (int i = 0; i < 4; ++i) {
             ImGui::SetCursorScreenPos(ImVec2(headerPos.x + 2.0f, bodyTop + 6.0f + i * 40.0f));
             if (ui::NavItem(kRailIds[i], kRailLabels[i], kRailIcons[i], layout.activeTab == i, compactRail)) {
                 layout.activeTab = i;
@@ -1633,9 +1471,8 @@ void RenderMainMenu() {
             switch (layout.activeTab) {
                 case 0: RenderEspTab(); break;
                 case 1: RenderAimTab(); break;
-                case 2: RenderMemoryTab(); break;
-                case 3: RenderVisualGunTab(); break;
-                case 4: RenderSettingsTab(); break;
+                case 2: RenderVisualGunTab(); break;
+                case 3: RenderSettingsTab(); break;
             }
         }
         ImGui::EndChild();
