@@ -6,7 +6,6 @@
 #import "IosUI.h"
 #import "IosUIBridge.h"
 #import "DeviceIdSpoofer.h"
-#import "SysctlHook.h"
 #import "NetworkDeviceHook.h"
 
 #import <QuartzCore/QuartzCore.h>
@@ -619,10 +618,6 @@ static void RosModV2UI_DylibEntry(void) {
     RyomenXInstallTouchHook();
     dispatch_async(dispatch_get_main_queue(), ^{
         // Now safe to install hooks after dyld finishes
-        
-        // TEMPORARY: Disable SysctlHook to avoid fishhook __DATA_CONST crash
-        // This means kern.uuid won't be spoofed, but other device IDs still are
-        // SysctlHook::Install();  // DISABLED
         
         // Network-level device ID replacement (catches server-side checks)
         // Legacy UIDevice hook (kept for compatibility, but game doesn't use it)
