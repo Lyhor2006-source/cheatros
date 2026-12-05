@@ -1,10 +1,10 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
-#import "../include/DeviceIdSpoofer.h"
-#import "../include/ui.h"
+#import "DeviceIdSpoofer.h"
 #include <dlfcn.h>
 #include <string>
+#include <sys/sysctl.h>
 
 // Hook NSURLRequest body data to replace device IDs before sending to server
 static NSData* (*original_NSMutableURLRequest_HTTPBody)(id self, SEL _cmd) = nullptr;
