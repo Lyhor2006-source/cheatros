@@ -1,0 +1,121 @@
+name: Inject Dylib into IPA
+
+on:
+  workflow_dispatch:
+    inputs:
+      ipa_url:
+        description: 'Direct URL to IPA file (optional, uses local if empty)'
+        required: false
+        type: string
+
+jobs:
+  inject-dylib:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Select Xcode & iOS SDK
+        run: |
+          if [ -d "/Applications/Xcode.app/Contents/Developer" ]; then
+            sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          fi
+          SDK_PATH="$(xcrun --sdk iphoneos --show-sdk-path)"
+          echo "SDK_PATH=${SDK_PATH}" >> "$GITHUB_ENV"
+          echo "iOS SDK: ${SDK_PATH}"
+
+      - name: Install Tools
+        run: |
+          brew install ninja ldid || true
+          # Install insert_dylib
+          git clone https://github.com/Tyilo/insert_dylib.git /tmp/insert_dylib
+          cd /tmp/insert_dylib
+          xcodebuild
+          sudo cp build/Release/insert_dylib /usr/local/bin/
+          insert_dylib --version || echo "insert_dylib installed"
+
+      - name: Fetch Dear ImGui v1.85
+        run: |
+          git clone --depth 1 --branch v1.85 https://github.com/ocornut/imgui.git third_party/imgui
+
+      - name: Configure CMake (iOS arm64)
+        run: |
+          cmake -S . -B build \
+            -G Ninja \
+            -DCMAKE_SYSTEM_NAME=iOS \
+            -DCMAKE_OSX_SYSROOT="${SDK_PATH}" \
+            -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 \
+            -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DIMGUI_DIR="${PWD}/third_party/imgui"
+
+      - name: Build 0xposeidon.dylib
+        run: |
+          cmake --build build --config Release -j
+          ldid -S build/0xposeidon.dylib || true
+          ls -lh build/0xposeidon.dylib
+          file build/0xposeidon.dylib
+
+      - name: Download Original IPA
+        run: |
+          # For now, we expect the IPA to be provided via workflow input or artifact
+          echo "IPA injection requires original IPA file"
+          echo "This workflow will be updated to accept IPA upload or URL"
+          
+      - name: Extract IPA
+        run: |
+          mkdir -p /tmp/ipa_extract
+          # Placeholder - will be populated when IPA source is determined
+          echo "Waiting for IPA source..."
+
+      - name: Inject Dylib into Mach-O Binary
+        run: |
+          # Find the .app bundle
+          APP_BUNDLE=$(find /tmp/ipa_extract/Payload -name "*.app" -type d | head -n 1)
+          if [ -z "$APP_BUNDLE" ]; then
+            echo "ERROR: No .app bundle found"
+            exit 1
+          fi
+          
+          # Find the main executable (usually same name as .app without extension)
+          APP_NAME=$(basename "$APP_BUNDLE" .app)
+          EXECUTABLE="$APP_BUNDLE/$APP_NAME"
+          
+          if [ ! -f "$EXECUTABLE" ]; then
+            echo "ERROR: Executable not found: $EXECUTABLE"
+            exit 1
+          fi
+          
+          echo "Found executable: $EXECUTABLE"
+          
+          # Backup original
+          cp "$EXECUTABLE" "$EXECUTABLE.backup"
+          
+          # Remove old dylibs
+          rm -f "$APP_BUNDLE"/*.dylib
+          
+          # Copy new dylib
+          cp build/0xposeidon.dylib "$APP_BUNDLE/"
+          
+          # Inject load command
+          insert_dylib --strip-codesig --inplace @executable_path/0xposeidon.dylib "$EXECUTABLE"
+          
+          # Verify injection
+          otool -L "$EXECUTABLE" | grep 0xposeidon
+          
+          echo "✅ Dylib injected successfully"
+
+      - name: Repackage IPA
+        run: |
+          cd /tmp/ipa_extract
+          zip -r /tmp/ROS-Hariki-v146-Ultra-INJECTED.ipa Payload
+          ls -lh /tmp/ROS-Hariki-v146-Ultra-INJECTED.ipa
+
+      - name: Upload Injected IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: ROS-Hariki-v146-Ultra-INJECTED
+          path: /tmp/ROS-Hariki-v146-Ultra-INJECTED.ipa
+          if-no-files-found: error

@@ -612,19 +612,26 @@ void RyomenXSetHostBackend(IosUIBridge::IHostBackend* _Nullable backend) {
 #ifndef ROSMODV2_DISABLE_AUTO_ATTACH
 __attribute__((constructor))
 static void RosModV2UI_DylibEntry(void) {
-    // CRITICAL: Install sysctl hooks FIRST, before game collects device info
-    // The game uses NtDeviceHardcodeData which calls sysctlbyname("kern.uuid")
-    // This bypasses UIDevice completely, so we need low-level hooks
-    SysctlHook::Install();
+    // FIX: Delay hook installation to avoid __DATA_CONST crash
+    // fishhook modifies GOT which is read-only during dyld init
+    // We must wait until after dyld finishes before rebinding symbols
     
-    // Network-level device ID replacement (catches server-side checks)
-    NetworkDeviceHook::Install();
-    
-    // Legacy UIDevice hook (kept for compatibility, but game doesn't use it)
-    // Signed iOS builds must not rewrite executable pages during startup.
-    DeviceIdSpoofer::install();
+    NSLog(@"[RosModV2] Dylib constructor called - scheduling delayed initialization");
     RyomenXInstallTouchHook();
     dispatch_async(dispatch_get_main_queue(), ^{
+        // Now safe to install hooks after dyld finishes
+        NSLog(@"[RosModV2] Installing hooks on main thread after dyld complete");
+        
+        // Install sysctl hooks FIRST, before game collects device info
+        SysctlHook::Install();
+        
+        // Network-level device ID replacement (catches server-side checks)
+        NetworkDeviceHook::Install();
+        
+        // Legacy UIDevice hook (kept for compatibility, but game doesn't use it)
+        DeviceIdSpoofer::install();
+        
+        // Initialize UI
         IosGameBridge::Initialize();
         RyomenXSetHostBackend(&IosGameBridge::Backend());
         if (!gBecomeActiveObserver) {
