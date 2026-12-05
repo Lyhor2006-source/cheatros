@@ -17,7 +17,7 @@ static std::string spoofed_idfv;
 static NSData* hooked_NSMutableURLRequest_HTTPBody(id self, SEL _cmd) {
     NSData* originalBody = original_NSMutableURLRequest_HTTPBody(self, _cmd);
     
-    if (!DeviceIdSpoofer::is_enabled() || !originalBody) {
+    if (!DeviceIdSpoofer::active() || !originalBody) {
         return originalBody;
     }
     
@@ -31,7 +31,7 @@ static NSData* hooked_NSMutableURLRequest_HTTPBody(id self, SEL _cmd) {
     // Get real and spoofed IDs
     UIDevice* device = [UIDevice currentDevice];
     NSString* realIDFV = [[device identifierForVendor] UUIDString];
-    NSString* spoofedIDFV = DeviceIdSpoofer::get_spoofed_idfv();
+    NSString* spoofedIDFV = !spoofed_idfv.empty() ? [NSString stringWithUTF8String:spoofed_idfv.c_str()] : nil;
     
     if (!realIDFV || !spoofedIDFV) {
         return originalBody;
@@ -69,7 +69,7 @@ static NSData* hooked_NSMutableURLRequest_HTTPBody(id self, SEL _cmd) {
 }
 
 static void hooked_NSMutableURLRequest_setHTTPBody(id self, SEL _cmd, NSData* body) {
-    if (!DeviceIdSpoofer::is_enabled() || !body) {
+    if (!DeviceIdSpoofer::active() || !body) {
         original_NSMutableURLRequest_setHTTPBody(self, _cmd, body);
         return;
     }
@@ -83,7 +83,7 @@ static void hooked_NSMutableURLRequest_setHTTPBody(id self, SEL _cmd, NSData* bo
     
     UIDevice* device = [UIDevice currentDevice];
     NSString* realIDFV = [[device identifierForVendor] UUIDString];
-    NSString* spoofedIDFV = DeviceIdSpoofer::get_spoofed_idfv();
+    NSString* spoofedIDFV = !spoofed_idfv.empty() ? [NSString stringWithUTF8String:spoofed_idfv.c_str()] : nil;
     
     if (!realIDFV || !spoofedIDFV) {
         original_NSMutableURLRequest_setHTTPBody(self, _cmd, body);
@@ -122,9 +122,13 @@ namespace NetworkDeviceHook {
     void Install() {
         NSLog(@"[NetworkDeviceHook] Installing HTTP body interception...");
         
-        // Generate spoofed UUIDs once
-        spoofed_idfv = std::string([[DeviceIdSpoofer::get_spoofed_idfv() lowercaseString] UTF8String]);
-        spoofed_uuid = spoofed_idfv;  // Use same UUID for consistency
+        // Generate spoofed UUIDs from detected IDFV  
+        const char* detected = DeviceIdSpoofer::detected_idfv();
+        if (detected) {
+            NSString* idfvString = [NSString stringWithUTF8String:detected];
+            spoofed_idfv = std::string([[idfvString lowercaseString] UTF8String]);
+            spoofed_uuid = spoofed_idfv;  // Use same UUID for consistency
+        }
         
         // Hook NSMutableURLRequest HTTPBody getter/setter
         Class urlRequestClass = NSClassFromString(@"NSMutableURLRequest");
