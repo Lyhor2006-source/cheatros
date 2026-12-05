@@ -29,6 +29,13 @@ void Activate(const char*) {}
 void Logout() {}
 }''')
 ui = ui.replace('#import "MemoryCheats.h"', '#include "MemoryCheats.h"')
+ui = ui.replace('#import "DeviceIdSpoofer.h"', '''#include "DeviceIdSpoofer.h"
+namespace DeviceIdSpoofer {
+bool enabled_for_next_launch() { return false; }
+void set_enabled_for_next_launch(bool) {}
+bool active() { return false; }
+void rotate_for_next_launch() {}
+}''')
 ui = re.sub(r'#import <[^>]+>', '', ui)
 start, end = ui.index('static NSString* GetSettingsPlistPath()'), ui.index('static ImVec2 ResolveSlotPos(')
 # Platform persistence/clipboard are excluded; rendering and controls are unchanged.
