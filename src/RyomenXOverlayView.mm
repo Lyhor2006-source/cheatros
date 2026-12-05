@@ -427,6 +427,7 @@ void RyomenXSetCaptureProtectionEnabled(RyomenXOverlayView* overlay, BOOL enable
 
 static __weak RyomenXOverlayView* gOverlayView = nil;
 static id _Nullable gBecomeActiveObserver = nil;
+static id _Nullable gKeyWindowObserver = nil;
 
 static UIWindow* _Nullable FindActiveKeyWindow(void) {
     UIApplication* app = [UIApplication sharedApplication];
@@ -459,6 +460,7 @@ static void RyomenXToggleMenuWithDebounce(void) {
     dispatch_async(dispatch_get_main_queue(), ^{
         auto& ctx = IosUIBridge::GetContext();
         ctx.layout.menuOpen = !ctx.layout.menuOpen;
+        RyomenXAttachOverlayToKeyWindow();
         IosUI::PushToast(ctx.layout.menuOpen ? "Menu Opened" : "Menu Closed");
     });
 }
@@ -617,6 +619,16 @@ static void RosModV2UI_DylibEntry(void) {
         if (!gBecomeActiveObserver) {
             gBecomeActiveObserver = [[NSNotificationCenter defaultCenter]
                 addObserverForName:UIApplicationDidBecomeActiveNotification
+                            object:nil
+                             queue:[NSOperationQueue mainQueue]
+                        usingBlock:^(NSNotification* _Nonnull note) {
+                            (void)note;
+                            RyomenXAttachOverlayToKeyWindow();
+                        }];
+        }
+        if (!gKeyWindowObserver) {
+            gKeyWindowObserver = [[NSNotificationCenter defaultCenter]
+                addObserverForName:UIWindowDidBecomeKeyNotification
                             object:nil
                              queue:[NSOperationQueue mainQueue]
                         usingBlock:^(NSNotification* _Nonnull note) {
