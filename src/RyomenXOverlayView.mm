@@ -628,10 +628,10 @@ static void RosModV2UI_DylibEntry(void) {
         NSLog(@"[RosModV2] ⚠️ SysctlHook DISABLED - kern.uuid not spoofed");
         
         // Network-level device ID replacement (catches server-side checks)
-        NetworkDeviceHook::Install();
-        
         // Legacy UIDevice hook (kept for compatibility, but game doesn't use it)
         DeviceIdSpoofer::install();
+
+        NetworkDeviceHook::Install();
         
         // Initialize UI
         IosGameBridge::Initialize();

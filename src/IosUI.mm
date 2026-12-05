@@ -1299,14 +1299,14 @@ void RenderMemoryTab() {
 }
 
 void RenderDeviceSpooferControl() {
-    ImGui::Text("Device ID Spoofer (Unban)");
+    ImGui::Text("Device ID Spoofer");
     ImGui::Separator();
     
     bool is_active = DeviceIdSpoofer::active();
     bool is_enabled = DeviceIdSpoofer::enabled_for_next_launch();
     
     if (is_active) {
-        ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::Green), "Status: Active (Unbanned)");
+        ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::Green), "Status: IDFV active");
     } else {
         ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::Yellow), "Status: Inactive");
     }
@@ -1320,7 +1320,7 @@ void RenderDeviceSpooferControl() {
     ImGui::PopStyleColor();
     
     ImGui::Spacing();
-    ImGui::Text("Spoofed ID (Sent to Server):");
+    ImGui::Text("Spoofed ID (local app):");
     if (is_active) {
 #if defined(__APPLE__) && defined(__OBJC__)
         @autoreleasepool {
@@ -1360,16 +1360,16 @@ void RenderDeviceSpooferControl() {
     if (ImGui::Button("Generate New Device ID", ImVec2(-1.0f, 0.0f))) {
         DeviceIdSpoofer::rotate_for_next_launch();
         DeviceIdSpoofer::set_enabled_for_next_launch(true);
-        PushToast("New device ID generated - restart to unban");
+        PushToast("New device ID generated - restart to apply");
     }
     
     if (ImGui::IsItemHovered()) {
-        ImGui::SetTooltip("Creates a fresh device ID to bypass device bans.\nRequires app restart.");
+        ImGui::SetTooltip("Creates a new IDFV for the app.\nRequires app restart.");
     }
     
     ImGui::Spacing();
     ImGui::TextDisabled("Status: %s", DeviceIdSpoofer::status_message());
-    ImGui::TextWrapped("Note: This spoofs the iOS IDFV sent to game servers. The game sees your spoofed ID, not your real hardware ID.");
+    ImGui::TextWrapped("The IDFV override is active locally. Server acceptance is not verified.");
 }
 
 void RenderSettingsTab() {
@@ -1513,11 +1513,11 @@ void RenderMainMenu() {
         dl->AddCircleFilled(ImVec2(headerPos.x + 30.0f, headerPos.y + 19.0f), 5.5f, ui::col::DotYellow, 16);
         dl->AddCircleFilled(ImVec2(headerPos.x + 48.0f, headerPos.y + 19.0f), 5.5f, ui::col::DotGreen, 16);
         dl->AddText(ImGui::GetFont(), 12.0f, ImVec2(headerPos.x + 68.0f, headerPos.y + 12.0f),
-                    ui::col::Text, "RosHairiki Dev@0xposeidon");
-        float prefixW = ImGui::CalcTextSize("RosHairiki Dev@0xposeidon").x;
+                    IM_COL32(255, 255, 255, 255), "Dev@Oxposeidon_c2");
+        float prefixW = ImGui::CalcTextSize("Dev@Oxposeidon_c2").x;
         if ((static_cast<int>(ImGui::GetTime() * 2.0) % 2) == 0) {
             float cx = headerPos.x + 68.0f + prefixW + 3.0f;
-            dl->AddRectFilled(ImVec2(cx, headerPos.y + 12.0f), ImVec2(cx + 6.0f, headerPos.y + 24.0f), ui::col::Text);
+            dl->AddRectFilled(ImVec2(cx, headerPos.y + 12.0f), ImVec2(cx + 6.0f, headerPos.y + 24.0f), IM_COL32(255, 255, 255, 255));
         }
         dl->AddLine(ImVec2(wp.x, headerPos.y + 38.0f), ImVec2(wp.x + ws.x, headerPos.y + 38.0f), ui::col::Divider, 1.0f);
 
