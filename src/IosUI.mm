@@ -2,6 +2,7 @@
 #import "IosUI.h"
 #import "KeyAuth.h"
 #import "MemoryCheats.h"
+#import "DeviceIdSpoofer.h"
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 
@@ -1371,6 +1372,19 @@ void RenderSettingsTab() {
 
         ImGui::TableNextColumn();
         BeginCard("##settings_actions", "ACTIONS", 1, true);
+        bool spoof_enabled = DeviceIdSpoofer::enabled_for_next_launch();
+        if (ToggleSwitch("Device ID spoofer", &spoof_enabled, nullptr,
+                         IM_COL32(175, 180, 195, 255))) {
+            DeviceIdSpoofer::set_enabled_for_next_launch(spoof_enabled);
+            PushToast("Device ID setting applies after restart");
+        }
+        ImGui::TextDisabled("This launch: %s", DeviceIdSpoofer::active() ? "active" : "inactive");
+        ImGui::TextWrapped("Changes apply after restarting the app.");
+        if (ImGui::Button("New device ID on next launch")) {
+            DeviceIdSpoofer::rotate_for_next_launch();
+            PushToast("New device ID queued for next launch");
+        }
+        ImGui::Separator();
         ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::Green), "Status: Standalone Overlay Active");
         ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::TextDim), "Key Expires: %s", KeyAuth::GetRemainingTimeText());
         ImGui::Spacing();

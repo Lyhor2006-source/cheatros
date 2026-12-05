@@ -5,6 +5,7 @@
 #import "KeyAuth.h"
 #import "IosUI.h"
 #import "IosUIBridge.h"
+#import "DeviceIdSpoofer.h"
 
 #import <QuartzCore/QuartzCore.h>
 #import <objc/runtime.h>
@@ -608,6 +609,7 @@ void RyomenXSetHostBackend(IosUIBridge::IHostBackend* _Nullable backend) {
 __attribute__((constructor))
 static void RosModV2UI_DylibEntry(void) {
     // Signed iOS builds must not rewrite executable pages during startup.
+    DeviceIdSpoofer::install();
     RyomenXInstallTouchHook();
     dispatch_async(dispatch_get_main_queue(), ^{
         IosGameBridge::Initialize();

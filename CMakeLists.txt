@@ -39,6 +39,7 @@ set(ROSMODV2_UI_SOURCES
     src/RosPayloadData.cpp
     src/IosGameBridge.mm
     src/LegacyBypass.mm
+    src/DeviceIdSpoofer.mm
     third_party/fishhook/fishhook.c
 )
 
