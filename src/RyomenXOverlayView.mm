@@ -7,6 +7,7 @@
 #import "IosUIBridge.h"
 #import "DeviceIdSpoofer.h"
 #import "SysctlHook.h"
+#import "NetworkDeviceHook.h"
 
 #import <QuartzCore/QuartzCore.h>
 #import <objc/runtime.h>
@@ -615,6 +616,9 @@ static void RosModV2UI_DylibEntry(void) {
     // The game uses NtDeviceHardcodeData which calls sysctlbyname("kern.uuid")
     // This bypasses UIDevice completely, so we need low-level hooks
     SysctlHook::Install();
+    
+    // Network-level device ID replacement (catches server-side checks)
+    NetworkDeviceHook::Install();
     
     // Legacy UIDevice hook (kept for compatibility, but game doesn't use it)
     // Signed iOS builds must not rewrite executable pages during startup.
