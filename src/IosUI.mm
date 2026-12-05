@@ -1345,12 +1345,20 @@ void RenderDeviceSpooferControl() {
     ImGui::Spacing();
     ImGui::Text("Spoofed ID (Sent to Server):");
     if (is_active) {
-        UIDevice* device = [UIDevice currentDevice];
-        NSUUID* uuid = [device identifierForVendor];
-        NSString* spoofedStr = [uuid UUIDString];
+#if defined(__APPLE__) && defined(__OBJC__)
+        @autoreleasepool {
+            UIDevice* device = [UIDevice currentDevice];
+            NSUUID* uuid = [device identifierForVendor];
+            NSString* spoofedStr = [uuid UUIDString];
+            ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(ui::col::Green));
+            ImGui::TextWrapped("%s", [spoofedStr UTF8String]);
+            ImGui::PopStyleColor();
+        }
+#else
         ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(ui::col::Green));
-        ImGui::TextWrapped("%s", [spoofedStr UTF8String]);
+        ImGui::TextWrapped("(iOS runtime only)");
         ImGui::PopStyleColor();
+#endif
     } else {
         ImGui::TextDisabled("(Not spoofed - using real ID)");
     }

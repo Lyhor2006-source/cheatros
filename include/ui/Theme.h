@@ -19,6 +19,7 @@ inline constexpr ImU32 TextFaint = IM_COL32(88, 88, 95, 255);
 inline constexpr ImU32 Accent = IM_COL32(245, 245, 247, 255);
 inline constexpr ImU32 Green  = IM_COL32(48, 209, 88, 255);
 inline constexpr ImU32 Amber  = IM_COL32(255, 189, 46, 255);
+inline constexpr ImU32 Yellow = IM_COL32(255, 204, 0, 255);
 
 inline constexpr ImU32 DotRed    = IM_COL32(255, 95, 87, 255);
 inline constexpr ImU32 DotYellow = IM_COL32(254, 188, 46, 255);
