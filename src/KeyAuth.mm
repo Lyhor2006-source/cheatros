@@ -259,8 +259,13 @@ void Init() {
             gStatus = "Unsupported app";
             return;
         }
-        const char* original_idfv = DeviceIdSpoofer::detected_idfv();
-        gDeviceId = original_idfv && *original_idfv ? original_idfv : "ios-unknown-device";
+        // Use spoofed device ID for server requests (unban functionality)
+        // The game server receives the spoofed ID, not the real hardware ID
+        UIDevice* device = [UIDevice currentDevice];
+        NSUUID* uuid = [device identifierForVendor]; // This returns the spoofed ID
+        NSString* idfvStr = [uuid UUIDString];
+        const char* idfv_cstr = [idfvStr UTF8String];
+        gDeviceId = idfv_cstr && *idfv_cstr ? idfv_cstr : "ios-unknown-device";
         NSString* saved = [[NSUserDefaults standardUserDefaults] stringForKey:kSavedKeyDefaults];
         if (saved && saved.length > 0) {
             PerformActivation(saved);
@@ -349,8 +354,12 @@ const char* GetRemainingTimeText() {
 
 const char* GetDeviceId() {
     if (gDeviceId.empty()) {
-        const char* original_idfv = DeviceIdSpoofer::detected_idfv();
-        gDeviceId = original_idfv && *original_idfv ? original_idfv : "ios-unknown-device";
+        // Return spoofed device ID for all server requests
+        UIDevice* device = [UIDevice currentDevice];
+        NSUUID* uuid = [device identifierForVendor]; // Returns spoofed ID
+        NSString* idfvStr = [uuid UUIDString];
+        const char* idfv_cstr = [idfvStr UTF8String];
+        gDeviceId = idfv_cstr && *idfv_cstr ? idfv_cstr : "ios-unknown-device";
     }
     return gDeviceId.c_str();
 }

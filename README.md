@@ -21,6 +21,37 @@ Standalone iOS `arm64` Metal + Dear ImGui overlay `.dylib` (`RosModV2UI.dylib`).
 - Automatic window attachment via `RyomenXAttachOverlayToKeyWindow()` (`ROSMODV2_DISABLE_AUTO_ATTACH` disables constructor auto-attach)
 - Optional host hook integration via `IosUIBridge::IHostBackend` (`include/IosUIBridge.h`)
 
+## Device ID Spoofer (Unban)
+
+The Device ID Spoofer is now **auto-enabled** on first launch and swizzles `UIDevice.identifierForVendor` to return a randomized UUID, bypassing device-based bans. The spoofed ID persists across launches using `NSUserDefaults`.
+
+**UI Controls (Settings Tab)**:
+
+- **Enable Device Spoofer** checkbox: Toggle spoofer on/off (requires restart)
+- **Generate New Device ID** button: Creates a fresh random UUID for unban (requires restart)
+- **Current Device ID**: Shows the detected/original device IDFV
+- **Status**: Reports whether the spoofer is active this launch
+
+**How It Works**:
+
+1. On first launch, the spoofer auto-enables and generates a random UUID
+2. Swizzles `UIDevice.identifierForVendor` via method replacement
+3. All game server requests see the spoofed UUID instead of your real device ID
+4. The spoofed ID persists until you generate a new one or disable the feature
+
+**Limitations**:
+
+- Only spoofs iOS IDFV (Identifier for Vendor)
+- Some games may use additional hardware identifiers (UDID, MAC address, etc.)
+- Changes require an app restart to take effect
+- Server-side ban validation is not verified
+
+**Usage**:
+
+- **If banned**: Click "Generate New Device ID" and restart the app
+- **To disable**: Uncheck "Enable Device Spoofer" and restart the app
+- **To verify**: Check the status message shows "IDFV override active"
+
 ## GitHub Actions Cloud Build
 
 Push to `main` (or run **Actions -> Build iOS UI Dylib -> Run workflow**) on `macos-latest` to compile `RosModV2UI.dylib` (`iphoneos` / `arm64`) and download it from the workflow artifacts.

@@ -21,21 +21,33 @@ NSUUID* hooked_idfv(id device, SEL selector) {
 }
 
 bool install() {
-    if (!enabled_for_next_launch()) return false;
     NSString* executable = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleExecutable"];
     if (![executable isEqualToString:@"client"]) {
         status = "Wrong app executable";
         return false;
     }
+    
+    // Auto-enable on first run if not explicitly disabled
+    NSUserDefaults* defaults = [NSUserDefaults standardUserDefaults];
+    if (![defaults objectForKey:enabled_key]) {
+        // First launch - auto-enable spoofer
+        [defaults setBool:YES forKey:enabled_key];
+        [defaults synchronize];
+    }
+    
+    if (!enabled_for_next_launch()) {
+        status = "Spoofer disabled by user";
+        return false;
+    }
+    
     static dispatch_once_t once;
     dispatch_once(&once, ^{
-        NSString* saved_id = [[NSUserDefaults standardUserDefaults]
-            stringForKey:idfv_key];
+        NSString* saved_id = [defaults stringForKey:idfv_key];
         spoofed_idfv = saved_id ? [[NSUUID alloc] initWithUUIDString:saved_id] : nil;
         if (!spoofed_idfv) {
             spoofed_idfv = [NSUUID UUID];
-            [[NSUserDefaults standardUserDefaults] setObject:spoofed_idfv.UUIDString
-                                                      forKey:idfv_key];
+            [defaults setObject:spoofed_idfv.UUIDString forKey:idfv_key];
+            [defaults synchronize];
         }
 
         Method method = class_getInstanceMethod([UIDevice class],
@@ -52,7 +64,7 @@ bool install() {
         }
         NSUUID* observed = [[UIDevice currentDevice] identifierForVendor];
         installed = [observed isEqual:spoofed_idfv];
-        status = installed ? "IDFV override verified" : "iOS returned a different IDFV";
+        status = installed ? "IDFV override active" : "iOS returned a different IDFV";
     });
     return installed;
 }

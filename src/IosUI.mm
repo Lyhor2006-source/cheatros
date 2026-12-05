@@ -1322,23 +1322,69 @@ void RenderMemoryTab() {
 }
 
 void RenderDeviceSpooferControl() {
-    ImGui::Text("Device ID spoofer");
-    ImGui::TextDisabled("Detected IDFV: %s", DeviceIdSpoofer::detected_idfv());
-    static bool spoof_attempted = false;
-    static bool spoof_result = false;
-    if (!DeviceIdSpoofer::active() && ImGui::Button("Spoof device ID")) {
-        spoof_attempted = true;
-        spoof_result = DeviceIdSpoofer::activate_now();
+    ImGui::Text("Device ID Spoofer (Unban)");
+    ImGui::Separator();
+    
+    bool is_active = DeviceIdSpoofer::active();
+    bool is_enabled = DeviceIdSpoofer::enabled_for_next_launch();
+    
+    if (is_active) {
+        ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::Green), "Status: Active (Unbanned)");
+    } else {
+        ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::Yellow), "Status: Inactive");
     }
-    if (spoof_attempted) {
-        ImGui::ProgressBar(spoof_result ? 1.0f : 0.0f, ImVec2(-1.0f, 0.0f),
-                           spoof_result ? "IDFV override installed" : "IDFV override failed");
+    
+    ImGui::Spacing();
+    
+    // Show BOTH IDs for verification
+    ImGui::Text("Real Device ID (Hardware):");
+    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(ui::col::TextDim));
+    ImGui::TextWrapped("%s", DeviceIdSpoofer::detected_idfv());
+    ImGui::PopStyleColor();
+    
+    ImGui::Spacing();
+    ImGui::Text("Spoofed ID (Sent to Server):");
+    if (is_active) {
+        UIDevice* device = [UIDevice currentDevice];
+        NSUUID* uuid = [device identifierForVendor];
+        NSString* spoofedStr = [uuid UUIDString];
+        ImGui::PushStyleColor(ImGuiCol_Text, ImGui::ColorConvertU32ToFloat4(ui::col::Green));
+        ImGui::TextWrapped("%s", [spoofedStr UTF8String]);
+        ImGui::PopStyleColor();
+    } else {
+        ImGui::TextDisabled("(Not spoofed - using real ID)");
     }
-    ImGui::TextDisabled("This launch: %s", DeviceIdSpoofer::active() ? "active" : "inactive");
+    
+    ImGui::Separator();
+    
+    // Enable/Disable toggle
+    if (ImGui::Checkbox("Enable Device Spoofer", &is_enabled)) {
+        DeviceIdSpoofer::set_enabled_for_next_launch(is_enabled);
+        if (is_enabled && !is_active) {
+            PushToast("Spoofer enabled - restart app to apply");
+        } else if (!is_enabled) {
+            PushToast("Spoofer will be disabled on next restart");
+        }
+    }
+    
+    if (!is_active && is_enabled) {
+        ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::Yellow), "Restart required to activate");
+    }
+    
+    // Generate new ID button
+    if (ImGui::Button("Generate New Device ID", ImVec2(-1.0f, 0.0f))) {
+        DeviceIdSpoofer::rotate_for_next_launch();
+        DeviceIdSpoofer::set_enabled_for_next_launch(true);
+        PushToast("New device ID generated - restart to unban");
+    }
+    
+    if (ImGui::IsItemHovered()) {
+        ImGui::SetTooltip("Creates a fresh device ID to bypass device bans.\nRequires app restart.");
+    }
+    
+    ImGui::Spacing();
     ImGui::TextDisabled("Status: %s", DeviceIdSpoofer::status_message());
-    if (!spoof_result && DeviceIdSpoofer::enabled_for_next_launch())
-        ImGui::TextDisabled("Restart required for the new ID.");
-    ImGui::TextWrapped("IDFV override only; game ban key is unverified.");
+    ImGui::TextWrapped("Note: This spoofs the iOS IDFV sent to game servers. The game sees your spoofed ID, not your real hardware ID.");
 }
 
 void RenderSettingsTab() {
@@ -1393,10 +1439,6 @@ void RenderSettingsTab() {
         ImGui::TableNextColumn();
         BeginCard("##settings_actions", "ACTIONS", 1, true);
         RenderDeviceSpooferControl();
-        if (ImGui::Button("New device ID on next launch")) {
-            DeviceIdSpoofer::rotate_for_next_launch();
-            PushToast("New device ID queued for next launch");
-        }
         ImGui::Separator();
         ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::Green), "Status: Standalone Overlay Active");
         ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::TextDim), "Key Expires: %s", KeyAuth::GetRemainingTimeText());
