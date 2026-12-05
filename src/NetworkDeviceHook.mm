@@ -61,7 +61,6 @@ static NSData* hooked_NSMutableURLRequest_HTTPBody(id self, SEL _cmd) {
     
     // Check if anything was modified
     if (![modifiedString isEqualToString:bodyString]) {
-        NSLog(@"[NetworkDeviceHook] 🔄 Replaced device IDs in HTTP body");
         return [modifiedString dataUsingEncoding:NSUTF8StringEncoding];
     }
     
@@ -110,7 +109,6 @@ static void hooked_NSMutableURLRequest_setHTTPBody(id self, SEL _cmd, NSData* bo
     }
     
     if (![modifiedString isEqualToString:bodyString]) {
-        NSLog(@"[NetworkDeviceHook] 🔄 Replaced device IDs in setHTTPBody");
         body = [modifiedString dataUsingEncoding:NSUTF8StringEncoding];
     }
     
@@ -119,7 +117,6 @@ static void hooked_NSMutableURLRequest_setHTTPBody(id self, SEL _cmd, NSData* bo
 
 namespace NetworkDeviceHook {
     void Install() {
-        NSLog(@"[NetworkDeviceHook] Installing HTTP body interception...");
         
         // Capture both values after the IDFV hook is installed.
         const char* detected = DeviceIdSpoofer::detected_idfv();
@@ -139,16 +136,13 @@ namespace NetworkDeviceHook {
             if (bodyGetter) {
                 original_NSMutableURLRequest_HTTPBody = (NSData* (*)(id, SEL))method_getImplementation(bodyGetter);
                 method_setImplementation(bodyGetter, (IMP)hooked_NSMutableURLRequest_HTTPBody);
-                NSLog(@"[NetworkDeviceHook] ✅ Hooked HTTPBody getter");
             }
             
             if (bodySetter) {
                 original_NSMutableURLRequest_setHTTPBody = (void (*)(id, SEL, NSData*))method_getImplementation(bodySetter);
                 method_setImplementation(bodySetter, (IMP)hooked_NSMutableURLRequest_setHTTPBody);
-                NSLog(@"[NetworkDeviceHook] ✅ Hooked setHTTPBody:");
             }
         }
         
-        NSLog(@"[NetworkDeviceHook] ✅ Network interception active");
     }
 }

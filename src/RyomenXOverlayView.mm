@@ -616,16 +616,13 @@ static void RosModV2UI_DylibEntry(void) {
     // fishhook modifies GOT which is read-only during dyld init
     // We must wait until after dyld finishes before rebinding symbols
     
-    NSLog(@"[RosModV2] Dylib constructor called - scheduling delayed initialization");
     RyomenXInstallTouchHook();
     dispatch_async(dispatch_get_main_queue(), ^{
         // Now safe to install hooks after dyld finishes
-        NSLog(@"[RosModV2] Installing hooks on main thread after dyld complete");
         
         // TEMPORARY: Disable SysctlHook to avoid fishhook __DATA_CONST crash
         // This means kern.uuid won't be spoofed, but other device IDs still are
         // SysctlHook::Install();  // DISABLED
-        NSLog(@"[RosModV2] ⚠️ SysctlHook DISABLED - kern.uuid not spoofed");
         
         // Network-level device ID replacement (catches server-side checks)
         // Legacy UIDevice hook (kept for compatibility, but game doesn't use it)

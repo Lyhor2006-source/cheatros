@@ -16,8 +16,6 @@ std::string detected_id;
 const char* status = "Inactive";
 
 NSUUID* hooked_idfv(id device, SEL selector) {
-    // Log every time the hook is called to verify it's being triggered
-    NSLog(@"[DeviceIdSpoofer] HOOK CALLED - returning spoofed ID: %@", spoofed_idfv.UUIDString);
     return spoofed_idfv ?: (original_idfv ? original_idfv(device, selector) : nil);
 }
 }
