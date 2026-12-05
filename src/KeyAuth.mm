@@ -1,5 +1,6 @@
 #import "KeyAuth.h"
 #import "LegacyBypass.h"
+#import "DeviceIdSpoofer.h"
 #include "ObfStr.h"
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
@@ -258,12 +259,8 @@ void Init() {
             gStatus = "Unsupported app";
             return;
         }
-        NSString* idfv = [[[UIDevice currentDevice] identifierForVendor] UUIDString];
-        if (idfv && idfv.length > 0) {
-            gDeviceId = [idfv UTF8String];
-        } else {
-            gDeviceId = "ios-unknown-device";
-        }
+        const char* original_idfv = DeviceIdSpoofer::detected_idfv();
+        gDeviceId = original_idfv && *original_idfv ? original_idfv : "ios-unknown-device";
         NSString* saved = [[NSUserDefaults standardUserDefaults] stringForKey:kSavedKeyDefaults];
         if (saved && saved.length > 0) {
             PerformActivation(saved);
@@ -352,8 +349,8 @@ const char* GetRemainingTimeText() {
 
 const char* GetDeviceId() {
     if (gDeviceId.empty()) {
-        NSString* idfv = [[[UIDevice currentDevice] identifierForVendor] UUIDString];
-        gDeviceId = (idfv && idfv.length > 0) ? [idfv UTF8String] : "ios-unknown-device";
+        const char* original_idfv = DeviceIdSpoofer::detected_idfv();
+        gDeviceId = original_idfv && *original_idfv ? original_idfv : "ios-unknown-device";
     }
     return gDeviceId.c_str();
 }
