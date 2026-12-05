@@ -7,6 +7,7 @@
 #import <dlfcn.h>
 #import <sys/sysctl.h>
 #import <cstring>
+#import <string>
 
 namespace SysctlHook {
 
