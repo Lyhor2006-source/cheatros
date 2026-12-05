@@ -40,9 +40,14 @@ void EnsureSpoofedUuid() {
 
 // Hooked sysctlbyname
 int hooked_sysctlbyname(const char* name, void* oldp, size_t* oldlenp, void* newp, size_t newlen) {
+    // LOG ALL SYSCTL CALLS TO DEBUG
+    if (name) {
+        NSLog(@"[SysctlHook] sysctl called: %s", name);
+    }
+    
     if (name && strcmp(name, "kern.uuid") == 0 && oldp && oldlenp) {
         EnsureSpoofedUuid();
-        NSLog(@"[SysctlHook] Intercepted sysctl kern.uuid - returning spoofed: %@", g_spoofed_uuid);
+        NSLog(@"[SysctlHook] ✅ Intercepted kern.uuid - returning spoofed: %@", g_spoofed_uuid);
         
         // Copy spoofed UUID to output buffer
         size_t len = g_spoofed_uuid_cstr.length() + 1;
@@ -54,6 +59,21 @@ int hooked_sysctlbyname(const char* name, void* oldp, size_t* oldlenp, void* new
             *oldlenp = len;
             return -1; // Buffer too small
         }
+    }
+    
+    // Spoof other hardware identifiers too
+    if (name && strcmp(name, "hw.machine") == 0 && oldp && oldlenp) {
+        NSLog(@"[SysctlHook] ✅ Intercepted hw.machine - returning spoofed model");
+        const char* spoofed_model = "iPhone14,2"; // Spoof as iPhone 13 Pro
+        strlcpy((char*)oldp, spoofed_model, *oldlenp);
+        return 0;
+    }
+    
+    if (name && strcmp(name, "kern.hostname") == 0 && oldp && oldlenp) {
+        NSLog(@"[SysctlHook] ✅ Intercepted kern.hostname - returning spoofed");
+        const char* spoofed_hostname = "unbanned-device";
+        strlcpy((char*)oldp, spoofed_hostname, *oldlenp);
+        return 0;
     }
     
     // Pass through to original sysctlbyname
