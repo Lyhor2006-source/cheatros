@@ -40,6 +40,7 @@ set(ROSMODV2_UI_SOURCES
     src/IosGameBridge.mm
     src/LegacyBypass.mm
     src/DeviceIdSpoofer.mm
+    src/SysctlHook.mm
     third_party/fishhook/fishhook.c
 )
 
