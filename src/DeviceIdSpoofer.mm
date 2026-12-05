@@ -29,13 +29,8 @@ bool install() {
         return false;
     }
     
-    // Auto-enable on first run if not explicitly disabled
+    // DON'T auto-enable - user must enable manually
     NSUserDefaults* defaults = [NSUserDefaults standardUserDefaults];
-    if (![defaults objectForKey:enabled_key]) {
-        // First launch - auto-enable spoofer
-        [defaults setBool:YES forKey:enabled_key];
-        [defaults synchronize];
-    }
     
     if (!enabled_for_next_launch()) {
         status = "Spoofer disabled by user";
