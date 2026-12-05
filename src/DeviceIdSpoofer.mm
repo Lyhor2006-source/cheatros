@@ -13,6 +13,7 @@ NSString* const enabled_key = @"_ryomenx_spoofer_enabled";
 NSString* const idfv_key = @"_ryomenx_spoofed_idfv";
 bool installed = false;
 std::string detected_id;
+const char* status = "Inactive";
 
 NSUUID* hooked_idfv(id device, SEL selector) {
     return spoofed_idfv ?: (original_idfv ? original_idfv(device, selector) : nil);
@@ -21,11 +22,13 @@ NSUUID* hooked_idfv(id device, SEL selector) {
 
 bool install() {
     if (!enabled_for_next_launch()) return false;
+    NSString* executable = [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleExecutable"];
+    if (![executable isEqualToString:@"client"]) {
+        status = "Wrong app executable";
+        return false;
+    }
     static dispatch_once_t once;
     dispatch_once(&once, ^{
-        NSString* bundle_id = [[NSBundle mainBundle] bundleIdentifier];
-        if (![bundle_id isEqualToString:@"pro.hariki.ros"]) return;
-
         NSString* saved_id = [[NSUserDefaults standardUserDefaults]
             stringForKey:idfv_key];
         spoofed_idfv = saved_id ? [[NSUUID alloc] initWithUUIDString:saved_id] : nil;
@@ -37,10 +40,19 @@ bool install() {
 
         Method method = class_getInstanceMethod([UIDevice class],
                                                 @selector(identifierForVendor));
-        if (!method) return;
+        if (!method) {
+            status = "iOS IDFV method unavailable";
+            return;
+        }
         original_idfv = reinterpret_cast<NSUUID* (*)(id, SEL)>(
             method_setImplementation(method, reinterpret_cast<IMP>(hooked_idfv)));
-        installed = original_idfv != nullptr;
+        if (!original_idfv || original_idfv == hooked_idfv) {
+            status = "IDFV hook install failed";
+            return;
+        }
+        NSUUID* observed = [[UIDevice currentDevice] identifierForVendor];
+        installed = [observed isEqual:spoofed_idfv];
+        status = installed ? "IDFV override verified" : "iOS returned a different IDFV";
     });
     return installed;
 }
@@ -81,4 +93,6 @@ bool activate_now() {
     set_enabled_for_next_launch(false);
     return false;
 }
+
+const char* status_message() { return status; }
 }

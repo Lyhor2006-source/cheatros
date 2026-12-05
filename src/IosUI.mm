@@ -1335,6 +1335,7 @@ void RenderDeviceSpooferControl() {
                            spoof_result ? "IDFV override installed" : "IDFV override failed");
     }
     ImGui::TextDisabled("This launch: %s", DeviceIdSpoofer::active() ? "active" : "inactive");
+    ImGui::TextDisabled("Status: %s", DeviceIdSpoofer::status_message());
     if (!spoof_result && DeviceIdSpoofer::enabled_for_next_launch())
         ImGui::TextDisabled("Restart required for the new ID.");
     ImGui::TextWrapped("IDFV override only; game ban key is unverified.");

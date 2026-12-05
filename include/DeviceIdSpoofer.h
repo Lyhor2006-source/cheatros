@@ -9,4 +9,5 @@ bool active();
 void rotate_for_next_launch();
 const char* detected_idfv();
 bool activate_now();
+const char* status_message();
 }
