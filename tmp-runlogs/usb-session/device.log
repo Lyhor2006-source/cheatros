@@ -1,0 +1,1420 @@
+2026-12-03 21:01:20.083476 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2607
+2026-12-03 21:01:20.083492 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2151
+2026-12-03 21:01:20.083499 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5102
+2026-12-03 21:01:20.083508 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2151, Thermal Budget 2151, PowerBudgetUPO 2656
+2026-12-03 21:01:20.189414 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 1 channels with 1 iterations
+2026-12-03 21:01:20.191312 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 14 channels with 14 iterations
+2026-12-03 21:01:20.193090 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> could not find `cpu-avg-limiter-input-w2r property
+2026-12-03 21:01:20.193160 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> Failed to read `cpu-avg-limiter-input-w2r
+2026-12-03 21:01:20.194389 thermalmonitord{PowerLog}[73] <DEBUG>: permissionForClientID: 18 withKey:TGraph withType:Post returnValue=0
+2026-12-03 21:01:20.194456 thermalmonitord{PowerLog}[73] <DEBUG>: permissionForClientID: returnValue=0
+2026-12-03 21:01:20.195048 thermalmonitord{PowerLog}[73] <DEBUG>: PLShouldLogRegisteredEvent: 0, ClientID: 18
+2026-12-03 21:01:20.388439 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:21.081992 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2605
+2026-12-03 21:01:21.082103 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2151
+2026-12-03 21:01:21.082139 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5101
+2026-12-03 21:01:21.387671 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:22.081840 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2603
+2026-12-03 21:01:22.081918 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2151
+2026-12-03 21:01:22.081947 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5100
+2026-12-03 21:01:22.385999 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:23.081946 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2600
+2026-12-03 21:01:23.082044 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2150
+2026-12-03 21:01:23.082074 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5100
+2026-12-03 21:01:23.082097 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2150, Thermal Budget 2150, PowerBudgetUPO 2656
+2026-12-03 21:01:23.386265 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:24.082826 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2597
+2026-12-03 21:01:24.082859 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2149
+2026-12-03 21:01:24.082872 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5099
+2026-12-03 21:01:24.082889 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2149, Thermal Budget 2149, PowerBudgetUPO 2656
+2026-12-03 21:01:24.099372 runningboardd{RunningBoard}[38] <NOTICE>: [osservice<com.apple.itunescloudd>:240] Ignoring jetsam update because this process is not memory-managed
+2026-12-03 21:01:24.386537 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:25.081818 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2596
+2026-12-03 21:01:25.081949 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2150
+2026-12-03 21:01:25.081962 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5098
+2026-12-03 21:01:25.081971 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2150, Thermal Budget 2150, PowerBudgetUPO 2656
+2026-12-03 21:01:25.193342 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 1 channels with 1 iterations
+2026-12-03 21:01:25.194969 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 14 channels with 14 iterations
+2026-12-03 21:01:25.195194 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> could not find `cpu-avg-limiter-input-w2r property
+2026-12-03 21:01:25.195209 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> Failed to read `cpu-avg-limiter-input-w2r
+2026-12-03 21:01:25.369292 runningboardd{RunningBoard}[38] <NOTICE>: [osservice<com.apple.itunescloudd>:240] Ignoring jetsam update because this process is not memory-managed
+2026-12-03 21:01:25.386507 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:26.081936 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2594
+2026-12-03 21:01:26.082020 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2149
+2026-12-03 21:01:26.082034 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5098
+2026-12-03 21:01:26.082073 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2149, Thermal Budget 2149, PowerBudgetUPO 2656
+2026-12-03 21:01:26.386798 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:26.996261 symptomsd{SymptomEvaluator}[15500] <DEBUG>: StateWatcher: currentStateSummary handle thermalPressure
+2026-12-03 21:01:26.999670 symptomsd{SymptomEvaluator}[15500] <DEBUG>: StateWatcher: currentStateSummary COSMStateSummary: trial 0 force-profile 0 forceSPI 0 damp 0 cell act 1 const 0 exp 1 wexp 1 pri 0 wrm 3 pbad 1 prvnwact 0 wifi act 1 const 0 exp 0 goodsec 1 pri 1 dnsout 1 pdnsout 0 public 0 hotspot20 0 pers-hotspot 0 managed 0 always 0 never 0 sporadic 0 known 0 m-join 0 flow-bad 0 pbad 0 tput-adv 0 (lrg:0/hi:0) wrm 1 home (auth:1/known:1)d/l act 0 hyst 0 end 0 LPM 0 notDark 1 unlock 1 thermal 20 rnf (act:1/aon:1) ev exp 0 certs 0 dstall 0 istall 0 mstall 0 ssidchg 0 regret 0 wifitputend 0 prvnwoutrank 0 wasforced 0 frictionoutrank 0 aonrnoutrank 0 secno 17
+2026-12-03 21:01:26.999809 symptomsd{SymptomEvaluator}[15500] <DEBUG>: COSM: ingestCurrentState COSMStateSummary: trial 0 force-profile 0 forceSPI 0 damp 0 cell act 1 const 0 exp 1 wexp 1 pri 0 wrm 3 pbad 1 prvnwact 0 wifi act 1 const 0 exp 0 goodsec 1 pri 1 dnsout 1 pdnsout 0 public 0 hotspot20 0 pers-hotspot 0 managed 0 always 0 never 0 sporadic 0 known 0 m-join 0 flow-bad 0 pbad 0 tput-adv 0 (lrg:0/hi:0) wrm 1 home (auth:1/known:1)d/l act 0 hyst 0 end 0 LPM 0 notDark 1 unlock 1 thermal 20 rnf (act:1/aon:1) ev exp 0 certs 0 dstall 0 istall 0 mstall 0 ssidchg 0 regret 0 wifitputend 0 prvnwoutrank 0 wasforced 0 frictionoutrank 0 aonrnoutrank 0 secno 17
+2026-12-03 21:01:27.000122 symptomsd{SymptomEvaluator}[15500] <NOTICE>: COSM STM evaluateState <idle> For Outrank entry:[ ] for Outrank exit:[ cellExp-cellWRMExp cellWRMProlongBad RNFActiv alwaysOnRNF ] extra to stay in idle:[ cellWRMStayIdle wifiSporadicNOTKnown wifiNOTSporadic thermalStayIdle ] additional status:[ alwaysOnRNF cellExp cellWRMExp ]
+2026-12-03 21:01:27.000153 symptomsd{SymptomEvaluator}[15500] <NOTICE>: COSM STM evaluateState COSMStateSummary: trial 0 force-profile 0 forceSPI 0 damp 0 cell act 1 const 0 exp 1 wexp 1 pri 0 wrm 3 pbad 1 prvnwact 0 wifi act 1 const 0 exp 0 goodsec 1 pri 1 dnsout 1 pdnsout 0 public 0 hotspot20 0 pers-hotspot 0 managed 0 always 0 never 0 sporadic 0 known 0 m-join 0 flow-bad 0 pbad 0 tput-adv 0 (lrg:0/hi:0) wrm 1 home (auth:1/known:1)d/l act 0 hyst 0 end 0 LPM 0 notDark 1 unlock 1 thermal 20 rnf (act:1/aon:1) ev exp 0 certs 0 dstall 0 istall 0 mstall 0 ssidchg 0 regret 0 wifitputend 0 prvnwoutrank 0 wasforced 0 frictionoutrank 0 aonrnoutrank 0 secno 17
+2026-12-03 21:01:27.002369 symptomsd{SymptomEvaluator}[15500] <DEBUG>: COSM STM evaluateState entered with machine state: ,
+   forcedOutrankEligible:         false,
+   homeLocationIsKnown:           true,
+   imminentStallEvent:            false,
+   inAlwaysOnRNFOutrank:          false,
+   inCellPrivateNetworkOutrank:   false,
+   inDampeningPeriod:             false,
+   inForcedOutrank:               false,
+   inFrictionOutrank:             false,
+   inRegretAvoidanceOutrank:      false,
+   LOIUseAuthorized:              true,
+   lowPowerModeEnabled:           false,
+   mediaPlaybackStallEvent:       false,
+   nd6FailureEvent:               false,
+   rnfActivated:                  true,
+   screenNotDark:                 true,
+   screenUnlocked:                true,
+   targetHandler:                 <CellOutrankHandlerSTM: 0x7dd4dbae40>,
+   thermalPressure:               20,
+   thermalStateAllowsContinuedOutrank: true,
+   thermalStateAllowsEntryToOutrank: false,
+   trialWaiveOutrankReason:       false,
+   userInitiatedActivity:         false,
+   userInitiatedFrictionEligible: false,
+   wifiActive:                    true,<…>
+2026-12-03 21:01:27.081985 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2591
+2026-12-03 21:01:27.082057 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2149
+2026-12-03 21:01:27.082087 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5097
+2026-12-03 21:01:27.386432 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:28.091969 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2588
+2026-12-03 21:01:28.091996 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2147
+2026-12-03 21:01:28.092004 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5097
+2026-12-03 21:01:28.092011 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2147, Thermal Budget 2147, PowerBudgetUPO 2656
+2026-12-03 21:01:28.096352 symptomsd{SymptomEvaluator}[15500] <DEBUG>: StateWatcher: currentStateSummary handle thermalPressure
+2026-12-03 21:01:28.098069 symptomsd{SymptomEvaluator}[15500] <DEBUG>: StateWatcher: currentStateSummary COSMStateSummary: trial 0 force-profile 0 forceSPI 0 damp 0 cell act 1 const 0 exp 1 wexp 1 pri 0 wrm 3 pbad 1 prvnwact 0 wifi act 1 const 0 exp 0 goodsec 1 pri 1 dnsout 0 pdnsout 0 public 0 hotspot20 0 pers-hotspot 0 managed 0 always 0 never 0 sporadic 0 known 0 m-join 0 flow-bad 0 pbad 0 tput-adv 0 (lrg:0/hi:0) wrm 1 home (auth:1/known:1)d/l act 0 hyst 0 end 0 LPM 0 notDark 1 unlock 1 thermal 20 rnf (act:1/aon:1) ev exp 0 certs 0 dstall 0 istall 0 mstall 0 ssidchg 0 regret 0 wifitputend 0 prvnwoutrank 0 wasforced 0 frictionoutrank 0 aonrnoutrank 0 secno 17
+2026-12-03 21:01:28.098535 symptomsd{SymptomEvaluator}[15500] <DEBUG>: COSM: ingestCurrentState COSMStateSummary: trial 0 force-profile 0 forceSPI 0 damp 0 cell act 1 const 0 exp 1 wexp 1 pri 0 wrm 3 pbad 1 prvnwact 0 wifi act 1 const 0 exp 0 goodsec 1 pri 1 dnsout 0 pdnsout 0 public 0 hotspot20 0 pers-hotspot 0 managed 0 always 0 never 0 sporadic 0 known 0 m-join 0 flow-bad 0 pbad 0 tput-adv 0 (lrg:0/hi:0) wrm 1 home (auth:1/known:1)d/l act 0 hyst 0 end 0 LPM 0 notDark 1 unlock 1 thermal 20 rnf (act:1/aon:1) ev exp 0 certs 0 dstall 0 istall 0 mstall 0 ssidchg 0 regret 0 wifitputend 0 prvnwoutrank 0 wasforced 0 frictionoutrank 0 aonrnoutrank 0 secno 17
+2026-12-03 21:01:28.098986 symptomsd{SymptomEvaluator}[15500] <NOTICE>: COSM STM evaluateState <idle> For Outrank entry:[ ] for Outrank exit:[ cellExp-cellWRMExp cellWRMProlongBad RNFActiv alwaysOnRNF ] extra to stay in idle:[ cellWRMStayIdle wifiSporadicNOTKnown wifiNOTSporadic thermalStayIdle ] additional status:[ alwaysOnRNF cellExp cellWRMExp ]
+2026-12-03 21:01:28.099076 symptomsd{SymptomEvaluator}[15500] <NOTICE>: COSM STM evaluateState COSMStateSummary: trial 0 force-profile 0 forceSPI 0 damp 0 cell act 1 const 0 exp 1 wexp 1 pri 0 wrm 3 pbad 1 prvnwact 0 wifi act 1 const 0 exp 0 goodsec 1 pri 1 dnsout 0 pdnsout 0 public 0 hotspot20 0 pers-hotspot 0 managed 0 always 0 never 0 sporadic 0 known 0 m-join 0 flow-bad 0 pbad 0 tput-adv 0 (lrg:0/hi:0) wrm 1 home (auth:1/known:1)d/l act 0 hyst 0 end 0 LPM 0 notDark 1 unlock 1 thermal 20 rnf (act:1/aon:1) ev exp 0 certs 0 dstall 0 istall 0 mstall 0 ssidchg 0 regret 0 wifitputend 0 prvnwoutrank 0 wasforced 0 frictionoutrank 0 aonrnoutrank 0 secno 17
+2026-12-03 21:01:28.099752 symptomsd{SymptomEvaluator}[15500] <DEBUG>: COSM STM evaluateState entered with machine state: ,
+   forcedOutrankEligible:         false,
+   homeLocationIsKnown:           true,
+   imminentStallEvent:            false,
+   inAlwaysOnRNFOutrank:          false,
+   inCellPrivateNetworkOutrank:   false,
+   inDampeningPeriod:             false,
+   inForcedOutrank:               false,
+   inFrictionOutrank:             false,
+   inRegretAvoidanceOutrank:      false,
+   LOIUseAuthorized:              true,
+   lowPowerModeEnabled:           false,
+   mediaPlaybackStallEvent:       false,
+   nd6FailureEvent:               false,
+   rnfActivated:                  true,
+   screenNotDark:                 true,
+   screenUnlocked:                true,
+   targetHandler:                 <CellOutrankHandlerSTM: 0x7dd4dbae40>,
+   thermalPressure:               20,
+   thermalStateAllowsContinuedOutrank: true,
+   thermalStateAllowsEntryToOutrank: false,
+   trialWaiveOutrankReason:       false,
+   userInitiatedActivity:         false,
+   userInitiatedFrictionEligible: false,
+   wifiActive:                    true,<…>
+2026-12-03 21:01:28.386513 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:29.081995 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2586
+2026-12-03 21:01:29.082087 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2147
+2026-12-03 21:01:29.082117 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5097
+2026-12-03 21:01:29.385774 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:29.976917 powerexceptionsd{ComputeSafeguards}[88] <INFO>: Evaluating thermal rule 1000 with 6 sample(s)
+2026-12-03 21:01:30.082106 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2585
+2026-12-03 21:01:30.082188 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2147
+2026-12-03 21:01:30.082218 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5096
+2026-12-03 21:01:30.190826 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 1 channels with 1 iterations
+2026-12-03 21:01:30.192814 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 14 channels with 14 iterations
+2026-12-03 21:01:30.192992 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> could not find `cpu-avg-limiter-input-w2r property
+2026-12-03 21:01:30.193020 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> Failed to read `cpu-avg-limiter-input-w2r
+2026-12-03 21:01:30.386498 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:31.081754 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2583
+2026-12-03 21:01:31.081844 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2146
+2026-12-03 21:01:31.081875 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5096
+2026-12-03 21:01:31.081898 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2146, Thermal Budget 2146, PowerBudgetUPO 2656
+2026-12-03 21:01:31.385991 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:32.081880 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2582
+2026-12-03 21:01:32.081908 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2146
+2026-12-03 21:01:32.385645 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:33.081675 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2581
+2026-12-03 21:01:33.081762 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2146
+2026-12-03 21:01:33.081782 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5096
+2026-12-03 21:01:33.385836 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:34.081695 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2579
+2026-12-03 21:01:34.081754 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2145
+2026-12-03 21:01:34.081767 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5094
+2026-12-03 21:01:34.081777 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2145, Thermal Budget 2145, PowerBudgetUPO 2656
+2026-12-03 21:01:34.385986 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:34.484096 kernel{kernel}[0] <NOTICE>: memorystatus: memorystatus_perform_idle_demotion() timed out stuck process 10851 [photosfaced], moving to idle band
+2026-12-03 21:01:34.637577 PerfPowerServices{PowerlogLiteOperators}[18518] <DEBUG>: Received ThermalChangeNotification from SMC Agent: <private>
+2026-12-03 21:01:34.637676 PerfPowerServices{PowerlogLiteOperators}[18518] <DEBUG>: Increase logging if we are in high power and high thermal condition
+2026-12-03 21:01:34.637732 PerfPowerServices{PowerlogLiteOperators}[18518] <DEBUG>: Too frequent thermal triggers, not notifying submodules
+2026-12-03 21:01:35.081671 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2578
+2026-12-03 21:01:35.081802 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2145
+2026-12-03 21:01:35.081845 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5093
+2026-12-03 21:01:35.192149 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 1 channels with 1 iterations
+2026-12-03 21:01:35.193768 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 14 channels with 14 iterations
+2026-12-03 21:01:35.194107 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> could not find `cpu-avg-limiter-input-w2r property
+2026-12-03 21:01:35.194160 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> Failed to read `cpu-avg-limiter-input-w2r
+2026-12-03 21:01:35.386739 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:36.081767 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2577
+2026-12-03 21:01:36.081813 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2145
+2026-12-03 21:01:36.081824 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5092
+2026-12-03 21:01:36.154867 kernel{kernel}[0] <NOTICE>: memorystatus: memorystatus_perform_idle_demotion() timed out stuck process 159 [calaccessd], moving to idle band
+2026-12-03 21:01:36.386367 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:37.081667 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2577
+2026-12-03 21:01:37.081789 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2145
+2026-12-03 21:01:37.081803 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5092
+2026-12-03 21:01:37.386492 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:38.081866 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2577
+2026-12-03 21:01:38.081969 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2144
+2026-12-03 21:01:38.082006 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5091
+2026-12-03 21:01:38.082028 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2144, Thermal Budget 2144, PowerBudgetUPO 2656
+2026-12-03 21:01:38.387341 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:39.081918 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2575
+2026-12-03 21:01:39.082088 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2143
+2026-12-03 21:01:39.082131 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5090
+2026-12-03 21:01:39.082158 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2143, Thermal Budget 2143, PowerBudgetUPO 2656
+2026-12-03 21:01:39.154003 kernel{kernel}[0] <NOTICE>: memorystatus: memorystatus_perform_idle_demotion() timed out stuck process 19044 [cloudd], moving to idle band
+2026-12-03 21:01:39.388376 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:40.081817 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2575
+2026-12-03 21:01:40.081886 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2143
+2026-12-03 21:01:40.081913 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5089
+2026-12-03 21:01:40.192130 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 1 channels with 1 iterations
+2026-12-03 21:01:40.193827 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 14 channels with 14 iterations
+2026-12-03 21:01:40.194175 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> could not find `cpu-avg-limiter-input-w2r property
+2026-12-03 21:01:40.194226 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> Failed to read `cpu-avg-limiter-input-w2r
+2026-12-03 21:01:40.195723 thermalmonitord{PowerLog}[73] <DEBUG>: permissionForClientID: 18 withKey:TGraph withType:Post returnValue=0
+2026-12-03 21:01:40.195822 thermalmonitord{PowerLog}[73] <DEBUG>: permissionForClientID: returnValue=0
+2026-12-03 21:01:40.195865 thermalmonitord{PowerLog}[73] <DEBUG>: PLShouldLogRegisteredEvent: 0, ClientID: 18
+2026-12-03 21:01:40.387982 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:41.081708 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2575
+2026-12-03 21:01:41.081781 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2143
+2026-12-03 21:01:41.081804 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5089
+2026-12-03 21:01:41.388085 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:42.081823 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2574
+2026-12-03 21:01:42.081919 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2143
+2026-12-03 21:01:42.387936 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:43.081822 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2574
+2026-12-03 21:01:43.081943 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2142
+2026-12-03 21:01:43.081978 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5089
+2026-12-03 21:01:43.082001 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2142, Thermal Budget 2142, PowerBudgetUPO 2656
+2026-12-03 21:01:43.388207 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:44.081843 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2575
+2026-12-03 21:01:44.081915 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2142
+2026-12-03 21:01:44.081943 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5088
+2026-12-03 21:01:44.192395 kernel{kernel}[0] <NOTICE>: memorystatus: memorystatus_perform_idle_demotion() timed out stuck process 4198 [wifip2pd], moving to idle band
+2026-12-03 21:01:44.192421 kernel{kernel}[0] <NOTICE>: memorystatus: memorystatus_perform_idle_demotion() timed out stuck process 587 [maild], moving to idle band
+2026-12-03 21:01:44.388267 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:45.081511 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2575
+2026-12-03 21:01:45.081539 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2142
+2026-12-03 21:01:45.081547 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5087
+2026-12-03 21:01:45.191229 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 1 channels with 1 iterations
+2026-12-03 21:01:45.193098 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 14 channels with 14 iterations
+2026-12-03 21:01:45.193508 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> could not find `cpu-avg-limiter-input-w2r property
+2026-12-03 21:01:45.193621 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> Failed to read `cpu-avg-limiter-input-w2r
+2026-12-03 21:01:45.387908 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:46.081609 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2574
+2026-12-03 21:01:46.081625 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2141
+2026-12-03 21:01:46.081633 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5086
+2026-12-03 21:01:46.081641 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2141, Thermal Budget 2141, PowerBudgetUPO 2656
+2026-12-03 21:01:46.387871 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:47.081999 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2574
+2026-12-03 21:01:47.082038 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2141
+2026-12-03 21:01:47.082059 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5085
+2026-12-03 21:01:47.388646 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:48.081619 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2574
+2026-12-03 21:01:48.081639 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2141
+2026-12-03 21:01:48.081647 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5083
+2026-12-03 21:01:48.388388 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:49.091558 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2574
+2026-12-03 21:01:49.091581 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2140
+2026-12-03 21:01:49.091595 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5082
+2026-12-03 21:01:49.091604 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2140, Thermal Budget 2140, PowerBudgetUPO 2656
+2026-12-03 21:01:49.388345 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:50.081822 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2574
+2026-12-03 21:01:50.082236 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2140
+2026-12-03 21:01:50.082324 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5081
+2026-12-03 21:01:50.190507 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 1 channels with 1 iterations
+2026-12-03 21:01:50.193138 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 14 channels with 14 iterations
+2026-12-03 21:01:50.193510 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> could not find `cpu-avg-limiter-input-w2r property
+2026-12-03 21:01:50.193594 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> Failed to read `cpu-avg-limiter-input-w2r
+2026-12-03 21:01:50.388866 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:51.081751 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2574
+2026-12-03 21:01:51.081873 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2139
+2026-12-03 21:01:51.081910 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5080
+2026-12-03 21:01:51.081995 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2139, Thermal Budget 2139, PowerBudgetUPO 2656
+2026-12-03 21:01:51.388288 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:52.081641 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2574
+2026-12-03 21:01:52.081673 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2139
+2026-12-03 21:01:52.081683 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5079
+2026-12-03 21:01:52.207085 kernel{kernel}[0] <NOTICE>: memorystatus: memorystatus_perform_idle_demotion() timed out stuck process 2360 [containermanagerd], moving to idle band
+2026-12-03 21:01:52.220982 kernel{kernel}[0] <NOTICE>: memorystatus: memorystatus_perform_idle_demotion() timed out stuck process 2359 [containermanagerd_system], moving to idle band
+2026-12-03 21:01:52.221101 kernel{kernel}[0] <NOTICE>: memorystatus: memorystatus_perform_idle_demotion() timed out stuck process 19559 [promotedcontentd], moving to idle band
+2026-12-03 21:01:52.388531 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:53.081668 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2575
+2026-12-03 21:01:53.081820 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2139
+2026-12-03 21:01:53.081852 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5077
+2026-12-03 21:01:53.388571 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:54.081512 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2575
+2026-12-03 21:01:54.081569 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2138
+2026-12-03 21:01:54.081583 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5076
+2026-12-03 21:01:54.081592 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2138, Thermal Budget 2138, PowerBudgetUPO 2656
+2026-12-03 21:01:54.135337 dasd{BiomeStreams}[94] <DEBUG>: Event donation to stream: Device.Thermals.BatteryTemperature with timestamp: 817999314.135221
+2026-12-03 21:01:54.135550 dasd{BiomeStreams}[94] <INFO>: Subscription marker exists: NO for stream: Device.Thermals.BatteryTemperature using domain: User
+2026-12-03 21:01:54.135609 dasd{BiomeStreams}[94] <DEBUG>: BMComputeSourceClient not notifying biomed because there are no downstream subscriptions for Device.Thermals.BatteryTemperature found in storage domain: User
+2026-12-03 21:01:54.385691 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:54.673706 PerfPowerServices{PowerlogLiteOperators}[18518] <DEBUG>: Received ThermalChangeNotification from SMC Agent: <private>
+2026-12-03 21:01:54.673722 PerfPowerServices{PowerlogLiteOperators}[18518] <DEBUG>: Increase logging if we are in high power and high thermal condition
+2026-12-03 21:01:54.673734 PerfPowerServices{PowerlogLiteOperators}[18518] <DEBUG>: Too frequent thermal triggers, not notifying submodules
+2026-12-03 21:01:55.081519 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2576
+2026-12-03 21:01:55.081562 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2138
+2026-12-03 21:01:55.081617 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5073
+2026-12-03 21:01:55.190541 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 1 channels with 1 iterations
+2026-12-03 21:01:55.192158 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 14 channels with 14 iterations
+2026-12-03 21:01:55.192448 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> could not find `cpu-avg-limiter-input-w2r property
+2026-12-03 21:01:55.192505 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> Failed to read `cpu-avg-limiter-input-w2r
+2026-12-03 21:01:55.386584 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:56.081786 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2576
+2026-12-03 21:01:56.081881 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2138
+2026-12-03 21:01:56.081902 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5071
+2026-12-03 21:01:56.386485 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:57.082212 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2577
+2026-12-03 21:01:57.082230 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2137
+2026-12-03 21:01:57.082243 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5069
+2026-12-03 21:01:57.082255 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2137, Thermal Budget 2137, PowerBudgetUPO 2656
+2026-12-03 21:01:57.147933 runningboardd{RunningBoard}[38] <NOTICE>: [osservice<com.apple.webinspectord>:19896] is not RunningBoard jetsam managed.
+2026-12-03 21:01:57.354358 runningboardd{RunningBoard}[38] <NOTICE>: [xpcservice<com.apple.proactive.HeuristicInterpreter([osservice<com.apple.duetexpertd>:241])>{vt hash: 0}{definition:com.apple.proactive.HeuristicInterpreter[standard][client]}:18305:18305] is not RunningBoard jetsam managed.
+2026-12-03 21:01:57.357126 runningboardd{RunningBoard}[38] <NOTICE>: [xpcservice<com.apple.proactive.HeuristicInterpreter([osservice<com.apple.duetexpertd>:241])>{vt hash: 0}{definition:com.apple.proactive.HeuristicInterpreter[standard][client]}:18305:18305] is not RunningBoard jetsam managed.
+2026-12-03 21:01:57.386441 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:58.081503 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2578
+2026-12-03 21:01:58.081560 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2137
+2026-12-03 21:01:58.081581 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5067
+2026-12-03 21:01:58.386427 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:01:59.081536 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2580
+2026-12-03 21:01:59.081677 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2138
+2026-12-03 21:01:59.081711 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5065
+2026-12-03 21:01:59.081794 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2138, Thermal Budget 2138, PowerBudgetUPO 2656
+2026-12-03 21:01:59.386428 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:02:00.081829 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2581
+2026-12-03 21:02:00.081941 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2137
+2026-12-03 21:02:00.081978 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5063
+2026-12-03 21:02:00.085179 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2137, Thermal Budget 2137, PowerBudgetUPO 2656
+2026-12-03 21:02:00.192013 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 1 channels with 1 iterations
+2026-12-03 21:02:00.193603 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 14 channels with 14 iterations
+2026-12-03 21:02:00.193796 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> could not find `cpu-avg-limiter-input-w2r property
+2026-12-03 21:02:00.193822 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> Failed to read `cpu-avg-limiter-input-w2r
+2026-12-03 21:02:00.194468 thermalmonitord{PowerLog}[73] <DEBUG>: permissionForClientID: 18 withKey:TGraph withType:Post returnValue=0
+2026-12-03 21:02:00.194491 thermalmonitord{PowerLog}[73] <DEBUG>: permissionForClientID: returnValue=0
+2026-12-03 21:02:00.194502 thermalmonitord{PowerLog}[73] <DEBUG>: PLShouldLogRegisteredEvent: 0, ClientID: 18
+2026-12-03 21:02:00.386544 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:02:01.081683 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2582
+2026-12-03 21:02:01.081766 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2137
+2026-12-03 21:02:01.081797 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5060
+2026-12-03 21:02:01.191333 runningboardd{RunningBoard}[38] <NOTICE>: [xpcservice<com.facebook.Messenger.NotificationServiceExtension([osservice<com.apple.SpringBoard>:16695])>{vt hash: 0}{definition:com.facebook.Messenger.NotificationServiceExtension[extension][client]}:19661] Set jetsam priority to 100 [0] flag[1]
+2026-12-03 21:02:01.193638 locationd{locationd}[86] <DEBUG>: CLMM,AllowNetworkUsage,1,batterySaverMode,0,thermalVoteToAllow,1,signalEnv,2,isMapsForeground,0,thermalLevel,5,currentBatteryLevel,94.00,batteryThreshold,20
+2026-12-03 21:02:01.251362 symptomsd{SymptomEvaluator}[15500] <DEBUG>: Created SFDeviceReport: <NWDeviceReport:
+	Timestamp Bucket:		22
+	Battery Percentage:			94
+	Battery Current Capacity:		90
+	Battery Maximum Capacity:		100
+	Battery Design Capacity:		0
+	Battery Absolute Capacity:		0
+	Battery Voltage:			4249
+	Battery Time Remaining:			0
+	Battery Temperature:			0
+	Battery External Power Is Connected:	1
+	Battery Fully Charged:			0
+	Battery At Warn Level:			0
+	Battery At Critical Level:		0
+	RNF Enabled:				1
+	Device Plugged In:			1
+	Device Screen On:			1
+	Device Screen Brightness:		350000
+	Motion State:				1
+	Device Orientation:			5
+	Device State Property B:			0
+	Thermal Pressure:			20
+	QUIC Experimentally Enabled:		1
+	Unified HTTP Stack Experimentally Enabled:		1
+	Privacy Proxy Service Status:		1
+	Privacy Proxy User Tier:		1
+	Privacy Proxy Networks:		(
+    "<PrivacyProxyNetwork: Cellular, Active>",
+    "<PrivacyProxyNetwork: WiFi, Active>"
+)
+	Privacy Proxy Traffic:		<SFPrivacyProxyTraffic:
+	safariUnencrypted:		0
+	safariDNS:			0
+	safariTrackers:			1
+	safariAll:			1
+	safariHTTP:			0
+	mailTrackers:			1
+	anyUnencrypted:			1
+	anyDNS:				1
+	anyKnownTrackers:		0
+	anyAppTrackers:			0
+	newsURLResolution:		1
+
+>
+2026-12-03 21:02:01.256087 symptomsd{SymptomEvaluator}[15500] <DEBUG>: Created SFDeviceReport: <NWDeviceReport:
+	Timestamp Bucket:		22
+	Battery Percentage:			94
+	Battery Current Capacity:		90
+	Battery Maximum Capacity:		100
+	Battery Design Capacity:		0
+	Battery Absolute Capacity:		0
+	Battery Voltage:			4249
+	Battery Time Remaining:			0
+	Battery Temperature:			0
+	Battery External Power Is Connected:	1
+	Battery Fully Charged:			0
+	Battery At Warn Level:			0
+	Battery At Critical Level:		0
+	RNF Enabled:				1
+	Device Plugged In:			1
+	Device Screen On:			1
+	Device Screen Brightness:		350000
+	Motion State:				1
+	Device Orientation:			5
+	Device State Property B:			0
+	Thermal Pressure:			20
+	QUIC Experimentally Enabled:		1
+	Unified HTTP Stack Experimentally Enabled:		1
+	Privacy Proxy Service Status:		1
+	Privacy Proxy User Tier:		1
+	Privacy Proxy Networks:		(
+    "<PrivacyProxyNetwork: Cellular, Active>",
+    "<PrivacyProxyNetwork: WiFi, Active>"
+)
+	Privacy Proxy Traffic:		<SFPrivacyProxyTraffic:
+	safariUnencrypted:		0
+	safariDNS:			0
+	safariTrackers:			1
+	safariAll:			1
+	safariHTTP:			0
+	mailTrackers:			1
+	anyUnencrypted:			1
+	anyDNS:				1
+	anyKnownTrackers:		0
+	anyAppTrackers:			0
+	newsURLResolution:		1
+
+>
+2026-12-03 21:02:01.386264 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:02:02.081537 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2583
+2026-12-03 21:02:02.081586 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2136
+2026-12-03 21:02:02.081613 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5058
+2026-12-03 21:02:02.081623 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2136, Thermal Budget 2136, PowerBudgetUPO 2656
+2026-12-03 21:02:02.382553 runningboardd{RunningBoard}[38] <NOTICE>: [extension<com.apple.tgondeviceinferenceproviderservice[config:6E69CA09-34E3-3493-B8FC-B5021E1ACB71]((null):337)>[uuid:D8052E99-EEC2-4588-A85B-E5017A961D8C]:11170] Set jetsam priority to 40 [0] flag[1]
+2026-12-03 21:02:02.402461 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.720, max: 13.720
+2026-12-03 21:02:02.917993 kernel{AppleH16ANEInterface}[0] <NOTICE>: ANE0: ANE_Init: Statistics: ColdStarts: 3162, JetsamTriggeredColdStarts: 0, Resumes: 0, ResumesFailed: 0, SuspendsSuccessful: 0, SuspendsFailed: 0 FirmwareTimeouts: 0 ANEDeInits: 3161 ANEInitFailures: 0
+2026-12-03 21:02:03.082056 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2583
+2026-12-03 21:02:03.082220 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2136
+2026-12-03 21:02:03.082456 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5056
+2026-12-03 21:02:03.386105 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.751, max: 13.751
+2026-12-03 21:02:04.081399 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2583
+2026-12-03 21:02:04.081419 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2135
+2026-12-03 21:02:04.081429 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5053
+2026-12-03 21:02:04.081437 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2135, Thermal Budget 2135, PowerBudgetUPO 2656
+2026-12-03 21:02:04.386353 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.751, max: 13.751
+2026-12-03 21:02:05.081913 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2583
+2026-12-03 21:02:05.081970 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2134
+2026-12-03 21:02:05.081991 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5048
+2026-12-03 21:02:05.082006 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2134, Thermal Budget 2134, PowerBudgetUPO 2656
+2026-12-03 21:02:05.187437 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 1 channels with 1 iterations
+2026-12-03 21:02:05.188913 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 14 channels with 14 iterations
+2026-12-03 21:02:05.189289 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> could not find `cpu-avg-limiter-input-w2r property
+2026-12-03 21:02:05.189319 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> Failed to read `cpu-avg-limiter-input-w2r
+2026-12-03 21:02:05.197787 searchd{DuetActivityScheduler}[16331] <NOTICE>: Task indexing: Thermal pressure level above 0 returning NO
+2026-12-03 21:02:05.198487 searchd{SpotlightIndex}[16331] <NOTICE>: <si:cs_pc_c> - #index deferring completion callback for <private> until indexed (reason:thermal enqueued:1035/1015)
+2026-12-03 21:02:05.199067 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.751, max: 13.751
+2026-12-03 21:02:05.899685 searchd{SpotlightIndex}[16331] <NOTICE>: <si:cs_pc_c> - #index deferring completion callback for <private> until indexed (reason:thermal enqueued:1719/1699)
+2026-12-03 21:02:06.081508 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2583
+2026-12-03 21:02:06.081541 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2133
+2026-12-03 21:02:06.081551 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5041
+2026-12-03 21:02:06.081560 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2133, Thermal Budget 2133, PowerBudgetUPO 2656
+2026-12-03 21:02:06.386278 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.860
+2026-12-03 21:02:06.462101 runningboardd{RunningBoard}[38] <NOTICE>: [extension<com.apple.tgondeviceinferenceproviderservice[config:6E69CA09-34E3-3493-B8FC-B5021E1ACB71]((null):337)>[uuid:D8052E99-EEC2-4588-A85B-E5017A961D8C]:11170] Set jetsam priority to 0 [0] flag[1]
+2026-12-03 21:02:07.009729 searchd{SpotlightIndex}[16331] <NOTICE>: <si:cs_pc_c> - #index deferring completion callback for <private> until indexed (reason:thermal enqueued:785/765)
+2026-12-03 21:02:07.081760 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2583
+2026-12-03 21:02:07.081847 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2133
+2026-12-03 21:02:07.081878 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5035
+2026-12-03 21:02:07.385733 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:08.081805 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2582
+2026-12-03 21:02:08.081909 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2132
+2026-12-03 21:02:08.081929 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5028
+2026-12-03 21:02:08.081941 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2132, Thermal Budget 2132, PowerBudgetUPO 2656
+2026-12-03 21:02:08.386704 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:08.818265 runningboardd{RunningBoard}[38] <NOTICE>: [xpcservice<com.facebook.Messenger.NotificationServiceExtension([osservice<com.apple.SpringBoard>:16695])>{vt hash: 0}{definition:com.facebook.Messenger.NotificationServiceExtension[extension][client]}:19661] Set jetsam priority to 0 [0] flag[1]
+2026-12-03 21:02:09.081751 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2581
+2026-12-03 21:02:09.081808 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2131
+2026-12-03 21:02:09.081823 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5021
+2026-12-03 21:02:09.081845 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2131, Thermal Budget 2131, PowerBudgetUPO 2656
+2026-12-03 21:02:09.385434 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.751, max: 13.751
+2026-12-03 21:02:10.081926 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2579
+2026-12-03 21:02:10.082058 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2129
+2026-12-03 21:02:10.082087 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5014
+2026-12-03 21:02:10.082103 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2129, Thermal Budget 2129, PowerBudgetUPO 2656
+2026-12-03 21:02:10.188907 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 1 channels with 1 iterations
+2026-12-03 21:02:10.190865 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 14 channels with 14 iterations
+2026-12-03 21:02:10.191145 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> could not find `cpu-avg-limiter-input-w2r property
+2026-12-03 21:02:10.191248 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> Failed to read `cpu-avg-limiter-input-w2r
+2026-12-03 21:02:10.388674 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:10.578100 dasd{dasd}[94] <NOTICE>: com.apple.intelligenceflow.toolbox.update.fastpass:E5F6A0:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+	{name: Charger Plugged In Policy, policyWeight: 10.000, response: {MNP, 0.00, [{isCharging == NO AND notChargingReason == 256 AND batteryLevel == 94 AND temperature == 3959}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.578959 dasd{dasd}[94] <NOTICE>: com.apple.healthd.sync.cloud.initial-restore.fastpass:BC1BC6:[
+	{name: Result Dependency Policy, policyWeight: 0.001, response: {AMNP, 0.00, [{dependencySatisfaction == 0}]}}
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+	{name: Charger Plugged In Policy, policyWeight: 10.000, response: {MNP, 0.00, [{isCharging == NO AND notChargingReason == 256 AND batteryLevel == 94 AND temperature == 3959}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.579815 dasd{dasd}[94] <NOTICE>: com.apple.locationd.Mobility.CompanionSync:10B2F4:[
+	{name: Default Paired Nearby Policy, policyWeight: 1.000, response: {MNP, 0.00, [{defaultPairedIsNearby == 0}]}}
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Battery Level Policy, policyWeight: 1.000, response: {MNP, 0.00, [{batteryLevel == 94 AND pluggedIn == 1 AND watchBatteryLevel == 4}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.580532 dasd{dasd}[94] <NOTICE>: com.apple.locationd.Mobility.ProcessBouts:2039E6:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.581299 dasd{dasd}[94] <NOTICE>: com.apple.healthd.prune-database:DCB4D3:[
+	{name: File Protection Policy, policyWeight: 0.010, response: {AMNP, 0.00, [{classALocked == 0 && activityFileProtection == ClassB && timeUntilDeadline == 7140.450757980347}]}}
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.582250 dasd{dasd}[94] <NOTICE>: com.apple.locationd.Motion.ColdStorageSync:3D6723:[
+	{name: File Protection Policy, policyWeight: 0.010, response: {AMNP, 0.00, [{classALocked == 0 && activityFileProtection == ClassB && timeUntilDeadline == 79255.91121435165}]}}
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.583061 dasd{dasd}[94] <NOTICE>: com.apple.memory-maintenance.system-hwm:FD4ACB:[
+	{name: Device Activity Policy, policyWeight: 20.000, response: {MNP, 0.00, [{deviceActivity == 1}]}}
+	{name: Restart Required Activities Policy, policyWeight: 1.000, response: {MNP, 0.00, [{[Is any Assertion Held?]: Required:0.00, Observed:1.00},{[Is User active?]: Required:0.00, Observed:1.00},{[Backlight On]: Required:0.00, Observed:1.00},{Device Active}]}}
+	{name: SmartPowerNap Policy, policyWeight: 1.000, response: {MNP, 0.00, [{smartPowerNap == NO}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+	{name: Charger Plugged In Policy, policyWeight: 20.000, response: {MNP, 0.00, [{isCharging == NO AND notChargingReason == 256 AND batteryLevel == 94 AND temperature == 3959}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.583890 dasd{dasd}[94] <NOTICE>: com.apple.MobileAccessoryUpdater.deviceIdleCheck:580FFD:[
+	{name: Device Activity Policy, policyWeight: 20.000, response: {MNP, 0.00, [{deviceActivity == 1}]}}
+	{name: Restart Required Activities Policy, policyWeight: 1.000, response: {MNP, 0.00, [{[Is User active?]: Required:0.00, Observed:1.00},{Device Active}]}}
+	{name: SmartPowerNap Policy, policyWeight: 1.000, response: {MNP, 0.00, [{smartPowerNap == NO}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.584827 dasd{dasd}[94] <NOTICE>: com.apple.spotlightknowledged.pipelines.lssr5eventsandordersurgent.journal-processing:B1C439:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+	{name: Charger Plugged In Policy, policyWeight: 10.000, response: {MNP, 0.00, [{isCharging == NO AND notChargingReason == 256 AND batteryLevel == 94 AND temperature == 3959}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.585465 dasd{dasd}[94] <NOTICE>: com.apple.spotlightknowledged.task.priority:52239F:[
+	{name: Device Activity Policy, policyWeight: 20.000, response: {MNP, 0.00, [{deviceActivity == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+	{name: Charger Plugged In Policy, policyWeight: 10.000, response: {MNP, 0.00, [{isCharging == NO AND notChargingReason == 256 AND batteryLevel == 94 AND temperature == 3959}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.586499 dasd{dasd}[94] <NOTICE>: com.apple.mobileactivationd.UCRT.OOB:314029:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.586957 dasd{dasd}[94] <NOTICE>: com.apple.mobileactivationd.collection:4C76E3:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.587338 dasd{dasd}[94] <NOTICE>: com.apple.FitnessFriends.PeriodicUpdateActivity:0A5760:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.587803 dasd{dasd}[94] <NOTICE>: com.apple.searchpartyd.OwnDevicePublish:26878A:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.588418 dasd{dasd}[94] <NOTICE>: com.apple.GenerativeFunctions.PeriodicTasks.SystemAppInstall.PostBuddy:63F560:[
+	{name: Result Dependency Policy, policyWeight: 0.001, response: {AMNP, 0.00, [{dependencySatisfaction == 0}]}}
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.589058 dasd{dasd}[94] <NOTICE>: com.apple.widget.com.ss.iphone.ugc.Ame.TTWidgetExtension::TrendingHashtagWidget:6A523B:[
+	{name: Widget Refresh Policy, policyWeight: 0.010, response: {MNP, 0.00, [{IndividualBalance=-2147483648}]}}
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.589565 dasd{dasd}[94] <NOTICE>: com.apple.widget.com.apple.tips.TipsSwift::com.apple.tips:19C7FA:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.590037 dasd{dasd}[94] <NOTICE>: com.apple.widget.com.apple.mobileslideshow.PhotosReliveWidget::com.apple.mobileslideshow.PhotosReliveWidget::9042110358117915459:6888E0:[
+	{name: Widget Refresh Policy, policyWeight: 0.010, response: {MNP, 0.00, [{IndividualBalance=-1}]}}
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.590469 dasd{dasd}[94] <NOTICE>: com.apple.widget.com.paygo24.ababank.WidgetExtension::Accont_info_Widget:803873:[
+	{name: Widget Refresh Policy, policyWeight: 0.010, response: {MNP, 0.00, [{IndividualBalance=-2147483648}]}}
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.590919 dasd{dasd}[94] <NOTICE>: com.apple.widget.com.facebook.Facebook.NotificationsWidgetExtension::NotificationsWidget:ABFF69:[
+	{name: Widget Refresh Policy, policyWeight: 0.010, response: {MNP, 0.00, [{IndividualBalance=-1}]}}
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.591364 dasd{dasd}[94] <NOTICE>: com.apple.widget.com.apple.Batteries.BatteriesAvocadoWidgetExtension::BatteriesAvocadoWidget:B7B6BD:[
+	{name: Widget Refresh Policy, policyWeight: 0.010, response: {MNP, 0.00, [{IndividualBalance=-1}]}}
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.591810 dasd{dasd}[94] <NOTICE>: com.apple.widget.com.apple.Maps.GeneralMapsWidget::com.apple.Maps:A34E4C:[
+	{name: Widget Refresh Policy, policyWeight: 0.010, response: {MNP, 0.00, [{IndividualBalance=-1}]}}
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.595148 dasd{dasd}[94] <NOTICE>: com.apple.Proximity.LogPowerStatistics:99A88B:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.595838 dasd{dasd}[94] <NOTICE>: com.apple.wirelessinsightsd.publication:4793B0:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.596300 dasd{dasd}[94] <NOTICE>: com.apple.keyboard.analytics.scheduledEventsActivity:BCD280:[
+	{name: Device Activity Policy, policyWeight: 20.000, response: {MNP, 0.00, [{deviceActivity == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.596879 dasd{dasd}[94] <NOTICE>: com.apple.textinput.keyboardmaintenance:3DB4F3:[
+	{name: Device Activity Policy, policyWeight: 20.000, response: {MNP, 0.00, [{deviceActivity == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.597474 dasd{dasd}[94] <NOTICE>: com.apple.handwritingd.analytics.scheduledEventsActivity:E7D4AF:[
+	{name: Device Activity Policy, policyWeight: 20.000, response: {MNP, 0.00, [{deviceActivity == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.598138 dasd{dasd}[94] <NOTICE>: bgProcessing-clear_attachments_with_uploading_state:8A18E3:[
+	{name: Device Activity Policy, policyWeight: 5.000, response: {MNP, 0.00, [{launchType == PROCESSING AND deviceActive == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.598730 dasd{dasd}[94] <NOTICE>: bgRefresh-com.google.hub.bgtask.refresh:FEDF06:[
+	{name: Application Policy, policyWeight: 50.000, response: {MNP, 0.00}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.599178 dasd{dasd}[94] <NOTICE>: bgRefresh-com.google.ios.youtube.background-refresh-task:2F063A:[
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.601070 dasd{dasd}[94] <NOTICE>: com.apple.pushLaunch.net.whatsapp.WhatsApp:A274F3:[
+	{name: Application Policy, policyWeight: 50.000, response: {AMNP, 0.00, [{[pushDisallowed]: Required:0.00, Observed:1.00},]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.602837 dasd{dasd}[94] <NOTICE>: com.apple.pushLaunch.com.burbn.instagram:155BE6:[
+	{name: Application Policy, policyWeight: 50.000, response: {AMNP, 0.00, [{[pushDisallowed]: Required:0.00, Observed:1.00},]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.603475 dasd{dasd}[94] <NOTICE>: com.apple.mail.messageauthentication:D93A6A:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.604037 dasd{dasd}[94] <NOTICE>: com.apple.Seymour.Scheduling.PublicDataNetworkActivity:F45463:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.604317 dasd{dasd}[94] <NOTICE>: com.apple.sensorkit.syncCompanionStateToGizmo:43795D:[
+	{name: Default Paired Nearby Policy, policyWeight: 1.000, response: {MNP, 0.00, [{defaultPairedIsNearby == 0}]}}
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Battery Level Policy, policyWeight: 1.000, response: {MNP, 0.00, [{batteryLevel == 94 AND pluggedIn == 1 AND watchBatteryLevel == 4}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.604613 dasd{dasd}[94] <NOTICE>: com.apple.sensorkit.syncCompanionStateToGizmoLocked:4728E6:[
+	{name: Default Paired Nearby Policy, policyWeight: 1.000, response: {MNP, 0.00, [{defaultPairedIsNearby == 0}]}}
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Battery Level Policy, policyWeight: 1.000, response: {MNP, 0.00, [{batteryLevel == 94 AND pluggedIn == 1 AND watchBatteryLevel == 4}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.605039 dasd{dasd}[94] <NOTICE>: com.apple.coreanalytics.analyticsagent.ambientlight:4F6705:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.605846 dasd{dasd}[94] <NOTICE>: com.apple.coreanalytics.analyticsagent.bluetoothstatus:B00DF5:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.606599 dasd{dasd}[94] <NOTICE>: com.apple.intelligenceflow.toolbox.update:938968:[
+	{name: Device Activity Policy, policyWeight: 20.000, response: {MNP, 0.00, [{deviceActivity == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.607357 dasd{dasd}[94] <NOTICE>: com.apple.memory-maintenance.ane-abandonment-check:EA2B79:[
+	{name: Device Activity Policy, policyWeight: 20.000, response: {MNP, 0.00, [{deviceActivity == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.607871 dasd{dasd}[94] <NOTICE>: com.apple.intelligencetasksd.streams.prune.expedited.A:DDF109:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.608549 dasd{dasd}[94] <NOTICE>: com.apple.mediaanalysisd.background.scheduler:75533F:[
+	{name: Device Activity Policy, policyWeight: 20.000, response: {MNP, 0.00, [{deviceActivity == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.612583 dasd{dasd}[94] <NOTICE>: com.apple.ClipServices.clipserviced.xpc.cleanupActivity:BD106B:[
+	{name: Device Activity Policy, policyWeight: 20.000, response: {MNP, 0.00, [{deviceActivity == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:10.940982 identityservicesd{DuetActivityScheduler}[70] <NOTICE>: CHECKING: <private>, Priority=Default, Local Thermals: @Moderate, Paired Thermals: Nominal, Watch Plugged In: 0
+2026-12-03 21:02:10.959636 identityservicesd{DuetActivityScheduler}[70] <NOTICE>: CHECKING: <private>, Priority=Default, Local Thermals: @Moderate, Paired Thermals: Nominal, Watch Plugged In: 0
+2026-12-03 21:02:10.967136 identityservicesd{DuetActivityScheduler}[70] <NOTICE>: CHECKING: <private>, Priority=Default, Local Thermals: @Moderate, Paired Thermals: Nominal, Watch Plugged In: 0
+2026-12-03 21:02:11.081889 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2579
+2026-12-03 21:02:11.081967 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2129
+2026-12-03 21:02:11.081996 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5007
+2026-12-03 21:02:11.388404 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:12.081743 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2580
+2026-12-03 21:02:12.081829 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2129
+2026-12-03 21:02:12.081862 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 5001
+2026-12-03 21:02:12.388502 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:13.081827 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2582
+2026-12-03 21:02:13.081946 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2130
+2026-12-03 21:02:13.081958 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4996
+2026-12-03 21:02:13.081967 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2130, Thermal Budget 2130, PowerBudgetUPO 2656
+2026-12-03 21:02:13.388178 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:14.081946 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2582
+2026-12-03 21:02:14.082014 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2129
+2026-12-03 21:02:14.082035 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4990
+2026-12-03 21:02:14.082051 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2129, Thermal Budget 2129, PowerBudgetUPO 2656
+2026-12-03 21:02:14.388550 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:14.691113 PerfPowerServices{PowerlogLiteOperators}[18518] <DEBUG>: Received ThermalChangeNotification from SMC Agent: <private>
+2026-12-03 21:02:14.691126 PerfPowerServices{PowerlogLiteOperators}[18518] <DEBUG>: Increase logging if we are in high power and high thermal condition
+2026-12-03 21:02:14.691136 PerfPowerServices{PowerlogLiteOperators}[18518] <DEBUG>: Too frequent thermal triggers, not notifying submodules
+2026-12-03 21:02:15.081664 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2583
+2026-12-03 21:02:15.081751 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2129
+2026-12-03 21:02:15.081781 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4984
+2026-12-03 21:02:15.189524 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 1 channels with 1 iterations
+2026-12-03 21:02:15.191051 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 14 channels with 14 iterations
+2026-12-03 21:02:15.191407 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> could not find `cpu-avg-limiter-input-w2r property
+2026-12-03 21:02:15.191428 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> Failed to read `cpu-avg-limiter-input-w2r
+2026-12-03 21:02:15.388421 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:15.894677 kernel{kernel}[0] <NOTICE>: memorystatus: memorystatus_perform_idle_demotion() timed out stuck process 19890 [MTLCompilerService], moving to idle band
+2026-12-03 21:02:16.081692 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2583
+2026-12-03 21:02:16.081777 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2128
+2026-12-03 21:02:16.081807 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4979
+2026-12-03 21:02:16.081823 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2128, Thermal Budget 2128, PowerBudgetUPO 2656
+2026-12-03 21:02:16.388476 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:17.081548 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2582
+2026-12-03 21:02:17.081624 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2127
+2026-12-03 21:02:17.081645 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4974
+2026-12-03 21:02:17.081693 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2127, Thermal Budget 2127, PowerBudgetUPO 2656
+2026-12-03 21:02:17.388513 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:18.081488 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2582
+2026-12-03 21:02:18.081558 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2127
+2026-12-03 21:02:18.081577 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4969
+2026-12-03 21:02:18.388581 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:19.081899 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2582
+2026-12-03 21:02:19.082025 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2126
+2026-12-03 21:02:19.082040 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4965
+2026-12-03 21:02:19.082049 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2126, Thermal Budget 2126, PowerBudgetUPO 2656
+2026-12-03 21:02:19.388639 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:20.081700 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2581
+2026-12-03 21:02:20.081787 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2125
+2026-12-03 21:02:20.081812 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4961
+2026-12-03 21:02:20.081840 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2125, Thermal Budget 2125, PowerBudgetUPO 2656
+2026-12-03 21:02:20.191456 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 1 channels with 1 iterations
+2026-12-03 21:02:20.193665 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 14 channels with 14 iterations
+2026-12-03 21:02:20.194139 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> could not find `cpu-avg-limiter-input-w2r property
+2026-12-03 21:02:20.194296 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> Failed to read `cpu-avg-limiter-input-w2r
+2026-12-03 21:02:20.197831 thermalmonitord{PowerLog}[73] <DEBUG>: permissionForClientID: 18 withKey:TGraph withType:Post returnValue=0
+2026-12-03 21:02:20.198391 thermalmonitord{PowerLog}[73] <DEBUG>: permissionForClientID: returnValue=0
+2026-12-03 21:02:20.198435 thermalmonitord{PowerLog}[73] <DEBUG>: PLShouldLogRegisteredEvent: 0, ClientID: 18
+2026-12-03 21:02:20.388603 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:20.459190 kernel{AppleH16ANEInterface}[0] <NOTICE>: ANE0: ANE_deInit: Statistics: ColdStarts: 3162, JetsamTriggeredColdStarts: 0, Resumes: 0, ResumesFailed: 0, SuspendsSuccessful: 0, SuspendsFailed: 0 FirmwareTimeouts: 0 ANEDeInits: 3162 ANEInitFailures: 0 PartialShutdownsCompleted: 0
+2026-12-03 21:02:21.081480 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2581
+2026-12-03 21:02:21.081529 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2124
+2026-12-03 21:02:21.081552 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4958
+2026-12-03 21:02:21.081566 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2124, Thermal Budget 2124, PowerBudgetUPO 2656
+2026-12-03 21:02:21.387744 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:21.796221 kernel{kernel}[0] <NOTICE>: memorystatus: memorystatus_perform_idle_demotion() timed out stuck process 587 [maild], moving to idle band
+2026-12-03 21:02:22.081841 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2580
+2026-12-03 21:02:22.081919 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2124
+2026-12-03 21:02:22.081954 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4955
+2026-12-03 21:02:22.388300 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:23.081477 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2581
+2026-12-03 21:02:23.081552 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2123
+2026-12-03 21:02:23.081574 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4952
+2026-12-03 21:02:23.081591 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2123, Thermal Budget 2123, PowerBudgetUPO 2656
+2026-12-03 21:02:23.387519 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:24.081607 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2580
+2026-12-03 21:02:24.081641 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2123
+2026-12-03 21:02:24.081655 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4948
+2026-12-03 21:02:24.388585 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:25.081529 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2580
+2026-12-03 21:02:25.081593 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2122
+2026-12-03 21:02:25.081613 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4945
+2026-12-03 21:02:25.081629 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2122, Thermal Budget 2122, PowerBudgetUPO 2656
+2026-12-03 21:02:25.190063 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 1 channels with 1 iterations
+2026-12-03 21:02:25.192136 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 14 channels with 14 iterations
+2026-12-03 21:02:25.192688 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> could not find `cpu-avg-limiter-input-w2r property
+2026-12-03 21:02:25.192738 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> Failed to read `cpu-avg-limiter-input-w2r
+2026-12-03 21:02:25.390095 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:26.081897 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2579
+2026-12-03 21:02:26.081979 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2121
+2026-12-03 21:02:26.082003 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4942
+2026-12-03 21:02:26.082018 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2121, Thermal Budget 2121, PowerBudgetUPO 2656
+2026-12-03 21:02:26.386542 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:27.081519 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2580
+2026-12-03 21:02:27.081559 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2121
+2026-12-03 21:02:27.081575 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4940
+2026-12-03 21:02:27.319991 dasd{dasd}[94] <NOTICE>: com.apple.healthd.sync.cloud.initial-restore.fastpass:BC1BC6:[
+	{name: Result Dependency Policy, policyWeight: 0.001, response: {AMNP, 0.00, [{dependencySatisfaction == 0}]}}
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+	{name: Charger Plugged In Policy, policyWeight: 10.000, response: {MNP, 0.00, [{isCharging == NO AND notChargingReason == 256 AND batteryLevel == 94 AND temperature == 3989}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:27.321091 dasd{dasd}[94] <NOTICE>: com.apple.memory-maintenance.system-hwm:FD4ACB:[
+	{name: Device Activity Policy, policyWeight: 20.000, response: {MNP, 0.00, [{deviceActivity == 1}]}}
+	{name: Restart Required Activities Policy, policyWeight: 1.000, response: {MNP, 0.00, [{[Is any Assertion Held?]: Required:0.00, Observed:1.00},{[Is User active?]: Required:0.00, Observed:1.00},{[Backlight On]: Required:0.00, Observed:1.00},{Device Active}]}}
+	{name: SmartPowerNap Policy, policyWeight: 1.000, response: {MNP, 0.00, [{smartPowerNap == NO}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+	{name: Charger Plugged In Policy, policyWeight: 20.000, response: {MNP, 0.00, [{isCharging == NO AND notChargingReason == 256 AND batteryLevel == 94 AND temperature == 3989}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:27.322172 dasd{dasd}[94] <NOTICE>: com.apple.MobileAccessoryUpdater.deviceIdleCheck:580FFD:[
+	{name: Device Activity Policy, policyWeight: 20.000, response: {MNP, 0.00, [{deviceActivity == 1}]}}
+	{name: Restart Required Activities Policy, policyWeight: 1.000, response: {MNP, 0.00, [{[Is User active?]: Required:0.00, Observed:1.00},{Device Active}]}}
+	{name: SmartPowerNap Policy, policyWeight: 1.000, response: {MNP, 0.00, [{smartPowerNap == NO}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:27.323171 dasd{dasd}[94] <NOTICE>: com.apple.spotlightknowledged.pipelines.lssr5eventsandordersurgent.journal-processing:B1C439:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+	{name: Charger Plugged In Policy, policyWeight: 10.000, response: {MNP, 0.00, [{isCharging == NO AND notChargingReason == 256 AND batteryLevel == 94 AND temperature == 3989}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:27.324653 dasd{dasd}[94] <NOTICE>: com.apple.mobileactivationd.UCRT.OOB:314029:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:27.325590 dasd{dasd}[94] <NOTICE>: com.apple.mobileactivationd.collection:4C76E3:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:27.326353 dasd{dasd}[94] <NOTICE>: com.apple.FitnessFriends.PeriodicUpdateActivity:0A5760:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:27.326841 dasd{dasd}[94] <NOTICE>: com.apple.searchpartyd.OwnDevicePublish:26878A:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:27.327385 dasd{dasd}[94] <NOTICE>: bgProcessing-clear_attachments_with_uploading_state:8A18E3:[
+	{name: Device Activity Policy, policyWeight: 5.000, response: {MNP, 0.00, [{launchType == PROCESSING AND deviceActive == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:27.328007 dasd{dasd}[94] <NOTICE>: bgRefresh-com.google.hub.bgtask.refresh:FEDF06:[
+	{name: Application Policy, policyWeight: 50.000, response: {MNP, 0.00}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:27.329774 dasd{dasd}[94] <NOTICE>: bgRefresh-com.google.ios.youtube.background-refresh-task:2F063A:[
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:27.331636 dasd{dasd}[94] <NOTICE>: com.apple.pushLaunch.net.whatsapp.WhatsApp:A274F3:[
+	{name: Application Policy, policyWeight: 50.000, response: {AMNP, 0.00, [{[pushDisallowed]: Required:0.00, Observed:1.00},]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:27.333130 dasd{dasd}[94] <NOTICE>: com.apple.pushLaunch.com.burbn.instagram:155BE6:[
+	{name: Application Policy, policyWeight: 50.000, response: {AMNP, 0.00, [{[pushDisallowed]: Required:0.00, Observed:1.00},]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:27.333714 dasd{dasd}[94] <NOTICE>: com.apple.mail.messageauthentication:D93A6A:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:27.334356 dasd{dasd}[94] <NOTICE>: com.apple.Seymour.Scheduling.PublicDataNetworkActivity:F45463:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:02:27.386999 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:28.081540 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2580
+2026-12-03 21:02:28.081583 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2121
+2026-12-03 21:02:28.081610 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4938
+2026-12-03 21:02:28.386587 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:29.081729 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2579
+2026-12-03 21:02:29.081868 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2120
+2026-12-03 21:02:29.081906 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2860
+2026-12-03 21:02:29.081930 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4935
+2026-12-03 21:02:29.081952 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2120, Thermal Budget 2120, PowerBudgetUPO 2656
+2026-12-03 21:02:29.202811 powerexceptionsd{ComputeSafeguards}[88] <INFO>: Evaluating thermal rule 1000 with 7 sample(s)
+2026-12-03 21:02:29.386874 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:30.081543 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2579
+2026-12-03 21:02:30.081599 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2119
+2026-12-03 21:02:30.081613 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2850
+2026-12-03 21:02:30.081622 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4932
+2026-12-03 21:02:30.081629 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2119, Thermal Budget 2119, PowerBudgetUPO 2656
+2026-12-03 21:02:30.188617 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 1 channels with 1 iterations
+2026-12-03 21:02:30.190824 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 14 channels with 14 iterations
+2026-12-03 21:02:30.191265 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> could not find `cpu-avg-limiter-input-w2r property
+2026-12-03 21:02:30.191347 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> Failed to read `cpu-avg-limiter-input-w2r
+2026-12-03 21:02:30.386788 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:31.081490 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2578
+2026-12-03 21:02:31.081584 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2118
+2026-12-03 21:02:31.081610 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2843
+2026-12-03 21:02:31.081630 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4930
+2026-12-03 21:02:31.081664 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2118, Thermal Budget 2118, PowerBudgetUPO 2656
+2026-12-03 21:02:31.386849 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:32.081798 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2578
+2026-12-03 21:02:32.081900 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2118
+2026-12-03 21:02:32.081935 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2836
+2026-12-03 21:02:32.081956 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4928
+2026-12-03 21:02:32.388018 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:33.081747 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2576
+2026-12-03 21:02:33.081832 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2116
+2026-12-03 21:02:33.081863 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2828
+2026-12-03 21:02:33.081884 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4925
+2026-12-03 21:02:33.081904 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2116, Thermal Budget 2116, PowerBudgetUPO 2656
+2026-12-03 21:02:33.388009 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:34.081514 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2576
+2026-12-03 21:02:34.081535 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2116
+2026-12-03 21:02:34.081547 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2823
+2026-12-03 21:02:34.081559 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4923
+2026-12-03 21:02:34.388088 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:34.723115 PerfPowerServices{PowerlogLiteOperators}[18518] <DEBUG>: Received ThermalChangeNotification from SMC Agent: <private>
+2026-12-03 21:02:34.723167 PerfPowerServices{PowerlogLiteOperators}[18518] <DEBUG>: Increase logging if we are in high power and high thermal condition
+2026-12-03 21:02:34.724326 PerfPowerServices{PowerlogLiteOperators}[18518] <DEBUG>: Notification from ThermalMonitor: <private>
+2026-12-03 21:02:34.724350 PerfPowerServices{PowerlogLiteOperators}[18518] <DEBUG>: Notification from ThermalMonitor: <private>
+2026-12-03 21:02:34.724500 PerfPowerServices{PowerlogLiteOperators}[18518] <DEBUG>: Notification from ThermalMonitor: <private>
+2026-12-03 21:02:34.724686 PerfPowerServices{PowerlogLiteOperators}[18518] <DEBUG>: Notification from ThermalMonitor: <private>
+2026-12-03 21:02:34.724696 PerfPowerServices{PowerlogLiteOperators}[18518] <DEBUG>: Notification from ThermalMonitor: <private>
+2026-12-03 21:02:34.724724 PerfPowerServices{PowerlogLiteOperators}[18518] <DEBUG>: Notification from ThermalMonitor: <private>
+2026-12-03 21:02:34.724794 PerfPowerServices{PowerlogLiteOperators}[18518] <DEBUG>: Notification from ThermalMonitor: <private>
+2026-12-03 21:02:34.724854 PerfPowerServices{PowerlogLiteOperators}[18518] <DEBUG>: Notification from ThermalMonitor: <private>
+2026-12-03 21:02:34.725481 PerfPowerServices{PowerlogLiteOperators}[18518] <DEBUG>: Notification from ThermalMonitor: <private>
+2026-12-03 21:02:35.081462 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2575
+2026-12-03 21:02:35.081470 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2115
+2026-12-03 21:02:35.081476 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2815
+2026-12-03 21:02:35.081483 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4920
+2026-12-03 21:02:35.081540 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2115, Thermal Budget 2115, PowerBudgetUPO 2656
+2026-12-03 21:02:35.189304 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 1 channels with 1 iterations
+2026-12-03 21:02:35.192645 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 14 channels with 14 iterations
+2026-12-03 21:02:35.193096 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> could not find `cpu-avg-limiter-input-w2r property
+2026-12-03 21:02:35.193143 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> Failed to read `cpu-avg-limiter-input-w2r
+2026-12-03 21:02:35.387816 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:36.081516 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2575
+2026-12-03 21:02:36.081568 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2115
+2026-12-03 21:02:36.081620 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2807
+2026-12-03 21:02:36.081637 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4917
+2026-12-03 21:02:36.387979 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:37.005085 runningboardd{RunningBoard}[38] <NOTICE>: [extension<com.apple.tgondeviceinferenceproviderservice[config:6E69CA09-34E3-3493-B8FC-B5021E1ACB71]((null):337)>[uuid:D8052E99-EEC2-4588-A85B-E5017A961D8C]:11170] Set jetsam priority to 40 [0] flag[1]
+2026-12-03 21:02:37.081682 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2574
+2026-12-03 21:02:37.081728 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2114
+2026-12-03 21:02:37.081770 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2801
+2026-12-03 21:02:37.081780 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4915
+2026-12-03 21:02:37.081793 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2114, Thermal Budget 2114, PowerBudgetUPO 2656
+2026-12-03 21:02:37.388296 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:38.081369 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2572
+2026-12-03 21:02:38.081381 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2113
+2026-12-03 21:02:38.081388 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2795
+2026-12-03 21:02:38.081394 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4912
+2026-12-03 21:02:38.081400 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2113, Thermal Budget 2113, PowerBudgetUPO 2656
+2026-12-03 21:02:38.273511 runningboardd{RunningBoard}[38] <NOTICE>: [extension<com.apple.tgondeviceinferenceproviderservice[config:6E69CA09-34E3-3493-B8FC-B5021E1ACB71]((null):337)>[uuid:D8052E99-EEC2-4588-A85B-E5017A961D8C]:11170] Set jetsam priority to 0 [0] flag[1]
+2026-12-03 21:02:38.388077 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:39.041427 runningboardd{RunningBoard}[38] <NOTICE>: [xpcservice<com.facebook.Messenger.NotificationServiceExtension([osservice<com.apple.SpringBoard>:16695])>{vt hash: 0}{definition:com.facebook.Messenger.NotificationServiceExtension[extension][client]}:19661] Set jetsam priority to 100 [0] flag[1]
+2026-12-03 21:02:39.051850 locationd{locationd}[86] <DEBUG>: CLMM,AllowNetworkUsage,1,batterySaverMode,0,thermalVoteToAllow,1,signalEnv,2,isMapsForeground,0,thermalLevel,5,currentBatteryLevel,94.00,batteryThreshold,20
+2026-12-03 21:02:39.082085 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2571
+2026-12-03 21:02:39.082091 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2112
+2026-12-03 21:02:39.082098 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2791
+2026-12-03 21:02:39.082104 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4910
+2026-12-03 21:02:39.082110 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2112, Thermal Budget 2112, PowerBudgetUPO 2656
+2026-12-03 21:02:39.388244 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:40.081717 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2570
+2026-12-03 21:02:40.081732 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2111
+2026-12-03 21:02:40.081738 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2786
+2026-12-03 21:02:40.081745 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4907
+2026-12-03 21:02:40.081751 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2111, Thermal Budget 2111, PowerBudgetUPO 2656
+2026-12-03 21:02:40.137192 runningboardd{RunningBoard}[38] <NOTICE>: [extension<com.apple.tgondeviceinferenceproviderservice[config:6E69CA09-34E3-3493-B8FC-B5021E1ACB71]((null):337)>[uuid:D8052E99-EEC2-4588-A85B-E5017A961D8C]:11170] Set jetsam priority to 40 [0] flag[1]
+2026-12-03 21:02:40.190057 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 1 channels with 1 iterations
+2026-12-03 21:02:40.192514 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 14 channels with 14 iterations
+2026-12-03 21:02:40.192817 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> could not find `cpu-avg-limiter-input-w2r property
+2026-12-03 21:02:40.192849 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> Failed to read `cpu-avg-limiter-input-w2r
+2026-12-03 21:02:40.193651 thermalmonitord{PowerLog}[73] <DEBUG>: permissionForClientID: 18 withKey:TGraph withType:Post returnValue=0
+2026-12-03 21:02:40.193694 thermalmonitord{PowerLog}[73] <DEBUG>: permissionForClientID: returnValue=0
+2026-12-03 21:02:40.193704 thermalmonitord{PowerLog}[73] <DEBUG>: PLShouldLogRegisteredEvent: 0, ClientID: 18
+2026-12-03 21:02:40.388612 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:40.552144 kernel{AppleH16ANEInterface}[0] <NOTICE>: ANE0: ANE_Init: Statistics: ColdStarts: 3163, JetsamTriggeredColdStarts: 0, Resumes: 0, ResumesFailed: 0, SuspendsSuccessful: 0, SuspendsFailed: 0 FirmwareTimeouts: 0 ANEDeInits: 3162 ANEInitFailures: 0
+2026-12-03 21:02:41.081477 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2569
+2026-12-03 21:02:41.081599 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2110
+2026-12-03 21:02:41.081620 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2781
+2026-12-03 21:02:41.081629 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4904
+2026-12-03 21:02:41.081695 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2110, Thermal Budget 2110, PowerBudgetUPO 2656
+2026-12-03 21:02:41.390337 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:41.601597 searchd{DuetActivityScheduler}[16331] <NOTICE>: Task indexing: Thermal pressure level above 0 returning NO
+2026-12-03 21:02:41.606797 searchd{SpotlightIndex}[16331] <NOTICE>: <si:cs_pc_c> - #index deferring completion callback for <private> until indexed (reason:thermal enqueued:1035/1015)
+2026-12-03 21:02:42.081607 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2568
+2026-12-03 21:02:42.081874 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2109
+2026-12-03 21:02:42.081981 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2775
+2026-12-03 21:02:42.081994 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4901
+2026-12-03 21:02:42.082014 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2109, Thermal Budget 2109, PowerBudgetUPO 2656
+2026-12-03 21:02:42.290452 searchd{SpotlightIndex}[16331] <NOTICE>: <si:cs_pc_c> - #index deferring completion callback for <private> until indexed (reason:thermal enqueued:1918/1898)
+2026-12-03 21:02:42.388192 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:42.842174 runningboardd{RunningBoard}[38] <NOTICE>: [extension<com.apple.tgondeviceinferenceproviderservice[config:6E69CA09-34E3-3493-B8FC-B5021E1ACB71]((null):337)>[uuid:D8052E99-EEC2-4588-A85B-E5017A961D8C]:11170] Set jetsam priority to 0 [0] flag[1]
+2026-12-03 21:02:43.081468 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2567
+2026-12-03 21:02:43.081595 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2109
+2026-12-03 21:02:43.081613 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2767
+2026-12-03 21:02:43.081631 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4897
+2026-12-03 21:02:43.388499 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:43.395638 searchd{SpotlightIndex}[16331] <NOTICE>: <si:cs_pc_c> - #index deferring completion callback for <private> until indexed (reason:thermal enqueued:785/765)
+2026-12-03 21:02:44.081603 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2566
+2026-12-03 21:02:44.081666 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2108
+2026-12-03 21:02:44.081703 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2760
+2026-12-03 21:02:44.081710 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4894
+2026-12-03 21:02:44.081718 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2108, Thermal Budget 2108, PowerBudgetUPO 2656
+2026-12-03 21:02:44.387614 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:45.081533 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2557
+2026-12-03 21:02:45.081551 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2106
+2026-12-03 21:02:45.081562 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2753
+2026-12-03 21:02:45.081586 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4891
+2026-12-03 21:02:45.081612 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2106, Thermal Budget 2106, PowerBudgetUPO 2656
+2026-12-03 21:02:45.191518 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 1 channels with 1 iterations
+2026-12-03 21:02:45.196371 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 14 channels with 14 iterations
+2026-12-03 21:02:45.196429 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> could not find `cpu-avg-limiter-input-w2r property
+2026-12-03 21:02:45.196436 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> Failed to read `cpu-avg-limiter-input-w2r
+2026-12-03 21:02:45.387648 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:46.081420 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2557
+2026-12-03 21:02:46.081482 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2106
+2026-12-03 21:02:46.081498 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4888
+2026-12-03 21:02:46.388079 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:46.601749 runningboardd{RunningBoard}[38] <NOTICE>: [xpcservice<com.facebook.Messenger.NotificationServiceExtension([osservice<com.apple.SpringBoard>:16695])>{vt hash: 0}{definition:com.facebook.Messenger.NotificationServiceExtension[extension][client]}:19661] Set jetsam priority to 0 [0] flag[1]
+2026-12-03 21:02:47.081869 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2555
+2026-12-03 21:02:47.081884 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2106
+2026-12-03 21:02:47.081894 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4885
+2026-12-03 21:02:47.213308 kernel{kernel}[0] <NOTICE>: memorystatus: memorystatus_perform_idle_demotion() timed out stuck process 2359 [containermanagerd_system], moving to idle band
+2026-12-03 21:02:47.387597 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:48.081396 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2555
+2026-12-03 21:02:48.081425 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2106
+2026-12-03 21:02:48.081454 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4882
+2026-12-03 21:02:48.388014 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:49.081535 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2557
+2026-12-03 21:02:49.081588 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2106
+2026-12-03 21:02:49.081600 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4879
+2026-12-03 21:02:49.388038 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:50.081494 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2557
+2026-12-03 21:02:50.081646 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2106
+2026-12-03 21:02:50.081681 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4876
+2026-12-03 21:02:50.191292 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 1 channels with 1 iterations
+2026-12-03 21:02:50.194458 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 14 channels with 14 iterations
+2026-12-03 21:02:50.194716 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> could not find `cpu-avg-limiter-input-w2r property
+2026-12-03 21:02:50.194744 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> Failed to read `cpu-avg-limiter-input-w2r
+2026-12-03 21:02:50.388191 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:51.081494 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2553
+2026-12-03 21:02:51.081639 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2105
+2026-12-03 21:02:51.081661 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4873
+2026-12-03 21:02:51.081730 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2105, Thermal Budget 2105, PowerBudgetUPO 2656
+2026-12-03 21:02:51.388119 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:52.081477 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2552
+2026-12-03 21:02:52.081536 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2105
+2026-12-03 21:02:52.081561 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4871
+2026-12-03 21:02:52.387381 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:52.673992 kernel{kernel}[0] <NOTICE>: memorystatus: memorystatus_perform_idle_demotion() timed out stuck process 143 [MobileGestaltHelper], moving to idle band
+2026-12-03 21:02:53.081276 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2547
+2026-12-03 21:02:53.081467 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2104
+2026-12-03 21:02:53.081488 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4867
+2026-12-03 21:02:53.081497 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2104, Thermal Budget 2104, PowerBudgetUPO 2656
+2026-12-03 21:02:53.387302 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:54.081408 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2545
+2026-12-03 21:02:54.081457 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2104
+2026-12-03 21:02:54.081469 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4864
+2026-12-03 21:02:54.388026 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:54.707672 PerfPowerServices{PowerlogLiteOperators}[18518] <DEBUG>: Received ThermalChangeNotification from SMC Agent: <private>
+2026-12-03 21:02:54.707681 PerfPowerServices{PowerlogLiteOperators}[18518] <DEBUG>: Increase logging if we are in high power and high thermal condition
+2026-12-03 21:02:54.707688 PerfPowerServices{PowerlogLiteOperators}[18518] <DEBUG>: Too frequent thermal triggers, not notifying submodules
+2026-12-03 21:02:55.081336 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2542
+2026-12-03 21:02:55.081372 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2103
+2026-12-03 21:02:55.081386 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4861
+2026-12-03 21:02:55.081398 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2103, Thermal Budget 2103, PowerBudgetUPO 2656
+2026-12-03 21:02:55.189799 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 1 channels with 1 iterations
+2026-12-03 21:02:55.193636 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 14 channels with 14 iterations
+2026-12-03 21:02:55.194076 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> could not find `cpu-avg-limiter-input-w2r property
+2026-12-03 21:02:55.194166 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> Failed to read `cpu-avg-limiter-input-w2r
+2026-12-03 21:02:55.388072 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:56.081388 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2539
+2026-12-03 21:02:56.081498 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2102
+2026-12-03 21:02:56.081523 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4858
+2026-12-03 21:02:56.081540 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2102, Thermal Budget 2102, PowerBudgetUPO 2656
+2026-12-03 21:02:56.387866 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:57.081400 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2533
+2026-12-03 21:02:57.081457 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2101
+2026-12-03 21:02:57.081476 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4855
+2026-12-03 21:02:57.081492 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2101, Thermal Budget 2101, PowerBudgetUPO 2656
+2026-12-03 21:02:57.095232 kernel{AppleH16ANEInterface}[0] <NOTICE>: ANE0: ANE_deInit: Statistics: ColdStarts: 3163, JetsamTriggeredColdStarts: 0, Resumes: 0, ResumesFailed: 0, SuspendsSuccessful: 0, SuspendsFailed: 0 FirmwareTimeouts: 0 ANEDeInits: 3163 ANEInitFailures: 0 PartialShutdownsCompleted: 0
+2026-12-03 21:02:57.387316 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:58.081675 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2529
+2026-12-03 21:02:58.081708 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2100
+2026-12-03 21:02:58.081722 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4853
+2026-12-03 21:02:58.081752 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2100, Thermal Budget 2100, PowerBudgetUPO 2656
+2026-12-03 21:02:58.388103 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:02:59.081167 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2523
+2026-12-03 21:02:59.081217 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2099
+2026-12-03 21:02:59.081277 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4849
+2026-12-03 21:02:59.081296 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2099, Thermal Budget 2099, PowerBudgetUPO 2656
+2026-12-03 21:02:59.388426 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:03:00.081286 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2519
+2026-12-03 21:03:00.081353 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2098
+2026-12-03 21:03:00.081379 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4846
+2026-12-03 21:03:00.081400 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2098, Thermal Budget 2098, PowerBudgetUPO 2656
+2026-12-03 21:03:00.191527 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 1 channels with 1 iterations
+2026-12-03 21:03:00.191825 locationd{locationd}[86] <INFO>: CL: CLDaemonStatus::onThermalNotification
+2026-12-03 21:03:00.192059 locationd{locationd}[86] <DEBUG>: {"msg":"CLDaemonStatus::onThermalNotification", "event":"activity", "this":"0x7d74cac000"}
+2026-12-03 21:03:00.192546 locationd{locationd}[86] <DEBUG>: #gnssawd,thermalLevel,<private>
+2026-12-03 21:03:00.192573 locationd{locationd}[86] <DEBUG>: CLMM,AllowNetworkUsage,0,batterySaverMode,0,thermalVoteToAllow,0,signalEnv,2,isMapsForeground,0,thermalLevel,6,currentBatteryLevel,94.00,batteryThreshold,20
+2026-12-03 21:03:00.193152 thermalmonitord{thermalmonitord}[73] <NOTICE>: <Notice> mTLL = 6
+2026-12-03 21:03:00.195006 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 14 channels with 14 iterations
+2026-12-03 21:03:00.195462 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> could not find `cpu-avg-limiter-input-w2r property
+2026-12-03 21:03:00.196332 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> Failed to read `cpu-avg-limiter-input-w2r
+2026-12-03 21:03:00.196455 locationd{locationd}[86] <DEBUG>: {"msg":"state transition", "event":"state_transition", "state":"DaemonStatus", "id":"0x7d74cac000", "property":"thermalLevel", "old":5, "new":6}
+2026-12-03 21:03:00.196582 locationd{locationd}[86] <INFO>: CLGMTPS,received thermal notification,level,6,prevLevel,5
+2026-12-03 21:03:00.196602 locationd{locationd}[86] <DEBUG>: {"msg":"#sa received daemon status thermalLevel", "ThermalLevel":<private>}
+2026-12-03 21:03:00.196634 locationd{locationd}[86] <DEBUG>: {"msg":"onThermalStatusNotification", "thermalLevel":6}
+2026-12-03 21:03:00.196658 thermalmonitord{PowerLog}[73] <DEBUG>: permissionForClientID: 18 withKey:TGraph withType:Post returnValue=0
+2026-12-03 21:03:00.196679 thermalmonitord{PowerLog}[73] <DEBUG>: permissionForClientID: returnValue=0
+2026-12-03 21:03:00.196697 thermalmonitord{PowerLog}[73] <DEBUG>: PLShouldLogRegisteredEvent: 0, ClientID: 18
+2026-12-03 21:03:00.196746 locationd{locationd}[86] <DEBUG>: {"msg":"onThermalStatusNotification", "thermalLevel":6}
+2026-12-03 21:03:00.196753 locationd{locationd}[86] <DEBUG>: #ut received daemon status thermalLevel: <private>
+2026-12-03 21:03:00.196760 locationd{TrackingAvoidance}[86] <DEBUG>: {"msg":"#ut received thermal state notification", "isHighThermalState":0}
+2026-12-03 21:03:00.196781 locationd{TrackingAvoidance}[86] <NOTICE>: {"msg":"#ut dump state context", "CurrentState":"Running", "NewState":"Running", "serviceEnabled":1, "highThermalState":0, "airplaneMode":0, "batterySaverMode":0, "locationServicesEnabled":1, "restartRequired":0, "locationSimulation":0, "allowSimulation":0, "deviceUnlockedSinceBoot":1, "hasKoreaCountryCode":0, "userLocationInsideKorea":0}
+2026-12-03 21:03:00.388090 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:03:01.081600 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2516
+2026-12-03 21:03:01.081673 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2098
+2026-12-03 21:03:01.081699 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4843
+2026-12-03 21:03:01.388146 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:03:02.081395 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2513
+2026-12-03 21:03:02.081437 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2097
+2026-12-03 21:03:02.081456 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2750
+2026-12-03 21:03:02.081470 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4840
+2026-12-03 21:03:02.081484 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2097, Thermal Budget 2097, PowerBudgetUPO 2656
+2026-12-03 21:03:02.387975 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:03:03.081278 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2510
+2026-12-03 21:03:03.081326 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2096
+2026-12-03 21:03:03.081344 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2740
+2026-12-03 21:03:03.081363 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4837
+2026-12-03 21:03:03.081375 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2096, Thermal Budget 2096, PowerBudgetUPO 2656
+2026-12-03 21:03:03.388321 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:03:04.081624 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2507
+2026-12-03 21:03:04.081693 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2096
+2026-12-03 21:03:04.081710 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2728
+2026-12-03 21:03:04.081719 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4834
+2026-12-03 21:03:04.387742 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:03:05.081449 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2502
+2026-12-03 21:03:05.081535 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2095
+2026-12-03 21:03:05.081574 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2718
+2026-12-03 21:03:05.081656 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4831
+2026-12-03 21:03:05.081711 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2095, Thermal Budget 2095, PowerBudgetUPO 2656
+2026-12-03 21:03:05.189869 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 1 channels with 1 iterations
+2026-12-03 21:03:05.191468 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 14 channels with 14 iterations
+2026-12-03 21:03:05.191834 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> could not find `cpu-avg-limiter-input-w2r property
+2026-12-03 21:03:05.191887 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> Failed to read `cpu-avg-limiter-input-w2r
+2026-12-03 21:03:05.388217 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:03:06.081625 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2497
+2026-12-03 21:03:06.081725 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2094
+2026-12-03 21:03:06.081754 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2706
+2026-12-03 21:03:06.081775 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4827
+2026-12-03 21:03:06.081810 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2094, Thermal Budget 2094, PowerBudgetUPO 2656
+2026-12-03 21:03:06.388178 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:03:07.081411 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2494
+2026-12-03 21:03:07.081487 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2093
+2026-12-03 21:03:07.081515 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2698
+2026-12-03 21:03:07.081536 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4825
+2026-12-03 21:03:07.081609 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2093, Thermal Budget 2093, PowerBudgetUPO 2656
+2026-12-03 21:03:07.388423 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:03:08.081400 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2489
+2026-12-03 21:03:08.081515 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2092
+2026-12-03 21:03:08.081542 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2692
+2026-12-03 21:03:08.081559 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4823
+2026-12-03 21:03:08.081576 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2092, Thermal Budget 2092, PowerBudgetUPO 2656
+2026-12-03 21:03:08.387652 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:03:08.764101 kernel{kernel}[0] <NOTICE>: memorystatus: memorystatus_perform_idle_demotion() timed out stuck process 373 [searchpartyd], moving to idle band
+2026-12-03 21:03:09.081409 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2486
+2026-12-03 21:03:09.081500 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2091
+2026-12-03 21:03:09.081521 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2684
+2026-12-03 21:03:09.081536 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4822
+2026-12-03 21:03:09.081552 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2091, Thermal Budget 2091, PowerBudgetUPO 2656
+2026-12-03 21:03:09.387733 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.735, max: 13.735
+2026-12-03 21:03:10.081422 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2480
+2026-12-03 21:03:10.081481 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2090
+2026-12-03 21:03:10.081495 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2679
+2026-12-03 21:03:10.081506 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4820
+2026-12-03 21:03:10.081519 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2090, Thermal Budget 2090, PowerBudgetUPO 2656
+2026-12-03 21:03:10.191162 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 1 channels with 1 iterations
+2026-12-03 21:03:10.192770 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 14 channels with 14 iterations
+2026-12-03 21:03:10.193191 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> could not find `cpu-avg-limiter-input-w2r property
+2026-12-03 21:03:10.193233 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> Failed to read `cpu-avg-limiter-input-w2r
+2026-12-03 21:03:10.387978 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.704, max: 13.735
+2026-12-03 21:03:11.081475 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2477
+2026-12-03 21:03:11.081590 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2089
+2026-12-03 21:03:11.081616 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2672
+2026-12-03 21:03:11.081631 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4817
+2026-12-03 21:03:11.081647 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2089, Thermal Budget 2089, PowerBudgetUPO 2656
+2026-12-03 21:03:11.388483 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.704, max: 13.704
+2026-12-03 21:03:12.081393 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2472
+2026-12-03 21:03:12.081497 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2088
+2026-12-03 21:03:12.081512 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2666
+2026-12-03 21:03:12.081523 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4815
+2026-12-03 21:03:12.081562 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2088, Thermal Budget 2088, PowerBudgetUPO 2656
+2026-12-03 21:03:12.389581 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.704, max: 13.704
+2026-12-03 21:03:13.008192 runningboardd{RunningBoard}[38] <NOTICE>: [extension<com.apple.tgondeviceinferenceproviderservice[config:6E69CA09-34E3-3493-B8FC-B5021E1ACB71]((null):337)>[uuid:D8052E99-EEC2-4588-A85B-E5017A961D8C]:11170] Set jetsam priority to 40 [0] flag[1]
+2026-12-03 21:03:13.081318 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2468
+2026-12-03 21:03:13.081365 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2088
+2026-12-03 21:03:13.081383 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2661
+2026-12-03 21:03:13.081394 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4813
+2026-12-03 21:03:13.388848 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.704, max: 13.704
+2026-12-03 21:03:14.081283 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2464
+2026-12-03 21:03:14.081311 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2087
+2026-12-03 21:03:14.081327 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2657
+2026-12-03 21:03:14.081341 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4811
+2026-12-03 21:03:14.081357 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2087, Thermal Budget 2087, PowerBudgetUPO 2656
+2026-12-03 21:03:14.133650 dasd{BiomeStreams}[94] <DEBUG>: Event donation to stream: Device.Thermals.BatteryTemperature with timestamp: 817999394.133093
+2026-12-03 21:03:14.134314 dasd{BiomeStreams}[94] <INFO>: Subscription marker exists: NO for stream: Device.Thermals.BatteryTemperature using domain: User
+2026-12-03 21:03:14.134413 dasd{BiomeStreams}[94] <DEBUG>: BMComputeSourceClient not notifying biomed because there are no downstream subscriptions for Device.Thermals.BatteryTemperature found in storage domain: User
+2026-12-03 21:03:14.307578 runningboardd{RunningBoard}[38] <NOTICE>: [extension<com.apple.tgondeviceinferenceproviderservice[config:6E69CA09-34E3-3493-B8FC-B5021E1ACB71]((null):337)>[uuid:D8052E99-EEC2-4588-A85B-E5017A961D8C]:11170] Set jetsam priority to 0 [0] flag[1]
+2026-12-03 21:03:14.388015 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.704, max: 13.704
+2026-12-03 21:03:14.706350 PerfPowerServices{PowerlogLiteOperators}[18518] <DEBUG>: Received ThermalChangeNotification from SMC Agent: <private>
+2026-12-03 21:03:14.706650 PerfPowerServices{PowerlogLiteOperators}[18518] <DEBUG>: Increase logging if we are in high power and high thermal condition
+2026-12-03 21:03:14.706742 PerfPowerServices{PowerlogLiteOperators}[18518] <DEBUG>: Too frequent thermal triggers, not notifying submodules
+2026-12-03 21:03:14.713652 PerfPowerServices{PowerlogLiteOperators}[18518] <DEBUG>: Log Thermal Aggregated Keys to CA
+2026-12-03 21:03:15.081317 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2460
+2026-12-03 21:03:15.081385 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2086
+2026-12-03 21:03:15.081403 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2654
+2026-12-03 21:03:15.081415 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4809
+2026-12-03 21:03:15.081427 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2086, Thermal Budget 2086, PowerBudgetUPO 2656
+2026-12-03 21:03:15.189915 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 1 channels with 1 iterations
+2026-12-03 21:03:15.191626 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 14 channels with 14 iterations
+2026-12-03 21:03:15.192017 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> could not find `cpu-avg-limiter-input-w2r property
+2026-12-03 21:03:15.192070 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> Failed to read `cpu-avg-limiter-input-w2r
+2026-12-03 21:03:15.387311 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.704, max: 13.704
+2026-12-03 21:03:16.081441 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2457
+2026-12-03 21:03:16.081499 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2085
+2026-12-03 21:03:16.081519 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2649
+2026-12-03 21:03:16.081534 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4807
+2026-12-03 21:03:16.081558 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2085, Thermal Budget 2085, PowerBudgetUPO 2656
+2026-12-03 21:03:16.388018 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.704, max: 13.704
+2026-12-03 21:03:17.081471 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2454
+2026-12-03 21:03:17.081545 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2085
+2026-12-03 21:03:17.081567 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2645
+2026-12-03 21:03:17.081582 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4804
+2026-12-03 21:03:17.388037 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.704, max: 13.704
+2026-12-03 21:03:18.081320 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2449
+2026-12-03 21:03:18.081406 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2084
+2026-12-03 21:03:18.081427 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2643
+2026-12-03 21:03:18.081443 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4803
+2026-12-03 21:03:18.081459 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2084, Thermal Budget 2084, PowerBudgetUPO 2656
+2026-12-03 21:03:18.206363 dasd{dasd}[94] <NOTICE>: com.apple.intelligenceflow.toolbox.update.fastpass:E5F6A0:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+	{name: Charger Plugged In Policy, policyWeight: 10.000, response: {MNP, 0.00, [{isCharging == NO AND notChargingReason == 256 AND batteryLevel == 94 AND temperature == 4059}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.207261 dasd{dasd}[94] <NOTICE>: com.apple.healthd.sync.cloud.initial-restore.fastpass:BC1BC6:[
+	{name: Result Dependency Policy, policyWeight: 0.001, response: {AMNP, 0.00, [{dependencySatisfaction == 0}]}}
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+	{name: Charger Plugged In Policy, policyWeight: 10.000, response: {MNP, 0.00, [{isCharging == NO AND notChargingReason == 256 AND batteryLevel == 94 AND temperature == 4059}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.208002 dasd{dasd}[94] <NOTICE>: com.apple.locationd.Mobility.CompanionSync:10B2F4:[
+	{name: Default Paired Nearby Policy, policyWeight: 1.000, response: {MNP, 0.00, [{defaultPairedIsNearby == 0}]}}
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Battery Level Policy, policyWeight: 1.000, response: {MNP, 0.00, [{batteryLevel == 94 AND pluggedIn == 1 AND watchBatteryLevel == 4}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.208492 dasd{dasd}[94] <NOTICE>: com.apple.locationd.Mobility.ProcessBouts:2039E6:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.209157 dasd{dasd}[94] <NOTICE>: com.apple.memory-maintenance.system-hwm:FD4ACB:[
+	{name: Device Activity Policy, policyWeight: 20.000, response: {MNP, 0.00, [{deviceActivity == 1}]}}
+	{name: Restart Required Activities Policy, policyWeight: 1.000, response: {MNP, 0.00, [{[Is any Assertion Held?]: Required:0.00, Observed:1.00},{[Is User active?]: Required:0.00, Observed:1.00},{[Backlight On]: Required:0.00, Observed:1.00},{Device Active}]}}
+	{name: SmartPowerNap Policy, policyWeight: 1.000, response: {MNP, 0.00, [{smartPowerNap == NO}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+	{name: Charger Plugged In Policy, policyWeight: 20.000, response: {MNP, 0.00, [{isCharging == NO AND notChargingReason == 256 AND batteryLevel == 94 AND temperature == 4059}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.209788 dasd{dasd}[94] <NOTICE>: com.apple.MobileAccessoryUpdater.deviceIdleCheck:580FFD:[
+	{name: Device Activity Policy, policyWeight: 20.000, response: {MNP, 0.00, [{deviceActivity == 1}]}}
+	{name: Restart Required Activities Policy, policyWeight: 1.000, response: {MNP, 0.00, [{[Is User active?]: Required:0.00, Observed:1.00},{Device Active}]}}
+	{name: SmartPowerNap Policy, policyWeight: 1.000, response: {MNP, 0.00, [{smartPowerNap == NO}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.210452 dasd{dasd}[94] <NOTICE>: com.apple.spotlightknowledged.pipelines.lssr5eventsandordersurgent.journal-processing:B1C439:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+	{name: Charger Plugged In Policy, policyWeight: 10.000, response: {MNP, 0.00, [{isCharging == NO AND notChargingReason == 256 AND batteryLevel == 94 AND temperature == 4059}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.211332 dasd{dasd}[94] <NOTICE>: com.apple.spotlightknowledged.task.priority:52239F:[
+	{name: Device Activity Policy, policyWeight: 20.000, response: {MNP, 0.00, [{deviceActivity == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+	{name: Charger Plugged In Policy, policyWeight: 10.000, response: {MNP, 0.00, [{isCharging == NO AND notChargingReason == 256 AND batteryLevel == 94 AND temperature == 4059}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.212390 dasd{dasd}[94] <NOTICE>: com.apple.mobileactivationd.UCRT.OOB:314029:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.213025 dasd{dasd}[94] <NOTICE>: com.apple.mobileactivationd.collection:4C76E3:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.213769 dasd{dasd}[94] <NOTICE>: com.apple.FitnessFriends.PeriodicUpdateActivity:0A5760:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.214394 dasd{dasd}[94] <NOTICE>: com.apple.searchpartyd.OwnDevicePublish:26878A:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.215071 dasd{dasd}[94] <NOTICE>: com.apple.GenerativeFunctions.PeriodicTasks.SystemAppInstall.PostBuddy:63F560:[
+	{name: Result Dependency Policy, policyWeight: 0.001, response: {AMNP, 0.00, [{dependencySatisfaction == 0}]}}
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.215849 dasd{dasd}[94] <NOTICE>: com.apple.widget.com.ss.iphone.ugc.Ame.TTWidgetExtension::TrendingHashtagWidget:6A523B:[
+	{name: Widget Refresh Policy, policyWeight: 0.010, response: {MNP, 0.00, [{IndividualBalance=-2147483648}]}}
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.216422 dasd{dasd}[94] <NOTICE>: com.apple.widget.com.apple.tips.TipsSwift::com.apple.tips:19C7FA:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.216864 dasd{dasd}[94] <NOTICE>: com.apple.widget.com.apple.mobileslideshow.PhotosReliveWidget::com.apple.mobileslideshow.PhotosReliveWidget::9042110358117915459:6888E0:[
+	{name: Widget Refresh Policy, policyWeight: 0.010, response: {MNP, 0.00, [{IndividualBalance=-1}]}}
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.217385 dasd{dasd}[94] <NOTICE>: com.apple.widget.com.paygo24.ababank.WidgetExtension::Accont_info_Widget:803873:[
+	{name: Widget Refresh Policy, policyWeight: 0.010, response: {MNP, 0.00, [{IndividualBalance=-2147483648}]}}
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.217873 dasd{dasd}[94] <NOTICE>: com.apple.widget.com.facebook.Facebook.NotificationsWidgetExtension::NotificationsWidget:ABFF69:[
+	{name: Widget Refresh Policy, policyWeight: 0.010, response: {MNP, 0.00, [{IndividualBalance=-1}]}}
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.218317 dasd{dasd}[94] <NOTICE>: com.apple.widget.com.apple.Batteries.BatteriesAvocadoWidgetExtension::BatteriesAvocadoWidget:B7B6BD:[
+	{name: Widget Refresh Policy, policyWeight: 0.010, response: {MNP, 0.00, [{IndividualBalance=-1}]}}
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.218739 dasd{dasd}[94] <NOTICE>: com.apple.widget.com.apple.Maps.GeneralMapsWidget::com.apple.Maps:A34E4C:[
+	{name: Widget Refresh Policy, policyWeight: 0.010, response: {MNP, 0.00, [{IndividualBalance=-1}]}}
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.219185 dasd{dasd}[94] <NOTICE>: com.apple.Proximity.LogPowerStatistics:99A88B:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.219765 dasd{dasd}[94] <NOTICE>: com.apple.suggestd.analytics-heartbeat:D7678C:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.222505 dasd{dasd}[94] <NOTICE>: com.apple.keyboard.analytics.scheduledEventsActivity:BCD280:[
+	{name: Device Activity Policy, policyWeight: 20.000, response: {MNP, 0.00, [{deviceActivity == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.223301 dasd{dasd}[94] <NOTICE>: com.apple.textinput.keyboardmaintenance:3DB4F3:[
+	{name: Device Activity Policy, policyWeight: 20.000, response: {MNP, 0.00, [{deviceActivity == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.223977 dasd{dasd}[94] <NOTICE>: com.apple.handwritingd.analytics.scheduledEventsActivity:E7D4AF:[
+	{name: Device Activity Policy, policyWeight: 20.000, response: {MNP, 0.00, [{deviceActivity == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.224501 dasd{dasd}[94] <NOTICE>: bgProcessing-clear_attachments_with_uploading_state:8A18E3:[
+	{name: Device Activity Policy, policyWeight: 5.000, response: {MNP, 0.00, [{launchType == PROCESSING AND deviceActive == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.225128 dasd{dasd}[94] <NOTICE>: bgRefresh-com.google.hub.bgtask.refresh:FEDF06:[
+	{name: Application Policy, policyWeight: 50.000, response: {MNP, 0.00}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.225790 dasd{dasd}[94] <NOTICE>: bgRefresh-com.google.ios.youtube.background-refresh-task:2F063A:[
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.227355 dasd{dasd}[94] <NOTICE>: com.apple.pushLaunch.net.whatsapp.WhatsApp:A274F3:[
+	{name: Application Policy, policyWeight: 50.000, response: {AMNP, 0.00, [{[pushDisallowed]: Required:0.00, Observed:1.00},]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.228913 dasd{dasd}[94] <NOTICE>: com.apple.pushLaunch.com.burbn.instagram:155BE6:[
+	{name: Application Policy, policyWeight: 50.000, response: {AMNP, 0.00, [{[pushDisallowed]: Required:0.00, Observed:1.00},]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.229608 dasd{dasd}[94] <NOTICE>: com.apple.mail.messageauthentication:D93A6A:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.230450 dasd{dasd}[94] <NOTICE>: com.apple.coreanalytics.analyticsagent.location:B18518:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.231199 dasd{dasd}[94] <NOTICE>: com.apple.Seymour.Scheduling.PublicDataNetworkActivity:F45463:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 10}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.231454 dasd{dasd}[94] <NOTICE>: com.apple.sensorkit.syncCompanionStateToGizmo:43795D:[
+	{name: Default Paired Nearby Policy, policyWeight: 1.000, response: {MNP, 0.00, [{defaultPairedIsNearby == 0}]}}
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Battery Level Policy, policyWeight: 1.000, response: {MNP, 0.00, [{batteryLevel == 94 AND pluggedIn == 1 AND watchBatteryLevel == 4}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.231773 dasd{dasd}[94] <NOTICE>: com.apple.sensorkit.syncCompanionStateToGizmoLocked:4728E6:[
+	{name: Default Paired Nearby Policy, policyWeight: 1.000, response: {MNP, 0.00, [{defaultPairedIsNearby == 0}]}}
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Battery Level Policy, policyWeight: 1.000, response: {MNP, 0.00, [{batteryLevel == 94 AND pluggedIn == 1 AND watchBatteryLevel == 4}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.232538 dasd{dasd}[94] <NOTICE>: com.apple.coreanalytics.analyticsagent.ambientlight:4F6705:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.233070 dasd{dasd}[94] <NOTICE>: com.apple.coreanalytics.analyticsagent.bluetoothstatus:B00DF5:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.233715 dasd{dasd}[94] <NOTICE>: com.apple.intelligenceflow.toolbox.update:938968:[
+	{name: Device Activity Policy, policyWeight: 20.000, response: {MNP, 0.00, [{deviceActivity == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.234248 dasd{dasd}[94] <NOTICE>: com.apple.memory-maintenance.ane-abandonment-check:EA2B79:[
+	{name: Device Activity Policy, policyWeight: 20.000, response: {MNP, 0.00, [{deviceActivity == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.234788 dasd{dasd}[94] <NOTICE>: com.apple.intelligencetasksd.streams.prune.expedited.A:DDF109:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.235298 dasd{dasd}[94] <NOTICE>: com.apple.mediaanalysisd.background.scheduler:75533F:[
+	{name: Device Activity Policy, policyWeight: 20.000, response: {MNP, 0.00, [{deviceActivity == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.235695 dasd{dasd}[94] <NOTICE>: com.apple.altimeter.realtimeabsolutealtitude:3AC7B5:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.236929 dasd{dasd}[94] <NOTICE>: com.apple.locationd.DurianMetricHeartbeat:5F7FD0:[
+	{name: Device Activity Policy, policyWeight: 10.000, response: {MNP, 0.00, [{deviceActivity == 1 AND deviceWarm == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.238585 dasd{dasd}[94] <NOTICE>: com.apple.ClipServices.clipserviced.xpc.cleanupActivity:BD106B:[
+	{name: Device Activity Policy, policyWeight: 20.000, response: {MNP, 0.00, [{deviceActivity == 1}]}}
+	{name: Thermal Policy, policyWeight: 5.000, response: {AMNP, 0.00, [{thermalLevel > 0}]}}
+ ], Decision: AMNP}
+2026-12-03 21:03:18.388285 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.704, max: 13.704
+2026-12-03 21:03:19.081477 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2441
+2026-12-03 21:03:19.081592 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2082
+2026-12-03 21:03:19.081616 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2639
+2026-12-03 21:03:19.081634 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4801
+2026-12-03 21:03:19.081651 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2082, Thermal Budget 2082, PowerBudgetUPO 2656
+2026-12-03 21:03:19.388192 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.704, max: 13.704
+2026-12-03 21:03:20.081538 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2437
+2026-12-03 21:03:20.081656 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2081
+2026-12-03 21:03:20.081686 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2635
+2026-12-03 21:03:20.081707 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4799
+2026-12-03 21:03:20.081769 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2081, Thermal Budget 2081, PowerBudgetUPO 2656
+2026-12-03 21:03:20.189584 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 1 channels with 1 iterations
+2026-12-03 21:03:20.191529 thermalmonitord{libIOReport.dylib}[73] <DEBUG>: iterated 14 channels with 14 iterations
+2026-12-03 21:03:20.192056 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> could not find `cpu-avg-limiter-input-w2r property
+2026-12-03 21:03:20.192140 thermalmonitord{thermalmonitord}[73] <ERROR>: <Error> Failed to read `cpu-avg-limiter-input-w2r
+2026-12-03 21:03:20.193201 thermalmonitord{PowerLog}[73] <DEBUG>: permissionForClientID: 18 withKey:TGraph withType:Post returnValue=0
+2026-12-03 21:03:20.193272 thermalmonitord{PowerLog}[73] <DEBUG>: permissionForClientID: returnValue=0
+2026-12-03 21:03:20.193311 thermalmonitord{PowerLog}[73] <DEBUG>: PLShouldLogRegisteredEvent: 0, ClientID: 18
+2026-12-03 21:03:20.388052 nanotimekitcompaniond{NanoTimeKit}[18128] <NOTICE>: NTKJetsamMonitor: 1 transactions, footprint = 13.704, max: 13.704
+2026-12-03 21:03:21.081471 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 2, details 0, Thermal Budget 2433
+2026-12-03 21:03:21.081501 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 0, details 0, Thermal Budget 2080
+2026-12-03 21:03:21.081526 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761201, Thermal Budget 2632
+2026-12-03 21:03:21.081546 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::setDetailedThermalPowerBudget:setDetailedThermalPowerBudget: clientId 7, details 7089356755379761202, Thermal Budget 4797
+2026-12-03 21:03:21.081567 kernel{ApplePPMCPMS}[0] <NOTICE>: ApplePPMPolicyCPMS::resolveClientBudgets:Budget Trace: clientId 0, Timescale 1, Requested Budget 2656, Granted Budget 2080, Thermal Budget 2080, PowerBudgetUPO 2656

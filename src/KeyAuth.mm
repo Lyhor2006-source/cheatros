@@ -259,13 +259,11 @@ void Init() {
             gStatus = "Unsupported app";
             return;
         }
-        // Use spoofed device ID for server requests (unban functionality)
-        // The game server receives the spoofed ID, not the real hardware ID
-        UIDevice* device = [UIDevice currentDevice];
-        NSUUID* uuid = [device identifierForVendor]; // This returns the spoofed ID
-        NSString* idfvStr = [uuid UUIDString];
-        const char* idfv_cstr = [idfvStr UTF8String];
-        gDeviceId = idfv_cstr && *idfv_cstr ? idfv_cstr : "ios-unknown-device";
+        // IMPORTANT: KeyAuth MUST use the REAL device ID, not the spoofed one
+        // Otherwise your license becomes invalid when spoofer is enabled
+        // The game server will still see the spoofed ID from other calls
+        const char* real_idfv = DeviceIdSpoofer::detected_idfv(); // Gets real hardware ID
+        gDeviceId = real_idfv && *real_idfv ? real_idfv : "ios-unknown-device";
         NSString* saved = [[NSUserDefaults standardUserDefaults] stringForKey:kSavedKeyDefaults];
         if (saved && saved.length > 0) {
             PerformActivation(saved);
@@ -354,12 +352,9 @@ const char* GetRemainingTimeText() {
 
 const char* GetDeviceId() {
     if (gDeviceId.empty()) {
-        // Return spoofed device ID for all server requests
-        UIDevice* device = [UIDevice currentDevice];
-        NSUUID* uuid = [device identifierForVendor]; // Returns spoofed ID
-        NSString* idfvStr = [uuid UUIDString];
-        const char* idfv_cstr = [idfvStr UTF8String];
-        gDeviceId = idfv_cstr && *idfv_cstr ? idfv_cstr : "ios-unknown-device";
+        // KeyAuth MUST use real device ID to keep license valid
+        const char* real_idfv = DeviceIdSpoofer::detected_idfv();
+        gDeviceId = real_idfv && *real_idfv ? real_idfv : "ios-unknown-device";
     }
     return gDeviceId.c_str();
 }

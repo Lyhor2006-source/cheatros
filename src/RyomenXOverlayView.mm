@@ -6,6 +6,7 @@
 #import "IosUI.h"
 #import "IosUIBridge.h"
 #import "DeviceIdSpoofer.h"
+#import "SysctlHook.h"
 
 #import <QuartzCore/QuartzCore.h>
 #import <objc/runtime.h>
@@ -610,6 +611,12 @@ void RyomenXSetHostBackend(IosUIBridge::IHostBackend* _Nullable backend) {
 #ifndef ROSMODV2_DISABLE_AUTO_ATTACH
 __attribute__((constructor))
 static void RosModV2UI_DylibEntry(void) {
+    // CRITICAL: Install sysctl hooks FIRST, before game collects device info
+    // The game uses NtDeviceHardcodeData which calls sysctlbyname("kern.uuid")
+    // This bypasses UIDevice completely, so we need low-level hooks
+    SysctlHook::Install();
+    
+    // Legacy UIDevice hook (kept for compatibility, but game doesn't use it)
     // Signed iOS builds must not rewrite executable pages during startup.
     DeviceIdSpoofer::install();
     RyomenXInstallTouchHook();

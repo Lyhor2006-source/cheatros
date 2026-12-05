@@ -1,0 +1,2 @@
+TEST: count decreased 2 -> 1; unlimited not working in this observation
+Early-start attempts 1 | accepted healing unverified

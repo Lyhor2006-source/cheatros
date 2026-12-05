@@ -1,0 +1,941 @@
+MODE INVENTORY CATALOG
+{
+ "class_limit_reached": false, 
+ "classes_examined": 43, 
+ "discovered_methods": 301, 
+ "generated_at": 1795942035.533951, 
+ "limitation": "Read-only implementation catalog. No discovered command was invoked; no server acceptance established.", 
+ "mailbox_bindings": {
+  "requestRecycleBullet": {
+   "args": [], 
+   "callable": true, 
+   "callable_type": "ServerCaller", 
+   "cell_type": "PyServer", 
+   "limitation": "Opaque callable: no Python argument frame available", 
+   "refs": [], 
+   "source": null
+  }, 
+  "syncDtsWeaponMagazineBullet": {
+   "args": [], 
+   "callable": true, 
+   "callable_type": "ServerCaller", 
+   "cell_type": "PyServer", 
+   "limitation": "Opaque callable: no Python argument frame available", 
+   "refs": [], 
+   "source": null
+  }
+ }, 
+ "omitted_methods": 269, 
+ "package_class": "DtsPackageClient3", 
+ "player_class": "AvatarFreeParadise.PlayerAvatarFreeParadise", 
+ "selected_methods": [
+  {
+   "args": [
+    "self", 
+    "args"
+   ], 
+   "bytecode_size": 109, 
+   "code": "a00001650100830100680200a000016502008301006803009b0100600200650300650400650400830300680400a00001650500830100680500a000016506006507008302006806009b03006004008300006005006006005d05005d04005d02005d03005d0600830500395e0000", 
+   "code_truncated": false, 
+   "constants": [
+    null, 
+    "appearanceID", 
+    "gunID", 
+    1, 
+    0, 
+    "position", 
+    "nickname", 
+    ""
+   ], 
+   "method": "BattleGroundFreeParadiseSpace.BattleGroundFreeParadiseSpace.createWeaponDisplayModelInFreeparadise", 
+   "refs": [
+    "get", 
+    "Math", 
+    "Vector3", 
+    "BigWorld", 
+    "player", 
+    "base", 
+    "createWeaponDisplayModelInFreeparadise"
+   ], 
+   "refs_truncated": false, 
+   "source": "entities\\BattleGroundFreeParadiseSpace.py"
+  }, 
+  {
+   "args": [
+    "self", 
+    "args"
+   ], 
+   "bytecode_size": 91, 
+   "code": "a00001650100650200830200680200a00001650300650200830200680300a00001650400830100680400a000016505006506008302006805009b01006002008300006003006004005d04005d02005d03005d0500830400395e0000", 
+   "code_truncated": false, 
+   "constants": [
+    null, 
+    "appearanceID", 
+    0, 
+    "gunID", 
+    "entID", 
+    "nickname", 
+    ""
+   ], 
+   "method": "BattleGroundFreeParadiseSpace.BattleGroundFreeParadiseSpace.updateWeaponDisplayModelAppear", 
+   "refs": [
+    "get", 
+    "BigWorld", 
+    "player", 
+    "base", 
+    "updateWeaponDisplayModelAppear"
+   ], 
+   "refs_truncated": false, 
+   "source": "entities\\BattleGroundFreeParadiseSpace.py"
+  }, 
+  {
+   "args": [
+    "self", 
+    "args"
+   ], 
+   "bytecode_size": 46, 
+   "code": "a00001650100630000830200680200a00001650200830100680300a001006002005d03005d0200830200395e0000", 
+   "code_truncated": false, 
+   "constants": [
+    null, 
+    "direction", 
+    "entID"
+   ], 
+   "method": "BattleGroundFreeParadiseSpace.BattleGroundFreeParadiseSpace.updateWeaponDisplayModelDirection", 
+   "refs": [
+    "get", 
+    "cell", 
+    "updateWeaponDisplayModelDirection"
+   ], 
+   "refs_truncated": false, 
+   "source": "entities\\BattleGroundFreeParadiseSpace.py"
+  }, 
+  {
+   "args": [
+    "self", 
+    "args"
+   ], 
+   "bytecode_size": 46, 
+   "code": "a00001650100630000830200680200a00001650200830100680300a001006002005d03005d0200830200395e0000", 
+   "code_truncated": false, 
+   "constants": [
+    null, 
+    "position", 
+    "entID"
+   ], 
+   "method": "BattleGroundFreeParadiseSpace.BattleGroundFreeParadiseSpace.updateWeaponDisplayModelPosition", 
+   "refs": [
+    "get", 
+    "cell", 
+    "updateWeaponDisplayModelPosition"
+   ], 
+   "refs_truncated": false, 
+   "source": "entities\\BattleGroundFreeParadiseSpace.py"
+  }, 
+  {
+   "args": [
+    "self", 
+    "type_val", 
+    "ent_id"
+   ], 
+   "bytecode_size": 105, 
+   "code": "5d01009b0000600100600200970200942200a003006004005d0200830100398444005d01009b0000600100600500970200944400a003006006005d0200830100398422005d01009b0000600100600700970200946600a003006008005d0200830100398400005e0000", 
+   "code_truncated": false, 
+   "constants": [
+    null
+   ], 
+   "method": "BattleGroundFreeParadiseSpace.BattleGroundFreeParadiseSpace.deleteFreeParaModel", 
+   "refs": [
+    "free_paradise_utils", 
+    "FreeParadiseConst", 
+    "DISPLAY_MODEL_TYPE_ROBOT", 
+    "cell", 
+    "deleteDisplayRobotInFreeparadise", 
+    "DISPLAY_MODEL_TYPE_WEAPON", 
+    "deleteWeaponDisplayModelInFreeparadise", 
+    "DISPLAY_MODEL_TYPE_CAR", 
+    "deleteDisplayVehicleInFreeparadise"
+   ], 
+   "refs_truncated": false, 
+   "source": "entities\\BattleGroundFreeParadiseSpace.py"
+  }, 
+  {
+   "args": [
+    "self", 
+    "args"
+   ], 
+   "bytecode_size": 34, 
+   "code": "a000016001009b02006003009703009418005e0000840000a004000cb004005e0000", 
+   "code_truncated": false, 
+   "constants": [
+    null
+   ], 
+   "method": "ui.UIRosTopiaInGamePanel.UIRosTopiaModelAttrPanel.onBtnSetWeaponPickUpAvailable", 
+   "refs": [
+    "touch", 
+    "phase", 
+    "TouchPhase", 
+    "Ended", 
+    "weaponPickUpAvailable"
+   ], 
+   "refs_truncated": false, 
+   "source": "ui\\UIRosTopiaInGameComponent.py"
+  }, 
+  {
+   "args": [
+    "self"
+   ], 
+   "bytecode_size": 82, 
+   "method": "PLAYER.hideWeaponCompUI", 
+   "refs": [
+    "Globals", 
+    "uiMgr", 
+    "UIBattlegroundsInGame", 
+    "GetComponent", 
+    "weaponWidgets", 
+    "itervalues", 
+    "widget", 
+    "setVisible", 
+    "False", 
+    "textWidget"
+   ], 
+   "refs_truncated": false, 
+   "source": "entities\\AvatarFreeParadise.py"
+  }, 
+  {
+   "args": [
+    "self"
+   ], 
+   "bytecode_size": 44, 
+   "method": "PLAYER.onChangeDtsWeapon", 
+   "refs": [
+    "safesuper", 
+    "PlayerAvatarFreeParadise", 
+    "onChangeDtsWeapon", 
+    "free_paradise_utils", 
+    "isInFreeParaEditMode", 
+    "hideWeaponCompUI"
+   ], 
+   "refs_truncated": false, 
+   "source": "entities\\AvatarFreeParadise.py"
+  }, 
+  {
+   "args": [
+    "self", 
+    "weaponIdx"
+   ], 
+   "bytecode_size": 47, 
+   "method": "PLAYER.refreshWeaponWeaponWidget", 
+   "refs": [
+    "super", 
+    "PlayerAvatarFreeParadise", 
+    "refreshWeaponWeaponWidget", 
+    "free_paradise_utils", 
+    "isInFreeParaEditMode", 
+    "hideWeaponCompUI"
+   ], 
+   "refs_truncated": false, 
+   "source": "entities\\AvatarFreeParadise.py"
+  }, 
+  {
+   "args": [
+    "self"
+   ], 
+   "bytecode_size": 53, 
+   "method": "ui.UIRosTopiaInGamePanel.UIRosTopiaModelAttrPanel.refreshItemPanel", 
+   "refs": [
+    "currentPanelID", 
+    "UIRosTopiaModelAttrPanel", 
+    "PANEL_ROBOT_APPEAR_ID", 
+    "enterCostumePanel", 
+    "PANEL_ROBOT_ACTION_ID", 
+    "enterActionPanel"
+   ], 
+   "refs_truncated": false, 
+   "source": "ui\\UIRosTopiaInGameComponent.py"
+  }, 
+  {
+   "args": [
+    "self", 
+    "itemID"
+   ], 
+   "bytecode_size": 46, 
+   "method": "ui.UIRosTopiaInGamePanel.UIRosTopiaModelAttrPanel.showModelByItemID", 
+   "refs": [
+    "dts_hall_prop_utils", 
+    "generateDisplayTypesAndArgs", 
+    "startMultipleDisplay"
+   ], 
+   "refs_truncated": false, 
+   "source": "ui\\UIRosTopiaInGameComponent.py"
+  }, 
+  {
+   "args": [
+    "self"
+   ], 
+   "bytecode_size": 233, 
+   "method": "ui.UIRosTopiaInGamePanel.UIRosTopiaModelAttrPanel.switchToWeaponPanel", 
+   "refs": [
+    "attr_args", 
+    "get", 
+    "False", 
+    "weaponPickUpAvailable", 
+    "mode", 
+    "UIRosTopiaModelAttrPanel", 
+    "MODE_CREATE_MODEL", 
+    "getModelDefaultName", 
+    "nickname", 
+    "weaponNameInputText", 
+    "setString", 
+    "getModelEntity", 
+    "propID", 
+    "selectedModelID", 
+    "appearanceId", 
+    "selectedAppearanceID", 
+    "switches", 
+    "PCEnableMode", 
+    "uiCursorImg", 
+    "setVisible", 
+    "MODE_UPDATE_MODEL", 
+    "Globals", 
+    "uiMgr", 
+    "UIDtsAppearanceWeaponInTopia", 
+    "show", 
+    "enter_ui"
+   ], 
+   "refs_truncated": false, 
+   "source": "ui\\UIRosTopiaInGameComponent.py"
+  }, 
+  {
+   "args": [
+    "self", 
+    "model_list"
+   ], 
+   "bytecode_size": 112, 
+   "method": "ui.UIRosTopiaInGamePanel.UIRosTopiaModelListPanel.coroPushBackItem", 
+   "refs": [
+    "enumerate", 
+    "modelListView", 
+    "pushBackItem", 
+    "slotToPick", 
+    "len", 
+    "showSlotToPick", 
+    "True"
+   ], 
+   "refs_truncated": false, 
+   "source": "ui\\UIRosTopiaInGameComponent.py"
+  }, 
+  {
+   "args": [
+    "self"
+   ], 
+   "bytecode_size": 272, 
+   "method": "ui.UIRosTopiaInGamePanel.UIRosTopiaInGamePanel.setSelectModelTypeBtnTexture", 
+   "refs": [
+    "curSelectModelType", 
+    "FreeParadiseConst", 
+    "DISPLAY_MODEL_TYPE_NONE", 
+    "avatar", 
+    "SendMessage", 
+    "DISPLAY_MODEL_TYPE_CAR", 
+    "btnSelectModelType", 
+    "loadTextureNormal", 
+    "modelTypeWidgeAttrtList", 
+    "ccui", 
+    "WIDGET_TEXTURERESTYPE_PLIST", 
+    "loadTexturePressed", 
+    "DISPLAY_MODEL_TYPE_ROBOT", 
+    "DISPLAY_MODEL_TYPE_WEAPON", 
+    "guideMobilePanel", 
+    "setVisible", 
+    "False"
+   ], 
+   "refs_truncated": false, 
+   "source": "ui\\UIRosTopiaInGamePanel.py"
+  }, 
+  {
+   "args": [
+    "self"
+   ], 
+   "bytecode_size": 155, 
+   "method": "ui.UIRosTopiaInGamePanel.UIRosTopiaModelAttrPanel.Awake", 
+   "refs": [
+    "super", 
+    "UIRosTopiaModelAttrPanel", 
+    "Awake", 
+    "nickname", 
+    "None", 
+    "const", 
+    "Gender", 
+    "FEMALE", 
+    "MALE", 
+    "characterModelDict", 
+    "loaderDict", 
+    "MODE_CREATE_MODEL", 
+    "mode", 
+    "dtsWearableAppearanceListDict", 
+    "dtsBodyAppearanceListDict", 
+    "gameActionDict", 
+    "FreeParadiseConst", 
+    "DISPLAY_MODEL_TYPE_CAR", 
+    "DISPLAY_MODEL_TYPE_WEAPON", 
+    "DISPLAY_MODEL_TYPE_ROBOT", 
+    "modelCounterDict"
+   ], 
+   "refs_truncated": false, 
+   "source": "ui\\UIRosTopiaInGameComponent.py"
+  }, 
+  {
+   "args": [
+    "self"
+   ], 
+   "bytecode_size": 770, 
+   "method": "ui.UIRosTopiaInGamePanel.UIRosTopiaModelAttrPanel._get_ui", 
+   "refs": [
+    "get_widget_by_path", 
+    "bgPanel", 
+    "carPanel", 
+    "weaponPanel", 
+    "robotPanel", 
+    "robotAttrPanel", 
+    "robotInvincibleTipsPanel", 
+    "robotAttrBtn", 
+    "robotAppearBtn", 
+    "robotActionBtn", 
+    "switches", 
+    "PCEnableMode", 
+    "CursorInputWidget", 
+    "modelNameInputText", 
+    "addBeforeEventListener", 
+    "onNameInputEvent", 
+    "weaponNameInputText", 
+    "carNameInputText", 
+    "hpValInputText", 
+    "onHpValInputEvent", 
+    "addEventListener", 
+    "setTextVerticalAlignment", 
+    "cc", 
+    "TEXTVALIGNMENT_BOTTOM", 
+    "hpValSlider", 
+    "hpSliderTouchCallback", 
+    "invincibleBtn", 
+    "canRebornBtn", 
+    "maleGenderBtn", 
+    "femaleGenderBtn", 
+    "binder", 
+    "SetBinding", 
+    "WidgetTouchBinding", 
+    "const", 
+    "Gender", 
+    "MALE", 
+    "FEMALE", 
+    "setVisible", 
+    "False", 
+    "robotModelPanel", 
+    "carModelPanel", 
+    "weaponModelPanel"
+   ], 
+   "refs_truncated": false, 
+   "source": "ui\\UIRosTopiaInGameComponent.py"
+  }, 
+  {
+   "args": [
+    "self"
+   ], 
+   "bytecode_size": 122, 
+   "method": "ui.UIRosTopiaInGamePanel.UIRosTopiaModelAttrPanel._initUIScene", 
+   "refs": [
+    "type_val", 
+    "FreeParadiseConst", 
+    "DISPLAY_MODEL_TYPE_ROBOT", 
+    "robotModelPanel", 
+    "DISPLAY_MODEL_TYPE_CAR", 
+    "carModelPanel", 
+    "weaponModelPanel", 
+    "_createUIScene", 
+    "_uiScene", 
+    "helpers.character_scene", 
+    "HallScene", 
+    "scene", 
+    "_scene", 
+    "display_init"
+   ], 
+   "refs_truncated": false, 
+   "source": "ui\\UIRosTopiaInGameComponent.py"
+  }, 
+  {
+   "args": [
+    "self"
+   ], 
+   "bytecode_size": 164, 
+   "method": "ui.UIRosTopiaInGamePanel.UIRosTopiaModelAttrPanel.changeUIModelScale", 
+   "refs": [
+    "free_paradise_utils", 
+    "getUIModelScaleAndPosition", 
+    "type_val", 
+    "UIRosTopiaModelAttrPanel", 
+    "CAR_MODEL_PANEL_WIDTH", 
+    "carModelPanel", 
+    "getLayoutSize", 
+    "width", 
+    "FreeParadiseConst", 
+    "DISPLAY_MODEL_TYPE_WEAPON", 
+    "WEAPON_MODEL_PANEL_WIDTH", 
+    "weaponModelPanel", 
+    "displayModel", 
+    "itervalues", 
+    "scale", 
+    "math3d", 
+    "vector", 
+    "position"
+   ], 
+   "refs_truncated": false, 
+   "source": "ui\\UIRosTopiaInGameComponent.py"
+  }, 
+  {
+   "args": [
+    "self"
+   ], 
+   "bytecode_size": 355, 
+   "method": "ui.UIRosTopiaInGamePanel.UIRosTopiaModelAttrPanel.doClose", 
+   "refs": [
+    "_destroyUIScene", 
+    "timeLine", 
+    "setLastFrameCallFunc", 
+    "play", 
+    "False", 
+    "avatar", 
+    "isInPreviewingFreeParaModel", 
+    "SendMessage", 
+    "None", 
+    "const", 
+    "Gender", 
+    "FEMALE", 
+    "MALE", 
+    "characterModelDict", 
+    "modelEntID", 
+    "selectedModelID", 
+    "selectedAppearanceID", 
+    "Globals", 
+    "uiMgr", 
+    "UIDtsAppearanceCostumeInTopia", 
+    "isVisible", 
+    "hide", 
+    "UIDtsAppearanceGameActionInTopia", 
+    "UIDtsAppearanceWeaponInTopia", 
+    "UIDtsAppearanceVehicleInTopia"
+   ], 
+   "refs_truncated": false, 
+   "source": "ui\\UIRosTopiaInGameComponent.py"
+  }, 
+  {
+   "args": [
+    "self"
+   ], 
+   "bytecode_size": 238, 
+   "method": "ui.UIRosTopiaInGamePanel.UIRosTopiaModelAttrPanel.doDelteModel", 
+   "refs": [
+    "modelEntID", 
+    "BigWorld", 
+    "entities", 
+    "get", 
+    "False", 
+    "type_val", 
+    "FreeParadiseConst", 
+    "DISPLAY_MODEL_TYPE_ROBOT", 
+    "ServiceAPI", 
+    "isSubclass", 
+    "True", 
+    "DISPLAY_MODEL_TYPE_WEAPON", 
+    "DISPLAY_MODEL_TYPE_CAR", 
+    "Globals", 
+    "spaceEntity", 
+    "deleteFreeParaModel", 
+    "uiMgr", 
+    "systemJumpTip", 
+    "errtxt", 
+    "E_FREE_PARADISE_TYPE_ERROR"
+   ], 
+   "refs_truncated": false, 
+   "source": "ui\\UIRosTopiaInGameComponent.py"
+  }, 
+  {
+   "args": [
+    "self"
+   ], 
+   "bytecode_size": 817, 
+   "method": "ui.UIRosTopiaInGamePanel.UIRosTopiaModelAttrPanel.doSaveModel", 
+   "refs": [
+    "True", 
+    "hasSaved", 
+    "False", 
+    "hasModified", 
+    "mode", 
+    "UIRosTopiaModelAttrPanel", 
+    "MODE_CREATE_MODEL", 
+    "type_val", 
+    "FreeParadiseConst", 
+    "DISPLAY_MODEL_TYPE_ROBOT", 
+    "avatar", 
+    "setCheckFreeParadiseRobotNameValidCallback", 
+    "createNewRobotModel", 
+    "checkFreeParadiseRobotNameValid", 
+    "nickname", 
+    "DISPLAY_MODEL_TYPE_WEAPON", 
+    "selectedAppearanceID", 
+    "weaponPickUpAvailable", 
+    "selectedModelID", 
+    "SendMessage", 
+    "DISPLAY_MODEL_TYPE_CAR", 
+    "getModelEntity", 
+    "ServiceAPI", 
+    "isSubclass", 
+    "Globals", 
+    "uiMgr", 
+    "showGlobalTip", 
+    "errtxt", 
+    "E_FREE_PARADISE_TYPE_ERROR", 
+    "doClose", 
+    "gender", 
+    "modelEntID", 
+    "systemJumpTip", 
+    "I_FREE_PARADISE_MODEL_SAVED"
+   ], 
+   "refs_truncated": false, 
+   "source": "ui\\UIRosTopiaInGameComponent.py"
+  }, 
+  {
+   "args": [
+    "self"
+   ], 
+   "bytecode_size": 43, 
+   "method": "ui.UIRosTopiaInGamePanel.UIRosTopiaModelAttrPanel.initCharacterModel", 
+   "refs": [
+    "legacyProperties", 
+    "getCharactersData", 
+    "characterType", 
+    "dts_show_model_path", 
+    "_scene", 
+    "createOtherDressModel", 
+    "onLoadModel"
+   ], 
+   "refs_truncated": false, 
+   "source": "ui\\UIRosTopiaInGameComponent.py"
+  }, 
+  {
+   "args": [
+    "self", 
+    "args"
+   ], 
+   "bytecode_size": 173, 
+   "method": "ui.UIRosTopiaInGamePanel.UIRosTopiaModelAttrPanel.onBtnSelectGender", 
+   "refs": [
+    "touch", 
+    "phase", 
+    "TouchPhase", 
+    "Ended", 
+    "userData", 
+    "gender", 
+    "const", 
+    "DTS_CHAR_TYPE", 
+    "characterType", 
+    "onSetGenderBtn", 
+    "characterModelDict", 
+    "initCharacterModel", 
+    "refreshItemPanel", 
+    "iteritems", 
+    "False", 
+    "visible", 
+    "True"
+   ], 
+   "refs_truncated": false, 
+   "source": "ui\\UIRosTopiaInGameComponent.py"
+  }, 
+  {
+   "args": [
+    "self", 
+    "model", 
+    "pos"
+   ], 
+   "bytecode_size": 295, 
+   "method": "ui.UIRosTopiaInGamePanel.UIRosTopiaModelAttrPanel.onLoadModel", 
+   "refs": [
+    "AsyncDressLoader", 
+    "False", 
+    "True", 
+    "dts_appearance_utils", 
+    "DtsModelSfxDisplayLocation", 
+    "APPEARANCE_PANEL", 
+    "_scene", 
+    "initDressInfo", 
+    "characterType", 
+    "dtsBodyAppearanceListDict", 
+    "gender", 
+    "legacyProperties", 
+    "getSelectcharacterData", 
+    "free_paradise_utils", 
+    "getUIModelScaleAndPosition", 
+    "FreeParadiseConst", 
+    "DISPLAY_MODEL_TYPE_ROBOT", 
+    "robotModelPanel", 
+    "getLayoutSize", 
+    "width", 
+    "math3d", 
+    "vector", 
+    "UIRosTopiaModelAttrPanel", 
+    "ROBOT_MODEL_PANEL_WIDTH", 
+    "scale", 
+    "CHARACTER_POS", 
+    "position", 
+    "euler_to_matrix", 
+    "DEFAULT_EULER", 
+    "matrix", 
+    "do_rotation", 
+    "rotation_matrix", 
+    "play_animation", 
+    "DEFAULT_MODEL_ROBOT_ACTION_NAME", 
+    "world", 
+    "TRANSIT_TYPE_CROSS", 
+    "PLAY_FLAG_LOOP", 
+    "characterModelDict", 
+    "loaderDict", 
+    "onRefreshRobotAppearance"
+   ], 
+   "refs_truncated": false, 
+   "source": "ui\\UIRosTopiaInGameComponent.py"
+  }, 
+  {
+   "args": [
+    "self"
+   ], 
+   "bytecode_size": 60, 
+   "method": "ui.UIRosTopiaInGamePanel.UIRosTopiaModelAttrPanel.onSwitchToPanelByType", 
+   "refs": [
+    "type_val", 
+    "FreeParadiseConst", 
+    "DISPLAY_MODEL_TYPE_CAR", 
+    "switchToCarPanel", 
+    "DISPLAY_MODEL_TYPE_ROBOT", 
+    "switchToRobotPanel", 
+    "switchToWeaponPanel"
+   ], 
+   "refs_truncated": false, 
+   "source": "ui\\UIRosTopiaInGameComponent.py"
+  }, 
+  {
+   "args": [
+    "self", 
+    "args"
+   ], 
+   "bytecode_size": 354, 
+   "method": "ui.UIRosTopiaInGamePanel.UIRosTopiaModelAttrPanel.show", 
+   "refs": [
+    "get", 
+    "UIRosTopiaModelAttrPanel", 
+    "MODE_CREATE_MODEL", 
+    "mode", 
+    "None", 
+    "modelEntID", 
+    "MODE_UPDATE_MODEL", 
+    "getModelEntity", 
+    "Globals", 
+    "uiMgr", 
+    "systemJumpTip", 
+    "errtxt", 
+    "E_FREE_PARADISE_MODEL_NOT_EXISTED", 
+    "attr_args", 
+    "type_val", 
+    "super", 
+    "show", 
+    "_initUIScene", 
+    "display_enter", 
+    "timeLine", 
+    "play", 
+    "False", 
+    "carPanel", 
+    "setVisible", 
+    "FreeParadiseConst", 
+    "DISPLAY_MODEL_TYPE_CAR", 
+    "robotPanel", 
+    "DISPLAY_MODEL_TYPE_ROBOT", 
+    "weaponPanel", 
+    "DISPLAY_MODEL_TYPE_WEAPON", 
+    "hasSaved", 
+    "hasModified", 
+    "isInShowJumpTip", 
+    "selectedModelID", 
+    "selectedAppearanceID", 
+    "onSwitchToPanelByType", 
+    "switches", 
+    "PCEnableMode", 
+    "userInput", 
+    "SendMessage", 
+    "True", 
+    "ClientConsts", 
+    "PC_CURSOR_FLAG_UI_IN_TOPIA", 
+    "GetComponent", 
+    "setInputEnabled", 
+    "avatar"
+   ], 
+   "refs_truncated": false, 
+   "source": "ui\\UIRosTopiaInGameComponent.py"
+  }, 
+  {
+   "args": [
+    "self"
+   ], 
+   "bytecode_size": 460, 
+   "method": "ui.UIRosTopiaInGamePanel.UIRosTopiaModelAttrPanel.switchToRobotPanel", 
+   "refs": [
+    "attr_args", 
+    "get", 
+    "UIRosTopiaModelAttrPanel", 
+    "MODE_CREATE_MODEL", 
+    "mode", 
+    "PANEL_ROBOT_ATTR_ID", 
+    "currentPanelID", 
+    "getModelEntity", 
+    "const", 
+    "Gender", 
+    "FEMALE", 
+    "MALE", 
+    "dtsWearableAppearanceListDict", 
+    "dtsBodyAppearanceListDict", 
+    "gameActionDict", 
+    "gender", 
+    "dtsWearableAppearanceList", 
+    "dtsBodyAppearanceList", 
+    "gameActionID", 
+    "setCanReborn", 
+    "can_reborn", 
+    "setInvincible", 
+    "invincible", 
+    "characterType", 
+    "maxHp", 
+    "nickname", 
+    "modelNameInputText", 
+    "setString", 
+    "avatar", 
+    "True", 
+    "baseCharacterType", 
+    "FreeParadiseConst", 
+    "MODEL_MAX_HP", 
+    "getModelDefaultName", 
+    "setMaxHpValue", 
+    "switches", 
+    "PCEnableMode", 
+    "uiCursorImg", 
+    "setVisible", 
+    "False", 
+    "hpValInputText", 
+    "onSetGenderBtn", 
+    "legacyProperties", 
+    "getDtsHallPropData", 
+    "PROP_TYPE", 
+    "PROP_ITEM_ID", 
+    "itemIDList", 
+    "initCharacterModel", 
+    "doJumpToRobotSettingPanel"
+   ], 
+   "refs_truncated": false, 
+   "source": "ui\\UIRosTopiaInGameComponent.py"
+  }, 
+  {
+   "args": [
+    "self"
+   ], 
+   "bytecode_size": 88, 
+   "method": "ui.UIRosTopiaInGamePanel.UIRosTopiaModelListPanel._get_ui", 
+   "refs": [
+    "get_widget_by_path", 
+    "modelListWidget", 
+    "UIListView", 
+    "_getRowWidgetInitFunc", 
+    "modelListView", 
+    "switches", 
+    "PCEnableMode", 
+    "UIPCUtils", 
+    "addImageTipToPickUpPanel"
+   ], 
+   "refs_truncated": false, 
+   "source": "ui\\UIRosTopiaInGameComponent.py"
+  }, 
+  {
+   "args": [
+    "self"
+   ], 
+   "bytecode_size": 58, 
+   "method": "ui.UIRosTopiaInGamePanel.UIRosTopiaModelListPanel.enterCurSelectModelAttrPanel", 
+   "refs": [
+    "modelListView", 
+    "getItemVal", 
+    "slotToPick", 
+    "UIRosTopiaModelAttrPanel", 
+    "MODE_UPDATE_MODEL", 
+    "parent", 
+    "enterAttrEditPanel"
+   ], 
+   "refs_truncated": false, 
+   "source": "ui\\UIRosTopiaInGameComponent.py"
+  }, 
+  {
+   "args": [
+    "self"
+   ], 
+   "bytecode_size": 58, 
+   "method": "ui.UIRosTopiaInGamePanel.UIRosTopiaModelListPanel.enterCurSelectModelPosPanel", 
+   "refs": [
+    "modelListView", 
+    "getItemVal", 
+    "slotToPick", 
+    "UIRosTopiaModelAttrPanel", 
+    "MODE_UPDATE_MODEL", 
+    "parent", 
+    "enterPosEditPanel"
+   ], 
+   "refs_truncated": false, 
+   "source": "ui\\UIRosTopiaInGameComponent.py"
+  }, 
+  {
+   "args": [
+    "self", 
+    "model_list"
+   ], 
+   "bytecode_size": 66, 
+   "method": "ui.UIRosTopiaInGamePanel.UIRosTopiaModelListPanel.refreshFreeParaDisplayModelList", 
+   "refs": [
+    "None", 
+    "recordedModelList", 
+    "modelListView", 
+    "removeAllItems", 
+    "StopCoroutine", 
+    "StartCoroutine"
+   ], 
+   "refs_truncated": false, 
+   "source": "ui\\UIRosTopiaInGameComponent.py"
+  }, 
+  {
+   "args": [
+    "self", 
+    "visible"
+   ], 
+   "bytecode_size": 154, 
+   "method": "ui.UIRosTopiaInGamePanel.UIRosTopiaModelListPanel.showSlotToPick", 
+   "refs": [
+    "switches", 
+    "PCEnableMode", 
+    "slotToPick", 
+    "len", 
+    "modelListWidget", 
+    "getItems", 
+    "refreshView", 
+    "modelListView", 
+    "getItemWidget", 
+    "getChildByName", 
+    "setVisible"
+   ], 
+   "refs_truncated": false, 
+   "source": "ui\\UIRosTopiaInGameComponent.py"
+  }
+ ]
+}

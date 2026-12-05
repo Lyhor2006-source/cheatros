@@ -1,0 +1,44 @@
+Walk Through Walls / Underwater Walk - v146
+
+Two independent, session-only toggles in PASS THROUGH. Both default OFF.
+Config fields 62 and 63 append to the existing protocol. Older configurations
+leave both disabled. Application backgrounding and stale heartbeat disable
+both controls; switching off publishes config immediately.
+
+Walk Through Walls applies the runtime PhysicsMask.GROUP_TERRAIN to the local
+MoveUnit.character.filter, retaining the original value for restoration.
+Buildings, other static/material objects and vehicle collision groups are
+excluded while terrain remains solid. Floors/bridges implemented as static
+objects are excluded too, so the character may fall to the terrain below.
+Terrain cliffs, terrain-classified barriers and server correction are outside
+the guarantee. This is not unrestricted flight or passage through the ground.
+
+Underwater Walk suspends native swimming via deActiveSwim, gates the three
+native swim-check entry points while enabled and restores walking through the
+native exit. If already holding breath, the native stopHoldBreathCountDown
+routine runs. Disabling restores owned method bindings and restarts previously
+active swim detection only for the current valid player/scene. It does not
+change HP, damage rules, world water, inventory or remote-player physics.
+Server acceptance and drowning behavior require on-device verification.
+
+Source evidence recovered from the shipped v146 client:
+- helpers/move_unit.py, entry 3056: resetCharacterParams assigns
+  character.filter = int(PhysicsMask.FILTER_AVATAR); startSwimming/stopSwimming
+  own movement gravity and fall-speed changes.
+- libclaudia/Enumerations.py, entry 2761: GROUP_TERRAIN = 1, GROUP_STATIC = 4,
+  GROUP_VOID_STATIC = 8, GROUP_AVATAR = 16, GROUP_VEHICLE = 32,
+  GROUP_WATER = 16384. Runtime enum values are read instead of hardcoding them.
+- entities/iSwim.py, entry 1731: deActiveSwim stops native water raycasts/timers
+  and leaves swimming; activeSwim calls swimStartCheck. Native stopSwimming
+  normally rearms detection, which is why entry-point gates are required.
+
+Native collision filters are read back before reporting success. Foreign
+method/filter replacements are preserved, and failures restore owned state.
+Vehicle, observer, scripted traversal, scene and character changes invalidate
+ownership. Missing APIs report unavailable instead of installing guessed fields.
+Runtime diagnostic: Library/Caches/RyomenX/movement_pass_status.txt.
+
+Validation: smoke_pass_through.py covers all toggle combinations, mask/gravity
+preservation, swim suspension/restart, stale config, scene/body/player changes,
+foreign ownership and missing APIs. Fly, runtime dispatch and production menu
+regressions also run. Synthetic checks do not prove geometry traversal in game.
