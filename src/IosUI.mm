@@ -1321,6 +1321,25 @@ void RenderMemoryTab() {
     ImGui::PopStyleVar(1);
 }
 
+void RenderDeviceSpooferControl() {
+    ImGui::Text("Device ID spoofer");
+    ImGui::TextDisabled("Detected IDFV: %s", DeviceIdSpoofer::detected_idfv());
+    static bool spoof_attempted = false;
+    static bool spoof_result = false;
+    if (!DeviceIdSpoofer::active() && ImGui::Button("Spoof device ID")) {
+        spoof_attempted = true;
+        spoof_result = DeviceIdSpoofer::activate_now();
+    }
+    if (spoof_attempted) {
+        ImGui::ProgressBar(spoof_result ? 1.0f : 0.0f, ImVec2(-1.0f, 0.0f),
+                           spoof_result ? "IDFV override installed" : "IDFV override failed");
+    }
+    ImGui::TextDisabled("This launch: %s", DeviceIdSpoofer::active() ? "active" : "inactive");
+    if (!spoof_result && DeviceIdSpoofer::enabled_for_next_launch())
+        ImGui::TextDisabled("Restart required for the new ID.");
+    ImGui::TextWrapped("IDFV override only; game ban key is unverified.");
+}
+
 void RenderSettingsTab() {
     auto& ctx = IosUIBridge::GetContext();
     auto* be = ctx.backend;
@@ -1372,14 +1391,7 @@ void RenderSettingsTab() {
 
         ImGui::TableNextColumn();
         BeginCard("##settings_actions", "ACTIONS", 1, true);
-        bool spoof_enabled = DeviceIdSpoofer::enabled_for_next_launch();
-        if (ToggleSwitch("Device ID spoofer", &spoof_enabled, nullptr,
-                         IM_COL32(175, 180, 195, 255))) {
-            DeviceIdSpoofer::set_enabled_for_next_launch(spoof_enabled);
-            PushToast("Device ID setting applies after restart");
-        }
-        ImGui::TextDisabled("This launch: %s", DeviceIdSpoofer::active() ? "active" : "inactive");
-        ImGui::TextWrapped("Changes apply after restarting the app.");
+        RenderDeviceSpooferControl();
         if (ImGui::Button("New device ID on next launch")) {
             DeviceIdSpoofer::rotate_for_next_launch();
             PushToast("New device ID queued for next launch");
@@ -1533,6 +1545,8 @@ void RenderMainMenu() {
             ui::Gap(10.0f);
             ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::TextDim), "Status: %s", KeyAuth::GetStatusMessage());
             ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::TextFaint), "HWID: %s", KeyAuth::GetDeviceId());
+            ImGui::Separator();
+            RenderDeviceSpooferControl();
             ImGui::PopItemWidth();
             ImGui::EndGroup();
         } else {

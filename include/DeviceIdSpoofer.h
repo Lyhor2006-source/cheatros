@@ -7,4 +7,6 @@ bool enabled_for_next_launch();
 void set_enabled_for_next_launch(bool enabled);
 bool active();
 void rotate_for_next_launch();
+const char* detected_idfv();
+bool activate_now();
 }

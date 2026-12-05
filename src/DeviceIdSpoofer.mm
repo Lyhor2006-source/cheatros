@@ -3,6 +3,7 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
+#include <string>
 
 namespace DeviceIdSpoofer {
 namespace {
@@ -11,6 +12,7 @@ NSUUID* spoofed_idfv = nil;
 NSString* const enabled_key = @"_ryomenx_spoofer_enabled";
 NSString* const idfv_key = @"_ryomenx_spoofed_idfv";
 bool installed = false;
+std::string detected_id;
 
 NSUUID* hooked_idfv(id device, SEL selector) {
     return spoofed_idfv ?: (original_idfv ? original_idfv(device, selector) : nil);
@@ -18,11 +20,11 @@ NSUUID* hooked_idfv(id device, SEL selector) {
 }
 
 bool install() {
+    if (!enabled_for_next_launch()) return false;
     static dispatch_once_t once;
     dispatch_once(&once, ^{
         NSString* bundle_id = [[NSBundle mainBundle] bundleIdentifier];
         if (![bundle_id isEqualToString:@"pro.hariki.ros"]) return;
-        if (!enabled_for_next_launch()) return;
 
         NSString* saved_id = [[NSUserDefaults standardUserDefaults]
             stringForKey:idfv_key];
@@ -56,5 +58,27 @@ bool active() { return installed; }
 void rotate_for_next_launch() {
     [[NSUserDefaults standardUserDefaults] setObject:[NSUUID UUID].UUIDString
                                               forKey:idfv_key];
+}
+
+const char* detected_idfv() {
+    if (detected_id.empty()) {
+        UIDevice* device = [UIDevice currentDevice];
+        NSUUID* value = installed && original_idfv
+            ? original_idfv(device, @selector(identifierForVendor))
+            : [device identifierForVendor];
+        NSString* uuid_string = [value UUIDString];
+        const char* chars = [uuid_string UTF8String];
+        detected_id = chars ? chars : "unavailable";
+    }
+    return detected_id.c_str();
+}
+
+bool activate_now() {
+    detected_idfv();
+    rotate_for_next_launch();
+    set_enabled_for_next_launch(true);
+    if (install()) return true;
+    set_enabled_for_next_launch(false);
+    return false;
 }
 }

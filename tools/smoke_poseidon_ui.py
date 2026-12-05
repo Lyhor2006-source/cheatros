@@ -35,6 +35,8 @@ bool enabled_for_next_launch() { return false; }
 void set_enabled_for_next_launch(bool) {}
 bool active() { return false; }
 void rotate_for_next_launch() {}
+const char* detected_idfv() { return "headless-idfv"; }
+bool activate_now() { return false; }
 }''')
 ui = re.sub(r'#import <[^>]+>', '', ui)
 start, end = ui.index('static NSString* GetSettingsPlistPath()'), ui.index('static ImVec2 ResolveSlotPos(')
