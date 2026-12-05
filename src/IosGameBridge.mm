@@ -70,7 +70,7 @@ public:
             ctx.layout.engineStarted ||
             ctx.esp.masterEsp ||
             ctx.visualGun.enabled || (ctx.layout.activeTab == 3 && ctx.layout.menuOpen) ||
-            ctx.aim.masterAim || ctx.aim.rapidFire || ctx.aim.noReload || ctx.aim.freezeMagazine ||
+            ctx.aim.masterAim || ctx.aim.rapidFire || ctx.aim.noReload ||
             ctx.aim.silentAim || ctx.aim.silent360 || ctx.aim.silentTargetOnly ||
             ctx.esp.ipadView ||
             ctx.layout.enemyScale ||
@@ -92,14 +92,12 @@ public:
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::HealerAim).enabled;
 
         if (rapidFireWasEnabled_ != ctx.aim.rapidFire || noReloadWasEnabled_ != ctx.aim.noReload ||
-                freezeMagazineWasEnabled_ != ctx.aim.freezeMagazine ||
                 enemyScaleWasEnabled_ != ctx.layout.enemyScale ||
                 wallWalkWasEnabled_ != ctx.layout.walkThroughWalls ||
                 underwaterWalkWasEnabled_ != ctx.layout.underwaterWalk) {
             WriteAimConfig(screenW, screenH);
             rapidFireWasEnabled_ = ctx.aim.rapidFire;
             noReloadWasEnabled_ = ctx.aim.noReload;
-            freezeMagazineWasEnabled_ = ctx.aim.freezeMagazine;
             enemyScaleWasEnabled_ = ctx.layout.enemyScale;
             wallWalkWasEnabled_ = ctx.layout.walkThroughWalls;
             underwaterWalkWasEnabled_ = ctx.layout.underwaterWalk;
@@ -638,7 +636,7 @@ private:
             flyVerticalInput_.load(std::memory_order_relaxed),      // c[58]
             (lay.enemyScale && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[59]
             std::clamp(lay.enemyScaleVal, 1.0f, 10.0f),             // c[60]
-            (aim.freezeMagazine && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[61]
+            0,                                                         // c[61], reserved
             (lay.walkThroughWalls && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[62]
             (lay.underwaterWalk && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0); // c[63]
 
@@ -868,7 +866,6 @@ private:
     uint64_t tickCount_ = 0;
     bool rapidFireWasEnabled_ = false;
     bool noReloadWasEnabled_ = false;
-    bool freezeMagazineWasEnabled_ = false;
     bool enemyScaleWasEnabled_ = false;
     bool wallWalkWasEnabled_ = false;
     bool underwaterWalkWasEnabled_ = false;

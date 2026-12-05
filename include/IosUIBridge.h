@@ -55,8 +55,8 @@ enum class MemoryFeature : int {
     M4a1OneHit      = 0x03,
     OneHitAllGun    = 0x04,
     NoRecoil        = 0x05,
-    AutoScope       = 0x06,
-    HighScope       = 0x07,
+    Reserved06      = 0x06,
+    Reserved07      = 0x07,
     FastShot        = 0x08,
     FastReload      = 0x09,
     FastHeal        = 0x0A,
@@ -106,11 +106,11 @@ struct EspSettings {
     int style = 0;            // 0: CrownPulse, 1: VideoTrace
     int boxStyle = 0;         // 0: 2D Box, 1: Corner Box, 2: 3D Box
     bool boxes = true;
-    bool skeleton = true;
-    bool health = true;
+    bool skeleton = false;
+    bool health = false;
     bool name = true;
     bool distance = true;
-    bool edgeArrows = true;
+    bool edgeArrows = false;
     bool snaplines = false;
     int snaplineOrigin = 3;   // 0: Top, 1: Crosshair, 2: Bottom, 3: Count hub
     bool hideBots = false;
@@ -136,9 +136,6 @@ struct AimSettings {
     bool autoFire = false;
     bool rapidFire = false;
     bool noReload = false;
-    bool freezeMagazine = false;
-    int scopeType = 0; // Red Dot, 2x, 4x, 8x.
-    float scopeHeight = 95.0f;
     float rapidFireMultiplier = 5.0f; // Native attack interval divided by 1..20.
     bool silentAim = false;
     bool silentAimV2 = false;
