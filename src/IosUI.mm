@@ -1,4 +1,4 @@
-// iOS arm64 Objective-C++ Dear ImGui overlay UI for RosModV2UI; existing backend feature integration.
+// Objective-C++, ROS Hariki v146 client, iOS arm64, Dear ImGui/Metal UI.
 #import "IosUI.h"
 #import "KeyAuth.h"
 #import "MemoryCheats.h"
@@ -140,7 +140,6 @@ void SaveSettings() {
     dict[@"fov_circle"] = @(aim.showFovCircle);
     dict[@"aim_line"] = @(aim.showAimLine);
     dict[@"aim_line_mode"] = @(aim.aimLineMode);
-    dict[@"recoil_level"] = @(aim.recoilLevel);
 
     // Note: Memory features are strictly session-only (never persisted; always default OFF on app launch)
 
@@ -164,7 +163,7 @@ void LoadSettings() {
         NSUserDefaults* defs = [NSUserDefaults standardUserDefaults];
         dict = [defs dictionaryForKey:@"RyomenX.Settings.v1"];
     }
-    if (!dict) return;
+    if (!dict) dict = @{};
 
     auto& ctx = IosUIBridge::GetContext();
     auto& esp = ctx.esp;
@@ -265,8 +264,7 @@ void LoadSettings() {
     readBool(@"aim_line", aim.showAimLine);
     readInt(@"aim_line_mode", aim.aimLineMode);
     aim.aimLineMode = std::clamp(aim.aimLineMode, 0, 2);
-    readInt(@"recoil_level", aim.recoilLevel);
-    aim.recoilLevel = std::clamp(aim.recoilLevel, 0, 2);
+    aim.recoilLevel = 0;
     aim.targetBone = std::clamp(aim.targetBone, 0, 3);
 
     if (esp.masterEsp || aim.masterAim || visual.enabled) {
@@ -1042,18 +1040,9 @@ void RenderAimTab() {
         LabeledSlider("##silent_dist", "Silent Aim Distance", &aim.silentDistMeters, 10.0f, 1000.0f, "%.0fm");
         EndCard();
 
-        BeginCard("##aim_weapon", "WEAPON CONTROL", 6, false);
-        ToggleSwitch("Rapid Fire", &aim.rapidFire, nullptr, IM_COL32(175, 180, 195, 255));
-        LabeledSlider("##rapid_fire_speed", "Rapid Fire Speed", &aim.rapidFireMultiplier, 1.0f, 20.0f, "%.1fx");
-        ToggleSwitch("No Reload", &aim.noReload, nullptr, IM_COL32(175, 180, 195, 255));
+        BeginCard("##aim_weapon", "WEAPON CONTROL", 1, false);
         RenderFeatureRow(IosUIBridge::MemoryFeature::NoRecoil, "No Recoil");
-        static const char* kRecoilLevels[] = {"Low", "Normal", "Strong"};
-        if (LabeledCombo("No Recoil Strength", "##recoil_strength", &aim.recoilLevel, kRecoilLevels, 3)) {
-            if (auto* backend = IosUIBridge::GetContext().backend) {
-                if (backend->GetMemoryFeatureStatus(IosUIBridge::MemoryFeature::NoRecoil).enabled)
-                    backend->RequestMemoryFeature(IosUIBridge::MemoryFeature::NoRecoil, true, aim.RecoilReduction());
-            }
-        }
+        ImGui::TextDisabled("Strength: Low");
         if (auto* backend = IosUIBridge::GetContext().backend) {
             const auto state = backend->GetMemoryFeatureStatus(IosUIBridge::MemoryFeature::NoRecoil);
             if (!state.detail.empty()) ImGui::TextWrapped("%s", state.detail.c_str());
@@ -1179,116 +1168,29 @@ void RenderVisualGunTab() {
     ImGui::PopID();
 }
 
-void RenderMemoryTab() {
+void ApplyRecommendedSettings() {
     auto& ctx = IosUIBridge::GetContext();
-    auto* be = ctx.backend;
-    float availW = ImGui::GetContentRegionAvail().x;
-    int cols = (availW >= 480.0f) ? 2 : 1;
-
-    ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, ImVec2(5.0f, 4.0f));
-    if (ImGui::BeginTable("##memory_grid", cols, ImGuiTableFlags_SizingStretchSame)) {
-        ImGui::TableNextColumn();
-        BeginCard("##movement", "MOVEMENT", 0, false);
-        if (false) {
-            bool fly = be && be->GetFlyEnabled();
-            if (ToggleSwitch("Fly", &fly, nullptr, IM_COL32(175, 180, 195, 255)) && be) {
-                be->SetFlyEnabled(fly);
-            }
-            LabeledSlider("##fly_speed", "Fly Vertical Speed", &ctx.layout.flySpeed, 1.0f, 10.0f, "%.1f");
-            ImGui::TextWrapped("Close the menu. Hold UP or DOWN; release to hover. OFF restores gravity.");
-        }
-        RenderFeatureRow(IosUIBridge::MemoryFeature::NoFallDamage, "No Fall");
-        EndCard();
-
-        BeginCard("##fast", "FAST MODE", 5, false);
-        // SpeedHack: custom toggle that passes slider value as param
-        {
-            auto* be = ctx.backend;
-            IosUIBridge::FeatureStatus spSt = be
-                ? be->GetMemoryFeatureStatus(IosUIBridge::MemoryFeature::SpeedHack)
-                : IosUIBridge::FeatureStatus{};
-            const char* spBadge = spSt.pending ? "Applying..."
-                                : spSt.error   ? "Error"
-                                : spSt.enabled ? "Active"
-                                               : "Inactive";
-            ImU32 spBadgeCol = spSt.pending ? IM_COL32(255,198,107,255)
-                             : spSt.error   ? IM_COL32(255, 80, 90,255)
-                             : spSt.enabled ? IM_COL32( 70,221,225,255)
-                                           : IM_COL32(175,180,195,255);
-            bool spVal = spSt.enabled;
-            ImGui::BeginDisabled(spSt.pending);
-            if (ToggleSwitch("Fast Move", &spVal, spBadge, spBadgeCol) && be) {
-                be->RequestMemoryFeature(
-                    IosUIBridge::MemoryFeature::SpeedHack, spVal,
-                    ctx.layout.speedMultiplier);
-                PushToast(spVal ? "Fast Move requested" : "Fast Move off");
-            }
-            ImGui::EndDisabled();
-        }
-        if (LabeledSlider("##speed_slider", "Speed Multiplier", &ctx.layout.speedMultiplier, 1.1f, 50.0f, "%.1fx") && be) {
-            be->SetSpeedMultiplier(ctx.layout.speedMultiplier);
-        }
-        RenderFeatureRow(IosUIBridge::MemoryFeature::FastParachute);
-        if (false) {
-            static bool sEnemyScale = false;
-            static float sEnemyScaleVal = 3.0f;
-            ToggleSwitch("Enemy Scale", &sEnemyScale, nullptr, IM_COL32(255, 165, 80, 255));
-            if (sEnemyScale) {
-                LabeledSlider("##enemy_scale", "Enemy Scale", &sEnemyScaleVal, 1.0f, 10.0f, "%.1fx");
-            }
-        }
-        EndCard();
-
-        ImGui::TableNextColumn();
-        BeginCard("##unlimited", "UNLIMITED", 1, false);
-        if (false) {
-            static bool unlimAmmo = false;
-            RenderFeatureToggle("Unlimited Ammo", &unlimAmmo, IosUIBridge::MemoryFeature::UnlimitedAmmo);
-        }
-        constexpr bool showAmmoReportButton = false;
-        if (showAmmoReportButton && ImGui::Button("Copy ammo report")) {
-            const std::string report = ctx.backend ? ctx.backend->GetAmmoDiagnosticReport() : std::string();
-            if (report.empty()) {
-                PushToast("Enter a match and wait for ammo data");
-            } else {
-                NSString* text = [[NSString alloc] initWithBytes:report.data()
-                                                       length:report.size()
-                                                     encoding:NSUTF8StringEncoding];
-                if (text) {
-                    [UIPasteboard generalPasteboard].string = text;
-                    PushToast("Ammo report copied");
-                } else {
-                    PushToast("Ammo report encoding error");
-                }
-            }
-        }
-        if (false) {
-            ImGui::Spacing();
-            RenderFeatureRow(IosUIBridge::MemoryFeature::UnlimitedConsumables, "Unlimited Consumables (Diagnostic Only)");
-            if (ImGui::Button("Copy consumables report")) {
-                const std::string report = ctx.backend ? ctx.backend->GetConsumableDiagnosticReport() : "Engine unavailable";
-                NSString* text = [[NSString alloc] initWithBytes:report.data()
-                                                        length:report.size()
-                                                      encoding:NSUTF8StringEncoding];
-                if (text) {
-                    [UIPasteboard generalPasteboard].string = text;
-                    PushToast("Consumables report copied");
-                } else {
-                    PushToast("Consumables report encoding error");
-                }
-            }
-        }
-        EndCard();
-
-        ImGui::TableNextColumn();
-        BeginCard("##healer_aim", "HEALER ASSIST", 1, false);
-        static bool healerAim = false;
-        RenderFeatureToggle("Healer Aim", &healerAim, IosUIBridge::MemoryFeature::HealerAim);
-        EndCard();
-
-        ImGui::EndTable();
-    }
-    ImGui::PopStyleVar(1);
+    auto& aim = ctx.aim;
+    auto& esp = ctx.esp;
+    aim.masterAim = true;
+    aim.triggerMode = static_cast<int>(IosUIBridge::AimTriggerMode::ScopedOrFiring);
+    aim.fovRadiusPx = 100.0f;
+    aim.aimRangeMeters = 350.0f;
+    aim.aimPower = 40.0f;
+    aim.visibleCheck = true;
+    aim.ignoreKnocked = true;
+    aim.targetBots = true;
+    aim.showFovCircle = true;
+    aim.showAimLine = false;
+    aim.targetBone = 3;
+    aim.recoilLevel = 0;
+    esp.masterEsp = true;
+    esp.boxes = true;
+    esp.name = true;
+    esp.distance = true;
+    ctx.layout.engineStarted = true;
+    if (ctx.backend) ctx.backend->SetEngineEnabled(true);
+    SaveSettings();
 }
 
 void RenderSettingsTab() {
@@ -1340,6 +1242,15 @@ void RenderSettingsTab() {
 
         ImGui::TableNextColumn();
         BeginCard("##settings_actions", "ACTIONS", 1, true);
+        ImGui::TextUnformatted("Recommended settings");
+        ImGui::TextWrapped("Master Aim on. Scope or Firing, FOV 100px, range 350m, assist 40%%, Visible Check, Ignore Knocked, Target Bots, FOV Circle, Dynamic Crosshair. Aim Line off.");
+        ImGui::TextWrapped("ESP: Master, Boxes, Name, and Distance on. No Recoil strength: Low.");
+        float recommendedWidth = std::max(ImGui::GetContentRegionAvail().x - 4.0f, 1.0f);
+        if (ImGui::Button("Apply recommended settings", ImVec2(recommendedWidth, 32.0f))) {
+            ApplyRecommendedSettings();
+            PushToast("Recommended settings applied and saved");
+        }
+        ImGui::Separator();
         ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::Green), "Status: Standalone Overlay Active");
         ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::TextDim), "Key Expires: %s", KeyAuth::GetRemainingTimeText());
         ImGui::Spacing();
@@ -1428,14 +1339,11 @@ void RenderMainMenu() {
         dl->AddCircleFilled(ImVec2(headerPos.x + 30.0f, headerPos.y + 19.0f), 5.5f, ui::col::DotYellow, 16);
         dl->AddCircleFilled(ImVec2(headerPos.x + 48.0f, headerPos.y + 19.0f), 5.5f, ui::col::DotGreen, 16);
         dl->AddText(ImGui::GetFont(), 12.0f, ImVec2(headerPos.x + 68.0f, headerPos.y + 12.0f),
-                    ui::col::TextDim, "RosHairiki Dev@0xposeidon ");
-        float prefixW = ImGui::CalcTextSize("RosHairiki Dev@0xposeidon ").x;
-        dl->AddText(ImGui::GetFont(), 12.0f, ImVec2(headerPos.x + 68.0f + prefixW, headerPos.y + 12.0f),
-                    ui::col::Text, "Dev@lyhor123");
+                    IM_COL32(255, 255, 255, 255), "Dev@Oxposeidon_c2");
+        float prefixW = ImGui::CalcTextSize("Dev@Oxposeidon_c2").x;
         if ((static_cast<int>(ImGui::GetTime() * 2.0) % 2) == 0) {
-            float cmdW = ImGui::CalcTextSize("Dev@lyhor123").x;
-            float cx = headerPos.x + 68.0f + prefixW + cmdW + 3.0f;
-            dl->AddRectFilled(ImVec2(cx, headerPos.y + 12.0f), ImVec2(cx + 6.0f, headerPos.y + 24.0f), ui::col::Text);
+            float cx = headerPos.x + 68.0f + prefixW + 3.0f;
+            dl->AddRectFilled(ImVec2(cx, headerPos.y + 12.0f), ImVec2(cx + 6.0f, headerPos.y + 24.0f), IM_COL32(255, 255, 255, 255));
         }
         dl->AddLine(ImVec2(wp.x, headerPos.y + 38.0f), ImVec2(wp.x + ws.x, headerPos.y + 38.0f), ui::col::Divider, 1.0f);
 
@@ -1502,12 +1410,12 @@ void RenderMainMenu() {
         const float bodyH = std::max(ImGui::GetContentRegionAvail().y - footerH - 8.0f, 80.0f);
         dl->AddLine(ImVec2(headerPos.x + railW + 4.0f, bodyTop), ImVec2(headerPos.x + railW + 4.0f, bodyTop + bodyH), ui::col::Divider, 1.0f);
 
-        layout.activeTab = std::clamp(layout.activeTab, 0, 4);
-        static const char* kRailLabels[5] = {"ESP", "Aimbot", "Memory", "Loot", "Settings"};
-        static const char* kRailIds[5] = {"nav_esp", "nav_aim", "nav_mem", "nav_loot", "nav_cfg"};
-        static const ui::Icon kRailIcons[5] = {ui::Icon::Monitor, ui::Icon::Shield, ui::Icon::Chip, ui::Icon::Plus, ui::Icon::Gear};
+        layout.activeTab = std::clamp(layout.activeTab, 0, 3);
+        static const char* kRailLabels[4] = {"ESP", "Aimbot", "Loot", "Settings"};
+        static const char* kRailIds[4] = {"nav_esp", "nav_aim", "nav_loot", "nav_cfg"};
+        static const ui::Icon kRailIcons[4] = {ui::Icon::Monitor, ui::Icon::Shield, ui::Icon::Plus, ui::Icon::Gear};
         ImGui::PushItemWidth(railW - 8.0f);
-        for (int i = 0; i < 5; ++i) {
+        for (int i = 0; i < 4; ++i) {
             ImGui::SetCursorScreenPos(ImVec2(headerPos.x + 2.0f, bodyTop + 6.0f + i * 40.0f));
             if (ui::NavItem(kRailIds[i], kRailLabels[i], kRailIcons[i], layout.activeTab == i, compactRail)) {
                 layout.activeTab = i;
@@ -1526,9 +1434,8 @@ void RenderMainMenu() {
             switch (layout.activeTab) {
                 case 0: RenderEspTab(); break;
                 case 1: RenderAimTab(); break;
-                case 2: RenderMemoryTab(); break;
-                case 3: RenderVisualGunTab(); break;
-                case 4: RenderSettingsTab(); break;
+                case 2: RenderVisualGunTab(); break;
+                case 3: RenderSettingsTab(); break;
             }
         }
         ImGui::EndChild();

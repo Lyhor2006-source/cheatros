@@ -1,3 +1,4 @@
+// Objective-C++, ROS Hariki v146 client, iOS arm64, native game bridge.
 #import "IosGameBridge.h"
 #import "IosPythonRuntime.h"
 #import "IosUI.h"
@@ -69,8 +70,8 @@ public:
         const bool wantRuntime =
             ctx.layout.engineStarted ||
             ctx.esp.masterEsp ||
-            ctx.visualGun.enabled || (ctx.layout.activeTab == 3 && ctx.layout.menuOpen) ||
-            ctx.aim.masterAim || ctx.aim.rapidFire || ctx.aim.noReload ||
+            ctx.visualGun.enabled || (ctx.layout.activeTab == 2 && ctx.layout.menuOpen) ||
+            ctx.aim.masterAim ||
             ctx.aim.silentAim || ctx.aim.silent360 || ctx.aim.silentTargetOnly ||
             ctx.esp.ipadView ||
             MemoryCheats::GetFlyEnabled() ||
@@ -90,11 +91,6 @@ public:
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::UnlimitedConsumables).enabled ||
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::HealerAim).enabled;
 
-        if (rapidFireWasEnabled_ != ctx.aim.rapidFire || noReloadWasEnabled_ != ctx.aim.noReload) {
-            WriteAimConfig(screenW, screenH);
-            rapidFireWasEnabled_ = ctx.aim.rapidFire;
-            noReloadWasEnabled_ = ctx.aim.noReload;
-        }
         if (!wantRuntime) {
             entities_.clear();
             lockablePlayers_.clear();
@@ -596,9 +592,9 @@ private:
             aim.showAimLine ? 1 : 0,                                  // c[50]
             aim.aimLineMode,                                          // c[51]
             consumablesOn,                                          // c[52], consumables experiment
-            (aim.rapidFire && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[53]
-            std::clamp(aim.rapidFireMultiplier, 1.0f, 20.0f),          // c[54]
-            (aim.noReload && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[55]
+            0, // c[53] Rapid Fire removed.
+            1.0f, // c[54] Neutral multiplier preserves the payload field order.
+            0, // c[55] No Reload removed.
             (MemoryCheats::GetFlyEnabled() && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[56]
             std::clamp(lay.flySpeed, 1.0f, 10.0f),                    // c[57]
             flyVerticalInput_.load(std::memory_order_relaxed));      // c[58]
@@ -826,8 +822,6 @@ private:
     std::atomic<float> flyVerticalInput_{0.0f};
 
     uint64_t tickCount_ = 0;
-    bool rapidFireWasEnabled_ = false;
-    bool noReloadWasEnabled_ = false;
     bool autoStarted_ = false;
     bool payloadInjected_ = false;
     bool inBattle_ = false;

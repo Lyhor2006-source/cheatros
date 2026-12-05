@@ -61,7 +61,7 @@ int main() {
         io.DisplaySize=size; ctx.layout.menuWidth=-1; ctx.layout.menuHeight=-1;
         ctx.layout.menuPosX=-1; ctx.layout.menuPosY=-1; ctx.layout.menuOpen=true;
         frame(); frame();
-        for(int tab=0;tab<5;++tab) {
+        for(int tab=0;tab<4;++tab) {
             const float width=ctx.layout.menuWidth-28;
             const float rail_w=width<360?72:124;
             // The new shell uses a vertical ImGuiIosShell navigation rail.
@@ -90,7 +90,7 @@ int main() {
     const auto start=std::chrono::steady_clock::now();
     for(int n=0;n<600;++n) frame();
     const double ms=std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count()/600;
-    std::cout<<"15 page/viewport renders; sidebar clicks and close passed. Headless CPU ms/frame: "<<ms<<"\n";
+    std::cout<<"12 page/viewport renders; sidebar clicks and close passed. Headless CPU ms/frame: "<<ms<<"\n";
     ImGui::DestroyContext();
 }
 '''.replace('FONT_PATH', (root / 'assets/primary_font.ttf').as_posix())

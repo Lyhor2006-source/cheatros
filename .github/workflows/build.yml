@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - master
+      - codex/final-correct-dylib
   workflow_dispatch:
 
 jobs:
@@ -47,8 +48,6 @@ jobs:
           python3 tools/smoke_healer_aim.py
           python3 tools/smoke_local_ammo_cycle.py
           python3 tools/smoke_reload.py
-          python3 tools/smoke_no_reload.py
-          python3 tools/smoke_rapid_fire.py
           python3 tools/smoke_fly.py
           python3 tools/smoke_weapon_probe.py
           python3 tools/smoke_visual_gun.py
@@ -64,7 +63,6 @@ jobs:
       - name: Verify off-screen ESP collector, parser and renderer
         run: |
           python3 tools/smoke_esp_offscreen.py --imgui third_party/imgui --output-dir /tmp/esp_offscreen_checks
-          python3 tools/smoke_fly_controls.py --imgui third_party/imgui --output-dir /tmp/fly_controls_checks
           python3 tools/smoke_poseidon_ui.py --imgui third_party/imgui --output-dir /tmp/poseidon_ui_checks
 
       - name: Configure CMake (iOS arm64)
@@ -79,21 +77,21 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release \
             -DIMGUI_DIR="${PWD}/third_party/imgui"
 
-      - name: Build 0xposeidon.dylib
+      - name: Build RosModV2UI.dylib
         run: |
           cmake --build build --config Release -j
-          ldid -S build/0xposeidon.dylib || true
+          ldid -S build/RosModV2UI.dylib || true
 
       - name: Verify Mach-O Dylib Output
         run: |
-          ls -lh build/0xposeidon.dylib
-          file build/0xposeidon.dylib
-          otool -L build/0xposeidon.dylib
-          nm -gU build/0xposeidon.dylib | head -n 40
+          ls -lh build/RosModV2UI.dylib
+          file build/RosModV2UI.dylib
+          otool -L build/RosModV2UI.dylib
+          nm -gU build/RosModV2UI.dylib | head -n 40
 
-      - name: Upload 0xposeidon.dylib Artifact
+      - name: Upload RosModV2UI.dylib Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: 0xposeidon.dylib
-          path: build/0xposeidon.dylib
+          name: RosModV2UI.dylib
+          path: build/RosModV2UI.dylib
           if-no-files-found: error

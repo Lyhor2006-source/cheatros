@@ -1,3 +1,4 @@
+// C++17, ROS Hariki v146 client, iOS arm64, native overlay UI bridge.
 #pragma once
 
 #include <cstdint>
@@ -127,16 +128,13 @@ struct EspSettings {
 };
 
 struct AimSettings {
-    bool masterAim = false;
-    int triggerMode = 0;      // AimTriggerMode
-    float fovRadiusPx = 120.0f; // [30.0 .. 450.0]
-    float aimRangeMeters = 250.0f; // [10.0 .. 1000.0]
-    float aimPower = 100.0f;  // [10.0 .. 100.0] Aim Assist %
+    bool masterAim = true;
+    int triggerMode = 3;      // Scope or firing.
+    float fovRadiusPx = 100.0f; // [30.0 .. 450.0]
+    float aimRangeMeters = 350.0f; // [10.0 .. 1000.0]
+    float aimPower = 40.0f;  // [10.0 .. 100.0] Aim Assist %
     float silentDistMeters = 250.0f; // [10.0 .. 1000.0]
     bool autoFire = false;
-    bool rapidFire = false;
-    bool noReload = false;
-    float rapidFireMultiplier = 5.0f; // Native attack interval divided by 1..20.
     bool silentAim = false;
     bool silentAimV2 = false;
     bool silent360 = false;
@@ -145,15 +143,15 @@ struct AimSettings {
     uint64_t silentTargetSession = 0;
     std::string silentTargetLabel;
     bool instantAim = false;
-    bool visibleCheck = false;
-    bool ignoreKnocked = false;
+    bool visibleCheck = true;
+    bool ignoreKnocked = true;
     bool targetBots = true;
-    bool showFovCircle = false;
+    bool showFovCircle = true;
     bool showAimLine = false;
     int aimLineMode = 0; // 0: Always while targeting, 1: Firing, 2: Firing or Scoped.
-    int recoilLevel = 2; // 0: Low, 1: Normal, 2: Strong (existing full reduction).
+    int recoilLevel = 0; // Fixed Low strength in this UI variant.
     float RecoilReduction() const { return recoilLevel == 0 ? 0.5f : (recoilLevel == 1 ? 0.75f : 1.0f); }
-    int targetBone = 0;       // 0: Head, 1: Chest, 2: Pelvis, 3: Dynamic Crosshair
+    int targetBone = 3;       // 0: Head, 1: Chest, 2: Pelvis, 3: Dynamic Crosshair
 };
 
 struct VisualGunSettings {
@@ -175,7 +173,7 @@ struct LootEntry {
 struct UiLayoutState {
     bool menuOpen = false;
     bool menuVisible = true;
-    int activeTab = 0;        // ESP, Aim, Memory, Visual Gun, Settings.
+    int activeTab = 0;        // ESP, Aim, Visual Gun, Settings.
     float uiScale = 1.0f;     // [0.70 .. 1.20]
 
     bool crosshair = false;

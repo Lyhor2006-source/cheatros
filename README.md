@@ -1,6 +1,6 @@
 # 0xposeidon
 
-Dev@lyhor123
+This branch starts at commit `65556b6`, whose GitHub Actions dylib is byte identical to the UI dylib inside `ROS-Hariki-v146-Ultra-FINAL-CORRECT-unsigned.ipa`. It builds a separate no-spoofer `RosModV2UI.dylib` with four tabs and the requested fresh aim and ESP defaults. Existing saved preferences still load over those defaults. Settings offers an explicit recommended preset button.
 
 The Poseidon control deck uses a left sidebar (Radar, Targeting, Powers, Loot,
 Console), a vector trident, ocean colors, and short switch/navigation transitions.
@@ -11,7 +11,7 @@ The existing `RosModV2UI.dylib` artifact name remains stable for IPA loading.
 Animations run in the existing ImGui/Metal pass only while their controls render.
 No extra animation timer, image downloads, particles, or live menu blur is used.
 Run `python tools/smoke_poseidon_ui.py --imgui <imgui-1.85> --output-dir <output>`
-to check five pages at three viewport sizes, tab/close input, and produce PPM previews.
+to check four pages at three viewport sizes, tab/close input, and produce PPM previews.
 The reported headless CPU timing excludes Metal, the game, and physical-device GPU cost.
 
 Standalone iOS `arm64` Metal + Dear ImGui overlay `.dylib` (`RosModV2UI.dylib`).
