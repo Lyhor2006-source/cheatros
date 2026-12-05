@@ -69,35 +69,16 @@ public:
         const bool wantRuntime =
             ctx.layout.engineStarted ||
             ctx.esp.masterEsp ||
-            ctx.visualGun.enabled || (ctx.layout.activeTab == 3 && ctx.layout.menuOpen) ||
-            ctx.aim.masterAim || ctx.aim.rapidFire || ctx.aim.noReload ||
+            ctx.visualGun.enabled || (ctx.layout.activeTab == 2 && ctx.layout.menuOpen) ||
+            ctx.aim.masterAim ||
             ctx.aim.silentAim || ctx.aim.silent360 || ctx.aim.silentTargetOnly ||
             ctx.esp.ipadView ||
-            ctx.layout.enemyScale ||
-            ctx.layout.walkThroughWalls || ctx.layout.underwaterWalk ||
-            MemoryCheats::GetFlyEnabled() ||
-            MemoryCheats::GetUndergroundEnabled() ||
-            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::SpeedHack).enabled ||
-            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::WallV1).enabled ||
-            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::WallV2).enabled ||
-            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::NoFallDamage).enabled ||
-            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::NoGrass).enabled ||
-            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::IpadView).enabled ||
-            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::ClearFog).enabled ||
-            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::NoRecoil).enabled ||
-            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::SuperJump).enabled ||
-            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::ZeroGravity).enabled ||
-            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::AutoReload).enabled ||
-            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::UnlimitedConsumables).enabled ||
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::HealerAim).enabled;
 
-        if (rapidFireWasEnabled_ != ctx.aim.rapidFire || noReloadWasEnabled_ != ctx.aim.noReload ||
-                enemyScaleWasEnabled_ != ctx.layout.enemyScale ||
+        if (enemyScaleWasEnabled_ != ctx.layout.enemyScale ||
                 wallWalkWasEnabled_ != ctx.layout.walkThroughWalls ||
                 underwaterWalkWasEnabled_ != ctx.layout.underwaterWalk) {
             WriteAimConfig(screenW, screenH);
-            rapidFireWasEnabled_ = ctx.aim.rapidFire;
-            noReloadWasEnabled_ = ctx.aim.noReload;
             enemyScaleWasEnabled_ = ctx.layout.enemyScale;
             wallWalkWasEnabled_ = ctx.layout.walkThroughWalls;
             underwaterWalkWasEnabled_ = ctx.layout.underwaterWalk;
@@ -170,8 +151,6 @@ public:
         ctx.esp = IosUIBridge::EspSettings{};
         ctx.aim = IosUIBridge::AimSettings{};
         ctx.visualGun = IosUIBridge::VisualGunSettings{};
-        if (MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::NoRecoil).enabled)
-            MemoryCheats::RequestFeature(IosUIBridge::MemoryFeature::NoRecoil, true, ctx.aim.RecoilReduction());
         ctx.layout.speedMultiplier = 2.0f;
         ctx.layout.flySpeed = 3.0f;
         ctx.layout.walkThroughWalls = false;
@@ -582,12 +561,12 @@ private:
         const auto& lay = ctx.layout;
 
         const float assistPct = std::clamp(aim.aimPower, 10.0f, 100.0f);
-        const int speedOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::SpeedHack).enabled ? 1 : 0;
-        const int noFallOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::NoFallDamage).enabled ? 1 : 0;
-        const int camWideOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::IpadView).enabled ? 1 : 0;
-        const int autoReloadOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::AutoReload).enabled ? 1 : 0;
+        const int speedOn = 0;
+        const int noFallOn = 0;
+        const int camWideOn = 0;
+        const int autoReloadOn = 0;
         const int healerAimOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::HealerAim).enabled ? 1 : 0;
-        const int consumablesOn = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::UnlimitedConsumables).enabled ? 1 : 0;
+        const int consumablesOn = 0;
 
         char buf[1024];
         std::snprintf(
@@ -614,7 +593,7 @@ private:
             esp.ipadView ? 1 : 0,                                   // c[27]
             esp.cameraFovDeg,                                       // c[28]
             speedOn,                                                // c[29]
-            lay.speedMultiplier,                                    // c[30]
+            1.0,                                                    // c[30]
             noFallOn,                                               // c[32]
             0,                                                      // c[36] reserved; Fast Parachute uses native memory patch
             camWideOn,                                              // c[37]
@@ -628,17 +607,17 @@ private:
             aim.showAimLine ? 1 : 0,                                  // c[50]
             aim.aimLineMode,                                          // c[51]
             consumablesOn,                                          // c[52], consumables experiment
-            (aim.rapidFire && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[53]
-            std::clamp(aim.rapidFireMultiplier, 1.0f, 20.0f),          // c[54]
-            (aim.noReload && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[55]
-            (MemoryCheats::GetFlyEnabled() && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[56]
-            std::clamp(lay.flySpeed, 1.0f, 10.0f),                    // c[57]
-            flyVerticalInput_.load(std::memory_order_relaxed),      // c[58]
-            (lay.enemyScale && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[59]
-            std::clamp(lay.enemyScaleVal, 1.0f, 10.0f),             // c[60]
+            0,                                                       // c[53]
+            1.0,                                                     // c[54]
+            0,                                                       // c[55]
+            0,                                                       // c[56]
+            1.0,                                                     // c[57]
+            0.0,                                                     // c[58]
+            0,                                                       // c[59]
+            1.0,                                                     // c[60]
             0,                                                         // c[61], reserved
-            (lay.walkThroughWalls && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[62]
-            (lay.underwaterWalk && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0); // c[63]
+            0,                                                       // c[62]
+            0);                                                      // c[63]
 
         const std::string tmpPath = cfgPath_ + ".new";
         FILE* fp = std::fopen(tmpPath.c_str(), "wb");
@@ -864,8 +843,6 @@ private:
     std::atomic<float> flyVerticalInput_{0.0f};
 
     uint64_t tickCount_ = 0;
-    bool rapidFireWasEnabled_ = false;
-    bool noReloadWasEnabled_ = false;
     bool enemyScaleWasEnabled_ = false;
     bool wallWalkWasEnabled_ = false;
     bool underwaterWalkWasEnabled_ = false;

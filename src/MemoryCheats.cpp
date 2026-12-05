@@ -975,6 +975,7 @@ IosUIBridge::FeatureStatus GetStatus(IosUIBridge::MemoryFeature feature) {
 bool RequestFeature(IosUIBridge::MemoryFeature feature, bool enable, float param) {
     const size_t idx = static_cast<size_t>(feature);
     if (idx >= kFeatureCount || idx == 0x06 || idx == 0x07 || idx == 0x26) return false;
+    if (enable && feature != IosUIBridge::MemoryFeature::HealerAim) return false;
     Initialize();
     if (feature == IosUIBridge::MemoryFeature::NoRecoil) {
         param = std::isfinite(param) ? std::clamp(param, 0.0f, 1.0f) : 1.0f;

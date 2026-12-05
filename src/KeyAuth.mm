@@ -1,6 +1,5 @@
 #import "KeyAuth.h"
 #import "LegacyBypass.h"
-#import "DeviceIdSpoofer.h"
 #include "ObfStr.h"
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
@@ -259,11 +258,9 @@ void Init() {
             gStatus = "Unsupported app";
             return;
         }
-        // IMPORTANT: KeyAuth MUST use the REAL device ID, not the spoofed one
-        // Otherwise your license becomes invalid when spoofer is enabled
-        // The game server will still see the spoofed ID from other calls
-        const char* real_idfv = DeviceIdSpoofer::detected_idfv(); // Gets real hardware ID
-        gDeviceId = real_idfv && *real_idfv ? real_idfv : "ios-unknown-device";
+        NSString* idfv = [[[UIDevice currentDevice] identifierForVendor] UUIDString];
+        const char* device_id = [idfv UTF8String];
+        gDeviceId = device_id && *device_id ? device_id : "ios-unknown-device";
         NSString* saved = [[NSUserDefaults standardUserDefaults] stringForKey:kSavedKeyDefaults];
         if (saved && saved.length > 0) {
             PerformActivation(saved);
@@ -352,9 +349,9 @@ const char* GetRemainingTimeText() {
 
 const char* GetDeviceId() {
     if (gDeviceId.empty()) {
-        // KeyAuth MUST use real device ID to keep license valid
-        const char* real_idfv = DeviceIdSpoofer::detected_idfv();
-        gDeviceId = real_idfv && *real_idfv ? real_idfv : "ios-unknown-device";
+        NSString* idfv = [[[UIDevice currentDevice] identifierForVendor] UUIDString];
+        const char* device_id = [idfv UTF8String];
+        gDeviceId = device_id && *device_id ? device_id : "ios-unknown-device";
     }
     return gDeviceId.c_str();
 }

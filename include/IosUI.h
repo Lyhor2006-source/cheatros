@@ -24,7 +24,6 @@ void RenderFloatingHUD();
 
 void RenderEspTab();
 void RenderAimTab();
-void RenderMemoryTab();
 void RenderTeleportTab();
 void RenderHandTab();
 void RenderSettingsTab();

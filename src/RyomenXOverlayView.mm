@@ -5,8 +5,6 @@
 #import "KeyAuth.h"
 #import "IosUI.h"
 #import "IosUIBridge.h"
-#import "DeviceIdSpoofer.h"
-#import "NetworkDeviceHook.h"
 
 #import <QuartzCore/QuartzCore.h>
 #import <objc/runtime.h>
@@ -619,11 +617,6 @@ static void RosModV2UI_DylibEntry(void) {
     dispatch_async(dispatch_get_main_queue(), ^{
         // Now safe to install hooks after dyld finishes
         
-        // Network-level device ID replacement (catches server-side checks)
-        // Legacy UIDevice hook (kept for compatibility, but game doesn't use it)
-        DeviceIdSpoofer::install();
-
-        NetworkDeviceHook::Install();
         
         // Initialize UI
         IosGameBridge::Initialize();

@@ -134,9 +134,6 @@ struct AimSettings {
     float aimPower = 100.0f;  // [10.0 .. 100.0] Aim Assist %
     float silentDistMeters = 250.0f; // [10.0 .. 1000.0]
     bool autoFire = false;
-    bool rapidFire = false;
-    bool noReload = false;
-    float rapidFireMultiplier = 5.0f; // Native attack interval divided by 1..20.
     bool silentAim = false;
     bool silentAimV2 = false;
     bool silent360 = false;
@@ -151,8 +148,6 @@ struct AimSettings {
     bool showFovCircle = false;
     bool showAimLine = false;
     int aimLineMode = 0; // 0: Always while targeting, 1: Firing, 2: Firing or Scoped.
-    int recoilLevel = 2; // 0: Low, 1: Normal, 2: Strong (existing full reduction).
-    float RecoilReduction() const { return recoilLevel == 0 ? 0.5f : (recoilLevel == 1 ? 0.75f : 1.0f); }
     int targetBone = 0;       // 0: Head, 1: Chest, 2: Pelvis, 3: Dynamic Crosshair
 };
 
@@ -175,7 +170,7 @@ struct LootEntry {
 struct UiLayoutState {
     bool menuOpen = false;
     bool menuVisible = true;
-    int activeTab = 0;        // ESP, Aim, Memory, Visual Gun, Settings.
+    int activeTab = 0;        // ESP, Aim, Visual Gun, Settings.
     float uiScale = 1.0f;     // [0.70 .. 1.20]
 
     bool crosshair = false;
