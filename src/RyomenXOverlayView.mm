@@ -4,6 +4,7 @@
 #import "BrandAssets.h"
 #import "IosGameBridge.h"
 #import "KeyAuth.h"
+#import "AntiCheatBypass.h"
 #import "IosUI.h"
 #import "IosUIBridge.h"
 
@@ -615,6 +616,7 @@ static void RosModV2UI_DylibEntry(void) {
     // We must wait until after dyld finishes before rebinding symbols
     
     NSLog(@"[RosModV2] Dylib constructor called - scheduling delayed initialization");
+    AntiCheatBypass::InstallRuntimeHooks();
     RyomenXInstallTouchHook();
     dispatch_async(dispatch_get_main_queue(), ^{
         // Now safe to install hooks after dyld finishes
