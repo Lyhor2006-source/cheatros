@@ -95,6 +95,9 @@ void PatchHkFramework(uintptr_t slide) {
 
     // HK auto-ban / report sender
     SafePatchCode(slide + 0x537cULL, &patchRet, sizeof(patchRet));
+
+    // HK v149 Unauthorized Modification Detected alert presenter (FUN_0000c78c)
+    SafePatchCode(slide + 0xc78cULL, &patchRet, sizeof(patchRet));
 }
 
 void OnImageAdded(const struct mach_header* header, intptr_t slide) {

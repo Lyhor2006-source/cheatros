@@ -1998,18 +1998,6 @@ void RenderFrame() {
     layout.menuBackdropActive = false;
     layout.hubBackdropActive = false;
 
-    if (!layout.menuOpen) {
-        ImGui::SetNextWindowPos(ImVec2(12.0f, 72.0f), ImGuiCond_Always);
-        ImGui::SetNextWindowSize(ImVec2(92.0f, 38.0f), ImGuiCond_Always);
-        ImGui::SetNextWindowBgAlpha(0.72f);
-        if (ImGui::Begin("##PreloginMenuLauncher", nullptr,
-                         ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
-                         ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollbar)) {
-            if (ImGui::Button("Menu", ImVec2(-1.0f, -1.0f))) layout.menuOpen = true;
-        }
-        ImGui::End();
-    }
-
     if (layout.menuOpen) {
         RenderMainMenu();
     }
@@ -2032,9 +2020,6 @@ void RenderFrame() {
 bool IsPointInMenuOrFloatingHUD(float x, float y, float viewW, float viewH) {
     const auto& ctx = IosUIBridge::GetContext();
     const auto& layout = ctx.layout;
-
-    if (!layout.menuOpen && x >= 12.0f && x <= 104.0f &&
-        y >= 72.0f && y <= 110.0f) return true;
 
     if (ctx.backend && ctx.backend->GetFlyEnabled() && !layout.menuOpen) {
         for (int i : {0, 1, 3}) {
