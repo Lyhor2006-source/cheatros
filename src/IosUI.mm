@@ -1219,7 +1219,7 @@ void ApplyRecommendedSettings() {
 
     esp.masterEsp = true;
     esp.boxes = true;
-    esp.maxDistance = 1158.0f;
+    esp.espRangeMeters = 1158.0f;
     esp.name = true;
     esp.distance = true;
 
