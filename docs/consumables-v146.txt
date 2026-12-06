@@ -1,0 +1,99 @@
+SHIPPED NPK SUPPORT-ITEM CATALOG — ORIGINAL HARIKI v146 IPA
+
+IPA: D:\Ryomanx\ROSHAIRIKI_ORIGINAL\original_hairiki.ipa
+SHA256: b74cdfb5a238bcee0eb6b6cf3e6fe263cf2c8d6bbb20f37b1490bf3b1bdaffe2
+
+RESULT
+29 literal item records have one of the four requested support types: 15 GentleMedicine, 10 InstantMedicine, 4 AutoRoyaleGentleMedicine, 0 BoostRecover.
+Painkiller is item 108 / GentleMedicine. Sports Drink has IDs105 and115, plus family variants. A script MEDICINE_CODE membership list is not a reliable item taxonomy:2200002 and2200003 resolve to relic-shard currency in the battleground table, not medicine.
+
+PROVENANCE AND COVERAGE
+Every assets.npk entry (2068/2068) was decoded and searched for the exact decimal IDs2200002/2200003 and type strings GentleMedicine, InstantMedicine, AutoRoyaleGentleMedicine, BoostRecover. Five candidate literal data dictionaries were parsed with AST; no parse errors occurred. No packaged Python was imported or executed.
+Filename mapping uses mesh_hash(lowercase manifest path with backslashes). This matches1057 distinct manifest hashes to assets.npk entries; all selected table paths have one matching manifest candidate. The opposite slash variants matched zero hashes.
+assets.npk SHA256: 29390f65224d80d7098d5fb357c21471c39c823d5fef9e902a23b43d44350797
+
+Entry 657 / 0x502032c7: data/properties/prop/data_battle_ground_prop.1.py
+  Decoded SHA256: 09a522152a21f72e656ee76c45ee7916be97271f615a4b47ca99af8487f3851c
+  Decoded bytes: 5429151; total literal records: 4025
+  Evidence source: D:\Ryomanx\analysis_v146\consumable_re\npk_item_tables\assets_00657_502032c7.py
+Entry 1516 / 0xbe73f05a: data/properties/prop/data_battle_ground_prop.2.py
+  Decoded SHA256: 913f9587440b910ac1d43c6cf841fd71667b59f8a457122f81b493238cc87a76
+  Decoded bytes: 105863; total literal records: 83
+  Evidence source: D:\Ryomanx\analysis_v146\consumable_re\npk_item_tables\assets_01516_be73f05a.py
+Entry 1522 / 0xbec11fb6: data/properties/prop/data_battle_ground_prop.3.py
+  Decoded SHA256: 7c648dbfa884d9b90d89edf1770551e6d5391633b8cd9777584862c888214bf6
+  Decoded bytes: 182332; total literal records: 84
+  Evidence source: D:\Ryomanx\analysis_v146\consumable_re\npk_item_tables\assets_01522_bec11fb6.py
+Entry 1583 / 0xc656e064: data/properties/dts_hall_prop/data_dts_hall_prop.5.py
+  Decoded SHA256: 4eae047fb6394567c8f9ef1f5f466aca4a492a6e2077578932443f04c5a7c1e5
+  Decoded bytes: 1186513; total literal records: 1556
+  Evidence source: D:\Ryomanx\analysis_v146\consumable_re\npk_item_tables\assets_01583_c656e064.py
+
+ALL SUPPORT-TYPE ROWS
+G=GentleMedicine; I=InstantMedicine; V=AutoRoyaleGentleMedicine. Numeric values are raw shipped fields, not inferred HP units.
+EFFECT/TIMES/EFFECT_TIME are separate fields. '--' means the field is absent in the record; schema defaults may apply at runtime.
+ID | English name | Type | SING_TIME | EFFECT | TIMES | EFFECT_TIME | SPEED_ADD | UP_LIMIT | DOWN_LIMIT | Table entry:line
+101 | Bandage | G | 4.0 | 1 | 10 | 8 | -- | 1000 | 1000 | 657:1353
+102 | Med Kit | I | 6.0 | 50 | -- | -- | -- | -- | 1000 | 657:1384
+103 | First Aid Kit | I | 8.0 | 1000 | -- | -- | -- | -- | 1000 | 657:1411
+104 | Greater Aid Kit | I | 8.0 | 100 | -- | -- | -- | -- | 100 | 657:1438
+105 | Sports Drink | G | 4.0 | 1 | 40 | 120 | 10 | 1000 | 1010 | 657:1465
+106 | Cardio Tonic | G | 7.0 | 1 | 75 | 180 | 15 | 1000 | 1010 | 657:1496
+107 | Sports Drink Lv 3 | G | 3.0 | 1 | 25 | 240 | 7 | 100 | 101 | 657:1527
+108 | Painkiller | G | 4.0 | 1 | 25 | 120 | 5 | 100 | 101 | 657:1557
+111 | Rose | I | 4.0 | 1 | -- | -- | -- | -- | 100 | 657:1613
+115 | Sports Drink | G | 4.0 | 1 | 40 | 120 | 10 | 100 | 101 | 657:1715
+117 | Greater Bandage | G | 4.0 | 10 | 10 | 8 | -- | 500 | 500 | 657:1769
+119 | Super Drink | G | 4.0 | 5 | 40 | 120 | 10 | 2000 | 2001 | 657:1799
+120 | Super Aid | I | 8.0 | 2000 | -- | -- | -- | -- | 2001 | 657:1830
+121 | Super Serum | G | 7.0 | 5 | 120 | 180 | 15 | 2000 | 2001 | 657:1857
+306 | Tool kit | V | 3.0 | 50 | 16 | 8 | -- | 9000 | 9000 | 657:2107
+307 | Adv. Tool Kit | V | 4.0 | 75 | 16 | 8 | -- | 9000 | 9000 | 657:2147
+99271 | Bandage | G | 4.0 | 10 | 10 | 8 | -- | 1000 | 1000 | 657:5539
+99272 | Med Kit | I | 6.0 | 500 | -- | -- | -- | -- | 1000 | 657:5570
+99273 | First Aid Kit | I | 8.0 | 1000 | -- | -- | -- | -- | 1000 | 657:5597
+99274 | Sports Drink | G | 4.0 | 10 | 40 | 120 | 10 | 1000 | 1001 | 657:5624
+99275 | Cardio Tonic | G | 7.0 | 10 | 75 | 180 | 25 | 1000 | 1001 | 657:5655
+2504 | Med Kit | I | 6.0 | 50 | -- | -- | -- | -- | 100 | 657:18317
+310006 | [Discard] Tool kit | V | 3.0 | 25 | 16 | 8 | -- | 5000 | 5000 | 657:129901
+310007 | [Discard] Adv. Tool Kit | V | 4.0 | 38 | 16 | 8 | -- | 5000 | 5000 | 657:129938
+9900201 | Bandage | G | 4.0 | 10 | 10 | 8 | -- | 1000 | 1000 | 1522:1726
+9900202 | Med Kit | I | 6.0 | 500 | -- | -- | -- | -- | 1000 | 1522:1757
+9900203 | First Aid Kit | I | 8.0 | 1000 | -- | -- | -- | -- | 1000 | 1522:1784
+9900204 | Sports Drink | G | 4.0 | 10 | 40 | 120 | 10 | 1000 | 1010 | 1522:1811
+9900205 | Cardio Tonic | G | 7.0 | 10 | 75 | 180 | 25 | 1000 | 1010 | 1522:1842
+
+REQUESTED IDS2200002/2200003 — DEFINITIONS FOUND, NOT ABSENT
+Battleground namespace: data/properties/prop/data_battle_ground_prop.2.py (entry1516/hash0xbe73f05a):
+  2200002 | Relic Shard x10 | SecretTreasureAddCoin | {"COINS": 10} | entry1516:line1102
+  2200003 | Relic Shard x12 | SecretTreasureAddCoin | {"COINS": 12} | entry1516:line1123
+  2200002 | Elite Supply Ticket×5 | CurrencyPropType | {"CURRENCY_ID": 6, "NUM": 5} | entry1583:line3437
+  2200003 | 50 Diamonds | CurrencyPropType | {"CURRENCY_ID": 9, "NUM": 50} | entry1583:line3559
+The entry1583 records above belong to the separate hall namespace data/properties/dts_hall_prop/data_dts_hall_prop.5.py. They do not change the battleground definitions. Do not join different property namespaces by numeric ID alone.
+Group-prop source entry812/hash0x64cbb66d also references these IDs in PROP_IDS lists; this is a reference, not another item definition.
+
+BOOSTRECOVER
+The only decoded assets occurrence is its schema declaration at data/properties/prop/types_battle_ground_prop_content.py, entry146/hash0x122bcaab, line1437. Decoded SHA256:4452bfc471174169755a11555e5fdc6f008657a3481310724c8f9768d48024f3. It declares BOOST and SING_TXT fields. No literal item record sets PROP_TYPE.type=BoostRecover in any decoded assets entry. This does not establish absence from runtime-downloaded properties.
+
+OTHER INVENTORY IDS
+The main battleground table has1401 Grenade,1402 Stun Grenade,1403 Smoke Grenade,1404 Molotov Cocktail,1405 Chicken Grenade,1406 Firecracker,1407 EnchantedFlower,3604 Antiviral Grenade,99003 Waterball. Their PROP_TYPE is PropTypeBombWeapon. They are not support-type medicine rows.
+
+MATERIAL DATA CONTRADICTIONS
+104's English description says500 HP, but raw EFFECT=100 and DOWN_LIMIT=100.
+107's English description says2 minutes, but raw EFFECT_TIME=240.
+117's description says50 HP, but raw EFFECT=10 and TIMES=10. Do not multiply or normalize these fields into authoritative gameplay effects without tracing runtime application.
+99271–99275 and9900201–9900205 are distinct defined records, not guessed offsets. Several have10x the base family's raw EFFECT, and Cardio Tonic variant SPEED_ADD=25 versus base106=15. Active mode/table overrides remain unobserved.
+
+LIMITATIONS
+- Packaged data only: runtime-loaded property overrides and authoritative server effects are unobserved.
+- NPK checksum word algorithm is unknown; original decoded lengths, zlib integrity and ZIP member CRC are independent checks.
+- Schema declarations of a type do not prove an item of that type exists.
+- Integer-byte matches outside parsed records are not item-ID definitions.
+- English descriptions can contradict numeric fields; raw fields are preserved without converting units.
+- This task neither ran the client nor tested consumption; use success, server validation and actual health/boost changes remain unverified.
+
+REPRODUCTION
+python "D:\Ryomanx\analysis_v146\consumable_re\inspect_npk_item_tables.py"
+python "D:\Ryomanx\analysis_v146\consumable_re\complete_item_catalog.py"
+Requires Python3 with standard library and retained analyst helpers marshal27_reader.py, decode_game_scripts.py, disassemble_recovered.py; English and Chinese retained marshal entries02565/02266; analyst hash helper D:\Ryomanx\NeoXtractor\core\npk\npkhash_v1.py. The scripts assert the original IPA SHA256, NPK framing, compression flags, decoded lengths and literal-parser coverage. Translation marshals are parsed as data by a closed opcode interpreter.
+Outputs: complete_support_item_evidence.json (full raw fields/translations and provenance), support_item_catalog.csv (all29 records), this report and recovered table sources.

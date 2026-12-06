@@ -1,0 +1,6197 @@
+{
+  "source_npk_sha256": "ace464e41ae5f1d35cb864214aeabb1f7208c4b387477760c5a80f2983b1fe38",
+  "scope": "Static review of the proposed early startPropSing quantity-zero test; no repository/device edits or recovered-code execution.",
+  "map_status": "Partial statically inferred custom opcode semantics. Raw bytes retained. Core start/constructor/state-entry methods have no unknown-opcode labels; supporting updateMedicineBar retains unknown labels.",
+  "result": "No zero-specific local validation or division by number/num was found in the focused start/constructor/state-entry path. Remote acceptance is unverified.",
+  "methods": [
+    {
+      "entry": 1909,
+      "filename": "entities\\iDtsProp.py",
+      "path": "/<module>/iDtsProp/useProp",
+      "marshal_offset": 6324,
+      "co_argcount": 4,
+      "co_flags": 67,
+      "co_varnames": [
+        "self",
+        "itemID",
+        "number",
+        "info",
+        "item",
+        "itemData",
+        "singTime"
+      ],
+      "co_names": [
+        "DtsItemProxy",
+        "checkUsable",
+        "const",
+        "HORMONE_GUN",
+        "useHormoneGun",
+        "legacyProperties",
+        "getBattleGroundPropData",
+        "int",
+        "SING_TIME",
+        "dancingCakeMedicineBuff",
+        "isRunningJetBag",
+        "inControlDrone",
+        "inRunningDelayControlDroneCoro",
+        "Globals",
+        "uiMgr",
+        "systemJumpTip",
+        "_g89na_trans",
+        "cancelOtherSingProcess",
+        "curSingPropInfo",
+        "curSingItemID",
+        "startPropSing",
+        "doUseProp"
+      ],
+      "co_freevars": [],
+      "co_cellvars": [],
+      "co_code_sha256": "37cd5418518476b2ab4c6f6a59e775f3f8614b43e7b7f1428876134e66b2b572",
+      "co_code_hex": "9b00005d00005d01005d02005d0300830400680400a001048300006e24005e00008400005d01009b0200600300970200944900a004005d00005d01005d0200830300395e00008400009b05006006005d01008301006805009b0700a00805650100a009006502000a43258301006806005d060065030097040094d300a00a008300006e9100a00b006e9100a00c0094ad009b0d00600e00600f009b1000650400830100830100395e0000840000a01100830000395d0300b012005d0100b01300a014005d06005d01005d020083030039841300a015005d01005d02006505005d0300830201395e0000",
+      "quantity_references": [
+        {
+          "offset": 9,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "number"
+        },
+        {
+          "offset": 60,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "number"
+        },
+        {
+          "offset": 201,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "number"
+        },
+        {
+          "offset": 217,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "number"
+        }
+      ],
+      "unknown_opcodes": [],
+      "instructions": [
+        {
+          "offset": 0,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0000",
+          "argument": 0,
+          "value": "DtsItemProxy"
+        },
+        {
+          "offset": 3,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0000",
+          "argument": 0,
+          "value": "self"
+        },
+        {
+          "offset": 6,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "itemID"
+        },
+        {
+          "offset": 9,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "number"
+        },
+        {
+          "offset": 12,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0300",
+          "argument": 3,
+          "value": "info"
+        },
+        {
+          "offset": 15,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830400",
+          "argument": 4,
+          "value": {
+            "positional": 4,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 18,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680400",
+          "argument": 4,
+          "value": "item"
+        },
+        {
+          "offset": 21,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00104",
+          "argument": 1025,
+          "value": "item.checkUsable"
+        },
+        {
+          "offset": 24,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 27,
+          "opcode": "0x6e",
+          "opname": "POP_JUMP_IF_TRUE",
+          "bytes": "6e2400",
+          "argument": 36,
+          "target": 36
+        },
+        {
+          "offset": 30,
+          "opcode": "0x5e",
+          "opname": "LOAD_CONST_RETURN",
+          "bytes": "5e0000",
+          "argument": 0,
+          "value": null
+        },
+        {
+          "offset": 33,
+          "opcode": "0x84",
+          "opname": "JUMP_FORWARD",
+          "bytes": "840000",
+          "argument": 0,
+          "target": 36
+        },
+        {
+          "offset": 36,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "itemID"
+        },
+        {
+          "offset": 39,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0200",
+          "argument": 2,
+          "value": "const"
+        },
+        {
+          "offset": 42,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600300",
+          "argument": 3,
+          "value": "HORMONE_GUN"
+        },
+        {
+          "offset": 45,
+          "opcode": "0x97",
+          "opname": "COMPARE_OP",
+          "bytes": "970200",
+          "argument": 2,
+          "value": "=="
+        },
+        {
+          "offset": 48,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "944900",
+          "argument": 73,
+          "target": 73
+        },
+        {
+          "offset": 51,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00400",
+          "argument": 4,
+          "value": "self.useHormoneGun"
+        },
+        {
+          "offset": 54,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0000",
+          "argument": 0,
+          "value": "self"
+        },
+        {
+          "offset": 57,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "itemID"
+        },
+        {
+          "offset": 60,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "number"
+        },
+        {
+          "offset": 63,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830300",
+          "argument": 3,
+          "value": {
+            "positional": 3,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 66,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 67,
+          "opcode": "0x5e",
+          "opname": "LOAD_CONST_RETURN",
+          "bytes": "5e0000",
+          "argument": 0,
+          "value": null
+        },
+        {
+          "offset": 70,
+          "opcode": "0x84",
+          "opname": "JUMP_FORWARD",
+          "bytes": "840000",
+          "argument": 0,
+          "target": 73
+        },
+        {
+          "offset": 73,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0500",
+          "argument": 5,
+          "value": "legacyProperties"
+        },
+        {
+          "offset": 76,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600600",
+          "argument": 6,
+          "value": "getBattleGroundPropData"
+        },
+        {
+          "offset": 79,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "itemID"
+        },
+        {
+          "offset": 82,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 85,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680500",
+          "argument": 5,
+          "value": "itemData"
+        },
+        {
+          "offset": 88,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0700",
+          "argument": 7,
+          "value": "int"
+        },
+        {
+          "offset": 91,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00805",
+          "argument": 1288,
+          "value": "itemData.SING_TIME"
+        },
+        {
+          "offset": 94,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650100",
+          "argument": 1,
+          "value": 1
+        },
+        {
+          "offset": 97,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00900",
+          "argument": 9,
+          "value": "self.dancingCakeMedicineBuff"
+        },
+        {
+          "offset": 100,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650200",
+          "argument": 2,
+          "value": 100.0
+        },
+        {
+          "offset": 103,
+          "opcode": "0x0a",
+          "opname": "BINARY_DIVIDE_INFERRED",
+          "bytes": "0a"
+        },
+        {
+          "offset": 104,
+          "opcode": "0x43",
+          "opname": "BINARY_SUBTRACT_INFERRED",
+          "bytes": "43"
+        },
+        {
+          "offset": 105,
+          "opcode": "0x25",
+          "opname": "BINARY_MULTIPLY",
+          "bytes": "25"
+        },
+        {
+          "offset": 106,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 109,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680600",
+          "argument": 6,
+          "value": "singTime"
+        },
+        {
+          "offset": 112,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0600",
+          "argument": 6,
+          "value": "singTime"
+        },
+        {
+          "offset": 115,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650300",
+          "argument": 3,
+          "value": 0
+        },
+        {
+          "offset": 118,
+          "opcode": "0x97",
+          "opname": "COMPARE_OP",
+          "bytes": "970400",
+          "argument": 4,
+          "value": ">"
+        },
+        {
+          "offset": 121,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "94d300",
+          "argument": 211,
+          "target": 211
+        },
+        {
+          "offset": 124,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00a00",
+          "argument": 10,
+          "value": "self.isRunningJetBag"
+        },
+        {
+          "offset": 127,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 130,
+          "opcode": "0x6e",
+          "opname": "POP_JUMP_IF_TRUE",
+          "bytes": "6e9100",
+          "argument": 145,
+          "target": 145
+        },
+        {
+          "offset": 133,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00b00",
+          "argument": 11,
+          "value": "self.inControlDrone"
+        },
+        {
+          "offset": 136,
+          "opcode": "0x6e",
+          "opname": "POP_JUMP_IF_TRUE",
+          "bytes": "6e9100",
+          "argument": 145,
+          "target": 145
+        },
+        {
+          "offset": 139,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00c00",
+          "argument": 12,
+          "value": "self.inRunningDelayControlDroneCoro"
+        },
+        {
+          "offset": 142,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "94ad00",
+          "argument": 173,
+          "target": 173
+        },
+        {
+          "offset": 145,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0d00",
+          "argument": 13,
+          "value": "Globals"
+        },
+        {
+          "offset": 148,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600e00",
+          "argument": 14,
+          "value": "uiMgr"
+        },
+        {
+          "offset": 151,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600f00",
+          "argument": 15,
+          "value": "systemJumpTip"
+        },
+        {
+          "offset": 154,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b1000",
+          "argument": 16,
+          "value": "_g89na_trans"
+        },
+        {
+          "offset": 157,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650400",
+          "argument": 4,
+          "value": "5cb59d2867edd5f4c9aceb611dc2039d"
+        },
+        {
+          "offset": 160,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 163,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 166,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 167,
+          "opcode": "0x5e",
+          "opname": "LOAD_CONST_RETURN",
+          "bytes": "5e0000",
+          "argument": 0,
+          "value": null
+        },
+        {
+          "offset": 170,
+          "opcode": "0x84",
+          "opname": "JUMP_FORWARD",
+          "bytes": "840000",
+          "argument": 0,
+          "target": 173
+        },
+        {
+          "offset": 173,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a01100",
+          "argument": 17,
+          "value": "self.cancelOtherSingProcess"
+        },
+        {
+          "offset": 176,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 179,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 180,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0300",
+          "argument": 3,
+          "value": "info"
+        },
+        {
+          "offset": 183,
+          "opcode": "0xb0",
+          "opname": "STORE_FAST_ATTR",
+          "bytes": "b01200",
+          "argument": 18,
+          "value": "self.curSingPropInfo"
+        },
+        {
+          "offset": 186,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "itemID"
+        },
+        {
+          "offset": 189,
+          "opcode": "0xb0",
+          "opname": "STORE_FAST_ATTR",
+          "bytes": "b01300",
+          "argument": 19,
+          "value": "self.curSingItemID"
+        },
+        {
+          "offset": 192,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a01400",
+          "argument": 20,
+          "value": "self.startPropSing"
+        },
+        {
+          "offset": 195,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0600",
+          "argument": 6,
+          "value": "singTime"
+        },
+        {
+          "offset": 198,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "itemID"
+        },
+        {
+          "offset": 201,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "number"
+        },
+        {
+          "offset": 204,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830300",
+          "argument": 3,
+          "value": {
+            "positional": 3,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 207,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 208,
+          "opcode": "0x84",
+          "opname": "JUMP_FORWARD",
+          "bytes": "841300",
+          "argument": 19,
+          "target": 230
+        },
+        {
+          "offset": 211,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a01500",
+          "argument": 21,
+          "value": "self.doUseProp"
+        },
+        {
+          "offset": 214,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "itemID"
+        },
+        {
+          "offset": 217,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "number"
+        },
+        {
+          "offset": 220,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650500",
+          "argument": 5,
+          "value": "info"
+        },
+        {
+          "offset": 223,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0300",
+          "argument": 3,
+          "value": "info"
+        },
+        {
+          "offset": 226,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830201",
+          "argument": 258,
+          "value": {
+            "positional": 2,
+            "keywords": 1
+          }
+        },
+        {
+          "offset": 229,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 230,
+          "opcode": "0x5e",
+          "opname": "LOAD_CONST_RETURN",
+          "bytes": "5e0000",
+          "argument": 0,
+          "value": null
+        }
+      ]
+    },
+    {
+      "entry": 1909,
+      "filename": "entities\\iDtsProp.py",
+      "path": "/<module>/iDtsProp/startPropSing",
+      "marshal_offset": 9955,
+      "co_argcount": 4,
+      "co_flags": 3,
+      "co_varnames": [
+        "self",
+        "secs",
+        "itemID",
+        "number",
+        "singInfo"
+      ],
+      "co_names": [
+        "infos",
+        "PropSingInfo",
+        "position",
+        "gameObject",
+        "GetComponent",
+        "onTrigger",
+        "PWEventEnum",
+        "TRIGGER_SINGING_START",
+        "dts_utils",
+        "MEDICINE_CODE",
+        "Globals",
+        "uiMgr",
+        "UIBattlegroundsInGame",
+        "SendMessage",
+        "MessageArgs"
+      ],
+      "co_freevars": [],
+      "co_cellvars": [
+        "self",
+        "itemID",
+        "number"
+      ],
+      "co_code_sha256": "fe936dee3fdcaabaa8eb0ff4319086bac7f737c2a869cbe84865bbb95a0536ea",
+      "co_code_hex": "9b00006001008101008102005d0100810000600200650100780000780100780200870300650200ac0000780000780100870200650300ac00008307006804008100006003006004006504008301006005009b06006007005d0400830200398101009b0800600900970600949b009b0a00600b00600c00600d006505009b0e006506005d0100650700810100650800810200830003830200398400005e0000",
+      "quantity_references": [
+        {
+          "offset": 9,
+          "opcode": "0x81",
+          "opname": "LOAD_DEREF",
+          "bytes": "810200",
+          "argument": 2,
+          "value": "number"
+        },
+        {
+          "offset": 30,
+          "opcode": "0x78",
+          "opname": "LOAD_CLOSURE",
+          "bytes": "780200",
+          "argument": 2,
+          "value": "number"
+        },
+        {
+          "offset": 139,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650800",
+          "argument": 8,
+          "value": "number"
+        },
+        {
+          "offset": 142,
+          "opcode": "0x81",
+          "opname": "LOAD_DEREF",
+          "bytes": "810200",
+          "argument": 2,
+          "value": "number"
+        }
+      ],
+      "unknown_opcodes": [],
+      "instructions": [
+        {
+          "offset": 0,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0000",
+          "argument": 0,
+          "value": "infos"
+        },
+        {
+          "offset": 3,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600100",
+          "argument": 1,
+          "value": "PropSingInfo"
+        },
+        {
+          "offset": 6,
+          "opcode": "0x81",
+          "opname": "LOAD_DEREF",
+          "bytes": "810100",
+          "argument": 1,
+          "value": "itemID"
+        },
+        {
+          "offset": 9,
+          "opcode": "0x81",
+          "opname": "LOAD_DEREF",
+          "bytes": "810200",
+          "argument": 2,
+          "value": "number"
+        },
+        {
+          "offset": 12,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "secs"
+        },
+        {
+          "offset": 15,
+          "opcode": "0x81",
+          "opname": "LOAD_DEREF",
+          "bytes": "810000",
+          "argument": 0,
+          "value": "self"
+        },
+        {
+          "offset": 18,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600200",
+          "argument": 2,
+          "value": "position"
+        },
+        {
+          "offset": 21,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650100",
+          "argument": 1,
+          "value": 10
+        },
+        {
+          "offset": 24,
+          "opcode": "0x78",
+          "opname": "LOAD_CLOSURE",
+          "bytes": "780000",
+          "argument": 0,
+          "value": "self"
+        },
+        {
+          "offset": 27,
+          "opcode": "0x78",
+          "opname": "LOAD_CLOSURE",
+          "bytes": "780100",
+          "argument": 1,
+          "value": "itemID"
+        },
+        {
+          "offset": 30,
+          "opcode": "0x78",
+          "opname": "LOAD_CLOSURE",
+          "bytes": "780200",
+          "argument": 2,
+          "value": "number"
+        },
+        {
+          "offset": 33,
+          "opcode": "0x87",
+          "opname": "BUILD_TUPLE",
+          "bytes": "870300",
+          "argument": 3
+        },
+        {
+          "offset": 36,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650200",
+          "argument": 2,
+          "value": {
+            "code": "<lambda>",
+            "marshal_offset": 10146
+          }
+        },
+        {
+          "offset": 39,
+          "opcode": "0xac",
+          "opname": "MAKE_CLOSURE",
+          "bytes": "ac0000",
+          "argument": 0
+        },
+        {
+          "offset": 42,
+          "opcode": "0x78",
+          "opname": "LOAD_CLOSURE",
+          "bytes": "780000",
+          "argument": 0,
+          "value": "self"
+        },
+        {
+          "offset": 45,
+          "opcode": "0x78",
+          "opname": "LOAD_CLOSURE",
+          "bytes": "780100",
+          "argument": 1,
+          "value": "itemID"
+        },
+        {
+          "offset": 48,
+          "opcode": "0x87",
+          "opname": "BUILD_TUPLE",
+          "bytes": "870200",
+          "argument": 2
+        },
+        {
+          "offset": 51,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650300",
+          "argument": 3,
+          "value": {
+            "code": "<lambda>",
+            "marshal_offset": 10285
+          }
+        },
+        {
+          "offset": 54,
+          "opcode": "0xac",
+          "opname": "MAKE_CLOSURE",
+          "bytes": "ac0000",
+          "argument": 0
+        },
+        {
+          "offset": 57,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830700",
+          "argument": 7,
+          "value": {
+            "positional": 7,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 60,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680400",
+          "argument": 4,
+          "value": "singInfo"
+        },
+        {
+          "offset": 63,
+          "opcode": "0x81",
+          "opname": "LOAD_DEREF",
+          "bytes": "810000",
+          "argument": 0,
+          "value": "self"
+        },
+        {
+          "offset": 66,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600300",
+          "argument": 3,
+          "value": "gameObject"
+        },
+        {
+          "offset": 69,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600400",
+          "argument": 4,
+          "value": "GetComponent"
+        },
+        {
+          "offset": 72,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650400",
+          "argument": 4,
+          "value": "PlayerMachineMgr"
+        },
+        {
+          "offset": 75,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 78,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600500",
+          "argument": 5,
+          "value": "onTrigger"
+        },
+        {
+          "offset": 81,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0600",
+          "argument": 6,
+          "value": "PWEventEnum"
+        },
+        {
+          "offset": 84,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600700",
+          "argument": 7,
+          "value": "TRIGGER_SINGING_START"
+        },
+        {
+          "offset": 87,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0400",
+          "argument": 4,
+          "value": "singInfo"
+        },
+        {
+          "offset": 90,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 93,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 94,
+          "opcode": "0x81",
+          "opname": "LOAD_DEREF",
+          "bytes": "810100",
+          "argument": 1,
+          "value": "itemID"
+        },
+        {
+          "offset": 97,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0800",
+          "argument": 8,
+          "value": "dts_utils"
+        },
+        {
+          "offset": 100,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600900",
+          "argument": 9,
+          "value": "MEDICINE_CODE"
+        },
+        {
+          "offset": 103,
+          "opcode": "0x97",
+          "opname": "COMPARE_OP",
+          "bytes": "970600",
+          "argument": 6,
+          "value": "in"
+        },
+        {
+          "offset": 106,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "949b00",
+          "argument": 155,
+          "target": 155
+        },
+        {
+          "offset": 109,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0a00",
+          "argument": 10,
+          "value": "Globals"
+        },
+        {
+          "offset": 112,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600b00",
+          "argument": 11,
+          "value": "uiMgr"
+        },
+        {
+          "offset": 115,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600c00",
+          "argument": 12,
+          "value": "UIBattlegroundsInGame"
+        },
+        {
+          "offset": 118,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600d00",
+          "argument": 13,
+          "value": "SendMessage"
+        },
+        {
+          "offset": 121,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650500",
+          "argument": 5,
+          "value": "onStartMedicineSing"
+        },
+        {
+          "offset": 124,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0e00",
+          "argument": 14,
+          "value": "MessageArgs"
+        },
+        {
+          "offset": 127,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650600",
+          "argument": 6,
+          "value": "singTime"
+        },
+        {
+          "offset": 130,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "secs"
+        },
+        {
+          "offset": 133,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650700",
+          "argument": 7,
+          "value": "itemID"
+        },
+        {
+          "offset": 136,
+          "opcode": "0x81",
+          "opname": "LOAD_DEREF",
+          "bytes": "810100",
+          "argument": 1,
+          "value": "itemID"
+        },
+        {
+          "offset": 139,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650800",
+          "argument": 8,
+          "value": "number"
+        },
+        {
+          "offset": 142,
+          "opcode": "0x81",
+          "opname": "LOAD_DEREF",
+          "bytes": "810200",
+          "argument": 2,
+          "value": "number"
+        },
+        {
+          "offset": 145,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830003",
+          "argument": 768,
+          "value": {
+            "positional": 0,
+            "keywords": 3
+          }
+        },
+        {
+          "offset": 148,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 151,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 152,
+          "opcode": "0x84",
+          "opname": "JUMP_FORWARD",
+          "bytes": "840000",
+          "argument": 0,
+          "target": 155
+        },
+        {
+          "offset": 155,
+          "opcode": "0x5e",
+          "opname": "LOAD_CONST_RETURN",
+          "bytes": "5e0000",
+          "argument": 0,
+          "value": null
+        }
+      ]
+    },
+    {
+      "entry": 1909,
+      "filename": "entities\\iDtsProp.py",
+      "path": "/<module>/iDtsProp/startPropSing/<lambda>",
+      "marshal_offset": 10146,
+      "co_argcount": 0,
+      "co_flags": 19,
+      "co_varnames": [],
+      "co_names": [
+        "onPropSingFinish"
+      ],
+      "co_freevars": [
+        "self",
+        "itemID",
+        "number"
+      ],
+      "co_cellvars": [],
+      "co_code_sha256": "be43a5d8c12488f10c8515df722cfd871cf17520fbb30a1dbb33ad20543f58e9",
+      "co_code_hex": "8100006000008101008102008302004a",
+      "quantity_references": [
+        {
+          "offset": 9,
+          "opcode": "0x81",
+          "opname": "LOAD_DEREF",
+          "bytes": "810200",
+          "argument": 2,
+          "value": "number"
+        }
+      ],
+      "unknown_opcodes": [],
+      "instructions": [
+        {
+          "offset": 0,
+          "opcode": "0x81",
+          "opname": "LOAD_DEREF",
+          "bytes": "810000",
+          "argument": 0,
+          "value": "self"
+        },
+        {
+          "offset": 3,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600000",
+          "argument": 0,
+          "value": "onPropSingFinish"
+        },
+        {
+          "offset": 6,
+          "opcode": "0x81",
+          "opname": "LOAD_DEREF",
+          "bytes": "810100",
+          "argument": 1,
+          "value": "itemID"
+        },
+        {
+          "offset": 9,
+          "opcode": "0x81",
+          "opname": "LOAD_DEREF",
+          "bytes": "810200",
+          "argument": 2,
+          "value": "number"
+        },
+        {
+          "offset": 12,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 15,
+          "opcode": "0x4a",
+          "opname": "RETURN_VALUE",
+          "bytes": "4a"
+        }
+      ]
+    },
+    {
+      "entry": 1909,
+      "filename": "entities\\iDtsProp.py",
+      "path": "/<module>/iDtsProp/startPropSing/<lambda>",
+      "marshal_offset": 10285,
+      "co_argcount": 0,
+      "co_flags": 19,
+      "co_varnames": [],
+      "co_names": [
+        "onPropSingInterrupt"
+      ],
+      "co_freevars": [
+        "self",
+        "itemID"
+      ],
+      "co_cellvars": [],
+      "co_code_sha256": "9e22a50480e3b22a61c3776854505449764884d00c68d7e24712a98a0f76d7a6",
+      "co_code_hex": "8100006000008101008301004a",
+      "quantity_references": [],
+      "unknown_opcodes": [],
+      "instructions": [
+        {
+          "offset": 0,
+          "opcode": "0x81",
+          "opname": "LOAD_DEREF",
+          "bytes": "810000",
+          "argument": 0,
+          "value": "self"
+        },
+        {
+          "offset": 3,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600000",
+          "argument": 0,
+          "value": "onPropSingInterrupt"
+        },
+        {
+          "offset": 6,
+          "opcode": "0x81",
+          "opname": "LOAD_DEREF",
+          "bytes": "810100",
+          "argument": 1,
+          "value": "itemID"
+        },
+        {
+          "offset": 9,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 12,
+          "opcode": "0x4a",
+          "opname": "RETURN_VALUE",
+          "bytes": "4a"
+        }
+      ]
+    },
+    {
+      "entry": 1909,
+      "filename": "entities\\iDtsProp.py",
+      "path": "/<module>/iDtsProp/onPropSingFinish",
+      "marshal_offset": 10686,
+      "co_argcount": 3,
+      "co_flags": 67,
+      "co_varnames": [
+        "self",
+        "itemID",
+        "number"
+      ],
+      "co_names": [
+        "Globals",
+        "uiMgr",
+        "UIBattlegroundsInGame",
+        "SendMessage",
+        "False"
+      ],
+      "co_freevars": [],
+      "co_cellvars": [],
+      "co_code_sha256": "e1a09a8cd342ce0fc710405743c4b9bf4e34475c0dd2fb1b0c05d541b83d579a",
+      "co_code_hex": "9b00006001006002006003006501009b0400830200395e0000",
+      "quantity_references": [],
+      "unknown_opcodes": [],
+      "instructions": [
+        {
+          "offset": 0,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0000",
+          "argument": 0,
+          "value": "Globals"
+        },
+        {
+          "offset": 3,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600100",
+          "argument": 1,
+          "value": "uiMgr"
+        },
+        {
+          "offset": 6,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600200",
+          "argument": 2,
+          "value": "UIBattlegroundsInGame"
+        },
+        {
+          "offset": 9,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600300",
+          "argument": 3,
+          "value": "SendMessage"
+        },
+        {
+          "offset": 12,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650100",
+          "argument": 1,
+          "value": "onStopMedicineSing"
+        },
+        {
+          "offset": 15,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0400",
+          "argument": 4,
+          "value": "False"
+        },
+        {
+          "offset": 18,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 21,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 22,
+          "opcode": "0x5e",
+          "opname": "LOAD_CONST_RETURN",
+          "bytes": "5e0000",
+          "argument": 0,
+          "value": null
+        }
+      ]
+    },
+    {
+      "entry": 1909,
+      "filename": "entities\\iDtsProp.py",
+      "path": "/<module>/iDtsProp/onPropSingFinishServer",
+      "marshal_offset": 10845,
+      "co_argcount": 3,
+      "co_flags": 67,
+      "co_varnames": [
+        "self",
+        "itemID",
+        "number"
+      ],
+      "co_names": [
+        "doUseProp",
+        "curSingPropInfo"
+      ],
+      "co_freevars": [],
+      "co_cellvars": [],
+      "co_code_sha256": "7882ea45a382603cd8fa4be3186a9f4f087f0e07506ec8dc112d0316a0fe2a38",
+      "co_code_hex": "a000005d01005d0200a00100830300395e0000",
+      "quantity_references": [
+        {
+          "offset": 6,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "number"
+        }
+      ],
+      "unknown_opcodes": [],
+      "instructions": [
+        {
+          "offset": 0,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self.doUseProp"
+        },
+        {
+          "offset": 3,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "itemID"
+        },
+        {
+          "offset": 6,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "number"
+        },
+        {
+          "offset": 9,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00100",
+          "argument": 1,
+          "value": "self.curSingPropInfo"
+        },
+        {
+          "offset": 12,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830300",
+          "argument": 3,
+          "value": {
+            "positional": 3,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 15,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 16,
+          "opcode": "0x5e",
+          "opname": "LOAD_CONST_RETURN",
+          "bytes": "5e0000",
+          "argument": 0,
+          "value": null
+        }
+      ]
+    },
+    {
+      "entry": 1909,
+      "filename": "entities\\iDtsProp.py",
+      "path": "/<module>/iDtsProp/doUseProp",
+      "marshal_offset": 11798,
+      "co_argcount": 4,
+      "co_flags": 67,
+      "co_varnames": [
+        "self",
+        "itemID",
+        "number",
+        "info",
+        "item"
+      ],
+      "co_names": [
+        "DtsItemProxy",
+        "useItemRequest"
+      ],
+      "co_freevars": [],
+      "co_cellvars": [],
+      "co_code_sha256": "92f9073da46ef61e29657b5cb4def69feca49e571b41335aacf6b81aeebabc74",
+      "co_code_hex": "9b00005d00005d01005d02005d0300830400680400a00104830000395e0000",
+      "quantity_references": [
+        {
+          "offset": 9,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "number"
+        }
+      ],
+      "unknown_opcodes": [],
+      "instructions": [
+        {
+          "offset": 0,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0000",
+          "argument": 0,
+          "value": "DtsItemProxy"
+        },
+        {
+          "offset": 3,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0000",
+          "argument": 0,
+          "value": "self"
+        },
+        {
+          "offset": 6,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "itemID"
+        },
+        {
+          "offset": 9,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "number"
+        },
+        {
+          "offset": 12,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0300",
+          "argument": 3,
+          "value": "info"
+        },
+        {
+          "offset": 15,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830400",
+          "argument": 4,
+          "value": {
+            "positional": 4,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 18,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680400",
+          "argument": 4,
+          "value": "item"
+        },
+        {
+          "offset": 21,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00104",
+          "argument": 1025,
+          "value": "item.useItemRequest"
+        },
+        {
+          "offset": 24,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 27,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 28,
+          "opcode": "0x5e",
+          "opname": "LOAD_CONST_RETURN",
+          "bytes": "5e0000",
+          "argument": 0,
+          "value": null
+        }
+      ]
+    },
+    {
+      "entry": 673,
+      "filename": "player\\state_machine\\infos.py",
+      "path": "/<module>/SingInfo/__init__",
+      "marshal_offset": 1167,
+      "co_argcount": 6,
+      "co_flags": 67,
+      "co_varnames": [
+        "self",
+        "secs",
+        "pos",
+        "inrange",
+        "finishCB",
+        "cancelCB"
+      ],
+      "co_names": [
+        "secs",
+        "pos",
+        "inrange",
+        "finishCB",
+        "cancelCB"
+      ],
+      "co_freevars": [],
+      "co_cellvars": [],
+      "co_code_sha256": "6b8c0c63a6ce0070a17491f33e963bdcd2009d2537360f2766c689194fa065fb",
+      "co_code_hex": "5d0100b000005d0200b001005d0300b002005d0400b003005d0500b004005e0000",
+      "quantity_references": [],
+      "unknown_opcodes": [],
+      "instructions": [
+        {
+          "offset": 0,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "secs"
+        },
+        {
+          "offset": 3,
+          "opcode": "0xb0",
+          "opname": "STORE_FAST_ATTR",
+          "bytes": "b00000",
+          "argument": 0,
+          "value": "self.secs"
+        },
+        {
+          "offset": 6,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "pos"
+        },
+        {
+          "offset": 9,
+          "opcode": "0xb0",
+          "opname": "STORE_FAST_ATTR",
+          "bytes": "b00100",
+          "argument": 1,
+          "value": "self.pos"
+        },
+        {
+          "offset": 12,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0300",
+          "argument": 3,
+          "value": "inrange"
+        },
+        {
+          "offset": 15,
+          "opcode": "0xb0",
+          "opname": "STORE_FAST_ATTR",
+          "bytes": "b00200",
+          "argument": 2,
+          "value": "self.inrange"
+        },
+        {
+          "offset": 18,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0400",
+          "argument": 4,
+          "value": "finishCB"
+        },
+        {
+          "offset": 21,
+          "opcode": "0xb0",
+          "opname": "STORE_FAST_ATTR",
+          "bytes": "b00300",
+          "argument": 3,
+          "value": "self.finishCB"
+        },
+        {
+          "offset": 24,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0500",
+          "argument": 5,
+          "value": "cancelCB"
+        },
+        {
+          "offset": 27,
+          "opcode": "0xb0",
+          "opname": "STORE_FAST_ATTR",
+          "bytes": "b00400",
+          "argument": 4,
+          "value": "self.cancelCB"
+        },
+        {
+          "offset": 30,
+          "opcode": "0x5e",
+          "opname": "LOAD_CONST_RETURN",
+          "bytes": "5e0000",
+          "argument": 0,
+          "value": null
+        }
+      ]
+    },
+    {
+      "entry": 673,
+      "filename": "player\\state_machine\\infos.py",
+      "path": "/<module>/PropSingInfo/__init__",
+      "marshal_offset": 2149,
+      "co_argcount": 8,
+      "co_flags": 67,
+      "co_varnames": [
+        "self",
+        "itemID",
+        "num",
+        "secs",
+        "pos",
+        "inrange",
+        "finishCB",
+        "cancelCB"
+      ],
+      "co_names": [
+        "super",
+        "PropSingInfo",
+        "__init__",
+        "itemID",
+        "num"
+      ],
+      "co_freevars": [],
+      "co_cellvars": [],
+      "co_code_sha256": "3c503e63a4839c0e71d5878eb8f66258eedc7f0221da2e4b13fd99690ab2bfea",
+      "co_code_hex": "9b00009b01005d00008302006002005d03005d04005d05005d06005d0700830500395d0100b003005d0200b004005e0000",
+      "quantity_references": [
+        {
+          "offset": 40,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "num"
+        },
+        {
+          "offset": 43,
+          "opcode": "0xb0",
+          "opname": "STORE_FAST_ATTR",
+          "bytes": "b00400",
+          "argument": 4,
+          "value": "self.num"
+        }
+      ],
+      "unknown_opcodes": [],
+      "instructions": [
+        {
+          "offset": 0,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0000",
+          "argument": 0,
+          "value": "super"
+        },
+        {
+          "offset": 3,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0100",
+          "argument": 1,
+          "value": "PropSingInfo"
+        },
+        {
+          "offset": 6,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0000",
+          "argument": 0,
+          "value": "self"
+        },
+        {
+          "offset": 9,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 12,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600200",
+          "argument": 2,
+          "value": "__init__"
+        },
+        {
+          "offset": 15,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0300",
+          "argument": 3,
+          "value": "secs"
+        },
+        {
+          "offset": 18,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0400",
+          "argument": 4,
+          "value": "pos"
+        },
+        {
+          "offset": 21,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0500",
+          "argument": 5,
+          "value": "inrange"
+        },
+        {
+          "offset": 24,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0600",
+          "argument": 6,
+          "value": "finishCB"
+        },
+        {
+          "offset": 27,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0700",
+          "argument": 7,
+          "value": "cancelCB"
+        },
+        {
+          "offset": 30,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830500",
+          "argument": 5,
+          "value": {
+            "positional": 5,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 33,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 34,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "itemID"
+        },
+        {
+          "offset": 37,
+          "opcode": "0xb0",
+          "opname": "STORE_FAST_ATTR",
+          "bytes": "b00300",
+          "argument": 3,
+          "value": "self.itemID"
+        },
+        {
+          "offset": 40,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "num"
+        },
+        {
+          "offset": 43,
+          "opcode": "0xb0",
+          "opname": "STORE_FAST_ATTR",
+          "bytes": "b00400",
+          "argument": 4,
+          "value": "self.num"
+        },
+        {
+          "offset": 46,
+          "opcode": "0x5e",
+          "opname": "LOAD_CONST_RETURN",
+          "bytes": "5e0000",
+          "argument": 0,
+          "value": null
+        }
+      ]
+    },
+    {
+      "entry": 673,
+      "filename": "player\\state_machine\\infos.py",
+      "path": "/<module>/PropSingInfo/getTitle",
+      "marshal_offset": 2374,
+      "co_argcount": 1,
+      "co_flags": 67,
+      "co_varnames": [
+        "self",
+        "legacyProperties",
+        "propData"
+      ],
+      "co_names": [
+        "shared",
+        "legacyProperties",
+        "getBattleGroundPropData",
+        "itemID",
+        "PROP_TYPE",
+        "SING_TXT"
+      ],
+      "co_freevars": [],
+      "co_cellvars": [],
+      "co_code_sha256": "1f31010d92f1db37bf5b22e5c4774d29b75de0f2b16f4a47d2d6ef6e39640e84",
+      "co_code_hex": "65010065020086000074010068010039a00201a00300830100680200a004026005004a",
+      "quantity_references": [],
+      "unknown_opcodes": [],
+      "instructions": [
+        {
+          "offset": 0,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650100",
+          "argument": 1,
+          "value": -1
+        },
+        {
+          "offset": 3,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650200",
+          "argument": 2,
+          "value": [
+            "legacyProperties"
+          ]
+        },
+        {
+          "offset": 6,
+          "opcode": "0x86",
+          "opname": "IMPORT_NAME",
+          "bytes": "860000",
+          "argument": 0,
+          "value": "shared"
+        },
+        {
+          "offset": 9,
+          "opcode": "0x74",
+          "opname": "IMPORT_FROM",
+          "bytes": "740100",
+          "argument": 1,
+          "value": "legacyProperties"
+        },
+        {
+          "offset": 12,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680100",
+          "argument": 1,
+          "value": "legacyProperties"
+        },
+        {
+          "offset": 15,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 16,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00201",
+          "argument": 258,
+          "value": "legacyProperties.getBattleGroundPropData"
+        },
+        {
+          "offset": 19,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00300",
+          "argument": 3,
+          "value": "self.itemID"
+        },
+        {
+          "offset": 22,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 25,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680200",
+          "argument": 2,
+          "value": "propData"
+        },
+        {
+          "offset": 28,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00402",
+          "argument": 516,
+          "value": "propData.PROP_TYPE"
+        },
+        {
+          "offset": 31,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600500",
+          "argument": 5,
+          "value": "SING_TXT"
+        },
+        {
+          "offset": 34,
+          "opcode": "0x4a",
+          "opname": "RETURN_VALUE",
+          "bytes": "4a"
+        }
+      ]
+    },
+    {
+      "entry": 1406,
+      "filename": "player\\logic_ctrls\\PlayerStatesV2.py",
+      "path": "/<module>/PlayerSingBase/_enterSing",
+      "marshal_offset": 21178,
+      "co_argcount": 2,
+      "co_flags": 67,
+      "co_varnames": [
+        "self",
+        "data"
+      ],
+      "co_names": [
+        "_singData",
+        "cancelCB",
+        "Time",
+        "time",
+        "_startTime",
+        "ServiceAPI",
+        "isSubclass",
+        "avatar",
+        "base",
+        "onStartPropSing",
+        "itemID",
+        "num",
+        "_getSingAnim",
+        "_PlayerSingBase__anim",
+        "const",
+        "HORMONE_GUN_SELF_USE",
+        "hideWeapon",
+        "False",
+        "SendMessage",
+        "MessageArgs",
+        "secs",
+        "player",
+        "startSingPosCheck",
+        "pos",
+        "inrange",
+        "Globals",
+        "uiMgr",
+        "enter_ui",
+        "getTitle",
+        "UIGeneralProgressBar",
+        "autoTiming",
+        "onSingFinish",
+        "onSingCancel",
+        "refreshDtsPackage",
+        "refreshMedicineListComponent"
+      ],
+      "co_freevars": [],
+      "co_cellvars": [],
+      "co_code_sha256": "2a1c6d9070eccf7ebc3c858b53dae10aaa79b1bb19ccc0519f9fe6971ffe0101",
+      "co_code_hex": "a00000941c00a00000600100941c00a00000600100830000398400005d0100b000009b0200600300b004009b0500600600a0000065010083020094a600a00700600800600900a00a01a00b0183020039a00c00830000b00d00a00d0094f900a00a019b0e00600f009702006e7e00a007006010009b110083010039840000a007006012006502009b1300650300a00d00650400a000006014008300028302003967f9008453009b0500600600a0000065050083020094c800a0150060120065060083010039843100a00c00830000b00d00a00d0094f900a007006012006502009b1300650300a00d0065040065070083000283020039840000a00700601600a00000601700a00000601800830200399b1900601a00601b00650800720200650900650a004da00000601c00830000650b004d830200399b1900601a00601d00601e00a00000601400a01f00a0200083030039a0070060210083000039a00700602200830000395e0000",
+      "quantity_references": [
+        {
+          "offset": 73,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00b01",
+          "argument": 267,
+          "value": "data.num"
+        }
+      ],
+      "unknown_opcodes": [],
+      "instructions": [
+        {
+          "offset": 0,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self._singData"
+        },
+        {
+          "offset": 3,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "941c00",
+          "argument": 28,
+          "target": 28
+        },
+        {
+          "offset": 6,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self._singData"
+        },
+        {
+          "offset": 9,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600100",
+          "argument": 1,
+          "value": "cancelCB"
+        },
+        {
+          "offset": 12,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "941c00",
+          "argument": 28,
+          "target": 28
+        },
+        {
+          "offset": 15,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self._singData"
+        },
+        {
+          "offset": 18,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600100",
+          "argument": 1,
+          "value": "cancelCB"
+        },
+        {
+          "offset": 21,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 24,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 25,
+          "opcode": "0x84",
+          "opname": "JUMP_FORWARD",
+          "bytes": "840000",
+          "argument": 0,
+          "target": 28
+        },
+        {
+          "offset": 28,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "data"
+        },
+        {
+          "offset": 31,
+          "opcode": "0xb0",
+          "opname": "STORE_FAST_ATTR",
+          "bytes": "b00000",
+          "argument": 0,
+          "value": "self._singData"
+        },
+        {
+          "offset": 34,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0200",
+          "argument": 2,
+          "value": "Time"
+        },
+        {
+          "offset": 37,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600300",
+          "argument": 3,
+          "value": "time"
+        },
+        {
+          "offset": 40,
+          "opcode": "0xb0",
+          "opname": "STORE_FAST_ATTR",
+          "bytes": "b00400",
+          "argument": 4,
+          "value": "self._startTime"
+        },
+        {
+          "offset": 43,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0500",
+          "argument": 5,
+          "value": "ServiceAPI"
+        },
+        {
+          "offset": 46,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600600",
+          "argument": 6,
+          "value": "isSubclass"
+        },
+        {
+          "offset": 49,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self._singData"
+        },
+        {
+          "offset": 52,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650100",
+          "argument": 1,
+          "value": "PropSingInfo"
+        },
+        {
+          "offset": 55,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 58,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "94a600",
+          "argument": 166,
+          "target": 166
+        },
+        {
+          "offset": 61,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00700",
+          "argument": 7,
+          "value": "self.avatar"
+        },
+        {
+          "offset": 64,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600800",
+          "argument": 8,
+          "value": "base"
+        },
+        {
+          "offset": 67,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600900",
+          "argument": 9,
+          "value": "onStartPropSing"
+        },
+        {
+          "offset": 70,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00a01",
+          "argument": 266,
+          "value": "data.itemID"
+        },
+        {
+          "offset": 73,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00b01",
+          "argument": 267,
+          "value": "data.num"
+        },
+        {
+          "offset": 76,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 79,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 80,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00c00",
+          "argument": 12,
+          "value": "self._getSingAnim"
+        },
+        {
+          "offset": 83,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 86,
+          "opcode": "0xb0",
+          "opname": "STORE_FAST_ATTR",
+          "bytes": "b00d00",
+          "argument": 13,
+          "value": "self._PlayerSingBase__anim"
+        },
+        {
+          "offset": 89,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00d00",
+          "argument": 13,
+          "value": "self._PlayerSingBase__anim"
+        },
+        {
+          "offset": 92,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "94f900",
+          "argument": 249,
+          "target": 249
+        },
+        {
+          "offset": 95,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00a01",
+          "argument": 266,
+          "value": "data.itemID"
+        },
+        {
+          "offset": 98,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0e00",
+          "argument": 14,
+          "value": "const"
+        },
+        {
+          "offset": 101,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600f00",
+          "argument": 15,
+          "value": "HORMONE_GUN_SELF_USE"
+        },
+        {
+          "offset": 104,
+          "opcode": "0x97",
+          "opname": "COMPARE_OP",
+          "bytes": "970200",
+          "argument": 2,
+          "value": "=="
+        },
+        {
+          "offset": 107,
+          "opcode": "0x6e",
+          "opname": "POP_JUMP_IF_TRUE",
+          "bytes": "6e7e00",
+          "argument": 126,
+          "target": 126
+        },
+        {
+          "offset": 110,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00700",
+          "argument": 7,
+          "value": "self.avatar"
+        },
+        {
+          "offset": 113,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601000",
+          "argument": 16,
+          "value": "hideWeapon"
+        },
+        {
+          "offset": 116,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b1100",
+          "argument": 17,
+          "value": "False"
+        },
+        {
+          "offset": 119,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 122,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 123,
+          "opcode": "0x84",
+          "opname": "JUMP_FORWARD",
+          "bytes": "840000",
+          "argument": 0,
+          "target": 126
+        },
+        {
+          "offset": 126,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00700",
+          "argument": 7,
+          "value": "self.avatar"
+        },
+        {
+          "offset": 129,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601200",
+          "argument": 18,
+          "value": "SendMessage"
+        },
+        {
+          "offset": 132,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650200",
+          "argument": 2,
+          "value": "playAnimation"
+        },
+        {
+          "offset": 135,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b1300",
+          "argument": 19,
+          "value": "MessageArgs"
+        },
+        {
+          "offset": 138,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650300",
+          "argument": 3,
+          "value": "anim"
+        },
+        {
+          "offset": 141,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00d00",
+          "argument": 13,
+          "value": "self._PlayerSingBase__anim"
+        },
+        {
+          "offset": 144,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650400",
+          "argument": 4,
+          "value": "animTime"
+        },
+        {
+          "offset": 147,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self._singData"
+        },
+        {
+          "offset": 150,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601400",
+          "argument": 20,
+          "value": "secs"
+        },
+        {
+          "offset": 153,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830002",
+          "argument": 512,
+          "value": {
+            "positional": 0,
+            "keywords": 2
+          }
+        },
+        {
+          "offset": 156,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 159,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 160,
+          "opcode": "0x67",
+          "opname": "JUMP_ABSOLUTE",
+          "bytes": "67f900",
+          "argument": 249,
+          "target": 249
+        },
+        {
+          "offset": 163,
+          "opcode": "0x84",
+          "opname": "JUMP_FORWARD",
+          "bytes": "845300",
+          "argument": 83,
+          "target": 249
+        },
+        {
+          "offset": 166,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0500",
+          "argument": 5,
+          "value": "ServiceAPI"
+        },
+        {
+          "offset": 169,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600600",
+          "argument": 6,
+          "value": "isSubclass"
+        },
+        {
+          "offset": 172,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self._singData"
+        },
+        {
+          "offset": 175,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650500",
+          "argument": 5,
+          "value": "HealSingInfo"
+        },
+        {
+          "offset": 178,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 181,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "94c800",
+          "argument": 200,
+          "target": 200
+        },
+        {
+          "offset": 184,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a01500",
+          "argument": 21,
+          "value": "self.player"
+        },
+        {
+          "offset": 187,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601200",
+          "argument": 18,
+          "value": "SendMessage"
+        },
+        {
+          "offset": 190,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650600",
+          "argument": 6,
+          "value": "onRescueStart"
+        },
+        {
+          "offset": 193,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 196,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 197,
+          "opcode": "0x84",
+          "opname": "JUMP_FORWARD",
+          "bytes": "843100",
+          "argument": 49,
+          "target": 249
+        },
+        {
+          "offset": 200,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00c00",
+          "argument": 12,
+          "value": "self._getSingAnim"
+        },
+        {
+          "offset": 203,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 206,
+          "opcode": "0xb0",
+          "opname": "STORE_FAST_ATTR",
+          "bytes": "b00d00",
+          "argument": 13,
+          "value": "self._PlayerSingBase__anim"
+        },
+        {
+          "offset": 209,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00d00",
+          "argument": 13,
+          "value": "self._PlayerSingBase__anim"
+        },
+        {
+          "offset": 212,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "94f900",
+          "argument": 249,
+          "target": 249
+        },
+        {
+          "offset": 215,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00700",
+          "argument": 7,
+          "value": "self.avatar"
+        },
+        {
+          "offset": 218,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601200",
+          "argument": 18,
+          "value": "SendMessage"
+        },
+        {
+          "offset": 221,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650200",
+          "argument": 2,
+          "value": "playAnimation"
+        },
+        {
+          "offset": 224,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b1300",
+          "argument": 19,
+          "value": "MessageArgs"
+        },
+        {
+          "offset": 227,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650300",
+          "argument": 3,
+          "value": "anim"
+        },
+        {
+          "offset": 230,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00d00",
+          "argument": 13,
+          "value": "self._PlayerSingBase__anim"
+        },
+        {
+          "offset": 233,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650400",
+          "argument": 4,
+          "value": "animTime"
+        },
+        {
+          "offset": 236,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650700",
+          "argument": 7,
+          "value": 20
+        },
+        {
+          "offset": 239,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830002",
+          "argument": 512,
+          "value": {
+            "positional": 0,
+            "keywords": 2
+          }
+        },
+        {
+          "offset": 242,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 245,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 246,
+          "opcode": "0x84",
+          "opname": "JUMP_FORWARD",
+          "bytes": "840000",
+          "argument": 0,
+          "target": 249
+        },
+        {
+          "offset": 249,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00700",
+          "argument": 7,
+          "value": "self.avatar"
+        },
+        {
+          "offset": 252,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601600",
+          "argument": 22,
+          "value": "startSingPosCheck"
+        },
+        {
+          "offset": 255,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self._singData"
+        },
+        {
+          "offset": 258,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601700",
+          "argument": 23,
+          "value": "pos"
+        },
+        {
+          "offset": 261,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self._singData"
+        },
+        {
+          "offset": 264,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601800",
+          "argument": 24,
+          "value": "inrange"
+        },
+        {
+          "offset": 267,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 270,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 271,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b1900",
+          "argument": 25,
+          "value": "Globals"
+        },
+        {
+          "offset": 274,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601a00",
+          "argument": 26,
+          "value": "uiMgr"
+        },
+        {
+          "offset": 277,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601b00",
+          "argument": 27,
+          "value": "enter_ui"
+        },
+        {
+          "offset": 280,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650800",
+          "argument": 8,
+          "value": "UIGeneralProgressBar"
+        },
+        {
+          "offset": 283,
+          "opcode": "0x72",
+          "opname": "BUILD_MAP",
+          "bytes": "720200",
+          "argument": 2
+        },
+        {
+          "offset": 286,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650900",
+          "argument": 9,
+          "value": "circle"
+        },
+        {
+          "offset": 289,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650a00",
+          "argument": 10,
+          "value": "mode"
+        },
+        {
+          "offset": 292,
+          "opcode": "0x4d",
+          "opname": "STORE_MAP",
+          "bytes": "4d"
+        },
+        {
+          "offset": 293,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self._singData"
+        },
+        {
+          "offset": 296,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601c00",
+          "argument": 28,
+          "value": "getTitle"
+        },
+        {
+          "offset": 299,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 302,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650b00",
+          "argument": 11,
+          "value": "title"
+        },
+        {
+          "offset": 305,
+          "opcode": "0x4d",
+          "opname": "STORE_MAP",
+          "bytes": "4d"
+        },
+        {
+          "offset": 306,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 309,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 310,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b1900",
+          "argument": 25,
+          "value": "Globals"
+        },
+        {
+          "offset": 313,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601a00",
+          "argument": 26,
+          "value": "uiMgr"
+        },
+        {
+          "offset": 316,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601d00",
+          "argument": 29,
+          "value": "UIGeneralProgressBar"
+        },
+        {
+          "offset": 319,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601e00",
+          "argument": 30,
+          "value": "autoTiming"
+        },
+        {
+          "offset": 322,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self._singData"
+        },
+        {
+          "offset": 325,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601400",
+          "argument": 20,
+          "value": "secs"
+        },
+        {
+          "offset": 328,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a01f00",
+          "argument": 31,
+          "value": "self.onSingFinish"
+        },
+        {
+          "offset": 331,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a02000",
+          "argument": 32,
+          "value": "self.onSingCancel"
+        },
+        {
+          "offset": 334,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830300",
+          "argument": 3,
+          "value": {
+            "positional": 3,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 337,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 338,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00700",
+          "argument": 7,
+          "value": "self.avatar"
+        },
+        {
+          "offset": 341,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "602100",
+          "argument": 33,
+          "value": "refreshDtsPackage"
+        },
+        {
+          "offset": 344,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 347,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 348,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00700",
+          "argument": 7,
+          "value": "self.avatar"
+        },
+        {
+          "offset": 351,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "602200",
+          "argument": 34,
+          "value": "refreshMedicineListComponent"
+        },
+        {
+          "offset": 354,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 357,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 358,
+          "opcode": "0x5e",
+          "opname": "LOAD_CONST_RETURN",
+          "bytes": "5e0000",
+          "argument": 0,
+          "value": null
+        }
+      ]
+    },
+    {
+      "entry": 1789,
+      "filename": "player\\state_machine\\PlayerState.py",
+      "path": "/<module>/SingBase/_enterSing",
+      "marshal_offset": 8053,
+      "co_argcount": 2,
+      "co_flags": 67,
+      "co_varnames": [
+        "self",
+        "data"
+      ],
+      "co_names": [
+        "_singData",
+        "cancelCB",
+        "time",
+        "_startTime",
+        "ServiceAPI",
+        "isSubclass",
+        "BigWorld",
+        "player",
+        "base",
+        "onStartPropSing",
+        "itemID",
+        "num",
+        "getSingAnim",
+        "_SingBase__anim",
+        "hideWeapon",
+        "False",
+        "SendMessage",
+        "MessageArgs",
+        "secs",
+        "Globals",
+        "startSingPosCheck",
+        "pos",
+        "inrange",
+        "uiMgr",
+        "enter_ui",
+        "getTitle",
+        "UIGeneralProgressBar",
+        "autoTiming",
+        "onSingFinish",
+        "onSingCancel",
+        "refreshDtsPackage",
+        "refreshMedicineListComponent"
+      ],
+      "co_freevars": [],
+      "co_cellvars": [],
+      "co_code_sha256": "dabef68b61624cf63244f3a47ac722e7aafe6dfe012093f40efdfe4dcf9f9b3b",
+      "co_code_hex": "a00000941c00a00000600100941c00a00000600100830000398400005d0100b000009b0200600200830000b003009b0400600500a0000065010083020094a9009b0600600700830000600800600900a00a01a00b0183020039a00c00830000b00d00a00d0094ce009b0600600700830000600e009b0f00830100399b06006007008300006010006502009b1100650300a00d00650400a000006012008300028302003967ce008425009b0400600500a0000065050083020094ce009b1300600700601000650600830100398400009b0600600700830000601400a00000601500a00000601600830200399b13006017006018006507007202006508006509004da00000601900830000650a004d830200399b1300601700601a00601b00a00000601200a01c00a01d00830300399b0600600700830000601e00830000399b0600600700830000601f00830000395e0000",
+      "quantity_references": [
+        {
+          "offset": 82,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00b01",
+          "argument": 267,
+          "value": "data.num"
+        }
+      ],
+      "unknown_opcodes": [],
+      "instructions": [
+        {
+          "offset": 0,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self._singData"
+        },
+        {
+          "offset": 3,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "941c00",
+          "argument": 28,
+          "target": 28
+        },
+        {
+          "offset": 6,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self._singData"
+        },
+        {
+          "offset": 9,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600100",
+          "argument": 1,
+          "value": "cancelCB"
+        },
+        {
+          "offset": 12,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "941c00",
+          "argument": 28,
+          "target": 28
+        },
+        {
+          "offset": 15,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self._singData"
+        },
+        {
+          "offset": 18,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600100",
+          "argument": 1,
+          "value": "cancelCB"
+        },
+        {
+          "offset": 21,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 24,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 25,
+          "opcode": "0x84",
+          "opname": "JUMP_FORWARD",
+          "bytes": "840000",
+          "argument": 0,
+          "target": 28
+        },
+        {
+          "offset": 28,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "data"
+        },
+        {
+          "offset": 31,
+          "opcode": "0xb0",
+          "opname": "STORE_FAST_ATTR",
+          "bytes": "b00000",
+          "argument": 0,
+          "value": "self._singData"
+        },
+        {
+          "offset": 34,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0200",
+          "argument": 2,
+          "value": "time"
+        },
+        {
+          "offset": 37,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600200",
+          "argument": 2,
+          "value": "time"
+        },
+        {
+          "offset": 40,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 43,
+          "opcode": "0xb0",
+          "opname": "STORE_FAST_ATTR",
+          "bytes": "b00300",
+          "argument": 3,
+          "value": "self._startTime"
+        },
+        {
+          "offset": 46,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0400",
+          "argument": 4,
+          "value": "ServiceAPI"
+        },
+        {
+          "offset": 49,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600500",
+          "argument": 5,
+          "value": "isSubclass"
+        },
+        {
+          "offset": 52,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self._singData"
+        },
+        {
+          "offset": 55,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650100",
+          "argument": 1,
+          "value": "PropSingInfo"
+        },
+        {
+          "offset": 58,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 61,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "94a900",
+          "argument": 169,
+          "target": 169
+        },
+        {
+          "offset": 64,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0600",
+          "argument": 6,
+          "value": "BigWorld"
+        },
+        {
+          "offset": 67,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600700",
+          "argument": 7,
+          "value": "player"
+        },
+        {
+          "offset": 70,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 73,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600800",
+          "argument": 8,
+          "value": "base"
+        },
+        {
+          "offset": 76,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600900",
+          "argument": 9,
+          "value": "onStartPropSing"
+        },
+        {
+          "offset": 79,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00a01",
+          "argument": 266,
+          "value": "data.itemID"
+        },
+        {
+          "offset": 82,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00b01",
+          "argument": 267,
+          "value": "data.num"
+        },
+        {
+          "offset": 85,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 88,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 89,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00c00",
+          "argument": 12,
+          "value": "self.getSingAnim"
+        },
+        {
+          "offset": 92,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 95,
+          "opcode": "0xb0",
+          "opname": "STORE_FAST_ATTR",
+          "bytes": "b00d00",
+          "argument": 13,
+          "value": "self._SingBase__anim"
+        },
+        {
+          "offset": 98,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00d00",
+          "argument": 13,
+          "value": "self._SingBase__anim"
+        },
+        {
+          "offset": 101,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "94ce00",
+          "argument": 206,
+          "target": 206
+        },
+        {
+          "offset": 104,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0600",
+          "argument": 6,
+          "value": "BigWorld"
+        },
+        {
+          "offset": 107,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600700",
+          "argument": 7,
+          "value": "player"
+        },
+        {
+          "offset": 110,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 113,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600e00",
+          "argument": 14,
+          "value": "hideWeapon"
+        },
+        {
+          "offset": 116,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0f00",
+          "argument": 15,
+          "value": "False"
+        },
+        {
+          "offset": 119,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 122,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 123,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0600",
+          "argument": 6,
+          "value": "BigWorld"
+        },
+        {
+          "offset": 126,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600700",
+          "argument": 7,
+          "value": "player"
+        },
+        {
+          "offset": 129,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 132,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601000",
+          "argument": 16,
+          "value": "SendMessage"
+        },
+        {
+          "offset": 135,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650200",
+          "argument": 2,
+          "value": "playAnimation"
+        },
+        {
+          "offset": 138,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b1100",
+          "argument": 17,
+          "value": "MessageArgs"
+        },
+        {
+          "offset": 141,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650300",
+          "argument": 3,
+          "value": "anim"
+        },
+        {
+          "offset": 144,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00d00",
+          "argument": 13,
+          "value": "self._SingBase__anim"
+        },
+        {
+          "offset": 147,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650400",
+          "argument": 4,
+          "value": "animTime"
+        },
+        {
+          "offset": 150,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self._singData"
+        },
+        {
+          "offset": 153,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601200",
+          "argument": 18,
+          "value": "secs"
+        },
+        {
+          "offset": 156,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830002",
+          "argument": 512,
+          "value": {
+            "positional": 0,
+            "keywords": 2
+          }
+        },
+        {
+          "offset": 159,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 162,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 163,
+          "opcode": "0x67",
+          "opname": "JUMP_ABSOLUTE",
+          "bytes": "67ce00",
+          "argument": 206,
+          "target": 206
+        },
+        {
+          "offset": 166,
+          "opcode": "0x84",
+          "opname": "JUMP_FORWARD",
+          "bytes": "842500",
+          "argument": 37,
+          "target": 206
+        },
+        {
+          "offset": 169,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0400",
+          "argument": 4,
+          "value": "ServiceAPI"
+        },
+        {
+          "offset": 172,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600500",
+          "argument": 5,
+          "value": "isSubclass"
+        },
+        {
+          "offset": 175,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self._singData"
+        },
+        {
+          "offset": 178,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650500",
+          "argument": 5,
+          "value": "HealSingInfo"
+        },
+        {
+          "offset": 181,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 184,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "94ce00",
+          "argument": 206,
+          "target": 206
+        },
+        {
+          "offset": 187,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b1300",
+          "argument": 19,
+          "value": "Globals"
+        },
+        {
+          "offset": 190,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600700",
+          "argument": 7,
+          "value": "player"
+        },
+        {
+          "offset": 193,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601000",
+          "argument": 16,
+          "value": "SendMessage"
+        },
+        {
+          "offset": 196,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650600",
+          "argument": 6,
+          "value": "onRescueStart"
+        },
+        {
+          "offset": 199,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 202,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 203,
+          "opcode": "0x84",
+          "opname": "JUMP_FORWARD",
+          "bytes": "840000",
+          "argument": 0,
+          "target": 206
+        },
+        {
+          "offset": 206,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0600",
+          "argument": 6,
+          "value": "BigWorld"
+        },
+        {
+          "offset": 209,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600700",
+          "argument": 7,
+          "value": "player"
+        },
+        {
+          "offset": 212,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 215,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601400",
+          "argument": 20,
+          "value": "startSingPosCheck"
+        },
+        {
+          "offset": 218,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self._singData"
+        },
+        {
+          "offset": 221,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601500",
+          "argument": 21,
+          "value": "pos"
+        },
+        {
+          "offset": 224,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self._singData"
+        },
+        {
+          "offset": 227,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601600",
+          "argument": 22,
+          "value": "inrange"
+        },
+        {
+          "offset": 230,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 233,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 234,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b1300",
+          "argument": 19,
+          "value": "Globals"
+        },
+        {
+          "offset": 237,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601700",
+          "argument": 23,
+          "value": "uiMgr"
+        },
+        {
+          "offset": 240,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601800",
+          "argument": 24,
+          "value": "enter_ui"
+        },
+        {
+          "offset": 243,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650700",
+          "argument": 7,
+          "value": "UIGeneralProgressBar"
+        },
+        {
+          "offset": 246,
+          "opcode": "0x72",
+          "opname": "BUILD_MAP",
+          "bytes": "720200",
+          "argument": 2
+        },
+        {
+          "offset": 249,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650800",
+          "argument": 8,
+          "value": "circle"
+        },
+        {
+          "offset": 252,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650900",
+          "argument": 9,
+          "value": "mode"
+        },
+        {
+          "offset": 255,
+          "opcode": "0x4d",
+          "opname": "STORE_MAP",
+          "bytes": "4d"
+        },
+        {
+          "offset": 256,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self._singData"
+        },
+        {
+          "offset": 259,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601900",
+          "argument": 25,
+          "value": "getTitle"
+        },
+        {
+          "offset": 262,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 265,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650a00",
+          "argument": 10,
+          "value": "title"
+        },
+        {
+          "offset": 268,
+          "opcode": "0x4d",
+          "opname": "STORE_MAP",
+          "bytes": "4d"
+        },
+        {
+          "offset": 269,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 272,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 273,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b1300",
+          "argument": 19,
+          "value": "Globals"
+        },
+        {
+          "offset": 276,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601700",
+          "argument": 23,
+          "value": "uiMgr"
+        },
+        {
+          "offset": 279,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601a00",
+          "argument": 26,
+          "value": "UIGeneralProgressBar"
+        },
+        {
+          "offset": 282,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601b00",
+          "argument": 27,
+          "value": "autoTiming"
+        },
+        {
+          "offset": 285,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self._singData"
+        },
+        {
+          "offset": 288,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601200",
+          "argument": 18,
+          "value": "secs"
+        },
+        {
+          "offset": 291,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a01c00",
+          "argument": 28,
+          "value": "self.onSingFinish"
+        },
+        {
+          "offset": 294,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a01d00",
+          "argument": 29,
+          "value": "self.onSingCancel"
+        },
+        {
+          "offset": 297,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830300",
+          "argument": 3,
+          "value": {
+            "positional": 3,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 300,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 301,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0600",
+          "argument": 6,
+          "value": "BigWorld"
+        },
+        {
+          "offset": 304,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600700",
+          "argument": 7,
+          "value": "player"
+        },
+        {
+          "offset": 307,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 310,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601e00",
+          "argument": 30,
+          "value": "refreshDtsPackage"
+        },
+        {
+          "offset": 313,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 316,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 317,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0600",
+          "argument": 6,
+          "value": "BigWorld"
+        },
+        {
+          "offset": 320,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600700",
+          "argument": 7,
+          "value": "player"
+        },
+        {
+          "offset": 323,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 326,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601f00",
+          "argument": 31,
+          "value": "refreshMedicineListComponent"
+        },
+        {
+          "offset": 329,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 332,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 333,
+          "opcode": "0x5e",
+          "opname": "LOAD_CONST_RETURN",
+          "bytes": "5e0000",
+          "argument": 0,
+          "value": null
+        }
+      ]
+    },
+    {
+      "entry": 424,
+      "filename": "ui\\UIBattlegroundsInGame.py",
+      "path": "/<module>/UIPanelMain/onStartMedicineSing",
+      "marshal_offset": 287273,
+      "co_argcount": 4,
+      "co_flags": 67,
+      "co_varnames": [
+        "self",
+        "singTime",
+        "itemID",
+        "number",
+        "addhp",
+        "data_item",
+        "extraBuff",
+        "addPercent"
+      ],
+      "co_names": [
+        "btnMedcine",
+        "getChildByName",
+        "setVisible",
+        "True",
+        "singing",
+        "legacyProperties",
+        "getBattleGroundPropData",
+        "hasattr",
+        "PROP_TYPE",
+        "HP_PREVIEW",
+        "EFFECT",
+        "TIMES",
+        "BigWorld",
+        "player",
+        "vestWildModeBuff",
+        "const",
+        "CombatUnitProperties",
+        "StrengthenHeal",
+        "helmetWildModeBuff",
+        "maps_utils",
+        "isBattleSecretTreasureModeMap",
+        "Globals",
+        "MAP_ID",
+        "getTotalMarkValueOfType",
+        "MARK_TYPE",
+        "INCREASE_MEDICINE_PERCENT_EFFECT",
+        "int",
+        "float",
+        "StopCoroutine",
+        "StartCoroutine",
+        "SendMessage",
+        "MessageArgs",
+        "False"
+      ],
+      "co_freevars": [],
+      "co_cellvars": [],
+      "co_code_sha256": "39f99506abc5846881f5b36ac284e7788d4bb5f49e505e71038e74b32217517f",
+      "co_code_hex": "a000006001006501008301006002009b0300830100399b0300b004006502006804009b05006006005d02008301006805009b0700a00805650300830200946300a00805600900947000a00805600a00a00805600b00255d030025680400677000840d00a00805600a005d0300256804009b0c00600d00830000600e009b0f006010006011009702009491006504008403006502009b0c00600d008300006012009b0f0060100060110097020094b500650400840300650200436806005d04006505005d060043256804009b13006014009b15006016008301009418019b0c00600d008300006017009b0f00601800601900830100650600256807009b1a009b1b005d04008301006505005d07004325830100680400840000a01c0065070083010039a01d006507005d01005d0400830300399b1500600d00601e006508009b1f006509009b0300650a009b0300650b009b2000830003830200395e0000",
+      "quantity_references": [
+        {
+          "offset": 86,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0300",
+          "argument": 3,
+          "value": "number"
+        },
+        {
+          "offset": 105,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0300",
+          "argument": 3,
+          "value": "number"
+        }
+      ],
+      "unknown_opcodes": [],
+      "instructions": [
+        {
+          "offset": 0,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self.btnMedcine"
+        },
+        {
+          "offset": 3,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600100",
+          "argument": 1,
+          "value": "getChildByName"
+        },
+        {
+          "offset": 6,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650100",
+          "argument": 1,
+          "value": "bar"
+        },
+        {
+          "offset": 9,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 12,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600200",
+          "argument": 2,
+          "value": "setVisible"
+        },
+        {
+          "offset": 15,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0300",
+          "argument": 3,
+          "value": "True"
+        },
+        {
+          "offset": 18,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 21,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 22,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0300",
+          "argument": 3,
+          "value": "True"
+        },
+        {
+          "offset": 25,
+          "opcode": "0xb0",
+          "opname": "STORE_FAST_ATTR",
+          "bytes": "b00400",
+          "argument": 4,
+          "value": "self.singing"
+        },
+        {
+          "offset": 28,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650200",
+          "argument": 2,
+          "value": 0
+        },
+        {
+          "offset": 31,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680400",
+          "argument": 4,
+          "value": "addhp"
+        },
+        {
+          "offset": 34,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0500",
+          "argument": 5,
+          "value": "legacyProperties"
+        },
+        {
+          "offset": 37,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600600",
+          "argument": 6,
+          "value": "getBattleGroundPropData"
+        },
+        {
+          "offset": 40,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "itemID"
+        },
+        {
+          "offset": 43,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 46,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680500",
+          "argument": 5,
+          "value": "data_item"
+        },
+        {
+          "offset": 49,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0700",
+          "argument": 7,
+          "value": "hasattr"
+        },
+        {
+          "offset": 52,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00805",
+          "argument": 1288,
+          "value": "data_item.PROP_TYPE"
+        },
+        {
+          "offset": 55,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650300",
+          "argument": 3,
+          "value": "HP_PREVIEW"
+        },
+        {
+          "offset": 58,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 61,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "946300",
+          "argument": 99,
+          "target": 99
+        },
+        {
+          "offset": 64,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00805",
+          "argument": 1288,
+          "value": "data_item.PROP_TYPE"
+        },
+        {
+          "offset": 67,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600900",
+          "argument": 9,
+          "value": "HP_PREVIEW"
+        },
+        {
+          "offset": 70,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "947000",
+          "argument": 112,
+          "target": 112
+        },
+        {
+          "offset": 73,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00805",
+          "argument": 1288,
+          "value": "data_item.PROP_TYPE"
+        },
+        {
+          "offset": 76,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600a00",
+          "argument": 10,
+          "value": "EFFECT"
+        },
+        {
+          "offset": 79,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00805",
+          "argument": 1288,
+          "value": "data_item.PROP_TYPE"
+        },
+        {
+          "offset": 82,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600b00",
+          "argument": 11,
+          "value": "TIMES"
+        },
+        {
+          "offset": 85,
+          "opcode": "0x25",
+          "opname": "BINARY_MULTIPLY",
+          "bytes": "25"
+        },
+        {
+          "offset": 86,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0300",
+          "argument": 3,
+          "value": "number"
+        },
+        {
+          "offset": 89,
+          "opcode": "0x25",
+          "opname": "BINARY_MULTIPLY",
+          "bytes": "25"
+        },
+        {
+          "offset": 90,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680400",
+          "argument": 4,
+          "value": "addhp"
+        },
+        {
+          "offset": 93,
+          "opcode": "0x67",
+          "opname": "JUMP_ABSOLUTE",
+          "bytes": "677000",
+          "argument": 112,
+          "target": 112
+        },
+        {
+          "offset": 96,
+          "opcode": "0x84",
+          "opname": "JUMP_FORWARD",
+          "bytes": "840d00",
+          "argument": 13,
+          "target": 112
+        },
+        {
+          "offset": 99,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00805",
+          "argument": 1288,
+          "value": "data_item.PROP_TYPE"
+        },
+        {
+          "offset": 102,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600a00",
+          "argument": 10,
+          "value": "EFFECT"
+        },
+        {
+          "offset": 105,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0300",
+          "argument": 3,
+          "value": "number"
+        },
+        {
+          "offset": 108,
+          "opcode": "0x25",
+          "opname": "BINARY_MULTIPLY",
+          "bytes": "25"
+        },
+        {
+          "offset": 109,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680400",
+          "argument": 4,
+          "value": "addhp"
+        },
+        {
+          "offset": 112,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0c00",
+          "argument": 12,
+          "value": "BigWorld"
+        },
+        {
+          "offset": 115,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600d00",
+          "argument": 13,
+          "value": "player"
+        },
+        {
+          "offset": 118,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 121,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600e00",
+          "argument": 14,
+          "value": "vestWildModeBuff"
+        },
+        {
+          "offset": 124,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0f00",
+          "argument": 15,
+          "value": "const"
+        },
+        {
+          "offset": 127,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601000",
+          "argument": 16,
+          "value": "CombatUnitProperties"
+        },
+        {
+          "offset": 130,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601100",
+          "argument": 17,
+          "value": "StrengthenHeal"
+        },
+        {
+          "offset": 133,
+          "opcode": "0x97",
+          "opname": "COMPARE_OP",
+          "bytes": "970200",
+          "argument": 2,
+          "value": "=="
+        },
+        {
+          "offset": 136,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "949100",
+          "argument": 145,
+          "target": 145
+        },
+        {
+          "offset": 139,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650400",
+          "argument": 4,
+          "value": 0.2
+        },
+        {
+          "offset": 142,
+          "opcode": "0x84",
+          "opname": "JUMP_FORWARD",
+          "bytes": "840300",
+          "argument": 3,
+          "target": 148
+        },
+        {
+          "offset": 145,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650200",
+          "argument": 2,
+          "value": 0
+        },
+        {
+          "offset": 148,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0c00",
+          "argument": 12,
+          "value": "BigWorld"
+        },
+        {
+          "offset": 151,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600d00",
+          "argument": 13,
+          "value": "player"
+        },
+        {
+          "offset": 154,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 157,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601200",
+          "argument": 18,
+          "value": "helmetWildModeBuff"
+        },
+        {
+          "offset": 160,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0f00",
+          "argument": 15,
+          "value": "const"
+        },
+        {
+          "offset": 163,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601000",
+          "argument": 16,
+          "value": "CombatUnitProperties"
+        },
+        {
+          "offset": 166,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601100",
+          "argument": 17,
+          "value": "StrengthenHeal"
+        },
+        {
+          "offset": 169,
+          "opcode": "0x97",
+          "opname": "COMPARE_OP",
+          "bytes": "970200",
+          "argument": 2,
+          "value": "=="
+        },
+        {
+          "offset": 172,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "94b500",
+          "argument": 181,
+          "target": 181
+        },
+        {
+          "offset": 175,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650400",
+          "argument": 4,
+          "value": 0.2
+        },
+        {
+          "offset": 178,
+          "opcode": "0x84",
+          "opname": "JUMP_FORWARD",
+          "bytes": "840300",
+          "argument": 3,
+          "target": 184
+        },
+        {
+          "offset": 181,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650200",
+          "argument": 2,
+          "value": 0
+        },
+        {
+          "offset": 184,
+          "opcode": "0x43",
+          "opname": "BINARY_SUBTRACT_INFERRED",
+          "bytes": "43"
+        },
+        {
+          "offset": 185,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680600",
+          "argument": 6,
+          "value": "extraBuff"
+        },
+        {
+          "offset": 188,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0400",
+          "argument": 4,
+          "value": "addhp"
+        },
+        {
+          "offset": 191,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650500",
+          "argument": 5,
+          "value": 1
+        },
+        {
+          "offset": 194,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0600",
+          "argument": 6,
+          "value": "extraBuff"
+        },
+        {
+          "offset": 197,
+          "opcode": "0x43",
+          "opname": "BINARY_SUBTRACT_INFERRED",
+          "bytes": "43"
+        },
+        {
+          "offset": 198,
+          "opcode": "0x25",
+          "opname": "BINARY_MULTIPLY",
+          "bytes": "25"
+        },
+        {
+          "offset": 199,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680400",
+          "argument": 4,
+          "value": "addhp"
+        },
+        {
+          "offset": 202,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b1300",
+          "argument": 19,
+          "value": "maps_utils"
+        },
+        {
+          "offset": 205,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601400",
+          "argument": 20,
+          "value": "isBattleSecretTreasureModeMap"
+        },
+        {
+          "offset": 208,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b1500",
+          "argument": 21,
+          "value": "Globals"
+        },
+        {
+          "offset": 211,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601600",
+          "argument": 22,
+          "value": "MAP_ID"
+        },
+        {
+          "offset": 214,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 217,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "941801",
+          "argument": 280,
+          "target": 280
+        },
+        {
+          "offset": 220,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0c00",
+          "argument": 12,
+          "value": "BigWorld"
+        },
+        {
+          "offset": 223,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600d00",
+          "argument": 13,
+          "value": "player"
+        },
+        {
+          "offset": 226,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 229,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601700",
+          "argument": 23,
+          "value": "getTotalMarkValueOfType"
+        },
+        {
+          "offset": 232,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0f00",
+          "argument": 15,
+          "value": "const"
+        },
+        {
+          "offset": 235,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601800",
+          "argument": 24,
+          "value": "MARK_TYPE"
+        },
+        {
+          "offset": 238,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601900",
+          "argument": 25,
+          "value": "INCREASE_MEDICINE_PERCENT_EFFECT"
+        },
+        {
+          "offset": 241,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 244,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650600",
+          "argument": 6,
+          "value": 0.01
+        },
+        {
+          "offset": 247,
+          "opcode": "0x25",
+          "opname": "BINARY_MULTIPLY",
+          "bytes": "25"
+        },
+        {
+          "offset": 248,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680700",
+          "argument": 7,
+          "value": "addPercent"
+        },
+        {
+          "offset": 251,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b1a00",
+          "argument": 26,
+          "value": "int"
+        },
+        {
+          "offset": 254,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b1b00",
+          "argument": 27,
+          "value": "float"
+        },
+        {
+          "offset": 257,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0400",
+          "argument": 4,
+          "value": "addhp"
+        },
+        {
+          "offset": 260,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 263,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650500",
+          "argument": 5,
+          "value": 1
+        },
+        {
+          "offset": 266,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0700",
+          "argument": 7,
+          "value": "addPercent"
+        },
+        {
+          "offset": 269,
+          "opcode": "0x43",
+          "opname": "BINARY_SUBTRACT_INFERRED",
+          "bytes": "43"
+        },
+        {
+          "offset": 270,
+          "opcode": "0x25",
+          "opname": "BINARY_MULTIPLY",
+          "bytes": "25"
+        },
+        {
+          "offset": 271,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 274,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680400",
+          "argument": 4,
+          "value": "addhp"
+        },
+        {
+          "offset": 277,
+          "opcode": "0x84",
+          "opname": "JUMP_FORWARD",
+          "bytes": "840000",
+          "argument": 0,
+          "target": 280
+        },
+        {
+          "offset": 280,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a01c00",
+          "argument": 28,
+          "value": "self.StopCoroutine"
+        },
+        {
+          "offset": 283,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650700",
+          "argument": 7,
+          "value": "updateMedicineBar"
+        },
+        {
+          "offset": 286,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 289,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 290,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a01d00",
+          "argument": 29,
+          "value": "self.StartCoroutine"
+        },
+        {
+          "offset": 293,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650700",
+          "argument": 7,
+          "value": "updateMedicineBar"
+        },
+        {
+          "offset": 296,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "singTime"
+        },
+        {
+          "offset": 299,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0400",
+          "argument": 4,
+          "value": "addhp"
+        },
+        {
+          "offset": 302,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830300",
+          "argument": 3,
+          "value": {
+            "positional": 3,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 305,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 306,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b1500",
+          "argument": 21,
+          "value": "Globals"
+        },
+        {
+          "offset": 309,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600d00",
+          "argument": 13,
+          "value": "player"
+        },
+        {
+          "offset": 312,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601e00",
+          "argument": 30,
+          "value": "SendMessage"
+        },
+        {
+          "offset": 315,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650800",
+          "argument": 8,
+          "value": "msgUserInput"
+        },
+        {
+          "offset": 318,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b1f00",
+          "argument": 31,
+          "value": "MessageArgs"
+        },
+        {
+          "offset": 321,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650900",
+          "argument": 9,
+          "value": "breakNavi"
+        },
+        {
+          "offset": 324,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0300",
+          "argument": 3,
+          "value": "True"
+        },
+        {
+          "offset": 327,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650a00",
+          "argument": 10,
+          "value": "breakTeleport"
+        },
+        {
+          "offset": 330,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0300",
+          "argument": 3,
+          "value": "True"
+        },
+        {
+          "offset": 333,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650b00",
+          "argument": 11,
+          "value": "breakHangInWorld"
+        },
+        {
+          "offset": 336,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b2000",
+          "argument": 32,
+          "value": "False"
+        },
+        {
+          "offset": 339,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830003",
+          "argument": 768,
+          "value": {
+            "positional": 0,
+            "keywords": 3
+          }
+        },
+        {
+          "offset": 342,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 345,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 346,
+          "opcode": "0x5e",
+          "opname": "LOAD_CONST_RETURN",
+          "bytes": "5e0000",
+          "argument": 0,
+          "value": null
+        }
+      ]
+    },
+    {
+      "entry": 424,
+      "filename": "ui\\UIBattlegroundsInGame.py",
+      "path": "/<module>/UIPanelMain/updateMedicineBar",
+      "marshal_offset": 288299,
+      "co_argcount": 3,
+      "co_flags": 99,
+      "co_varnames": [
+        "self",
+        "singTime",
+        "addhp",
+        "curTime",
+        "startTime",
+        "finishTime",
+        "bar",
+        "percent"
+      ],
+      "co_names": [
+        "time",
+        "btnMedcine",
+        "getChildByName",
+        "_hp",
+        "lastHP",
+        "setPercent",
+        "float",
+        "getPercent",
+        "BigWorld",
+        "player",
+        "isObserver",
+        "hp_process_pre_add",
+        "maxHp",
+        "WaitForSeconds"
+      ],
+      "co_freevars": [],
+      "co_cellvars": [],
+      "co_code_sha256": "2a7823efc3ab3d9f8707e81516f6181944fe6fc7b2743239e6acf521431621ec",
+      "co_code_hex": "9b00006000008300006803005d03006804005d03005d010043680500a00100600200650100830100680600a00300b004009e9f005d05005d030097040094d200a005065d03005d04003f650200255d01000a830100399b0600a007068300008301006502000a5d0200256807005d0700a00400436807009b080060090083000094b8009b0800600900830000600a000c94b800a00b00600500a004005d020043650200259b0800600900830000600c000a830100398400009b0d0065030083010040399b0000600000830000680300673400215e0000",
+      "quantity_references": [],
+      "unknown_opcodes": [
+        "0x0c",
+        "0x3f",
+        "0x40"
+      ],
+      "instructions": [
+        {
+          "offset": 0,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0000",
+          "argument": 0,
+          "value": "time"
+        },
+        {
+          "offset": 3,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600000",
+          "argument": 0,
+          "value": "time"
+        },
+        {
+          "offset": 6,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 9,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680300",
+          "argument": 3,
+          "value": "curTime"
+        },
+        {
+          "offset": 12,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0300",
+          "argument": 3,
+          "value": "curTime"
+        },
+        {
+          "offset": 15,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680400",
+          "argument": 4,
+          "value": "startTime"
+        },
+        {
+          "offset": 18,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0300",
+          "argument": 3,
+          "value": "curTime"
+        },
+        {
+          "offset": 21,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "singTime"
+        },
+        {
+          "offset": 24,
+          "opcode": "0x43",
+          "opname": "BINARY_SUBTRACT_INFERRED",
+          "bytes": "43"
+        },
+        {
+          "offset": 25,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680500",
+          "argument": 5,
+          "value": "finishTime"
+        },
+        {
+          "offset": 28,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00100",
+          "argument": 1,
+          "value": "self.btnMedcine"
+        },
+        {
+          "offset": 31,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600200",
+          "argument": 2,
+          "value": "getChildByName"
+        },
+        {
+          "offset": 34,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650100",
+          "argument": 1,
+          "value": "bar"
+        },
+        {
+          "offset": 37,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 40,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680600",
+          "argument": 6,
+          "value": "bar"
+        },
+        {
+          "offset": 43,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00300",
+          "argument": 3,
+          "value": "self._hp"
+        },
+        {
+          "offset": 46,
+          "opcode": "0xb0",
+          "opname": "STORE_FAST_ATTR",
+          "bytes": "b00400",
+          "argument": 4,
+          "value": "self.lastHP"
+        },
+        {
+          "offset": 49,
+          "opcode": "0x9e",
+          "opname": "SETUP_LOOP",
+          "bytes": "9e9f00",
+          "argument": 159,
+          "target": 211
+        },
+        {
+          "offset": 52,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0500",
+          "argument": 5,
+          "value": "finishTime"
+        },
+        {
+          "offset": 55,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0300",
+          "argument": 3,
+          "value": "curTime"
+        },
+        {
+          "offset": 58,
+          "opcode": "0x97",
+          "opname": "COMPARE_OP",
+          "bytes": "970400",
+          "argument": 4,
+          "value": ">"
+        },
+        {
+          "offset": 61,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "94d200",
+          "argument": 210,
+          "target": 210
+        },
+        {
+          "offset": 64,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00506",
+          "argument": 1541,
+          "value": "bar.setPercent"
+        },
+        {
+          "offset": 67,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0300",
+          "argument": 3,
+          "value": "curTime"
+        },
+        {
+          "offset": 70,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0400",
+          "argument": 4,
+          "value": "startTime"
+        },
+        {
+          "offset": 73,
+          "opcode": "0x3f",
+          "opname": "UNKNOWN_3F",
+          "bytes": "3f"
+        },
+        {
+          "offset": 74,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650200",
+          "argument": 2,
+          "value": 100
+        },
+        {
+          "offset": 77,
+          "opcode": "0x25",
+          "opname": "BINARY_MULTIPLY",
+          "bytes": "25"
+        },
+        {
+          "offset": 78,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "singTime"
+        },
+        {
+          "offset": 81,
+          "opcode": "0x0a",
+          "opname": "BINARY_DIVIDE_INFERRED",
+          "bytes": "0a"
+        },
+        {
+          "offset": 82,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 85,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 86,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0600",
+          "argument": 6,
+          "value": "float"
+        },
+        {
+          "offset": 89,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00706",
+          "argument": 1543,
+          "value": "bar.getPercent"
+        },
+        {
+          "offset": 92,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 95,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 98,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650200",
+          "argument": 2,
+          "value": 100
+        },
+        {
+          "offset": 101,
+          "opcode": "0x0a",
+          "opname": "BINARY_DIVIDE_INFERRED",
+          "bytes": "0a"
+        },
+        {
+          "offset": 102,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "addhp"
+        },
+        {
+          "offset": 105,
+          "opcode": "0x25",
+          "opname": "BINARY_MULTIPLY",
+          "bytes": "25"
+        },
+        {
+          "offset": 106,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680700",
+          "argument": 7,
+          "value": "percent"
+        },
+        {
+          "offset": 109,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0700",
+          "argument": 7,
+          "value": "percent"
+        },
+        {
+          "offset": 112,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00400",
+          "argument": 4,
+          "value": "self.lastHP"
+        },
+        {
+          "offset": 115,
+          "opcode": "0x43",
+          "opname": "BINARY_SUBTRACT_INFERRED",
+          "bytes": "43"
+        },
+        {
+          "offset": 116,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680700",
+          "argument": 7,
+          "value": "percent"
+        },
+        {
+          "offset": 119,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0800",
+          "argument": 8,
+          "value": "BigWorld"
+        },
+        {
+          "offset": 122,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600900",
+          "argument": 9,
+          "value": "player"
+        },
+        {
+          "offset": 125,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 128,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "94b800",
+          "argument": 184,
+          "target": 184
+        },
+        {
+          "offset": 131,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0800",
+          "argument": 8,
+          "value": "BigWorld"
+        },
+        {
+          "offset": 134,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600900",
+          "argument": 9,
+          "value": "player"
+        },
+        {
+          "offset": 137,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 140,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600a00",
+          "argument": 10,
+          "value": "isObserver"
+        },
+        {
+          "offset": 143,
+          "opcode": "0x0c",
+          "opname": "UNKNOWN_0C",
+          "bytes": "0c"
+        },
+        {
+          "offset": 144,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "94b800",
+          "argument": 184,
+          "target": 184
+        },
+        {
+          "offset": 147,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00b00",
+          "argument": 11,
+          "value": "self.hp_process_pre_add"
+        },
+        {
+          "offset": 150,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600500",
+          "argument": 5,
+          "value": "setPercent"
+        },
+        {
+          "offset": 153,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00400",
+          "argument": 4,
+          "value": "self.lastHP"
+        },
+        {
+          "offset": 156,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "addhp"
+        },
+        {
+          "offset": 159,
+          "opcode": "0x43",
+          "opname": "BINARY_SUBTRACT_INFERRED",
+          "bytes": "43"
+        },
+        {
+          "offset": 160,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650200",
+          "argument": 2,
+          "value": 100
+        },
+        {
+          "offset": 163,
+          "opcode": "0x25",
+          "opname": "BINARY_MULTIPLY",
+          "bytes": "25"
+        },
+        {
+          "offset": 164,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0800",
+          "argument": 8,
+          "value": "BigWorld"
+        },
+        {
+          "offset": 167,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600900",
+          "argument": 9,
+          "value": "player"
+        },
+        {
+          "offset": 170,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 173,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600c00",
+          "argument": 12,
+          "value": "maxHp"
+        },
+        {
+          "offset": 176,
+          "opcode": "0x0a",
+          "opname": "BINARY_DIVIDE_INFERRED",
+          "bytes": "0a"
+        },
+        {
+          "offset": 177,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 180,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 181,
+          "opcode": "0x84",
+          "opname": "JUMP_FORWARD",
+          "bytes": "840000",
+          "argument": 0,
+          "target": 184
+        },
+        {
+          "offset": 184,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0d00",
+          "argument": 13,
+          "value": "WaitForSeconds"
+        },
+        {
+          "offset": 187,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650300",
+          "argument": 3,
+          "value": 0.1
+        },
+        {
+          "offset": 190,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 193,
+          "opcode": "0x40",
+          "opname": "UNKNOWN_40",
+          "bytes": "40"
+        },
+        {
+          "offset": 194,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 195,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0000",
+          "argument": 0,
+          "value": "time"
+        },
+        {
+          "offset": 198,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600000",
+          "argument": 0,
+          "value": "time"
+        },
+        {
+          "offset": 201,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 204,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680300",
+          "argument": 3,
+          "value": "curTime"
+        },
+        {
+          "offset": 207,
+          "opcode": "0x67",
+          "opname": "JUMP_ABSOLUTE",
+          "bytes": "673400",
+          "argument": 52,
+          "target": 52
+        },
+        {
+          "offset": 210,
+          "opcode": "0x21",
+          "opname": "POP_BLOCK",
+          "bytes": "21"
+        },
+        {
+          "offset": 211,
+          "opcode": "0x5e",
+          "opname": "LOAD_CONST_RETURN",
+          "bytes": "5e0000",
+          "argument": 0,
+          "value": null
+        }
+      ]
+    }
+  ],
+  "unknowns": [
+    "External base.onStartPropSing handler, quantity validation/normalization and authoritative consumption/effect implementation are not recovered.",
+    "onPropSingFinishServer receives an externally supplied number; changing the local start argument does not establish what that callback will return.",
+    "Package3.canDelFoldedItem rejects number<=0; the remote handler's connection to that validator is unresolved.",
+    "State-machine event dispatch, native mailbox marshalling and server behavior have not been executed by this audit."
+  ]
+}

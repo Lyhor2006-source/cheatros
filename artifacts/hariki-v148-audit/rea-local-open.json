@@ -1,0 +1,9 @@
+{
+  "result": {
+    "path": "D:\\Ryomanx\\cheatros\\artifacts\\hariki-v148-audit\\ultra\\Payload\\client.app\\Frameworks\\HK.framework\\HK",
+    "format": "mach-o",
+    "kind": "executable",
+    "sha256": "b58553fdc40f5dad1ac822dba1b1fb6e1eb18f534a2783e657c435167370730b",
+    "architecture": "arm64"
+  }
+}

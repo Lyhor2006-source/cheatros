@@ -1,0 +1,2341 @@
+{
+  "source_sha256": "ace464e41ae5f1d35cb864214aeabb1f7208c4b387477760c5a80f2983b1fe38",
+  "limitations": [
+    "Partial static opcode map; inferred and unknown instructions retained",
+    "Weapon display-name mapping and new runtime cadence unverified"
+  ],
+  "methods": [
+    {
+      "entry": 841,
+      "filename": "weapon\\DtsRail.py",
+      "decoded_sha256": "5430a20de54e7c5b5c38d3c7da94fb0ff3201a77f7cd3e0fcac5d9965fe44e7d",
+      "path": "/<module>/ColdWeaponRail/getShootInterval",
+      "marshal_offset": 5338,
+      "instructions": [
+        {
+          "offset": 0,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0000",
+          "argument": 0,
+          "value": "BigWorld"
+        },
+        {
+          "offset": 3,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600100",
+          "argument": 1,
+          "value": "player"
+        },
+        {
+          "offset": 6,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 9,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600200",
+          "argument": 2,
+          "value": "getDtsGunCompProperty"
+        },
+        {
+          "offset": 12,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0300",
+          "argument": 3,
+          "value": "dts_const"
+        },
+        {
+          "offset": 15,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600400",
+          "argument": 4,
+          "value": "DtsWeaponCompProperties"
+        },
+        {
+          "offset": 18,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600500",
+          "argument": 5,
+          "value": "WeaponFireSpeed"
+        },
+        {
+          "offset": 21,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 24,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680100",
+          "argument": 1,
+          "value": "totalFactor"
+        },
+        {
+          "offset": 27,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0000",
+          "argument": 0,
+          "value": "BigWorld"
+        },
+        {
+          "offset": 30,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600100",
+          "argument": 1,
+          "value": "player"
+        },
+        {
+          "offset": 33,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 36,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600600",
+          "argument": 6,
+          "value": "getShootExtraFactor"
+        },
+        {
+          "offset": 39,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00700",
+          "argument": 7,
+          "value": "self.bullet_type"
+        },
+        {
+          "offset": 42,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 45,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680200",
+          "argument": 2,
+          "value": "extraFactor"
+        },
+        {
+          "offset": 48,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650100",
+          "argument": 1,
+          "value": 60.0
+        },
+        {
+          "offset": 51,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00800",
+          "argument": 8,
+          "value": "self.data"
+        },
+        {
+          "offset": 54,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600900",
+          "argument": 9,
+          "value": "FIRE_SPEED"
+        },
+        {
+          "offset": 57,
+          "opcode": "0x0a",
+          "opname": "BINARY_DIVIDE_INFERRED",
+          "bytes": "0a"
+        },
+        {
+          "offset": 58,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650200",
+          "argument": 2,
+          "value": 1.0
+        },
+        {
+          "offset": 61,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "totalFactor"
+        },
+        {
+          "offset": 64,
+          "opcode": "0x43",
+          "opname": "BINARY_SUBTRACT_INFERRED",
+          "bytes": "43"
+        },
+        {
+          "offset": 65,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "extraFactor"
+        },
+        {
+          "offset": 68,
+          "opcode": "0x43",
+          "opname": "BINARY_SUBTRACT_INFERRED",
+          "bytes": "43"
+        },
+        {
+          "offset": 69,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0000",
+          "argument": 0,
+          "value": "BigWorld"
+        },
+        {
+          "offset": 72,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600100",
+          "argument": 1,
+          "value": "player"
+        },
+        {
+          "offset": 75,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 78,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600a00",
+          "argument": 10,
+          "value": "getTotalMarkValueOfType"
+        },
+        {
+          "offset": 81,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0b00",
+          "argument": 11,
+          "value": "const"
+        },
+        {
+          "offset": 84,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600c00",
+          "argument": 12,
+          "value": "MARK_TYPE"
+        },
+        {
+          "offset": 87,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600d00",
+          "argument": 13,
+          "value": "COLD_WEAPON_ATTACK_INTERVAL_SPEED"
+        },
+        {
+          "offset": 90,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 93,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650300",
+          "argument": 3,
+          "value": 100.0
+        },
+        {
+          "offset": 96,
+          "opcode": "0x0a",
+          "opname": "BINARY_DIVIDE_INFERRED",
+          "bytes": "0a"
+        },
+        {
+          "offset": 97,
+          "opcode": "0x43",
+          "opname": "BINARY_SUBTRACT_INFERRED",
+          "bytes": "43"
+        },
+        {
+          "offset": 98,
+          "opcode": "0x0a",
+          "opname": "BINARY_DIVIDE_INFERRED",
+          "bytes": "0a"
+        },
+        {
+          "offset": 99,
+          "opcode": "0x4a",
+          "opname": "RETURN_VALUE",
+          "bytes": "4a"
+        }
+      ]
+    },
+    {
+      "entry": 65,
+      "filename": "weapon\\logic_ctrls\\WeaponManager.py",
+      "decoded_sha256": "3cc9dfc1c4bcecb9f87b535ee83d385b53aeae2ebd20f891109b651e773881b9",
+      "path": "/<module>/WeaponManager/Awake",
+      "marshal_offset": 539,
+      "instructions": [
+        {
+          "offset": 0,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0000",
+          "argument": 0,
+          "value": "WeaponMachine"
+        },
+        {
+          "offset": 3,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600000",
+          "argument": 0,
+          "value": "WeaponMachine"
+        },
+        {
+          "offset": 6,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 9,
+          "opcode": "0xb0",
+          "opname": "STORE_FAST_ATTR",
+          "bytes": "b00100",
+          "argument": 1,
+          "value": "self.machine"
+        },
+        {
+          "offset": 12,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650000",
+          "argument": 0,
+          "value": null
+        },
+        {
+          "offset": 15,
+          "opcode": "0xb0",
+          "opname": "STORE_FAST_ATTR",
+          "bytes": "b00300",
+          "argument": 3,
+          "value": "self._weapon"
+        },
+        {
+          "offset": 18,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650000",
+          "argument": 0,
+          "value": null
+        },
+        {
+          "offset": 21,
+          "opcode": "0xb0",
+          "opname": "STORE_FAST_ATTR",
+          "bytes": "b00400",
+          "argument": 4,
+          "value": "self._weapon_obj"
+        },
+        {
+          "offset": 24,
+          "opcode": "0x5e",
+          "opname": "LOAD_CONST_RETURN",
+          "bytes": "5e0000",
+          "argument": 0,
+          "value": null
+        }
+      ]
+    },
+    {
+      "entry": 65,
+      "filename": "weapon\\logic_ctrls\\WeaponManager.py",
+      "decoded_sha256": "3cc9dfc1c4bcecb9f87b535ee83d385b53aeae2ebd20f891109b651e773881b9",
+      "path": "/<module>/WeaponManager/__doSelect",
+      "marshal_offset": 2011,
+      "instructions": [
+        {
+          "offset": 0,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self.machine"
+        },
+        {
+          "offset": 3,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "941300",
+          "argument": 19,
+          "target": 19
+        },
+        {
+          "offset": 6,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self.machine"
+        },
+        {
+          "offset": 9,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600100",
+          "argument": 1,
+          "value": "stop"
+        },
+        {
+          "offset": 12,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 15,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 16,
+          "opcode": "0x84",
+          "opname": "JUMP_FORWARD",
+          "bytes": "840000",
+          "argument": 0,
+          "target": 19
+        },
+        {
+          "offset": 19,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00200",
+          "argument": 2,
+          "value": "self._weapon_obj"
+        },
+        {
+          "offset": 22,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "943c00",
+          "argument": 60,
+          "target": 60
+        },
+        {
+          "offset": 25,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00300",
+          "argument": 3,
+          "value": "self._weapon"
+        },
+        {
+          "offset": 28,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600400",
+          "argument": 4,
+          "value": "handleMsg"
+        },
+        {
+          "offset": 31,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0500",
+          "argument": 5,
+          "value": "PWEventEnum"
+        },
+        {
+          "offset": 34,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600600",
+          "argument": 6,
+          "value": "MSG_SELECT_OUT"
+        },
+        {
+          "offset": 37,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650000",
+          "argument": 0,
+          "value": null
+        },
+        {
+          "offset": 40,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 43,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 44,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0800",
+          "argument": 8,
+          "value": "Object"
+        },
+        {
+          "offset": 47,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600900",
+          "argument": 9,
+          "value": "Destroy"
+        },
+        {
+          "offset": 50,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00200",
+          "argument": 2,
+          "value": "self._weapon_obj"
+        },
+        {
+          "offset": 53,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 56,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 57,
+          "opcode": "0x84",
+          "opname": "JUMP_FORWARD",
+          "bytes": "840000",
+          "argument": 0,
+          "target": 60
+        },
+        {
+          "offset": 60,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0a00",
+          "argument": 10,
+          "value": "Application"
+        },
+        {
+          "offset": 63,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600b00",
+          "argument": 11,
+          "value": "CreateGameObject"
+        },
+        {
+          "offset": 66,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650100",
+          "argument": 1,
+          "value": "weapon_obj"
+        },
+        {
+          "offset": 69,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 72,
+          "opcode": "0xb0",
+          "opname": "STORE_FAST_ATTR",
+          "bytes": "b00200",
+          "argument": 2,
+          "value": "self._weapon_obj"
+        },
+        {
+          "offset": 75,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0c00",
+          "argument": 12,
+          "value": "WeaponFactory"
+        },
+        {
+          "offset": 78,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600d00",
+          "argument": 13,
+          "value": "createWeapon"
+        },
+        {
+          "offset": 81,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00200",
+          "argument": 2,
+          "value": "self._weapon_obj"
+        },
+        {
+          "offset": 84,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "weaponContainer"
+        },
+        {
+          "offset": 87,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650000",
+          "argument": 0,
+          "value": null
+        },
+        {
+          "offset": 90,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830300",
+          "argument": 3,
+          "value": {
+            "positional": 3,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 93,
+          "opcode": "0xb0",
+          "opname": "STORE_FAST_ATTR",
+          "bytes": "b00300",
+          "argument": 3,
+          "value": "self._weapon"
+        },
+        {
+          "offset": 96,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00200",
+          "argument": 2,
+          "value": "self._weapon_obj"
+        },
+        {
+          "offset": 99,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600e00",
+          "argument": 14,
+          "value": "transform"
+        },
+        {
+          "offset": 102,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600f00",
+          "argument": 15,
+          "value": "SetParent"
+        },
+        {
+          "offset": 105,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b1000",
+          "argument": 16,
+          "value": "Camera"
+        },
+        {
+          "offset": 108,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601100",
+          "argument": 17,
+          "value": "main"
+        },
+        {
+          "offset": 111,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600e00",
+          "argument": 14,
+          "value": "transform"
+        },
+        {
+          "offset": 114,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b1200",
+          "argument": 18,
+          "value": "False"
+        },
+        {
+          "offset": 117,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 120,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 121,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a01300",
+          "argument": 19,
+          "value": "self.gameObject"
+        },
+        {
+          "offset": 124,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00300",
+          "argument": 3,
+          "value": "self._weapon"
+        },
+        {
+          "offset": 127,
+          "opcode": "0x9c",
+          "opname": "STORE_ATTR",
+          "bytes": "9c1400",
+          "argument": 20,
+          "value": "holder"
+        },
+        {
+          "offset": 130,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self.machine"
+        },
+        {
+          "offset": 133,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "94a100",
+          "argument": 161,
+          "target": 161
+        },
+        {
+          "offset": 136,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self.machine"
+        },
+        {
+          "offset": 139,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601500",
+          "argument": 21,
+          "value": "initStates"
+        },
+        {
+          "offset": 142,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b1600",
+          "argument": 22,
+          "value": "weakref"
+        },
+        {
+          "offset": 145,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601700",
+          "argument": 23,
+          "value": "proxy"
+        },
+        {
+          "offset": 148,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00300",
+          "argument": 3,
+          "value": "self._weapon"
+        },
+        {
+          "offset": 151,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 154,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 157,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 158,
+          "opcode": "0x84",
+          "opname": "JUMP_FORWARD",
+          "bytes": "840000",
+          "argument": 0,
+          "target": 161
+        },
+        {
+          "offset": 161,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00300",
+          "argument": 3,
+          "value": "self._weapon"
+        },
+        {
+          "offset": 164,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601800",
+          "argument": 24,
+          "value": "onSelect"
+        },
+        {
+          "offset": 167,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830000",
+          "argument": 0,
+          "value": {
+            "positional": 0,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 170,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 171,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b1900",
+          "argument": 25,
+          "value": "WeaponStateEnum"
+        },
+        {
+          "offset": 174,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601a00",
+          "argument": 26,
+          "value": "WEAPON_SELECT"
+        },
+        {
+          "offset": 177,
+          "opcode": "0x68",
+          "opname": "STORE_FAST",
+          "bytes": "680300",
+          "argument": 3,
+          "value": "firstState"
+        },
+        {
+          "offset": 180,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self.machine"
+        },
+        {
+          "offset": 183,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601b00",
+          "argument": 27,
+          "value": "push_data"
+        },
+        {
+          "offset": 186,
+          "opcode": "0x65",
+          "opname": "LOAD_CONST",
+          "bytes": "650200",
+          "argument": 2,
+          "value": "confirmed_time"
+        },
+        {
+          "offset": 189,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "selectTime"
+        },
+        {
+          "offset": 192,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 195,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 196,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "self.machine"
+        },
+        {
+          "offset": 199,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "601c00",
+          "argument": 28,
+          "value": "run"
+        },
+        {
+          "offset": 202,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0300",
+          "argument": 3,
+          "value": "firstState"
+        },
+        {
+          "offset": 205,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830100",
+          "argument": 1,
+          "value": {
+            "positional": 1,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 208,
+          "opcode": "0x39",
+          "opname": "POP_TOP",
+          "bytes": "39"
+        },
+        {
+          "offset": 209,
+          "opcode": "0x5e",
+          "opname": "LOAD_CONST_RETURN",
+          "bytes": "5e0000",
+          "argument": 0,
+          "value": null
+        }
+      ]
+    },
+    {
+      "entry": 2190,
+      "filename": "weapon\\DtsWeaponFactory.py",
+      "decoded_sha256": "fa2d08ccfbb1fe51451cad9e8ffa8e4b826b750ad06c84a7ae06563b6b93f5c7",
+      "path": "/<module>/createWeapon",
+      "marshal_offset": 511,
+      "instructions": [
+        {
+          "offset": 0,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00001",
+          "argument": 256,
+          "value": "weaponContainer.weaponType"
+        },
+        {
+          "offset": 3,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0100",
+          "argument": 1,
+          "value": "dts_const"
+        },
+        {
+          "offset": 6,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600200",
+          "argument": 2,
+          "value": "DtsWeaponType"
+        },
+        {
+          "offset": 9,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600300",
+          "argument": 3,
+          "value": "Gun"
+        },
+        {
+          "offset": 12,
+          "opcode": "0x97",
+          "opname": "COMPARE_OP",
+          "bytes": "970200",
+          "argument": 2,
+          "value": "=="
+        },
+        {
+          "offset": 15,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "943a00",
+          "argument": 58,
+          "target": 58
+        },
+        {
+          "offset": 18,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0400",
+          "argument": 4,
+          "value": "doCreateWeapon"
+        },
+        {
+          "offset": 21,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0000",
+          "argument": 0,
+          "value": "gameObject"
+        },
+        {
+          "offset": 24,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "weaponContainer"
+        },
+        {
+          "offset": 27,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "fromRail"
+        },
+        {
+          "offset": 30,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0500",
+          "argument": 5,
+          "value": "GunRail"
+        },
+        {
+          "offset": 33,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830400",
+          "argument": 4,
+          "value": {
+            "positional": 4,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 36,
+          "opcode": "0x82",
+          "opname": "JUMP_IF_TRUE_OR_POP",
+          "bytes": "823900",
+          "argument": 57,
+          "target": 57
+        },
+        {
+          "offset": 39,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0600",
+          "argument": 6,
+          "value": "createExplosive"
+        },
+        {
+          "offset": 42,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0000",
+          "argument": 0,
+          "value": "gameObject"
+        },
+        {
+          "offset": 45,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "weaponContainer"
+        },
+        {
+          "offset": 48,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "fromRail"
+        },
+        {
+          "offset": 51,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0300",
+          "argument": 3,
+          "value": "slotIdx"
+        },
+        {
+          "offset": 54,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830400",
+          "argument": 4,
+          "value": {
+            "positional": 4,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 57,
+          "opcode": "0x4a",
+          "opname": "RETURN_VALUE",
+          "bytes": "4a"
+        },
+        {
+          "offset": 58,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00001",
+          "argument": 256,
+          "value": "weaponContainer.weaponType"
+        },
+        {
+          "offset": 61,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0100",
+          "argument": 1,
+          "value": "dts_const"
+        },
+        {
+          "offset": 64,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600200",
+          "argument": 2,
+          "value": "DtsWeaponType"
+        },
+        {
+          "offset": 67,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600700",
+          "argument": 7,
+          "value": "ColdWeapon"
+        },
+        {
+          "offset": 70,
+          "opcode": "0x97",
+          "opname": "COMPARE_OP",
+          "bytes": "970200",
+          "argument": 2,
+          "value": "=="
+        },
+        {
+          "offset": 73,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "946200",
+          "argument": 98,
+          "target": 98
+        },
+        {
+          "offset": 76,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0400",
+          "argument": 4,
+          "value": "doCreateWeapon"
+        },
+        {
+          "offset": 79,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0000",
+          "argument": 0,
+          "value": "gameObject"
+        },
+        {
+          "offset": 82,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "weaponContainer"
+        },
+        {
+          "offset": 85,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "fromRail"
+        },
+        {
+          "offset": 88,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0800",
+          "argument": 8,
+          "value": "ColdWeaponRail"
+        },
+        {
+          "offset": 91,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0300",
+          "argument": 3,
+          "value": "slotIdx"
+        },
+        {
+          "offset": 94,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830500",
+          "argument": 5,
+          "value": {
+            "positional": 5,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 97,
+          "opcode": "0x4a",
+          "opname": "RETURN_VALUE",
+          "bytes": "4a"
+        },
+        {
+          "offset": 98,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00001",
+          "argument": 256,
+          "value": "weaponContainer.weaponType"
+        },
+        {
+          "offset": 101,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0100",
+          "argument": 1,
+          "value": "dts_const"
+        },
+        {
+          "offset": 104,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600200",
+          "argument": 2,
+          "value": "DtsWeaponType"
+        },
+        {
+          "offset": 107,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600900",
+          "argument": 9,
+          "value": "BombWeapon"
+        },
+        {
+          "offset": 110,
+          "opcode": "0x97",
+          "opname": "COMPARE_OP",
+          "bytes": "970200",
+          "argument": 2,
+          "value": "=="
+        },
+        {
+          "offset": 113,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "948a00",
+          "argument": 138,
+          "target": 138
+        },
+        {
+          "offset": 116,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0400",
+          "argument": 4,
+          "value": "doCreateWeapon"
+        },
+        {
+          "offset": 119,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0000",
+          "argument": 0,
+          "value": "gameObject"
+        },
+        {
+          "offset": 122,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "weaponContainer"
+        },
+        {
+          "offset": 125,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "fromRail"
+        },
+        {
+          "offset": 128,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0a00",
+          "argument": 10,
+          "value": "BombWeaponRail"
+        },
+        {
+          "offset": 131,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0300",
+          "argument": 3,
+          "value": "slotIdx"
+        },
+        {
+          "offset": 134,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830500",
+          "argument": 5,
+          "value": {
+            "positional": 5,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 137,
+          "opcode": "0x4a",
+          "opname": "RETURN_VALUE",
+          "bytes": "4a"
+        },
+        {
+          "offset": 138,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00001",
+          "argument": 256,
+          "value": "weaponContainer.weaponType"
+        },
+        {
+          "offset": 141,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0100",
+          "argument": 1,
+          "value": "dts_const"
+        },
+        {
+          "offset": 144,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600200",
+          "argument": 2,
+          "value": "DtsWeaponType"
+        },
+        {
+          "offset": 147,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600b00",
+          "argument": 11,
+          "value": "RedPacket"
+        },
+        {
+          "offset": 150,
+          "opcode": "0x97",
+          "opname": "COMPARE_OP",
+          "bytes": "970200",
+          "argument": 2,
+          "value": "=="
+        },
+        {
+          "offset": 153,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "94b200",
+          "argument": 178,
+          "target": 178
+        },
+        {
+          "offset": 156,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0400",
+          "argument": 4,
+          "value": "doCreateWeapon"
+        },
+        {
+          "offset": 159,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0000",
+          "argument": 0,
+          "value": "gameObject"
+        },
+        {
+          "offset": 162,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "weaponContainer"
+        },
+        {
+          "offset": 165,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "fromRail"
+        },
+        {
+          "offset": 168,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0c00",
+          "argument": 12,
+          "value": "RedPacketWeaponRail"
+        },
+        {
+          "offset": 171,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0300",
+          "argument": 3,
+          "value": "slotIdx"
+        },
+        {
+          "offset": 174,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830500",
+          "argument": 5,
+          "value": {
+            "positional": 5,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 177,
+          "opcode": "0x4a",
+          "opname": "RETURN_VALUE",
+          "bytes": "4a"
+        },
+        {
+          "offset": 178,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00001",
+          "argument": 256,
+          "value": "weaponContainer.weaponType"
+        },
+        {
+          "offset": 181,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0100",
+          "argument": 1,
+          "value": "dts_const"
+        },
+        {
+          "offset": 184,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600200",
+          "argument": 2,
+          "value": "DtsWeaponType"
+        },
+        {
+          "offset": 187,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600d00",
+          "argument": 13,
+          "value": "TrackingWeapon"
+        },
+        {
+          "offset": 190,
+          "opcode": "0x97",
+          "opname": "COMPARE_OP",
+          "bytes": "970200",
+          "argument": 2,
+          "value": "=="
+        },
+        {
+          "offset": 193,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "94da00",
+          "argument": 218,
+          "target": 218
+        },
+        {
+          "offset": 196,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0400",
+          "argument": 4,
+          "value": "doCreateWeapon"
+        },
+        {
+          "offset": 199,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0000",
+          "argument": 0,
+          "value": "gameObject"
+        },
+        {
+          "offset": 202,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "weaponContainer"
+        },
+        {
+          "offset": 205,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "fromRail"
+        },
+        {
+          "offset": 208,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0e00",
+          "argument": 14,
+          "value": "TrackingWeaponRail"
+        },
+        {
+          "offset": 211,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0300",
+          "argument": 3,
+          "value": "slotIdx"
+        },
+        {
+          "offset": 214,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830500",
+          "argument": 5,
+          "value": {
+            "positional": 5,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 217,
+          "opcode": "0x4a",
+          "opname": "RETURN_VALUE",
+          "bytes": "4a"
+        },
+        {
+          "offset": 218,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00001",
+          "argument": 256,
+          "value": "weaponContainer.weaponType"
+        },
+        {
+          "offset": 221,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0100",
+          "argument": 1,
+          "value": "dts_const"
+        },
+        {
+          "offset": 224,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600200",
+          "argument": 2,
+          "value": "DtsWeaponType"
+        },
+        {
+          "offset": 227,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600f00",
+          "argument": 15,
+          "value": "ChargeWeapon"
+        },
+        {
+          "offset": 230,
+          "opcode": "0x97",
+          "opname": "COMPARE_OP",
+          "bytes": "970200",
+          "argument": 2,
+          "value": "=="
+        },
+        {
+          "offset": 233,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "940201",
+          "argument": 258,
+          "target": 258
+        },
+        {
+          "offset": 236,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0400",
+          "argument": 4,
+          "value": "doCreateWeapon"
+        },
+        {
+          "offset": 239,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0000",
+          "argument": 0,
+          "value": "gameObject"
+        },
+        {
+          "offset": 242,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0100",
+          "argument": 1,
+          "value": "weaponContainer"
+        },
+        {
+          "offset": 245,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0200",
+          "argument": 2,
+          "value": "fromRail"
+        },
+        {
+          "offset": 248,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b1000",
+          "argument": 16,
+          "value": "ChargeWeaponRail"
+        },
+        {
+          "offset": 251,
+          "opcode": "0x5d",
+          "opname": "LOAD_FAST",
+          "bytes": "5d0300",
+          "argument": 3,
+          "value": "slotIdx"
+        },
+        {
+          "offset": 254,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830500",
+          "argument": 5,
+          "value": {
+            "positional": 5,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 257,
+          "opcode": "0x4a",
+          "opname": "RETURN_VALUE",
+          "bytes": "4a"
+        },
+        {
+          "offset": 258,
+          "opcode": "0x5e",
+          "opname": "LOAD_CONST_RETURN",
+          "bytes": "5e0000",
+          "argument": 0,
+          "value": null
+        }
+      ]
+    },
+    {
+      "entry": 2190,
+      "filename": "weapon\\DtsWeaponFactory.py",
+      "decoded_sha256": "fa2d08ccfbb1fe51451cad9e8ffa8e4b826b750ad06c84a7ae06563b6b93f5c7",
+      "path": "/<module>/createRailByWeaponData",
+      "marshal_offset": 2764,
+      "instructions": [
+        {
+          "offset": 0,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "weaponData.weaponType"
+        },
+        {
+          "offset": 3,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0100",
+          "argument": 1,
+          "value": "dts_const"
+        },
+        {
+          "offset": 6,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600200",
+          "argument": 2,
+          "value": "DtsWeaponType"
+        },
+        {
+          "offset": 9,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600300",
+          "argument": 3,
+          "value": "Gun"
+        },
+        {
+          "offset": 12,
+          "opcode": "0x97",
+          "opname": "COMPARE_OP",
+          "bytes": "970200",
+          "argument": 2,
+          "value": "=="
+        },
+        {
+          "offset": 15,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "941f00",
+          "argument": 31,
+          "target": 31
+        },
+        {
+          "offset": 18,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0400",
+          "argument": 4,
+          "value": "GunRail"
+        },
+        {
+          "offset": 21,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00500",
+          "argument": 5,
+          "value": "weaponData.ID"
+        },
+        {
+          "offset": 24,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00600",
+          "argument": 6,
+          "value": "weaponData.rail"
+        },
+        {
+          "offset": 27,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 30,
+          "opcode": "0x4a",
+          "opname": "RETURN_VALUE",
+          "bytes": "4a"
+        },
+        {
+          "offset": 31,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "weaponData.weaponType"
+        },
+        {
+          "offset": 34,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0100",
+          "argument": 1,
+          "value": "dts_const"
+        },
+        {
+          "offset": 37,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600200",
+          "argument": 2,
+          "value": "DtsWeaponType"
+        },
+        {
+          "offset": 40,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600700",
+          "argument": 7,
+          "value": "ColdWeapon"
+        },
+        {
+          "offset": 43,
+          "opcode": "0x97",
+          "opname": "COMPARE_OP",
+          "bytes": "970200",
+          "argument": 2,
+          "value": "=="
+        },
+        {
+          "offset": 46,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "943e00",
+          "argument": 62,
+          "target": 62
+        },
+        {
+          "offset": 49,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0800",
+          "argument": 8,
+          "value": "ColdWeaponRail"
+        },
+        {
+          "offset": 52,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00500",
+          "argument": 5,
+          "value": "weaponData.ID"
+        },
+        {
+          "offset": 55,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00600",
+          "argument": 6,
+          "value": "weaponData.rail"
+        },
+        {
+          "offset": 58,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 61,
+          "opcode": "0x4a",
+          "opname": "RETURN_VALUE",
+          "bytes": "4a"
+        },
+        {
+          "offset": 62,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "weaponData.weaponType"
+        },
+        {
+          "offset": 65,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0100",
+          "argument": 1,
+          "value": "dts_const"
+        },
+        {
+          "offset": 68,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600200",
+          "argument": 2,
+          "value": "DtsWeaponType"
+        },
+        {
+          "offset": 71,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600900",
+          "argument": 9,
+          "value": "BombWeapon"
+        },
+        {
+          "offset": 74,
+          "opcode": "0x97",
+          "opname": "COMPARE_OP",
+          "bytes": "970200",
+          "argument": 2,
+          "value": "=="
+        },
+        {
+          "offset": 77,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "945d00",
+          "argument": 93,
+          "target": 93
+        },
+        {
+          "offset": 80,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0a00",
+          "argument": 10,
+          "value": "BombWeaponRail"
+        },
+        {
+          "offset": 83,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00500",
+          "argument": 5,
+          "value": "weaponData.ID"
+        },
+        {
+          "offset": 86,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00600",
+          "argument": 6,
+          "value": "weaponData.rail"
+        },
+        {
+          "offset": 89,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 92,
+          "opcode": "0x4a",
+          "opname": "RETURN_VALUE",
+          "bytes": "4a"
+        },
+        {
+          "offset": 93,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "weaponData.weaponType"
+        },
+        {
+          "offset": 96,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0100",
+          "argument": 1,
+          "value": "dts_const"
+        },
+        {
+          "offset": 99,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600200",
+          "argument": 2,
+          "value": "DtsWeaponType"
+        },
+        {
+          "offset": 102,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600b00",
+          "argument": 11,
+          "value": "RedPacket"
+        },
+        {
+          "offset": 105,
+          "opcode": "0x97",
+          "opname": "COMPARE_OP",
+          "bytes": "970200",
+          "argument": 2,
+          "value": "=="
+        },
+        {
+          "offset": 108,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "947c00",
+          "argument": 124,
+          "target": 124
+        },
+        {
+          "offset": 111,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0c00",
+          "argument": 12,
+          "value": "RedPacketWeaponRail"
+        },
+        {
+          "offset": 114,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00500",
+          "argument": 5,
+          "value": "weaponData.ID"
+        },
+        {
+          "offset": 117,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00600",
+          "argument": 6,
+          "value": "weaponData.rail"
+        },
+        {
+          "offset": 120,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 123,
+          "opcode": "0x4a",
+          "opname": "RETURN_VALUE",
+          "bytes": "4a"
+        },
+        {
+          "offset": 124,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "weaponData.weaponType"
+        },
+        {
+          "offset": 127,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0100",
+          "argument": 1,
+          "value": "dts_const"
+        },
+        {
+          "offset": 130,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600200",
+          "argument": 2,
+          "value": "DtsWeaponType"
+        },
+        {
+          "offset": 133,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600d00",
+          "argument": 13,
+          "value": "TrackingWeapon"
+        },
+        {
+          "offset": 136,
+          "opcode": "0x97",
+          "opname": "COMPARE_OP",
+          "bytes": "970200",
+          "argument": 2,
+          "value": "=="
+        },
+        {
+          "offset": 139,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "949b00",
+          "argument": 155,
+          "target": 155
+        },
+        {
+          "offset": 142,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0e00",
+          "argument": 14,
+          "value": "TrackingWeaponRail"
+        },
+        {
+          "offset": 145,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00500",
+          "argument": 5,
+          "value": "weaponData.ID"
+        },
+        {
+          "offset": 148,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00600",
+          "argument": 6,
+          "value": "weaponData.rail"
+        },
+        {
+          "offset": 151,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 154,
+          "opcode": "0x4a",
+          "opname": "RETURN_VALUE",
+          "bytes": "4a"
+        },
+        {
+          "offset": 155,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00000",
+          "argument": 0,
+          "value": "weaponData.weaponType"
+        },
+        {
+          "offset": 158,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b0100",
+          "argument": 1,
+          "value": "dts_const"
+        },
+        {
+          "offset": 161,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600200",
+          "argument": 2,
+          "value": "DtsWeaponType"
+        },
+        {
+          "offset": 164,
+          "opcode": "0x60",
+          "opname": "LOAD_ATTR",
+          "bytes": "600f00",
+          "argument": 15,
+          "value": "ChargeWeapon"
+        },
+        {
+          "offset": 167,
+          "opcode": "0x97",
+          "opname": "COMPARE_OP",
+          "bytes": "970200",
+          "argument": 2,
+          "value": "=="
+        },
+        {
+          "offset": 170,
+          "opcode": "0x94",
+          "opname": "POP_JUMP_IF_FALSE",
+          "bytes": "94ba00",
+          "argument": 186,
+          "target": 186
+        },
+        {
+          "offset": 173,
+          "opcode": "0x9b",
+          "opname": "LOAD_GLOBAL",
+          "bytes": "9b1000",
+          "argument": 16,
+          "value": "ChargeWeaponRail"
+        },
+        {
+          "offset": 176,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00500",
+          "argument": 5,
+          "value": "weaponData.ID"
+        },
+        {
+          "offset": 179,
+          "opcode": "0xa0",
+          "opname": "LOAD_FAST_ATTR",
+          "bytes": "a00600",
+          "argument": 6,
+          "value": "weaponData.rail"
+        },
+        {
+          "offset": 182,
+          "opcode": "0x83",
+          "opname": "CALL_FUNCTION",
+          "bytes": "830200",
+          "argument": 2,
+          "value": {
+            "positional": 2,
+            "keywords": 0
+          }
+        },
+        {
+          "offset": 185,
+          "opcode": "0x4a",
+          "opname": "RETURN_VALUE",
+          "bytes": "4a"
+        },
+        {
+          "offset": 186,
+          "opcode": "0x5e",
+          "opname": "LOAD_CONST_RETURN",
+          "bytes": "5e0000",
+          "argument": 0,
+          "value": null
+        }
+      ]
+    }
+  ]
+}

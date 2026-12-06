@@ -1,0 +1,298 @@
+{
+  "artifact": {
+    "name": "HK",
+    "digest": {
+      "sha256": "b58553fdc40f5dad1ac822dba1b1fb6e1eb18f534a2783e657c435167370730b"
+    },
+    "local_path": "D:\\Ryomanx\\cheatros\\artifacts\\hariki-v148-audit\\ultra\\Payload\\client.app\\Frameworks\\HK.framework\\HK",
+    "format": "mach-o",
+    "architecture": "arm64"
+  },
+  "alert": {
+    "evidence_id": "ev_3b3242b9c171f24f94d52074317e93602ccb61621e1a10e7de6d3a08101934a4",
+    "procedure": {
+      "address": "0x4574",
+      "name": "FUN_00004574",
+      "classification": {
+        "external": false,
+        "thunk": false,
+        "thunk_target": null,
+        "provenance": "ghidra-function-manager"
+      },
+      "body": {
+        "available": true,
+        "provenance": "ghidra-function-body-address-set",
+        "ranges": [
+          {
+            "start": "0x4574",
+            "end": "0x4983"
+          }
+        ],
+        "total_bytes": 1040,
+        "span_bytes": 1040,
+        "non_contiguous": false,
+        "contains_entry": true
+      },
+      "signature": "undefined FUN_00004574()",
+      "locals": [
+        {
+          "description": "undefined8 local_10 @ Stack[-0x10]:8",
+          "provenance": "ghidra-function-database"
+        },
+        {
+          "description": "undefined1 local_1dc @ Stack[-0x1dc]:1",
+          "provenance": "ghidra-function-database"
+        },
+        {
+          "description": "undefined4 local_1e0 @ Stack[-0x1e0]:4",
+          "provenance": "ghidra-function-database"
+        },
+        {
+          "description": "undefined8 local_1e8 @ Stack[-0x1e8]:8",
+          "provenance": "ghidra-function-database"
+        },
+        {
+          "description": "undefined2 local_1f0 @ Stack[-0x1f0]:2",
+          "provenance": "ghidra-function-database"
+        },
+        {
+          "description": "undefined8 local_1f8 @ Stack[-0x1f8]:8",
+          "provenance": "ghidra-function-database"
+        },
+        {
+          "description": "undefined8 local_20 @ Stack[-0x20]:8",
+          "provenance": "ghidra-function-database"
+        },
+        {
+          "description": "undefined8 local_210 @ Stack[-0x210]:8",
+          "provenance": "ghidra-function-database"
+        },
+        {
+          "description": "undefined8 local_218 @ Stack[-0x218]:8",
+          "provenance": "ghidra-function-database"
+        },
+        {
+          "description": "undefined8 local_220 @ Stack[-0x220]:8",
+          "provenance": "ghidra-function-database"
+        },
+        {
+          "description": "undefined8 local_230 @ Stack[-0x230]:8",
+          "provenance": "ghidra-function-database"
+        },
+        {
+          "description": "undefined8 local_238 @ Stack[-0x238]:8",
+          "provenance": "ghidra-function-database"
+        },
+        {
+          "description": "undefined8 local_240 @ Stack[-0x240]:8",
+          "provenance": "ghidra-function-database"
+        },
+        {
+          "description": "undefined2 local_244 @ Stack[-0x244]:2",
+          "provenance": "ghidra-function-database"
+        },
+        {
+          "description": "undefined4 local_248 @ Stack[-0x248]:4",
+          "provenance": "ghidra-function-database"
+        },
+        {
+          "description": "undefined8 local_250 @ Stack[-0x250]:8",
+          "provenance": "ghidra-function-database"
+        },
+        {
+          "description": "undefined8 local_260 @ Stack[-0x260]:8",
+          "provenance": "ghidra-function-database"
+        },
+        {
+          "description": "undefined8 local_268 @ Stack[-0x268]:8",
+          "provenance": "ghidra-function-database"
+        },
+        {
+          "description": "undefined8 local_270 @ Stack[-0x270]:8",
+          "provenance": "ghidra-function-database"
+        },
+        {
+          "description": "undefined8 local_30 @ Stack[-0x30]:8",
+          "provenance": "ghidra-function-database"
+        },
+        {
+          "description": "undefined8 local_40 @ Stack[-0x40]:8",
+          "provenance": "ghidra-function-database"
+        },
+        {
+          "description": "undefined8 local_50 @ Stack[-0x50]:8",
+          "provenance": "ghidra-function-database"
+        },
+        {
+          "description": "undefined8 local_60 @ Stack[-0x60]:8",
+          "provenance": "ghidra-function-database"
+        },
+        {
+          "description": "undefined8 local_68 @ Stack[-0x68]:8",
+          "provenance": "ghidra-function-database"
+        }
+      ]
+    },
+    "pseudocode": "\r\n/* WARNING: Function: _objc_retainAutoreleasedReturnValue replaced with injection:\r\n   _objc_retain_fixup */\r\n/* WARNING: Function: _objc_retain replaced with injection: _objc_retain_fixup */\r\n/* WARNING: Function: _objc_release replaced with injection: _objc_release_fixup */\r\n\r\nvoid FUN_00004574(long param_1)\r\n\r\n{\r\n  char cVar1;\r\n  bool bVar2;\r\n  undefined *puVar3;\r\n  byte bVar4;\r\n  cfstringStruct *self;\r\n  ID IVar5;\r\n  undefined *puVar6;\r\n  ID IVar7;\r\n  dispatch_time_t dVar8;\r\n  dispatch_queue_t pdVar9;\r\n  undefined8 uVar10;\r\n  undefined8 uVar11;\r\n  undefined *local_270;\r\n  undefined8 local_268;\r\n  code *local_260;\r\n  undefined *puStack_258;\r\n  cfstringStruct *local_250;\r\n  undefined4 local_248;\r\n  undefined2 local_244;\r\n  undefined *local_240;\r\n  undefined8 local_238;\r\n  code *local_230;\r\n  undefined *puStack_228;\r\n  ID local_220;\r\n  ID local_218;\r\n  ID local_210;\r\n  undefined1 auStack_208 [16];\r\n  undefined8 local_1f8;\r\n  undefined2 local_1f0;\r\n  undefined8 local_1e8;\r\n  undefined4 local_1e0;\r\n  undefined1 local_1dc;\r\n  undefined1 auStack_1d8 [24];\r\n  undefined1 auStack_1c0 [256];\r\n  undefined1 auStack_c0 [64];\r\n  undefined1 auStack_80 [24];\r\n  long local_68;\r\n  \r\n  local_68 = *(long *)PTR____stack_chk_guard_000a0040;\r\n  do {\r\n    bVar4 = DAT_000aee54;\r\n    cVar1 = '\\x01';\r\n    bVar2 = (bool)ExclusiveMonitorPass(0xaee54,0x10);\r\n    if (bVar2) {\r\n      DAT_000aee54 = 1;\r\n      cVar1 = ExclusiveMonitorsStatus();\r\n    }\r\n  } while (cVar1 != '\\0');\r\n  if ((bVar4 & 1) == 0) {\r\n    if (param_1 == 0) {\r\n      self = &cf_unknown;\r\n    }\r\n    else {\r\n      self = (cfstringStruct *)\r\n             NSString::stringWithUTF8String_((ID)&_OBJC_CLASS___NSString,\"stringWithUTF8String:\");\r\n    }\r\n    local_248 = 0x32ab028b;\r\n    local_244 = 0x33ac;\r\n    DAT_000aee38 = self;\r\n    FUN_00004984(&local_248,6,0xef,auStack_208,0x10);\r\n    IVar5 = NSString::stringWithUTF8String_\r\n                      ((ID)&_OBJC_CLASS___NSString,\"stringWithUTF8String:\",auStack_208);\r\n    FUN_00009680(self,IVar5,0,600);\r\n    puVar3 = PTR___NSConcreteStackBlock_000a0078;\r\n    do {\r\n      bVar4 = DAT_000aee64;\r\n      cVar1 = '\\x01';\r\n      bVar2 = (bool)ExclusiveMonitorPass(0xaee64,0x10);\r\n      if (bVar2) {\r\n        DAT_000aee64 = 1;\r\n        cVar1 = ExclusiveMonitorsStatus();\r\n      }\r\n    } while (cVar1 != '\\0');\r\n    if ((bVar4 & 1) == 0) {\r\n      local_1e8 = 0x89009fe57ef574c7;\r\n      local_1e0 = 0xbc3a8316;\r\n      local_1dc = 0x2f;\r\n      FUN_00004984(&local_1e8,0xd,0xa4,auStack_80,0x18);\r\n      IVar5 = NSString::stringWithUTF8String_\r\n                        ((ID)&_OBJC_CLASS___NSString,\"stringWithUTF8String:\",auStack_80);\r\n      IVar5 = _objc_msgSend((ID)self,\"containsString:\",IVar5);\r\n      if ((int)IVar5 == 0) {\r\n        puVar6 = &DAT_00093272;\r\n        uVar10 = 0x22;\r\n        uVar11 = 0x3e;\r\n      }\r\n      else {\r\n        puVar6 = &DAT_00093260;\r\n        uVar10 = 0x12;\r\n        uVar11 = 0xe1;\r\n      }\r\n      FUN_00004984(puVar6,uVar10,uVar11,auStack_c0,0x40);\r\n      local_220 = NSString::stringWithUTF8String_\r\n                            ((ID)&_OBJC_CLASS___NSString,\"stringWithUTF8String:\",auStack_c0);\r\n      if ((int)IVar5 == 0) {\r\n        puVar6 = &DAT_00093345;\r\n        uVar10 = 0xc1;\r\n        uVar11 = 0x6d;\r\n      }\r\n      else {\r\n        puVar6 = &DAT_00093294;\r\n        uVar10 = 0xb1;\r\n        uVar11 = 0xe1;\r\n      }\r\n      FUN_00004984(puVar6,uVar10,uVar11,auStack_1c0,0x100);\r\n      IVar5 = NSString::stringWithUTF8String_\r\n                        ((ID)&_OBJC_CLASS___NSString,\"stringWithUTF8String:\",auStack_1c0);\r\n      local_1f8 = 0xa10ff03d93079c3b;\r\n      local_1f0 = 0xd555;\r\n      FUN_00004984(&local_1f8,10,0x78,auStack_1d8,0x18);\r\n      IVar7 = NSString::stringWithUTF8String_\r\n                        ((ID)&_OBJC_CLASS___NSString,\"stringWithUTF8String:\",auStack_1d8);\r\n      dVar8 = _dispatch_time(0,1000000000);\r\n      local_240 = puVar3;\r\n      local_238 = 0xc2000000;\r\n      local_230 = FUN_0000c49c;\r\n      puStack_228 = &DAT_000a0aa0;\r\n      local_218 = IVar5;\r\n      local_210 = IVar7;\r\n      _dispatch_after(dVar8,PTR___dispatch_main_q_000a0070,&local_240);\r\n    }\r\n    dVar8 = _dispatch_time(0,20000000000);\r\n    pdVar9 = _dispatch_get_global_queue(0,0);\r\n    local_270 = puVar3;\r\n    local_268 = 0xc2000000;\r\n    local_260 = FUN_0000a3c4;\r\n    puStack_258 = &DAT_000a0950;\r\n    local_250 = self;\r\n    _dispatch_after(dVar8,pdVar9,&local_270);\r\n    param_1 = 0;\r\n  }\r\n  if (*(long *)PTR____stack_chk_guard_000a0040 == local_68) {\r\n    return;\r\n  }\r\n                    /* WARNING: Subroutine does not return */\r\n  ___stack_chk_fail(param_1);\r\n}\r\n\r\n",
+    "callers": [
+      {
+        "address": "0x450c",
+        "name": "FUN_0000450c",
+        "classification": {
+          "external": false,
+          "thunk": false,
+          "thunk_target": null,
+          "provenance": "ghidra-function-manager"
+        },
+        "body": {
+          "available": true,
+          "provenance": "ghidra-function-body-address-set",
+          "ranges": [
+            {
+              "start": "0x450c",
+              "end": "0x4573"
+            }
+          ],
+          "total_bytes": 104,
+          "span_bytes": 104,
+          "non_contiguous": false,
+          "contains_entry": true
+        }
+      },
+      {
+        "address": "0x51ac",
+        "name": "FUN_000051ac",
+        "classification": {
+          "external": false,
+          "thunk": false,
+          "thunk_target": null,
+          "provenance": "ghidra-function-manager"
+        },
+        "body": {
+          "available": true,
+          "provenance": "ghidra-function-body-address-set",
+          "ranges": [
+            {
+              "start": "0x51ac",
+              "end": "0x5fcf"
+            }
+          ],
+          "total_bytes": 3620,
+          "span_bytes": 3620,
+          "non_contiguous": false,
+          "contains_entry": true
+        }
+      },
+      {
+        "address": "0x5fd0",
+        "name": "FUN_00005fd0",
+        "classification": {
+          "external": false,
+          "thunk": false,
+          "thunk_target": null,
+          "provenance": "ghidra-function-manager"
+        },
+        "body": {
+          "available": true,
+          "provenance": "ghidra-function-body-address-set",
+          "ranges": [
+            {
+              "start": "0x5fd0",
+              "end": "0x6703"
+            }
+          ],
+          "total_bytes": 1844,
+          "span_bytes": 1844,
+          "non_contiguous": false,
+          "contains_entry": true
+        }
+      },
+      {
+        "address": "0x6704",
+        "name": "FUN_00006704",
+        "classification": {
+          "external": false,
+          "thunk": false,
+          "thunk_target": null,
+          "provenance": "ghidra-function-manager"
+        },
+        "body": {
+          "available": true,
+          "provenance": "ghidra-function-body-address-set",
+          "ranges": [
+            {
+              "start": "0x6704",
+              "end": "0x85f7"
+            }
+          ],
+          "total_bytes": 7924,
+          "span_bytes": 7924,
+          "non_contiguous": false,
+          "contains_entry": true
+        }
+      },
+      {
+        "address": "0xcf48",
+        "name": "FUN_0000cf48",
+        "classification": {
+          "external": false,
+          "thunk": false,
+          "thunk_target": null,
+          "provenance": "ghidra-function-manager"
+        },
+        "body": {
+          "available": true,
+          "provenance": "ghidra-function-body-address-set",
+          "ranges": [
+            {
+              "start": "0xcf48",
+              "end": "0xcfe7"
+            }
+          ],
+          "total_bytes": 160,
+          "span_bytes": 160,
+          "non_contiguous": false,
+          "contains_entry": true
+        }
+      }
+    ]
+  },
+  "termination": {
+    "evidence_id": "ev_8db878f9cb935d9c5237591ed12d70c9b6cc6b3cfe4ff823c940aa6b933239a0",
+    "procedure": {
+      "address": "0xc988",
+      "name": "FUN_0000c988",
+      "classification": {
+        "external": false,
+        "thunk": false,
+        "thunk_target": null,
+        "provenance": "ghidra-function-manager"
+      },
+      "body": {
+        "available": true,
+        "provenance": "ghidra-function-body-address-set",
+        "ranges": [
+          {
+            "start": "0xc988",
+            "end": "0xc99f"
+          }
+        ],
+        "total_bytes": 24,
+        "span_bytes": 24,
+        "non_contiguous": false,
+        "contains_entry": true
+      },
+      "signature": "undefined FUN_0000c988()",
+      "locals": [
+        {
+          "description": "undefined8 local_10 @ Stack[-0x10]:8",
+          "provenance": "ghidra-function-database"
+        }
+      ]
+    },
+    "pseudocode": "\r\nvoid FUN_0000c988(void)\r\n\r\n{\r\n  DAT_00001337 = 0;\r\n                    /* WARNING: Subroutine does not return */\r\n  __exit(1);\r\n}\r\n\r\n"
+  },
+  "limits": [
+    "Static analysis and ARM64 instruction emulation only; no iOS device or server verification."
+  ]
+}

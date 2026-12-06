@@ -1,0 +1,86 @@
+EARLY startPropSing QUANTITY TEST: STATIC CONTRACT REVIEW
+
+RESULT: No local zero-specific showstopper found in the focused recovered methods.
+This is a testable earlier client boundary, not evidence of remote acceptance or unlimited healing.
+
+FLOW AND TIMING
+1909 useProp constructs DtsItemProxy with the original quantity and calls checkUsable before the timed branch.
+The proposed startPropSing interception is after that eligibility step and after curSingPropInfo/curSingItemID are assigned.
+Preserving secs keeps the original singing duration; non-timed doUseProp and hormone-gun branches do not pass through this hook.
+startPropSing(number=0) constructs PropSingInfo(itemID,0,secs,self.position,10,finishCB,cancelCB).
+673 PropSingInfo.__init__ stores num unchanged; SingInfo.__init__ stores timing/position/callback fields only.
+1406 _enterSing sends avatar.base.onStartPropSing(data.itemID,data.num), CALL at bytecode76.
+1789 _enterSing sends BigWorld.player().base.onStartPropSing(data.itemID,data.num), CALL at bytecode85.
+Both requests precede animation, position-check and progress-bar setup within their _enterSing method.
+Both methods can invoke a prior sing's cancelCB first; the proposed single call must preserve native order.
+
+ALL LOCAL QUANTITY CONSUMERS
+startPropSing: copies number into PropSingInfo; captures it in finishCB; includes it in UI onStartMedicineSing MessageArgs.
+finishCB calls onPropSingFinish(itemID,number). That method does not read number and only stops the UI singing indication.
+cancelCB captures self/itemID only. PropSingInfo.getTitle does not read num.
+424 UIPanelMain.onStartMedicineSing reads number at86/105 and multiplies EFFECT (optionally TIMES) by it for addhp preview.
+Thus a zero start makes the local preview amount0; this handler does not reject or divide by number.
+updateMedicineBar uses addhp as a factor/preview amount; identified divisors are singTime,100,maxHp, not addhp.
+updateMedicineBar retains unknown opcode labels; these supporting UI semantics are a bounded static interpretation.
+Neither _enterSing compares, coerces, clamps or divides by num; each reads it once to send the start request.
+No arithmetic or zero rejection involving number/num occurs in startPropSing/PropSingInfo/either _enterSing.
+
+CALLBACK AND AUTHORITY LIMITS
+onPropSingFinishServer(itemID,number) forwards its own externally supplied number to unchanged doUseProp.
+That number is not read from the local finishCB or PropSingInfo, so a zero start does not prove a zero finish callback.
+doUseProp forwards its received quantity through DtsItemProxy/useItemRequest; observe it unchanged and record its actual argument.
+The external start handler and its validation, normalization, deletion and effect timing remain unknown.
+Package3.canDelFoldedItem rejects number<=0; no verified link establishes that this remote start handler uses it.
+A callback, unchanged count or HP100 sample alone cannot establish accepted healing. Rejection, cancellation and normalization are possible outcomes.
+
+EXACT CONTRACTS (unbound function arguments; all names in stored order)
+entry1909 /<module>/iDtsProp/useProp marshal=6324
+args=['self', 'itemID', 'number', 'info'] flags=67
+co_names=['DtsItemProxy', 'checkUsable', 'const', 'HORMONE_GUN', 'useHormoneGun', 'legacyProperties', 'getBattleGroundPropData', 'int', 'SING_TIME', 'dancingCakeMedicineBuff', 'isRunningJetBag', 'inControlDrone', 'inRunningDelayControlDroneCoro', 'Globals', 'uiMgr', 'systemJumpTip', '_g89na_trans', 'cancelOtherSingProcess', 'curSingPropInfo', 'curSingItemID', 'startPropSing', 'doUseProp']
+entry1909 /<module>/iDtsProp/startPropSing marshal=9955
+args=['self', 'secs', 'itemID', 'number'] flags=3
+co_names=['infos', 'PropSingInfo', 'position', 'gameObject', 'GetComponent', 'onTrigger', 'PWEventEnum', 'TRIGGER_SINGING_START', 'dts_utils', 'MEDICINE_CODE', 'Globals', 'uiMgr', 'UIBattlegroundsInGame', 'SendMessage', 'MessageArgs']
+cellvars=['self', 'itemID', 'number'] freevars=[]
+entry1909 /<module>/iDtsProp/startPropSing/<lambda> marshal=10146
+args=[] flags=19
+co_names=['onPropSingFinish']
+cellvars=[] freevars=['self', 'itemID', 'number']
+entry1909 /<module>/iDtsProp/startPropSing/<lambda> marshal=10285
+args=[] flags=19
+co_names=['onPropSingInterrupt']
+cellvars=[] freevars=['self', 'itemID']
+entry1909 /<module>/iDtsProp/onPropSingFinish marshal=10686
+args=['self', 'itemID', 'number'] flags=67
+co_names=['Globals', 'uiMgr', 'UIBattlegroundsInGame', 'SendMessage', 'False']
+entry1909 /<module>/iDtsProp/onPropSingFinishServer marshal=10845
+args=['self', 'itemID', 'number'] flags=67
+co_names=['doUseProp', 'curSingPropInfo']
+entry1909 /<module>/iDtsProp/doUseProp marshal=11798
+args=['self', 'itemID', 'number', 'info'] flags=67
+co_names=['DtsItemProxy', 'useItemRequest']
+entry673 /<module>/SingInfo/__init__ marshal=1167
+args=['self', 'secs', 'pos', 'inrange', 'finishCB', 'cancelCB'] flags=67
+co_names=['secs', 'pos', 'inrange', 'finishCB', 'cancelCB']
+entry673 /<module>/PropSingInfo/__init__ marshal=2149
+args=['self', 'itemID', 'num', 'secs', 'pos', 'inrange', 'finishCB', 'cancelCB'] flags=67
+co_names=['super', 'PropSingInfo', '__init__', 'itemID', 'num']
+entry673 /<module>/PropSingInfo/getTitle marshal=2374
+args=['self'] flags=67
+co_names=['shared', 'legacyProperties', 'getBattleGroundPropData', 'itemID', 'PROP_TYPE', 'SING_TXT']
+entry1406 /<module>/PlayerSingBase/_enterSing marshal=21178
+args=['self', 'data'] flags=67
+co_names=['_singData', 'cancelCB', 'Time', 'time', '_startTime', 'ServiceAPI', 'isSubclass', 'avatar', 'base', 'onStartPropSing', 'itemID', 'num', '_getSingAnim', '_PlayerSingBase__anim', 'const', 'HORMONE_GUN_SELF_USE', 'hideWeapon', 'False', 'SendMessage', 'MessageArgs', 'secs', 'player', 'startSingPosCheck', 'pos', 'inrange', 'Globals', 'uiMgr', 'enter_ui', 'getTitle', 'UIGeneralProgressBar', 'autoTiming', 'onSingFinish', 'onSingCancel', 'refreshDtsPackage', 'refreshMedicineListComponent']
+entry1789 /<module>/SingBase/_enterSing marshal=8053
+args=['self', 'data'] flags=67
+co_names=['_singData', 'cancelCB', 'time', '_startTime', 'ServiceAPI', 'isSubclass', 'BigWorld', 'player', 'base', 'onStartPropSing', 'itemID', 'num', 'getSingAnim', '_SingBase__anim', 'hideWeapon', 'False', 'SendMessage', 'MessageArgs', 'secs', 'Globals', 'startSingPosCheck', 'pos', 'inrange', 'uiMgr', 'enter_ui', 'getTitle', 'UIGeneralProgressBar', 'autoTiming', 'onSingFinish', 'onSingCancel', 'refreshDtsPackage', 'refreshMedicineListComponent']
+entry424 /<module>/UIPanelMain/onStartMedicineSing marshal=287273
+args=['self', 'singTime', 'itemID', 'number'] flags=67
+co_names=['btnMedcine', 'getChildByName', 'setVisible', 'True', 'singing', 'legacyProperties', 'getBattleGroundPropData', 'hasattr', 'PROP_TYPE', 'HP_PREVIEW', 'EFFECT', 'TIMES', 'BigWorld', 'player', 'vestWildModeBuff', 'const', 'CombatUnitProperties', 'StrengthenHeal', 'helmetWildModeBuff', 'maps_utils', 'isBattleSecretTreasureModeMap', 'Globals', 'MAP_ID', 'getTotalMarkValueOfType', 'MARK_TYPE', 'INCREASE_MEDICINE_PERCENT_EFFECT', 'int', 'float', 'StopCoroutine', 'StartCoroutine', 'SendMessage', 'MessageArgs', 'False']
+entry424 /<module>/UIPanelMain/updateMedicineBar marshal=288299
+args=['self', 'singTime', 'addhp'] flags=99
+co_names=['time', 'btnMedcine', 'getChildByName', '_hp', 'lastHP', 'setPercent', 'float', 'getPercent', 'BigWorld', 'player', 'isObserver', 'hp_process_pre_add', 'maxHp', 'WaitForSeconds']
+
+PROVENANCE
+NPK SHA256: ace464e41ae5f1d35cb864214aeabb1f7208c4b387477760c5a80f2983b1fe38
+Every selected decoded stream SHA256 matched scripts_manifest.json and parsed to EOF.
+Custom opcode map remains statically inferred; raw bytecode and full instruction records are in START_SING_BOUNDARY_AUDIT.json.

@@ -1,0 +1,91 @@
+Cheatros consumables investigation - 2026-12-01
+
+Result: controller diagnostics repaired; unlimited consumption NOT implemented.
+Version 4 forwards native quantities and deletion return values unchanged.
+It starts tracking before the timed request, retains synchronous completion,
+expires missing finishes after cast duration + 8 seconds, and samples at
+1, 3 and 8 seconds after completion returns. It restores owned hooks on disable
+or player/package/scene changes. UI and reports identify diagnostic-only mode.
+
+Supplied evidence:
+D:\Ryomanx\report_iamge\text (3).txt
+SHA256 f8b366f08ce19b54ea5e89bef2864498c5509b69a8c67e1ae1c577d237be9c30
+D:\Ryomanx\report_iamge\photo_2026-12-01_00-42-55.jpg
+The report tests experiment version 2, not the outer probe version 3.
+Sports Drink 105: initial count 2, start quantity changed 1 -> 0.
+At +4.075968 seconds onDelDtsFoldedItem(105,1) arrives.
+Nested doDelFoldedItem returns [] and count becomes 1.
+At +4.077520 seconds onPropSingFinishServer(105,1) arrives, then doUseProp.
+HP remains 100/100; boostSpeedBuff changes 0 -> 10.
+Only one delayed sample, about 1 second after completion, is present.
+This establishes failure of this observed zero-start attempt, not the server's
+exact validation/normalization mechanism.
+
+Offline build identity and retained REA evidence:
+IPA version/build 1.610637.617289; bundle pro.hariki.ros.
+IPA SHA256 b74cdfb5a238bcee0eb6b6cf3e6fe263cf2c8d6bbb20f37b1490bf3b1bdaffe2
+ARM64 Mach-O client, NeoX/BigWorld Python 2.
+Client SHA256 27ebb92b0d774bef1d56c21fccf339a58be101ca835c7eb710b4ef94b5c47fce
+REA evidence ev_2ae7e85da7901281a9db473cd47e4545437d7154d6343ae2668f66555710137f
+Retained in artifacts/consumables-parser/rea_branch_evidence.json.
+The saved authority audit is in:
+D:\Ryomanx\analysis_v146\consumable_re\CONSUMABLE_AUTHORITY_REPORT.txt
+It finds no verified player path for repeated accepted effects after depletion.
+The remote onStartPropSing and base.useProp handlers are absent from the
+recovered client scripts. Client-side deletion suppression cannot establish
+remote inventory preservation. No offset or remote behavior is invented here.
+
+Validation performed:
+- 26 controller mechanics tests pass on Python 3 and Python 2.7 (52 runs).
+- 15 catalog tests pass; consumable probe checks pass.
+- Full payload Python 3 syntax compiles.
+- Embedded C++ payload bytes match the source plus its NUL terminator.
+- git diff --check passes.
+- iOS dylib compilation, launch, deployment and device testing: UNRUN.
+The build requires Apple's iOS SDK/frameworks; this session runs on Windows.
+No debugger, Frida, phone attachment or game RPC was used for these checks.
+Synthetic server fixtures validate controller mechanics, not server acceptance.
+
+Reproduce from D:\Ryomanx\cheatros:
+python tools\smoke_consumables_controller.py --python2 D:\Ryomanx\analysis_v146\consumable_re\python2_runtime\pypy2.7-v8.0.1-win64\pypy.exe --output-dir artifacts\consumables-v4
+python tools\smoke_consumables_catalog.py
+python tools\smoke_consumables_probe.py
+python tools\embed_payload.py
+
+Remaining operation: implement a verified non-consuming accepted use.
+Minimum missing evidence: the remote consumption handler implementation, or
+controlled runtime evidence establishing a client-accessible non-consuming path.
+Next verification: trace that handler's quantity validation, deletion and effect
+transaction. Any candidate must then pass repeated injured-player uses and later
+inventory synchronization before it can be called Unlimited Consumables.
+Deploying this diagnostic version alone will NOT provide unlimited items.
+
+Ammo comparison follow-up (2026-12-01):
+The reported working ammo behavior is consistent with the current hook replacing
+the complete magazine decrement method. Recovered entry 3897 Magazine's normal
+decrement sends cell.onDecBulletFromMagazine before checking _bulletInfinite.
+The replacement in RosPayload.py does not send that notification. Consequently,
+returning zero alone is not an established explanation for unlimited ammo.
+Both recovered _bulletInfinite implementations test ammo_box_capacity < 0.
+Scanning names in all 3,983 decoded modules found no medicine equivalent named
+infinite/unlimited; this lexical search cannot rule out differently named paths.
+
+New packaged declaration evidence:
+entities.npk SHA256
+be2e789f73b08da5a011b547e192c99d0560a5f19cd307352ad52b80e7f2cbca
+632 entries inspected; 631 parsed as XML, one XML parse failure retained.
+Entry 162 declares exposed BaseMethods useProp(INT32,INT32,STRING) and
+onStartPropSing(INT32,INT32). Its startGentleHeal, startGentleHeal_2 and
+UseInstantMedicine CellMethods are not marked Exposed; entry 342 addBoost is
+also not marked Exposed. These declarations establish wire argument types,
+not the remote validation implementation or observed runtime enforcement.
+Entry 479 declares exposed onDecBulletFromMagazine and syncDtsWeaponMagazineBullet.
+The ammo notification and consumable request paths therefore differ concretely.
+
+Reproduce the bounded archive/method audit:
+python artifacts\consumables-v4\audit_ammo_comparison.py
+Output: artifacts\consumables-v4\ammo_consumable_comparison.json
+Lexical scan results: artifacts\consumables-v4\infinite_reference_scan.json
+Historical ammo check: smoke_local_ammo_cycle.py (retired with the legacy ammo feature; use smoke_freeze_magazine.py).
+Result: passes for capacities 30, 5 and 1; these are isolated tests.
+No new runtime hook, build, deployment or phone attachment was performed.

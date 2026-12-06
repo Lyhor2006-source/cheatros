@@ -1,0 +1,11 @@
+{
+  "commit": "912e33af4b6c1781fdd10478c160aff054e7a5be",
+  "run": 47392467783,
+  "url": "https://github.com/Lyhor2006-source/cheatros/actions/runs/47392467783",
+  "artifact": 15871926071,
+  "archive_digest": "sha256:fb28e2e3864d36aa0f1f6e711c687983a3405b62f98e9474a4dc61b5777ccd85",
+  "dylib_sha256": "36b59e07688b631846f074db711eaa0b6e378745dce620602ef7987a64c27600",
+  "exact_payload_verified": true,
+  "ipa": "D:\\Ryomanx\\ROSHAIRIKI_ORIGINAL\\ROS-Hariki-v146-Fly-Capsule-912e33a-unsigned.ipa",
+  "ipa_sha256": "38de4412357a024398cd1e3ce5ae7036640e86d2015f92648a19aaaae1870430"
+}

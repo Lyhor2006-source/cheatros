@@ -1,0 +1,833 @@
+{
+  "format": "Analyst-selected excerpts from returned REA Evidence; not a canonical complete Evidence bundle.",
+  "artifact": "HK.framework/HK",
+  "sha256": "b58553fdc40f5dad1ac822dba1b1fb6e1eb18f534a2783e657c435167370730b",
+  "archive_inventory_parent": "ev_6aa496e88858df41097a3cd7ffbfd3dea3297ede2269ee43188d58a9ed1cb8b7",
+  "startup_parent": "ev_dcdb0a156c462c6d425bae05141d4b4b9ee976942918ea502239e37a034c6b7c",
+  "startup_view": {
+    "evidence_id": "ev_a7b20111dbbf253c3a4263d1069e84b1075bda5aac66c2ba5b4cf1569e7d4222",
+    "subject": {
+      "name": "HK",
+      "digest": {
+        "sha256": "b58553fdc40f5dad1ac822dba1b1fb6e1eb18f534a2783e657c435167370730b"
+      },
+      "local_path": "D:\\Ryomanx\\cheatros\\artifacts\\hariki-v148-audit\\ultra\\Payload\\client.app\\Frameworks\\HK.framework\\HK",
+      "format": "mach-o",
+      "architecture": "arm64"
+    },
+    "provider": {
+      "id": "rea-analysis-view",
+      "name": "REA analysis view projection",
+      "version": "1"
+    },
+    "analysis_profile": null,
+    "predicate_type": "rea.analysis-view",
+    "operation": "inspect_analysis_view",
+    "parameters": {
+      "parent_evidence_id": "ev_dcdb0a156c462c6d425bae05141d4b4b9ee976942918ea502239e37a034c6b7c",
+      "view": {
+        "kind": "native",
+        "facet": "pseudocode",
+        "offset": 0,
+        "limit": 20000
+      }
+    },
+    "raw_result": null,
+    "normalized_result": {
+      "kind": "native",
+      "view": {
+        "kind": "native",
+        "facet": "pseudocode",
+        "offset": 0,
+        "limit": 20000
+      },
+      "procedure_address": "0x1bf94",
+      "item": {
+        "text": "\r\n/* WARNING: Function: _objc_retainAutoreleasedReturnValue replaced with injection:\r\n   _objc_retain_fixup */\r\n/* WARNING: Function: _objc_release replaced with injection: _objc_release_fixup */\r\n/* WARNING: Function: _objc_retain replaced with injection: _objc_retain_fixup */\r\n/* WARNING: Globals starting with '_' overlap smaller symbols at the same address */\r\n\r\nvoid FUN_0001bf94(void)\r\n\r\n{\r\n  bool bVar1;\r\n  long lVar2;\r\n  byte bVar3;\r\n  char cVar4;\r\n  undefined4 uVar5;\r\n  uint uVar6;\r\n  uint uVar7;\r\n  int iVar8;\r\n  int iVar9;\r\n  ID IVar10;\r\n  char *pcVar11;\r\n  char *pcVar12;\r\n  ID IVar13;\r\n  ID IVar14;\r\n  ID IVar15;\r\n  ID IVar16;\r\n  ID IVar17;\r\n  ID IVar18;\r\n  ID IVar19;\r\n  ID IVar20;\r\n  ID IVar21;\r\n  ID IVar22;\r\n  byte *pbVar23;\r\n  ulonglong uVar24;\r\n  long lVar25;\r\n  byte bVar26;\r\n  ulong uVar27;\r\n  byte *pbVar28;\r\n  ulong uVar29;\r\n  ulong uVar30;\r\n  undefined4 *puVar31;\r\n  ulong *puVar32;\r\n  undefined8 uVar33;\r\n  ulong uVar34;\r\n  long lVar35;\r\n  ID IVar36;\r\n  undefined8 extraout_d0;\r\n  ID local_a90;\r\n  undefined8 local_a70;\r\n  long lStack_a68;\r\n  long *local_a60;\r\n  undefined8 uStack_a58;\r\n  undefined8 local_a50;\r\n  undefined8 uStack_a48;\r\n  undefined8 uStack_a40;\r\n  undefined8 uStack_a38;\r\n  undefined8 local_a30;\r\n  long lStack_a28;\r\n  long *local_a20;\r\n  undefined8 uStack_a18;\r\n  undefined8 local_a10;\r\n  undefined8 uStack_a08;\r\n  undefined8 uStack_a00;\r\n  undefined8 uStack_9f8;\r\n  cfstringStruct *local_9f0;\r\n  cfstringStruct *pcStack_9e8;\r\n  cfstringStruct *local_9e0;\r\n  cfstringStruct *pcStack_9d8;\r\n  char local_9d0 [8];\r\n  long lStack_9c8;\r\n  long *local_9c0;\r\n  undefined8 uStack_9b8;\r\n  undefined8 local_9b0;\r\n  undefined8 uStack_9a8;\r\n  undefined8 uStack_9a0;\r\n  undefined8 uStack_998;\r\n  undefined1 auStack_980 [128];\r\n  ID local_900 [16];\r\n  char acStack_880 [1024];\r\n  byte local_480 [1024];\r\n  long local_80;\r\n  \r\n  local_80 = *(long *)PTR____stack_chk_guard_000a0040;\r\n  if ((DAT_000b3610 & 1) != 0) goto LAB_0001f128;\r\n  DAT_000b3610 = 1;\r\n  uVar6 = FUN_00004ac4();\r\n  uVar7 = FUN_00034f10();\r\n  FUN_00042b14(uVar7 ^ uVar6);\r\n  IVar10 = NSFileManager::defaultManager((ID)&_OBJC_CLASS___NSFileManager,\"defaultManager\");\r\n  pcVar11 = (char *)FUN_0001bba8();\r\n  pcVar12 = (char *)FUN_0001bc94();\r\n  if ((*pcVar11 != '\\0') && (*pcVar12 != '\\0')) {\r\n    IVar13 = NSString::stringWithUTF8String_\r\n                       ((ID)&_OBJC_CLASS___NSString,\"stringWithUTF8String:\",&DAT_000b2a08);\r\n    IVar14 = NSString::stringWithUTF8String_\r\n                       ((ID)&_OBJC_CLASS___NSString,\"stringWithUTF8String:\",&DAT_000b2e08);\r\n    IVar15 = NSString::stringByAppendingPathComponent_\r\n                       (IVar14,\"stringByAppendingPathComponent:\",&cf_ros_hariki);\r\n    IVar16 = NSString::stringByAppendingPathComponent_\r\n                       (IVar13,\"stringByAppendingPathComponent:\",&cf_ros_hariki);\r\n    IVar17 = NSString::stringByAppendingPathComponent_\r\n                       (IVar13,\"stringByAppendingPathComponent:\",&cf_ros_hariki_hook_py);\r\n    NSFileManager::createDirectoryAtPath_withIntermediateDirectories_attributes_error_\r\n              (IVar10,\"createDirectoryAtPath:withIntermediateDirectories:attributes:error:\",IVar15,1\r\n               ,0,0);\r\n    lStack_a28 = 0;\r\n    local_a30 = 0;\r\n    uStack_a18 = 0;\r\n    local_a20 = (long *)0x0;\r\n    uStack_a08 = 0;\r\n    local_a10 = 0;\r\n    uStack_9f8 = 0;\r\n    uStack_a00 = 0;\r\n    local_9f0 = &cf_gfx_settings_json;\r\n    pcStack_9e8 = &cf_agreement_accepted;\r\n    local_9e0 = &cf_seclogin_state_json;\r\n    pcStack_9d8 = &cf_lobby_deaths_txt;\r\n    IVar18 = NSArray::arrayWithObjects_count_\r\n                       ((ID)&_OBJC_CLASS___NSArray,\"arrayWithObjects:count:\",&local_9f0,4);\r\n    IVar19 = NSArray::countByEnumeratingWithState_objects_count_\r\n                       (IVar18,\"countByEnumeratingWithState:objects:count:\",&local_a30,local_900,\r\n                        0x10);\r\n    if (IVar19 != 0) {\r\n      lVar35 = *local_a20;\r\n      do {\r\n        IVar36 = 0;\r\n        do {\r\n          if (*local_a20 != lVar35) {\r\n            _objc_enumerationMutation(IVar18);\r\n          }\r\n          uVar33 = *(undefined8 *)(lStack_a28 + IVar36 * 8);\r\n          IVar20 = NSString::stringByAppendingPathComponent_\r\n                             (IVar16,\"stringByAppendingPathComponent:\",uVar33);\r\n          IVar21 = NSString::stringByAppendingPathComponent_\r\n                             (IVar15,\"stringByAppendingPathComponent:\",uVar33);\r\n          IVar22 = NSFileManager::fileExistsAtPath_(IVar10,\"fileExistsAtPath:\",IVar20);\r\n          if (((int)IVar22 != 0) &&\r\n             (IVar22 = NSFileManager::fileExistsAtPath_(IVar10,\"fileExistsAtPath:\",IVar21),\r\n             (IVar22 & 1) == 0)) {\r\n            NSFileManager::copyItemAtPath_toPath_error_\r\n                      (IVar10,\"copyItemAtPath:toPath:error:\",IVar20,IVar21,0);\r\n          }\r\n          IVar36 = IVar36 + 1;\r\n        } while (IVar19 != IVar36);\r\n        IVar19 = NSArray::countByEnumeratingWithState_objects_count_\r\n                           (IVar18,\"countByEnumeratingWithState:objects:count:\",&local_a30,local_900\r\n                            ,0x10);\r\n      } while (IVar19 != 0);\r\n    }\r\n    IVar18 = NSFileManager::fileExistsAtPath_(IVar10,\"fileExistsAtPath:\",IVar16);\r\n    if ((int)IVar18 != 0) {\r\n      NSFileManager::removeItemAtPath_error_(IVar10,\"removeItemAtPath:error:\",IVar16,0);\r\n    }\r\n    IVar16 = NSFileManager::fileExistsAtPath_(IVar10,\"fileExistsAtPath:\",IVar17);\r\n    if ((int)IVar16 != 0) {\r\n      NSFileManager::removeItemAtPath_error_(IVar10,\"removeItemAtPath:error:\",IVar17,0);\r\n    }\r\n    IVar16 = NSString::stringByAppendingPathComponent_\r\n                       (IVar14,\"stringByAppendingPathComponent:\",&cf_ros_hariki_hook_py);\r\n    IVar17 = NSFileManager::fileExistsAtPath_(IVar10,\"fileExistsAtPath:\",IVar16);\r\n    if ((int)IVar17 != 0) {\r\n      NSFileManager::removeItemAtPath_error_(IVar10,\"removeItemAtPath:error:\",IVar16,0);\r\n    }\r\n    IVar16 = NSString::stringByAppendingPathComponent_\r\n                       (IVar15,\"stringByAppendingPathComponent:\",&cf_hariki);\r\n    IVar17 = NSFileManager::fileExistsAtPath_(IVar10,\"fileExistsAtPath:\",IVar16);\r\n    if ((int)IVar17 != 0) {\r\n      NSFileManager::removeItemAtPath_error_(IVar10,\"removeItemAtPath:error:\",IVar16,0);\r\n    }\r\n    uStack_a48 = 0;\r\n    local_a50 = 0;\r\n    uStack_a38 = 0;\r\n    uStack_a40 = 0;\r\n    lStack_a68 = 0;\r\n    local_a70 = 0;\r\n    uStack_a58 = 0;\r\n    local_a60 = (long *)0x0;\r\n    IVar17 = NSFileManager::contentsOfDirectoryAtPath_error_\r\n                       (IVar10,\"contentsOfDirectoryAtPath:error:\",IVar15,0);\r\n    IVar16 = *(ID *)PTR____NSArray0___000a0138;\r\n    if (IVar17 != 0) {\r\n      IVar16 = IVar17;\r\n    }\r\n    IVar17 = NSFileManager::countByEnumeratingWithState_objects_count_\r\n                       (IVar16,\"countByEnumeratingWithState:objects:count:\",&local_a70,auStack_980,\r\n                        0x10);\r\n    if (IVar17 != 0) {\r\n      lVar35 = *local_a60;\r\n      do {\r\n        IVar18 = 0;\r\n        do {\r\n          if (*local_a60 != lVar35) {\r\n            _objc_enumerationMutation(IVar16);\r\n          }\r\n          IVar20 = *(ID *)(lStack_a68 + IVar18 * 8);\r\n          IVar19 = _objc_msgSend(IVar20,\"pathExtension\");\r\n          IVar19 = _objc_msgSend(IVar19,\"lowercaseString\");\r\n          IVar36 = _objc_msgSend(IVar19,\"isEqualToString:\",&cf_py);\r\n          if (((((IVar36 & 1) != 0) ||\r\n               (IVar36 = _objc_msgSend(IVar19,\"isEqualToString:\",&cf_pye), (IVar36 & 1) != 0)) ||\r\n              (IVar36 = _objc_msgSend(IVar19,\"isEqualToString:\",&cf_pyc), (IVar36 & 1) != 0)) ||\r\n             (IVar19 = _objc_msgSend(IVar19,\"isEqualToString:\",&cf_pyo), (int)IVar19 != 0)) {\r\n            IVar19 = NSString::stringByAppendingPathComponent_\r\n                               (IVar15,\"stringByAppendingPathComponent:\",IVar20);\r\n            NSFileManager::removeItemAtPath_error_(IVar10,\"removeItemAtPath:error:\",IVar19,0);\r\n          }\r\n          IVar18 = IVar18 + 1;\r\n        } while (IVar17 != IVar18);\r\n        IVar17 = NSFileManager::countByEnumeratingWithState_objects_count_\r\n                           (IVar16,\"countByEnumeratingWithState:objects:count:\",&local_a70,\r\n                            auStack_980,0x10);\r\n      } while (IVar17 != 0);\r\n    }\r\n    IVar15 = NSBundle::mainBundle((ID)&_OBJC_CLASS___NSBundle,\"mainBundle\");\r\n    IVar15 = NSBundle::bundlePath(IVar15,\"bundlePath\");\r\n    IVar15 = NSBundle::stringByAppendingPathComponent_\r\n                       (IVar15,\"stringByAppendingPathComponent:\",\r\n                        &cf_Frameworks_HK_framework_Assets_bin);\r\n    IVar16 = NSFileManager::fileExistsAtPath_(IVar10,\"fileExistsAtPath:\",IVar15);\r\n    if ((((int)IVar16 == 0) ||\r\n        (IVar15 = NSData::dataWithContentsOfFile_\r\n                            ((ID)&_OBJC_CLASS___NSData,\"dataWithContentsOfFile:\",IVar15),\r\n        IVar15 == 0)) ||\r\n       ((IVar16 = NSData::length(IVar15,\"length\"), IVar16 < 8 ||\r\n        ((uVar6 = FUN_00042b2c(acStack_880,0xa0), (int)uVar6 < 1 || (0x50 < uVar6)))))) {\r\nLAB_0001c854:\r\n      FUN_0001be28(\"assets mount err\");\r\n      FUN_00004000(\"vault:corrupt\");\r\n    }\r\n    else {\r\n      iVar8 = FUN_00042608(acStack_880,local_9d0,(ulong)uVar6);\r\n      if (iVar8 != 0) goto LAB_0001c854;\r\n      IVar15 = NSData::mutableCopy(IVar15,\"mutableCopy\");\r\n      IVar16 = _objc_retainAutorelease();\r\n      pbVar23 = (byte *)_objc_msgSend(IVar16,\"mutableBytes\");\r\n      IVar15 = NSData::length(IVar15,\"length\");\r\n      bVar26 = 0;\r\n      lVar35 = 0;\r\n      local_480[8] = 8;\r\n      local_480[9] = 9;\r\n      local_480[10] = 10;\r\n      local_480[0xb] = 0xb;\r\n      local_480[0xc] = 0xc;\r\n      local_480[0xd] = 0xd;\r\n      local_480[0xe] = 0xe;\r\n      local_480[0xf] = 0xf;\r\n      local_480[0] = 0;\r\n      local_480[1] = 1;\r\n      local_480[2] = 2;\r\n      local_480[3] = 3;\r\n      local_480[4] = 4;\r\n      local_480[5] = 5;\r\n      local_480[6] = 6;\r\n      local_480[7] = 7;\r\n      local_480[0x18] = 0x18;\r\n      local_480[0x19] = 0x19;\r\n      local_480[0x1a] = 0x1a;\r\n      local_480[0x1b] = 0x1b;\r\n      local_480[0x1c] = 0x1c;\r\n      local_480[0x1d] = 0x1d;\r\n      local_480[0x1e] = 0x1e;\r\n      local_480[0x1f] = 0x1f;\r\n      local_480[0x10] = 0x10;\r\n      local_480[0x11] = 0x11;\r\n      local_480[0x12] = 0x12;\r\n      local_480[0x13] = 0x13;\r\n      local_480[0x14] = 0x14;\r\n      local_480[0x15] = 0x15;\r\n      local_480[0x16] = 0x16;\r\n      local_480[0x17] = 0x17;\r\n      local_480[0x28] = 0x28;\r\n      local_480[0x29] = 0x29;\r\n      local_480[0x2a] = 0x2a;\r\n      local_480[0x2b] = 0x2b;\r\n      local_480[0x2c] = 0x2c;\r\n      local_480[0x2d] = 0x2d;\r\n      local_480[0x2e] = 0x2e;\r\n      local_480[0x2f] = 0x2f;\r\n      local_480[0x20] = 0x20;\r\n      local_480[0x21] = 0x21;\r\n      local_480[0x22] = 0x22;\r\n      local_480[0x23] = 0x23;\r\n      local_480[0x24] = 0x24;\r\n      local_480[0x25] = 0x25;\r\n      local_480[0x26] = 0x26;\r\n      local_480[0x27] = 0x27;\r\n      local_480[0x38] = 0x38;\r\n      local_480[0x39] = 0x39;\r\n      local_480[0x3a] = 0x3a;\r\n      local_480[0x3b] = 0x3b;\r\n      local_480[0x3c] = 0x3c;\r\n      local_480[0x3d] = 0x3d;\r\n      local_480[0x3e] = 0x3e;\r\n      local_480[0x3f] = 0x3f;\r\n      local_480[0x30] = 0x30;\r\n      local_480[0x31] = 0x31;\r\n      local_480[0x32] = 0x32;\r\n      local_480[0x33] = 0x33;\r\n      local_480[0x34] = 0x34;\r\n      local_480[0x35] = 0x35;\r\n      local_480[0x36] = 0x36;\r\n      local_480[0x37] = 0x37;\r\n      local_480[0x48] = 0x48;\r\n      local_480[0x49] = 0x49;\r\n      local_480[0x4a] = 0x4a;\r\n      local_480[0x4b] = 0x4b;\r\n      local_480[0x4c] = 0x4c;\r\n      local_480[0x4d] = 0x4d;\r\n      local_480[0x4e] = 0x4e;\r\n      local_480[0x4f] = 0x4f;\r\n      local_480[0x40] = 0x40;\r\n      local_480[0x41] = 0x41;\r\n      local_480[0x42] = 0x42;\r\n      local_480[0x43] = 0x43;\r\n      local_480[0x44] = 0x44;\r\n      local_480[0x45] = 0x45;\r\n      local_480[0x46] = 0x46;\r\n      local_480[0x47] = 0x47;\r\n      local_480[0x58] = 0x58;\r\n      local_480[0x59] = 0x59;\r\n      local_480[0x5a] = 0x5a;\r\n      local_480[0x5b] = 0x5b;\r\n      local_480[0x5c] = 0x5c;\r\n      local_480[0x5d] = 0x5d;\r\n      local_480[0x5e] = 0x5e;\r\n      local_480[0x5f] = 0x5f;\r\n      local_480[0x50] = 0x50;\r\n      local_480[0x51] = 0x51;\r\n      local_480[0x52] = 0x52;\r\n      local_480[0x53] = 0x53;\r\n      local_480[0x54] = 0x54;\r\n      local_480[0x55] = 0x55;\r\n      local_480[0x56] = 0x56;\r\n      local_480[0x57] = 0x57;\r\n      local_480[0x68] = 0x68;\r\n      local_480[0x69] = 0x69;\r\n      local_480[0x6a] = 0x6a;\r\n      local_480[0x6b] = 0x6b;\r\n      local_480[0x6c] = 0x6c;\r\n      local_480[0x6d] = 0x6d;\r\n      local_480[0x6e] = 0x6e;\r\n      local_480[0x6f] = 0x6f;\r\n      local_480[0x60] = 0x60;\r\n      local_480[0x61] = 0x61;\r\n      local_480[0x62] = 0x62;\r\n      local_480[99] = 99;\r\n      local_480[100] = 100;\r\n      local_480[0x65] = 0x65;\r\n      local_480[0x66] = 0x66;\r\n      local_480[0x67] = 0x67;\r\n      local_480[0x78] = 0x78;\r\n      local_480[0x79] = 0x79;\r\n      local_480[0x7a] = 0x7a;\r\n      local_480[0x7b] = 0x7b;\r\n      local_480[0x7c] = 0x7c;\r\n      local_480[0x7d] = 0x7d;\r\n      local_480[0x7e] = 0x7e;\r\n      local_480[0x7f] = 0x7f;\r\n      local_480[0x70] = 0x70;\r\n      local_480[0x71] = 0x71;\r\n      local_480[0x72] = 0x72;\r\n      local_480[0x73] = 0x73;\r\n      local_480[0x74] = 0x74;\r\n      local_480[0x75] = 0x75;\r\n      local_480[0x76] = 0x76;\r\n      local_480[0x77] = 0x77;\r\n      local_480[0x88] = 0x88;\r\n      local_480[0x89] = 0x89;\r\n      local_480[0x8a] = 0x8a;\r\n      local_480[0x8b] = 0x8b;\r\n      local_480[0x8c] = 0x8c;\r\n      local_480[0x8d] = 0x8d;\r\n      local_480[0x8e] = 0x8e;\r\n      local_480[0x8f] = 0x8f;\r\n      local_480[0x80] = 0x80;\r\n      local_480[0x81] = 0x81;\r\n      local_480[0x82] = 0x82;\r\n      local_480[0x83] = 0x83;\r\n      local_480[0x84] = 0x84;\r\n      local_480[0x85] = 0x85;\r\n      local_480[0x86] = 0x86;\r\n      local_480[0x87] = 0x87;\r\n      local_480[0x98] = 0x98;\r\n      local_480[0x99] = 0x99;\r\n      local_480[0x9a] = 0x9a;\r\n      local_480[0x9b] = 0x9b;\r\n      local_480[0x9c] = 0x9c;\r\n      local_480[0x9d] = 0x9d;\r\n      local_480[0x9e] = 0x9e;\r\n      local_480[0x9f] = 0x9f;\r\n      local_480[0x90] = 0x90;\r\n      local_480[0x91] = 0x91;\r\n      local_480[0x92] = 0x92;\r\n      local_480[0x93] = 0x93;\r\n      local_480[0x94] = 0x94;\r\n      local_480[0x95] = 0x95;\r\n      local_480[0x96] = 0x96;\r\n      local_480[0x97] = 0x97;\r\n      local_480[0xa8] = 0xa8;\r\n      local_480[0xa9] = 0xa9;\r\n      local_480[0xaa] = 0xaa;\r\n      local_480[0xab] = 0xab;\r\n      local_480[0xac] = 0xac;\r\n      local_480[0xad] = 0xad;\r\n      local_480[0xae] = 0xae;\r\n      local_480[0xaf] = 0xaf;\r\n      local_480[0xa0] = 0xa0;\r\n      local_480[0xa1] = 0xa1;\r\n      local_480[0xa2] = 0xa2;\r\n      local_480[0xa3] = 0xa3;\r\n      local_480[0xa4] = 0xa4;\r\n      local_480[0xa5] = 0xa5;\r\n      local_480[0xa6] = 0xa6;\r\n      local_480[0xa7] = 0xa7;\r\n      local_480[0xb8] = 0xb8;\r\n      local_480[0xb9] = 0xb9;\r\n      local_480[0xba] = 0xba;\r\n      local_480[0xbb] = 0xbb;\r\n      local_480[0xbc] = 0xbc;\r\n      local_480[0xbd] = 0xbd;\r\n      local_480[0xbe] = 0xbe;\r\n      local_480[0xbf] = 0xbf;\r\n      local_480[0xb0] = 0xb0;\r\n      local_480[0xb1] = 0xb1;\r\n      local_480[0xb2] = 0xb2;\r\n      local_480[0xb3] = 0xb3;\r\n      local_480[0xb4] = 0xb4;\r\n      local_480[0xb5] = 0xb5;\r\n      local_480[0xb6] = 0xb6;\r\n      local_480[0xb7] = 0xb7;\r\n      local_480[200] = 200;\r\n      local_480[0xc9] = 0xc9;\r\n      local_480[0xca] = 0xca;\r\n      local_480[0xcb] = 0xcb;\r\n      local_480[0xcc] = 0xcc;\r\n      local_480[0xcd] = 0xcd;\r\n      local_480[0xce] = 0xce;\r\n      local_480[0xcf] = 0xcf;\r\n      local_480[0xc0] = 0xc0;\r\n      local_480[0xc1] = 0xc1;\r\n      local_480[0xc2] = 0xc2;\r\n      local_480[0xc3] = 0xc3;\r\n      local_480[0xc4] = 0xc4;\r\n      local_480[0xc5] = 0xc5;\r\n      local_480[0xc6] = 0xc6;\r\n      local_480[199] = 199;\r\n      local_480[0xd8] = 0xd8;\r\n      local_480[0xd9] = 0xd9;\r\n      local_480[0xda] = 0xda;\r\n      local_480[0xdb] = 0xdb;\r\n      local_480[0xdc] = 0xdc;\r\n      local_480[0xdd] = 0xdd;\r\n      local_480[0xde] = 0xde;\r\n      local_480[0xdf] = 0xdf;\r\n      local_480[0xd0] = 0xd0;\r\n      local_480[0xd1] = 0xd1;\r\n      local_480[0xd2] = 0xd2;\r\n      local_480[0xd3] = 0xd3;\r\n      local_480[0xd4] = 0xd4;\r\n      local_480[0xd5] = 0xd5;\r\n      local_480[0xd6] = 0xd6;\r\n      local_480[0xd7] = 0xd7;\r\n      local_480[0xe8] = 0xe8;\r\n      local_480[0xe9] = 0xe9;\r\n      local_480[0xea] = 0xea;\r\n      local_480[0xeb] = 0xeb;\r\n      local_480[0xec] = 0xec;\r\n      local_480[0xed] = 0xed;\r\n      local_480[0xee] = 0xee;\r\n      local_480[0xef] = 0xef;\r\n      local_480[0xe0] = 0xe0;\r\n      local_480[0xe1] = 0xe1;\r\n      local_480[0xe2] = 0xe2;\r\n      local_480[0xe3] = 0xe3;\r\n      local_480[0xe4] = 0xe4;\r\n      local_480[0xe5] = 0xe5;\r\n      local_480[0xe6] = 0xe6;\r\n      local_480[0xe7] = 0xe7;\r\n      local_480[0xf8] = 0xf8;\r\n      local_480[0xf9] = 0xf9;\r\n      local_480[0xfa] = 0xfa;\r\n      local_480[0xfb] = 0xfb;\r\n      local_480[0xfc] = 0xfc;\r\n      local_480[0xfd] = 0xfd;\r\n      local_480[0xfe] = 0xfe;\r\n      local_480[0xff] = 0xff;\r\n      local_480[0xf0] = 0xf0;\r\n      local_480[0xf1] = 0xf1;\r\n      local_480[0xf2] = 0xf2;\r\n      local_480[0xf3] = 0xf3;\r\n      local_480[0xf4] = 0xf4;\r\n      local_480[0xf5] = 0xf5;\r\n      local_480[0xf6] = 0xf6;\r\n      local_480[0xf7] = 0xf7;\r\n      lVar25 = 0;\r\n      do {\r\n        bVar3 = local_480[lVar35];\r\n        bVar26 = bVar26 + bVar3 + local_9d0[lVar25];\r\n        local_480[lVar35] = local_480[bVar26];\r\n        local_480[bVar26] = bVar3;\r\n        lVar2 = 0;\r\n        if (lVar25 + 1U != (ulong)uVar6) {\r\n          lVar2 = lVar25 + 1;\r\n        }\r\n        lVar35 = lVar35 + 1;\r\n        lVar25 = lVar2;\r\n      } while (lVar35 != 0x100);\r\n      if (IVar15 != 0) {\r\n        bVar26 = 0;\r\n        uVar27 = 1;\r\n        IVar16 = IVar15;\r\n        pbVar28 = pbVar23;\r\n        do {\r\n          uVar29 = uVar27 & 0xff;\r\n          bVar3 = local_480[uVar29];\r\n          bVar26 = bVar26 + bVar3;\r\n          local_480[uVar29] = local_480[bVar26];\r\n          local_480[bVar26] = bVar3;\r\n          *pbVar28 = *pbVar28 ^ local_480[(byte)(local_480[uVar29] + bVar3)];\r\n          uVar27 = uVar27 + 1;\r\n          IVar16 = IVar16 - 1;\r\n          pbVar28 = pbVar28 + 1;\r\n        } while (IVar16 != 0);\r\n      }\r\n      if (*(int *)pbVar23 != 0x31564b48) goto LAB_0001c854;\r\n      iVar8 = *(int *)(pbVar23 + 4);\r\n      if (iVar8 != 0) {\r\n        uVar27 = 8;\r\n        do {\r\n          uVar29 = uVar27 + 6;\r\n          if (IVar15 < uVar29) goto LAB_0001c854;\r\n          uVar30 = (ulong)*(ushort *)(pbVar23 + uVar27);\r\n          uVar34 = (ulong)*(uint *)((long)(pbVar23 + uVar27) + 2);\r\n          lVar35 = uVar30 + uVar29;\r\n          uVar27 = uVar34 + lVar35;\r\n          if (IVar15 < uVar27) goto LAB_0001c854;\r\n          IVar16 = _objc_alloc(&_OBJC_CLASS___NSString);\r\n          IVar16 = NSString::initWithBytes_length_encoding_\r\n                             (IVar16,\"initWithBytes:length:encoding:\",pbVar23 + uVar29,uVar30,4);\r\n          IVar17 = NSString::length(IVar16,\"length\");\r\n          if (((IVar17 != 0) &&\r\n              (IVar17 = NSString::rangeOfString_(IVar16,\"rangeOfString:\",&cf___),\r\n              IVar17 == 0x7fffffffffffffff)) &&\r\n             (IVar17 = NSString::hasPrefix_(IVar16,\"hasPrefix:\",&cf__), (IVar17 & 1) == 0)) {\r\n            IVar16 = NSString::stringByAppendingPathComponent_\r\n                               (IVar14,\"stringByAppendingPathComponent:\",IVar16);\r\n            IVar17 = NSString::stringByDeletingLastPathComponent\r\n                               (IVar16,\"stringByDeletingLastPathComponent\");\r\n            NSFileManager::createDirectoryAtPath_withIntermediateDirectories_attributes_error_\r\n                      (IVar10,\"createDirectoryAtPath:withIntermediateDirectories:attributes:error:\",\r\n                       IVar17,1,0,0);\r\n            IVar17 = NSData::dataWithBytesNoCopy_length_freeWhenDone_\r\n                               ((ID)&_OBJC_CLASS___NSData,\"dataWithBytesNoCopy:length:fre",
+        "unit": "utf16-code-units"
+      },
+      "parent_evidence_id": "ev_dcdb0a156c462c6d425bae05141d4b4b9ee976942918ea502239e37a034c6b7c",
+      "parent_operation": "analyze_function",
+      "parent_digest": "dcdb0a156c462c6d425bae05141d4b4b9ee976942918ea502239e37a034c6b7c",
+      "view_digest": "89924c57d62adf5e2e21309eea505ec3fc5007aa58d9bfc892976b6f0204bea9",
+      "artifact": {
+        "path": "D:\\Ryomanx\\cheatros\\artifacts\\hariki-v148-audit\\ultra\\Payload\\client.app\\Frameworks\\HK.framework\\HK",
+        "sha256": "b58553fdc40f5dad1ac822dba1b1fb6e1eb18f534a2783e657c435167370730b"
+      },
+      "coverage": {
+        "status": "page",
+        "examined": 20000,
+        "total": 63999,
+        "next_offset": 20000,
+        "exhausted": false
+      },
+      "limitations": [
+        "Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.",
+        "Def-use links do not cross function boundaries and may omit memory aliasing, call side effects, or unresolved indirect flow.",
+        "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+        "Ghidra Listing reports a terminal call at 0x1f164 to 0x86f74 ___stack_chk_fail (external=false, thunk=true, hasNoReturn=true); fallthrough is excluded by Ghidra's flow model. This records Ghidra's FunctionManager flag, not an independent verification that the callee cannot return.",
+        "High p-code is decompiler-derived, not original source or runtime behavior. is_dead preserves the Java AST flag; decoded block members can retain that flag, so block_membership separately reports actual syntax-tree membership.",
+        "Known omitted-edge counts cover links omitted from retained operations; omitted operations may contain additional uncounted links.",
+        "Memory read/write effects include stack and temporary memory operations; they do not identify persistent state or business meaning.",
+        "Operation, input, and def-use limits can truncate large functions; inspect truncation, omitted lower bounds, and known omitted counts before drawing conclusions.",
+        "Pseudocode and assembly are Ghidra-specific representations, not original source or Hopper-equivalent text.",
+        "Pseudocode is neither original source nor guaranteed to compile.",
+        "References cover the complete Ghidra function-body AddressSet and exact entry. Dossier incoming edges omit sources owned by that function; procedure_references also retains those internal edges.",
+        "Register variables, compiler-generated blocks, and pointer arithmetic remain decompiler artifacts.",
+        "Resolved reference metadata identifies computed, indirect, external, call, jump, and data edges; unresolved targetless flows remain unknown, and function classifications distinguish thunks and externals.",
+        "Synthetic Ghidra entry-point references without actionable memory sources are omitted.",
+        "The Java bridge serializes one function request per Program and lets each decompilation run until it completes or the caller cancels.",
+        "The Windows bridge uses authenticated IPv4 loopback because Node path-based IPC does not expose Java AF_UNIX sockets; the endpoint file contains no bearer token.",
+        "The dossier combines Ghidra FunctionManager, Listing, ReferenceManager, BasicBlockModel, and decompiler observations; provider-specific pseudocode and assembly are not cross-provider text invariants.",
+        "The imported Program and temporary project are ephemeral and deleted on close. Annotation operations edit session database metadata; original executable bytes are never written.",
+        "The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.",
+        "This session uses Ghidra 12.1.3. The bridge is verified against 12.1.4; other 12.1.x builds are accepted and the observed version is reported.",
+        "Thunk and external classifications are Ghidra FunctionManager observations; they do not resolve targetless calls.",
+        "Types and calling conventions are Ghidra decompiler observations, not source declarations.",
+        "Unresolved computed or indirect flows without target addresses are not represented as reference edges.",
+        "Windows Ghidra P0 accepts native x86 and x86-64 PE applications and DLLs, and explicitly selected raw 6502 images; managed, hostile, sensitive, and mutable-path targets are unsupported.",
+        "Windows sessions require the matching packaged Windows x64 native addon, local NTFS targets and runtimes, and Windows 10 or later. Native handles enforce path admission, private DACLs, and Job Object ownership automatically."
+      ],
+      "unknowns": [
+        "native_value_flow is truncated; omitted observations remain unknown"
+      ]
+    },
+    "confidence": "derived",
+    "authority": "shipped-artifact",
+    "environment": null,
+    "limitations": [
+      "Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.",
+      "Def-use links do not cross function boundaries and may omit memory aliasing, call side effects, or unresolved indirect flow.",
+      "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+      "Ghidra Listing reports a terminal call at 0x1f164 to 0x86f74 ___stack_chk_fail (external=false, thunk=true, hasNoReturn=true); fallthrough is excluded by Ghidra's flow model. This records Ghidra's FunctionManager flag, not an independent verification that the callee cannot return.",
+      "High p-code is decompiler-derived, not original source or runtime behavior. is_dead preserves the Java AST flag; decoded block members can retain that flag, so block_membership separately reports actual syntax-tree membership.",
+      "Known omitted-edge counts cover links omitted from retained operations; omitted operations may contain additional uncounted links.",
+      "Memory read/write effects include stack and temporary memory operations; they do not identify persistent state or business meaning.",
+      "Operation, input, and def-use limits can truncate large functions; inspect truncation, omitted lower bounds, and known omitted counts before drawing conclusions.",
+      "Pseudocode and assembly are Ghidra-specific representations, not original source or Hopper-equivalent text.",
+      "Pseudocode is neither original source nor guaranteed to compile.",
+      "References cover the complete Ghidra function-body AddressSet and exact entry. Dossier incoming edges omit sources owned by that function; procedure_references also retains those internal edges.",
+      "Register variables, compiler-generated blocks, and pointer arithmetic remain decompiler artifacts.",
+      "Resolved reference metadata identifies computed, indirect, external, call, jump, and data edges; unresolved targetless flows remain unknown, and function classifications distinguish thunks and externals.",
+      "Synthetic Ghidra entry-point references without actionable memory sources are omitted.",
+      "The Java bridge serializes one function request per Program and lets each decompilation run until it completes or the caller cancels.",
+      "The Windows bridge uses authenticated IPv4 loopback because Node path-based IPC does not expose Java AF_UNIX sockets; the endpoint file contains no bearer token.",
+      "The dossier combines Ghidra FunctionManager, Listing, ReferenceManager, BasicBlockModel, and decompiler observations; provider-specific pseudocode and assembly are not cross-provider text invariants.",
+      "The imported Program and temporary project are ephemeral and deleted on close. Annotation operations edit session database metadata; original executable bytes are never written.",
+      "The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.",
+      "This session uses Ghidra 12.1.3. The bridge is verified against 12.1.4; other 12.1.x builds are accepted and the observed version is reported.",
+      "Thunk and external classifications are Ghidra FunctionManager observations; they do not resolve targetless calls.",
+      "Types and calling conventions are Ghidra decompiler observations, not source declarations.",
+      "Unresolved computed or indirect flows without target addresses are not represented as reference edges.",
+      "Windows Ghidra P0 accepts native x86 and x86-64 PE applications and DLLs, and explicitly selected raw 6502 images; managed, hostile, sensitive, and mutable-path targets are unsupported.",
+      "Windows sessions require the matching packaged Windows x64 native addon, local NTFS targets and runtimes, and Windows 10 or later. Native handles enforce path admission, private DACLs, and Job Object ownership automatically."
+    ],
+    "relationship_coverage": null,
+    "locations": [
+      {
+        "kind": "artifact-path",
+        "path": "D:\\Ryomanx\\cheatros\\artifacts\\hariki-v148-audit\\ultra\\Payload\\client.app\\Frameworks\\HK.framework\\HK"
+      },
+      {
+        "kind": "address",
+        "address": "0x1bf94"
+      }
+    ],
+    "evidence_links": [
+      "ev_dcdb0a156c462c6d425bae05141d4b4b9ee976942918ea502239e37a034c6b7c"
+    ]
+  },
+  "observations": [
+    {
+      "evidence_id": "ev_28ab7186f8658a59c51f3b525baca8c61f7e15984f3930f7f1d3a45ccb29e418",
+      "operation": "analyze_function",
+      "provider": {
+        "id": "ghidra",
+        "name": "Ghidra",
+        "version": "12.1.3"
+      },
+      "subject": {
+        "name": "HK",
+        "digest": {
+          "sha256": "b58553fdc40f5dad1ac822dba1b1fb6e1eb18f534a2783e657c435167370730b"
+        },
+        "local_path": "D:\\Ryomanx\\cheatros\\artifacts\\hariki-v148-audit\\ultra\\Payload\\client.app\\Frameworks\\HK.framework\\HK",
+        "format": "mach-o",
+        "architecture": "arm64"
+      },
+      "analysis_profile_digest": "01ebc689eabde9b5841bd4771aceb2931832242cfa569f0e3d5a3c0324efec7c",
+      "procedure": {
+        "address": "0x4000",
+        "name": "FUN_00004000",
+        "classification": {
+          "external": false,
+          "thunk": false,
+          "thunk_target": null,
+          "provenance": "ghidra-function-manager"
+        },
+        "body": {
+          "available": true,
+          "provenance": "ghidra-function-body-address-set",
+          "ranges": [
+            {
+              "start": "0x4000",
+              "end": "0x40df"
+            }
+          ],
+          "total_bytes": 224,
+          "span_bytes": 224,
+          "non_contiguous": false,
+          "contains_entry": true
+        },
+        "signature": "undefined FUN_00004000()",
+        "locals": [
+          {
+            "description": "undefined8 local_10 @ Stack[-0x10]:8",
+            "provenance": "ghidra-function-database"
+          },
+          {
+            "description": "undefined8 local_20 @ Stack[-0x20]:8",
+            "provenance": "ghidra-function-database"
+          }
+        ]
+      },
+      "pseudocode": "\r\n/* WARNING: Function: _objc_retainAutoreleasedReturnValue replaced with injection:\r\n   _objc_retain_fixup */\r\n/* WARNING: Function: _objc_release replaced with injection: _objc_release_fixup */\r\n\r\nundefined8 FUN_00004000(char *param_1)\r\n\r\n{\r\n  char cVar1;\r\n  bool bVar2;\r\n  byte bVar3;\r\n  u_int32_t uVar4;\r\n  char *pcVar5;\r\n  dispatch_queue_t pdVar6;\r\n  dispatch_time_t dVar7;\r\n  \r\n  pcVar5 = \"tamper:vault\";\r\n  if ((param_1 != (char *)0x0) && (pcVar5 = \"tamper:vault\", *param_1 != '\\0')) {\r\n    pcVar5 = param_1;\r\n  }\r\n  FUN_000040e0(pcVar5);\r\n  pdVar6 = _dispatch_get_global_queue(2,0);\r\n  _dispatch_async(pdVar6,&PTR___NSConcreteGlobalBlock_000a08b0);\r\n  do {\r\n    bVar3 = DAT_000aee65;\r\n    cVar1 = '\\x01';\r\n    bVar2 = (bool)ExclusiveMonitorPass(0xaee65,0x10);\r\n    if (bVar2) {\r\n      DAT_000aee65 = 1;\r\n      cVar1 = ExclusiveMonitorsStatus();\r\n    }\r\n  } while (cVar1 != '\\0');\r\n  if ((bVar3 & 1) == 0) {\r\n    uVar4 = _arc4random_uniform(0x11);\r\n    dVar7 = _dispatch_time(0,(ulong)(uVar4 + 0x12) * 1000000000);\r\n    pdVar6 = _dispatch_get_global_queue(-0x8000,0);\r\n    _dispatch_after(dVar7,pdVar6,&PTR___NSConcreteGlobalBlock_000a0ad0);\r\n    return 0;\r\n  }\r\n  return 0;\r\n}\r\n\r\n",
+      "callers": [
+        {
+          "address": "0x1bf94",
+          "name": "FUN_0001bf94"
+        }
+      ],
+      "callees": [
+        {
+          "address": "0x40e0",
+          "name": "FUN_000040e0"
+        },
+        {
+          "address": "0x86f20",
+          "name": "_objc_release"
+        },
+        {
+          "address": "0x86f2c",
+          "name": "_dispatch_after"
+        },
+        {
+          "address": "0x86f38",
+          "name": "_objc_retainAutoreleasedReturnValue"
+        },
+        {
+          "address": "0x86f44",
+          "name": "_dispatch_get_global_queue"
+        },
+        {
+          "address": "0x86f50",
+          "name": "_dispatch_time"
+        },
+        {
+          "address": "0x86f5c",
+          "name": "_arc4random_uniform"
+        },
+        {
+          "address": "0x86f68",
+          "name": "_dispatch_async"
+        }
+      ],
+      "limitations": [
+        "The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.",
+        "The imported Program and temporary project are ephemeral and deleted on close. Annotation operations edit session database metadata; original executable bytes are never written.",
+        "Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.",
+        "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+        "References cover the complete Ghidra function-body AddressSet and exact entry. Dossier incoming edges omit sources owned by that function; procedure_references also retains those internal edges.",
+        "The dossier combines Ghidra FunctionManager, Listing, ReferenceManager, BasicBlockModel, and decompiler observations; provider-specific pseudocode and assembly are not cross-provider text invariants.",
+        "Resolved reference metadata identifies computed, indirect, external, call, jump, and data edges; unresolved targetless flows remain unknown, and function classifications distinguish thunks and externals.",
+        "Synthetic Ghidra entry-point references without actionable memory sources are omitted.",
+        "The Java bridge serializes one function request per Program and lets each decompilation run until it completes or the caller cancels.",
+        "Ghidra Listing reports a terminal call at 0x40dc to 0x86f20 _objc_release (external=false, thunk=true, hasNoReturn=false); fallthrough is excluded by Ghidra's flow model. The reason for the terminal flow is not established by this observation.",
+        "Windows Ghidra P0 accepts native x86 and x86-64 PE applications and DLLs, and explicitly selected raw 6502 images; managed, hostile, sensitive, and mutable-path targets are unsupported.",
+        "The Windows bridge uses authenticated IPv4 loopback because Node path-based IPC does not expose Java AF_UNIX sockets; the endpoint file contains no bearer token.",
+        "Windows sessions require the matching packaged Windows x64 native addon, local NTFS targets and runtimes, and Windows 10 or later. Native handles enforce path admission, private DACLs, and Job Object ownership automatically.",
+        "This session uses Ghidra 12.1.3. The bridge is verified against 12.1.4; other 12.1.x builds are accepted and the observed version is reported."
+      ]
+    },
+    {
+      "evidence_id": "ev_6033bfc95ff71ed88060a31fa823bd60aa6cbe393f8ed394d07199a3a892353e",
+      "operation": "analyze_function",
+      "provider": {
+        "id": "ghidra",
+        "name": "Ghidra",
+        "version": "12.1.3"
+      },
+      "subject": {
+        "name": "HK",
+        "digest": {
+          "sha256": "b58553fdc40f5dad1ac822dba1b1fb6e1eb18f534a2783e657c435167370730b"
+        },
+        "local_path": "D:\\Ryomanx\\cheatros\\artifacts\\hariki-v148-audit\\ultra\\Payload\\client.app\\Frameworks\\HK.framework\\HK",
+        "format": "mach-o",
+        "architecture": "arm64"
+      },
+      "analysis_profile_digest": "01ebc689eabde9b5841bd4771aceb2931832242cfa569f0e3d5a3c0324efec7c",
+      "procedure": {
+        "address": "0x86ff8",
+        "name": "_sysctl",
+        "classification": {
+          "external": false,
+          "thunk": true,
+          "thunk_target": "EXTERNAL:0x13",
+          "provenance": "ghidra-function-manager"
+        },
+        "body": {
+          "available": true,
+          "provenance": "ghidra-function-body-address-set",
+          "ranges": [
+            {
+              "start": "0x86ff8",
+              "end": "0x87003"
+            }
+          ],
+          "total_bytes": 12,
+          "span_bytes": 12,
+          "non_contiguous": false,
+          "contains_entry": true
+        },
+        "signature": "int _sysctl(int * param_1, u_int param_2, void * param_3, size_t * param_4, void * param_5, size_t param_6)",
+        "locals": []
+      },
+      "pseudocode": "\r\n/* WARNING: Unknown calling convention -- yet parameter storage is locked */\r\n\r\nint _sysctl(int *param_1,u_int param_2,void *param_3,size_t *param_4,void *param_5,size_t param_6)\r\n\r\n{\r\n  int iVar1;\r\n  \r\n                    /* WARNING: Could not recover jumptable at 0x00087000. Too many branches */\r\n                    /* WARNING: Treating indirect jump as call */\r\n  iVar1 = (*(code *)PTR__sysctl_000a00b0)((int)param_1,param_2);\r\n  return iVar1;\r\n}\r\n\r\n",
+      "callers": [
+        {
+          "address": "0x4ac4",
+          "name": "FUN_00004ac4"
+        },
+        {
+          "address": "0x8670",
+          "name": "FUN_00008670"
+        },
+        {
+          "address": "0x93b0",
+          "name": "FUN_000093b0"
+        },
+        {
+          "address": "0x952c",
+          "name": "FUN_0000952c"
+        }
+      ],
+      "callees": [],
+      "limitations": [
+        "The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.",
+        "The imported Program and temporary project are ephemeral and deleted on close. Annotation operations edit session database metadata; original executable bytes are never written.",
+        "Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.",
+        "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+        "References cover the complete Ghidra function-body AddressSet and exact entry. Dossier incoming edges omit sources owned by that function; procedure_references also retains those internal edges.",
+        "The dossier combines Ghidra FunctionManager, Listing, ReferenceManager, BasicBlockModel, and decompiler observations; provider-specific pseudocode and assembly are not cross-provider text invariants.",
+        "Resolved reference metadata identifies computed, indirect, external, call, jump, and data edges; unresolved targetless flows remain unknown, and function classifications distinguish thunks and externals.",
+        "Synthetic Ghidra entry-point references without actionable memory sources are omitted.",
+        "The Java bridge serializes one function request per Program and lets each decompilation run until it completes or the caller cancels.",
+        "Windows Ghidra P0 accepts native x86 and x86-64 PE applications and DLLs, and explicitly selected raw 6502 images; managed, hostile, sensitive, and mutable-path targets are unsupported.",
+        "The Windows bridge uses authenticated IPv4 loopback because Node path-based IPC does not expose Java AF_UNIX sockets; the endpoint file contains no bearer token.",
+        "Windows sessions require the matching packaged Windows x64 native addon, local NTFS targets and runtimes, and Windows 10 or later. Native handles enforce path admission, private DACLs, and Job Object ownership automatically.",
+        "This session uses Ghidra 12.1.3. The bridge is verified against 12.1.4; other 12.1.x builds are accepted and the observed version is reported."
+      ]
+    },
+    {
+      "evidence_id": "ev_cebbf4ef540b74bb9c5c504ab98304c3a575c221bb26d1a8be9e0ae82217e81c",
+      "operation": "analyze_function",
+      "provider": {
+        "id": "ghidra",
+        "name": "Ghidra",
+        "version": "12.1.3"
+      },
+      "subject": {
+        "name": "HK",
+        "digest": {
+          "sha256": "b58553fdc40f5dad1ac822dba1b1fb6e1eb18f534a2783e657c435167370730b"
+        },
+        "local_path": "D:\\Ryomanx\\cheatros\\artifacts\\hariki-v148-audit\\ultra\\Payload\\client.app\\Frameworks\\HK.framework\\HK",
+        "format": "mach-o",
+        "architecture": "arm64"
+      },
+      "analysis_profile_digest": "01ebc689eabde9b5841bd4771aceb2931832242cfa569f0e3d5a3c0324efec7c",
+      "procedure": {
+        "address": "0x4ac4",
+        "name": "FUN_00004ac4",
+        "classification": {
+          "external": false,
+          "thunk": false,
+          "thunk_target": null,
+          "provenance": "ghidra-function-manager"
+        },
+        "body": {
+          "available": true,
+          "provenance": "ghidra-function-body-address-set",
+          "ranges": [
+            {
+              "start": "0x4ac4",
+              "end": "0x4e2b"
+            }
+          ],
+          "total_bytes": 872,
+          "span_bytes": 872,
+          "non_contiguous": false,
+          "contains_entry": true
+        },
+        "signature": "undefined FUN_00004ac4()",
+        "locals": [
+          {
+            "description": "undefined8 local_10 @ Stack[-0x10]:8",
+            "provenance": "ghidra-function-database"
+          },
+          {
+            "description": "undefined8 local_20 @ Stack[-0x20]:8",
+            "provenance": "ghidra-function-database"
+          },
+          {
+            "description": "undefined4 local_2b0 @ Stack[-0x2b0]:4",
+            "provenance": "ghidra-function-database"
+          },
+          {
+            "description": "undefined8 local_2d8 @ Stack[-0x2d8]:8",
+            "provenance": "ghidra-function-database"
+          },
+          {
+            "description": "undefined8 local_30 @ Stack[-0x30]:8",
+            "provenance": "ghidra-function-database"
+          },
+          {
+            "description": "undefined8 local_38 @ Stack[-0x38]:8",
+            "provenance": "ghidra-function-database"
+          },
+          {
+            "description": "undefined4 local_3c @ Stack[-0x3c]:4",
+            "provenance": "ghidra-function-database"
+          },
+          {
+            "description": "undefined4 local_40 @ Stack[-0x40]:4",
+            "provenance": "ghidra-function-database"
+          },
+          {
+            "description": "undefined8 local_48 @ Stack[-0x48]:8",
+            "provenance": "ghidra-function-database"
+          }
+        ]
+      },
+      "pseudocode": "\r\n/* WARNING: Function: _objc_retainAutoreleasedReturnValue replaced with injection:\r\n   _objc_retain_fixup */\r\n/* WARNING: Function: _objc_release replaced with injection: _objc_release_fixup */\r\n\r\nvoid FUN_00004ac4(void)\r\n\r\n{\r\n  char cVar1;\r\n  bool bVar2;\r\n  byte bVar3;\r\n  int iVar4;\r\n  u_int32_t uVar5;\r\n  ulong uVar6;\r\n  dispatch_object_t source;\r\n  dispatch_time_t dVar7;\r\n  dispatch_queue_t pdVar8;\r\n  undefined4 uVar9;\r\n  size_t local_2d8;\r\n  undefined1 auStack_2d0 [32];\r\n  uint local_2b0;\r\n  int local_48 [3];\r\n  pid_t local_3c;\r\n  long local_38;\r\n  \r\n  local_38 = *(long *)PTR____stack_chk_guard_000a0040;\r\n  if (DAT_000aee48 == '\\x01') {\r\n    uVar9 = 0x19;\r\n    if (DAT_000aee4c != 0) {\r\n      uVar9 = 0x1e;\r\n    }\r\n  }\r\n  else {\r\n    DAT_000aee48 = '\\x01';\r\n    uVar6 = FUN_00004e2c();\r\n    if ((uVar6 & 1) == 0) {\r\n      do {\r\n        bVar3 = DAT_000aee65;\r\n        cVar1 = '\\x01';\r\n        bVar2 = (bool)ExclusiveMonitorPass(0xaee65,0x10);\r\n        if (bVar2) {\r\n          DAT_000aee65 = 1;\r\n          cVar1 = ExclusiveMonitorsStatus();\r\n        }\r\n      } while (cVar1 != '\\0');\r\n      if ((bVar3 & 1) == 0) {\r\n        uVar5 = _arc4random_uniform(0x11);\r\n        dVar7 = _dispatch_time(0,(ulong)(uVar5 + 0x12) * 1000000000);\r\n        pdVar8 = _dispatch_get_global_queue(-0x8000,0);\r\n        _dispatch_after(dVar7,pdVar8,&PTR___NSConcreteGlobalBlock_000a0ad0);\r\n        uVar9 = 0x19;\r\n      }\r\n      else {\r\n        uVar9 = 0x19;\r\n      }\r\n    }\r\n    else {\r\n      local_48[0] = 1;\r\n      local_48[1] = 0xe;\r\n      local_48[2] = 1;\r\n      local_3c = _getpid();\r\n      _bzero(auStack_2d0,0x288);\r\n      local_2d8 = 0x288;\r\n      iVar4 = _sysctl(local_48,4,auStack_2d0,&local_2d8,(void *)0x0,0);\r\n      if ((iVar4 == 0) && ((local_2b0 >> 0xb & 1) != 0)) {\r\n        do {\r\n          bVar3 = DAT_000aee65;\r\n          cVar1 = '\\x01';\r\n          bVar2 = (bool)ExclusiveMonitorPass(0xaee65,0x10);\r\n          if (bVar2) {\r\n            DAT_000aee65 = 1;\r\n            cVar1 = ExclusiveMonitorsStatus();\r\n          }\r\n        } while (cVar1 != '\\0');\r\n        if ((bVar3 & 1) == 0) {\r\n          uVar5 = _arc4random_uniform(0x11);\r\n          dVar7 = _dispatch_time(0,(ulong)(uVar5 + 0x12) * 1000000000);\r\n          pdVar8 = _dispatch_get_global_queue(-0x8000,0);\r\n          _dispatch_after(dVar7,pdVar8,&PTR___NSConcreteGlobalBlock_000a0ad0);\r\n          uVar9 = 0x23;\r\n        }\r\n        else {\r\n          uVar9 = 0x23;\r\n        }\r\n      }\r\n      else {\r\n        __dyld_register_func_for_add_image(FUN_00004ef0);\r\n        dVar7 = _dispatch_time(0,2500000000);\r\n        pdVar8 = _dispatch_get_global_queue(0,0);\r\n        _dispatch_after(dVar7,pdVar8,&PTR___NSConcreteGlobalBlock_000a08d0);\r\n        dVar7 = _dispatch_time(0,10000000000);\r\n        pdVar8 = _dispatch_get_global_queue(9,0);\r\n        _dispatch_after(dVar7,pdVar8,&PTR___NSConcreteGlobalBlock_000a08f0);\r\n        dVar7 = _dispatch_time(0,25000000000);\r\n        _dispatch_after(dVar7,pdVar8,&PTR___NSConcreteGlobalBlock_000a0910);\r\n        source._os_obj =\r\n             (_os_object_s *)\r\n             _dispatch_source_create\r\n                       ((dispatch_source_type_t)PTR___dispatch_source_type_timer_000a00a0,0,0,pdVar8\r\n                       );\r\n        DAT_000aee40._os_obj = source._os_obj;\r\n        if (source._os_obj == (_os_object_s *)0x0) {\r\n          uVar9 = 0x11;\r\n        }\r\n        else {\r\n          dVar7 = _dispatch_time(0,32500000000);\r\n          _dispatch_source_set_timer((dispatch_source_t)source._os_obj,dVar7,30000000000,5000000000)\r\n          ;\r\n          _dispatch_source_set_event_handler\r\n                    (DAT_000aee40._os_obj,&PTR___NSConcreteGlobalBlock_000a0930);\r\n          _dispatch_resume(DAT_000aee40);\r\n          DAT_000aee4c = 1;\r\n          uVar9 = 0x1e;\r\n        }\r\n      }\r\n    }\r\n  }\r\n  if (*(long *)PTR____stack_chk_guard_000a0040 != local_38) {\r\n                    /* WARNING: Subroutine does not return */\r\n    ___stack_chk_fail(uVar9);\r\n  }\r\n  return;\r\n}\r\n\r\n",
+      "callers": [
+        {
+          "address": "0x1bf94",
+          "name": "FUN_0001bf94"
+        }
+      ],
+      "callees": [
+        {
+          "address": "0x4e2c",
+          "name": "FUN_00004e2c"
+        },
+        {
+          "address": "0x86f20",
+          "name": "_objc_release"
+        },
+        {
+          "address": "0x86f2c",
+          "name": "_dispatch_after"
+        },
+        {
+          "address": "0x86f38",
+          "name": "_objc_retainAutoreleasedReturnValue"
+        },
+        {
+          "address": "0x86f44",
+          "name": "_dispatch_get_global_queue"
+        },
+        {
+          "address": "0x86f50",
+          "name": "_dispatch_time"
+        },
+        {
+          "address": "0x86f5c",
+          "name": "_arc4random_uniform"
+        },
+        {
+          "address": "0x86f74",
+          "name": "___stack_chk_fail"
+        },
+        {
+          "address": "0x86fbc",
+          "name": "_dispatch_resume"
+        },
+        {
+          "address": "0x86fc8",
+          "name": "_dispatch_source_set_event_handler"
+        },
+        {
+          "address": "0x86fd4",
+          "name": "_dispatch_source_set_timer"
+        },
+        {
+          "address": "0x86fe0",
+          "name": "_dispatch_source_create"
+        },
+        {
+          "address": "0x86fec",
+          "name": "__dyld_register_func_for_add_image"
+        },
+        {
+          "address": "0x86ff8",
+          "name": "_sysctl"
+        },
+        {
+          "address": "0x87004",
+          "name": "_bzero"
+        },
+        {
+          "address": "0x87010",
+          "name": "_getpid"
+        }
+      ],
+      "limitations": [
+        "The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.",
+        "The imported Program and temporary project are ephemeral and deleted on close. Annotation operations edit session database metadata; original executable bytes are never written.",
+        "Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.",
+        "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+        "References cover the complete Ghidra function-body AddressSet and exact entry. Dossier incoming edges omit sources owned by that function; procedure_references also retains those internal edges.",
+        "The dossier combines Ghidra FunctionManager, Listing, ReferenceManager, BasicBlockModel, and decompiler observations; provider-specific pseudocode and assembly are not cross-provider text invariants.",
+        "Resolved reference metadata identifies computed, indirect, external, call, jump, and data edges; unresolved targetless flows remain unknown, and function classifications distinguish thunks and externals.",
+        "Synthetic Ghidra entry-point references without actionable memory sources are omitted.",
+        "The Java bridge serializes one function request per Program and lets each decompilation run until it completes or the caller cancels.",
+        "Ghidra Listing reports a terminal call at 0x4e28 to 0x86f74 ___stack_chk_fail (external=false, thunk=true, hasNoReturn=true); fallthrough is excluded by Ghidra's flow model. This records Ghidra's FunctionManager flag, not an independent verification that the callee cannot return.",
+        "Windows Ghidra P0 accepts native x86 and x86-64 PE applications and DLLs, and explicitly selected raw 6502 images; managed, hostile, sensitive, and mutable-path targets are unsupported.",
+        "The Windows bridge uses authenticated IPv4 loopback because Node path-based IPC does not expose Java AF_UNIX sockets; the endpoint file contains no bearer token.",
+        "Windows sessions require the matching packaged Windows x64 native addon, local NTFS targets and runtimes, and Windows 10 or later. Native handles enforce path admission, private DACLs, and Job Object ownership automatically.",
+        "This session uses Ghidra 12.1.3. The bridge is verified against 12.1.4; other 12.1.x builds are accepted and the observed version is reported."
+      ]
+    },
+    {
+      "evidence_id": "ev_479907e96af41ec1ac24316a8308a45dd37f2cd3683f2274934ef58af6fbfe3a",
+      "operation": "analyze_function",
+      "provider": {
+        "id": "ghidra",
+        "name": "Ghidra",
+        "version": "12.1.3"
+      },
+      "subject": {
+        "name": "HK",
+        "digest": {
+          "sha256": "b58553fdc40f5dad1ac822dba1b1fb6e1eb18f534a2783e657c435167370730b"
+        },
+        "local_path": "D:\\Ryomanx\\cheatros\\artifacts\\hariki-v148-audit\\ultra\\Payload\\client.app\\Frameworks\\HK.framework\\HK",
+        "format": "mach-o",
+        "architecture": "arm64"
+      },
+      "analysis_profile_digest": "01ebc689eabde9b5841bd4771aceb2931832242cfa569f0e3d5a3c0324efec7c",
+      "procedure": {
+        "address": "0x93b0",
+        "name": "FUN_000093b0",
+        "classification": {
+          "external": false,
+          "thunk": false,
+          "thunk_target": null,
+          "provenance": "ghidra-function-manager"
+        },
+        "body": {
+          "available": true,
+          "provenance": "ghidra-function-body-address-set",
+          "ranges": [
+            {
+              "start": "0x93b0",
+              "end": "0x952b"
+            }
+          ],
+          "total_bytes": 380,
+          "span_bytes": 380,
+          "non_contiguous": false,
+          "contains_entry": true
+        },
+        "signature": "undefined FUN_000093b0()",
+        "locals": [
+          {
+            "description": "undefined8 local_10 @ Stack[-0x10]:8",
+            "provenance": "ghidra-function-database"
+          },
+          {
+            "description": "undefined8 local_20 @ Stack[-0x20]:8",
+            "provenance": "ghidra-function-database"
+          },
+          {
+            "description": "undefined4 local_2b0 @ Stack[-0x2b0]:4",
+            "provenance": "ghidra-function-database"
+          },
+          {
+            "description": "undefined8 local_2d8 @ Stack[-0x2d8]:8",
+            "provenance": "ghidra-function-database"
+          },
+          {
+            "description": "undefined8 local_30 @ Stack[-0x30]:8",
+            "provenance": "ghidra-function-database"
+          },
+          {
+            "description": "undefined8 local_38 @ Stack[-0x38]:8",
+            "provenance": "ghidra-function-database"
+          },
+          {
+            "description": "undefined4 local_3c @ Stack[-0x3c]:4",
+            "provenance": "ghidra-function-database"
+          },
+          {
+            "description": "undefined4 local_40 @ Stack[-0x40]:4",
+            "provenance": "ghidra-function-database"
+          },
+          {
+            "description": "undefined8 local_48 @ Stack[-0x48]:8",
+            "provenance": "ghidra-function-database"
+          }
+        ]
+      },
+      "pseudocode": "\r\n/* WARNING: Function: _objc_retainAutoreleasedReturnValue replaced with injection:\r\n   _objc_retain_fixup */\r\n/* WARNING: Function: _objc_release replaced with injection: _objc_release_fixup */\r\n\r\nvoid FUN_000093b0(void)\r\n\r\n{\r\n  uint uVar1;\r\n  char cVar2;\r\n  bool bVar3;\r\n  byte bVar4;\r\n  int iVar5;\r\n  u_int32_t uVar6;\r\n  undefined8 uVar7;\r\n  dispatch_time_t dVar8;\r\n  dispatch_queue_t pdVar9;\r\n  size_t local_2d8;\r\n  undefined1 auStack_2d0 [32];\r\n  uint local_2b0;\r\n  int local_48 [3];\r\n  pid_t local_3c;\r\n  long local_38;\r\n  \r\n  local_38 = *(long *)PTR____stack_chk_guard_000a0040;\r\n  uVar7 = FUN_00004e2c();\r\n  if ((int)uVar7 != 0) {\r\n    local_48[0] = 1;\r\n    local_48[1] = 0xe;\r\n    local_48[2] = 1;\r\n    local_3c = _getpid();\r\n    _bzero(auStack_2d0,0x288);\r\n    local_2d8 = 0x288;\r\n    iVar5 = _sysctl(local_48,4,auStack_2d0,&local_2d8,(void *)0x0,0);\r\n    if ((iVar5 != 0) || (uVar7 = 0, (local_2b0 >> 0xb & 1) == 0)) {\r\n      uVar1 = DAT_000aee50 + 1;\r\n      DAT_000aee50 = uVar1;\r\n      uVar7 = FUN_00006704(1);\r\n      if ((uVar1 * -0x55555555 + 0x2aaaaaaa >> 1 | uVar1 * -0x80000000) < 0x2aaaaaab) {\r\n        FUN_000051ac();\r\n        uVar7 = FUN_00005fd0();\r\n      }\r\n      if ((uVar1 & 0x80000001) == 1) {\r\n        uVar7 = FUN_00008670();\r\n      }\r\n      goto LAB_000094fc;\r\n    }\r\n  }\r\n  do {\r\n    bVar4 = DAT_000aee65;\r\n    cVar2 = '\\x01';\r\n    bVar3 = (bool)ExclusiveMonitorPass(0xaee65,0x10);\r\n    if (bVar3) {\r\n      DAT_000aee65 = 1;\r\n      cVar2 = ExclusiveMonitorsStatus();\r\n    }\r\n  } while (cVar2 != '\\0');\r\n  if ((bVar4 & 1) == 0) {\r\n    uVar6 = _arc4random_uniform(0x11);\r\n    dVar8 = _dispatch_time(0,(ulong)(uVar6 + 0x12) * 1000000000);\r\n    pdVar9 = _dispatch_get_global_queue(-0x8000,0);\r\n    _dispatch_after(dVar8,pdVar9,&PTR___NSConcreteGlobalBlock_000a0ad0);\r\n    uVar7 = 0;\r\n  }\r\nLAB_000094fc:\r\n  if (*(long *)PTR____stack_chk_guard_000a0040 != local_38) {\r\n                    /* WARNING: Subroutine does not return */\r\n    ___stack_chk_fail(uVar7);\r\n  }\r\n  return;\r\n}\r\n\r\n",
+      "callers": [],
+      "callees": [
+        {
+          "address": "0x4e2c",
+          "name": "FUN_00004e2c"
+        },
+        {
+          "address": "0x51ac",
+          "name": "FUN_000051ac"
+        },
+        {
+          "address": "0x5fd0",
+          "name": "FUN_00005fd0"
+        },
+        {
+          "address": "0x6704",
+          "name": "FUN_00006704"
+        },
+        {
+          "address": "0x8670",
+          "name": "FUN_00008670"
+        },
+        {
+          "address": "0x86f20",
+          "name": "_objc_release"
+        },
+        {
+          "address": "0x86f2c",
+          "name": "_dispatch_after"
+        },
+        {
+          "address": "0x86f38",
+          "name": "_objc_retainAutoreleasedReturnValue"
+        },
+        {
+          "address": "0x86f44",
+          "name": "_dispatch_get_global_queue"
+        },
+        {
+          "address": "0x86f50",
+          "name": "_dispatch_time"
+        },
+        {
+          "address": "0x86f5c",
+          "name": "_arc4random_uniform"
+        },
+        {
+          "address": "0x86f74",
+          "name": "___stack_chk_fail"
+        },
+        {
+          "address": "0x86ff8",
+          "name": "_sysctl"
+        },
+        {
+          "address": "0x87004",
+          "name": "_bzero"
+        },
+        {
+          "address": "0x87010",
+          "name": "_getpid"
+        }
+      ],
+      "limitations": [
+        "The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.",
+        "The imported Program and temporary project are ephemeral and deleted on close. Annotation operations edit session database metadata; original executable bytes are never written.",
+        "Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.",
+        "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+        "References cover the complete Ghidra function-body AddressSet and exact entry. Dossier incoming edges omit sources owned by that function; procedure_references also retains those internal edges.",
+        "The dossier combines Ghidra FunctionManager, Listing, ReferenceManager, BasicBlockModel, and decompiler observations; provider-specific pseudocode and assembly are not cross-provider text invariants.",
+        "Resolved reference metadata identifies computed, indirect, external, call, jump, and data edges; unresolved targetless flows remain unknown, and function classifications distinguish thunks and externals.",
+        "Synthetic Ghidra entry-point references without actionable memory sources are omitted.",
+        "The Java bridge serializes one function request per Program and lets each decompilation run until it completes or the caller cancels.",
+        "Ghidra Listing reports a terminal call at 0x9528 to 0x86f74 ___stack_chk_fail (external=false, thunk=true, hasNoReturn=true); fallthrough is excluded by Ghidra's flow model. This records Ghidra's FunctionManager flag, not an independent verification that the callee cannot return.",
+        "Windows Ghidra P0 accepts native x86 and x86-64 PE applications and DLLs, and explicitly selected raw 6502 images; managed, hostile, sensitive, and mutable-path targets are unsupported.",
+        "The Windows bridge uses authenticated IPv4 loopback because Node path-based IPC does not expose Java AF_UNIX sockets; the endpoint file contains no bearer token.",
+        "Windows sessions require the matching packaged Windows x64 native addon, local NTFS targets and runtimes, and Windows 10 or later. Native handles enforce path admission, private DACLs, and Job Object ownership automatically.",
+        "This session uses Ghidra 12.1.3. The bridge is verified against 12.1.4; other 12.1.x builds are accepted and the observed version is reported."
+      ]
+    },
+    {
+      "evidence_id": "ev_f7cfcb61d9667ce51b5b46f5cb6fc7c13f5014a26e3bf88b9c06c6ac9f6c1220",
+      "operation": "analyze_function",
+      "provider": {
+        "id": "ghidra",
+        "name": "Ghidra",
+        "version": "12.1.3"
+      },
+      "subject": {
+        "name": "HK",
+        "digest": {
+          "sha256": "b58553fdc40f5dad1ac822dba1b1fb6e1eb18f534a2783e657c435167370730b"
+        },
+        "local_path": "D:\\Ryomanx\\cheatros\\artifacts\\hariki-v148-audit\\ultra\\Payload\\client.app\\Frameworks\\HK.framework\\HK",
+        "format": "mach-o",
+        "architecture": "arm64"
+      },
+      "analysis_profile_digest": "01ebc689eabde9b5841bd4771aceb2931832242cfa569f0e3d5a3c0324efec7c",
+      "procedure": {
+        "address": "0x952c",
+        "name": "FUN_0000952c",
+        "classification": {
+          "external": false,
+          "thunk": false,
+          "thunk_target": null,
+          "provenance": "ghidra-function-manager"
+        },
+        "body": {
+          "available": true,
+          "provenance": "ghidra-function-body-address-set",
+          "ranges": [
+            {
+              "start": "0x952c",
+              "end": "0x967f"
+            }
+          ],
+          "total_bytes": 340,
+          "span_bytes": 340,
+          "non_contiguous": false,
+          "contains_entry": true
+        },
+        "signature": "undefined FUN_0000952c()",
+        "locals": [
+          {
+            "description": "undefined8 local_10 @ Stack[-0x10]:8",
+            "provenance": "ghidra-function-database"
+          },
+          {
+            "description": "undefined8 local_20 @ Stack[-0x20]:8",
+            "provenance": "ghidra-function-database"
+          },
+          {
+            "description": "undefined4 local_2b0 @ Stack[-0x2b0]:4",
+            "provenance": "ghidra-function-database"
+          },
+          {
+            "description": "undefined8 local_2d8 @ Stack[-0x2d8]:8",
+            "provenance": "ghidra-function-database"
+          },
+          {
+            "description": "undefined8 local_30 @ Stack[-0x30]:8",
+            "provenance": "ghidra-function-database"
+          },
+          {
+            "description": "undefined8 local_38 @ Stack[-0x38]:8",
+            "provenance": "ghidra-function-database"
+          },
+          {
+            "description": "undefined4 local_3c @ Stack[-0x3c]:4",
+            "provenance": "ghidra-function-database"
+          },
+          {
+            "description": "undefined4 local_40 @ Stack[-0x40]:4",
+            "provenance": "ghidra-function-database"
+          },
+          {
+            "description": "undefined8 local_48 @ Stack[-0x48]:8",
+            "provenance": "ghidra-function-database"
+          }
+        ]
+      },
+      "pseudocode": "\r\n/* WARNING: Function: _objc_retainAutoreleasedReturnValue replaced with injection:\r\n   _objc_retain_fixup */\r\n/* WARNING: Function: _objc_release replaced with injection: _objc_release_fixup */\r\n\r\nvoid FUN_0000952c(void)\r\n\r\n{\r\n  char cVar1;\r\n  bool bVar2;\r\n  byte bVar3;\r\n  int iVar4;\r\n  u_int32_t uVar5;\r\n  undefined8 uVar6;\r\n  dispatch_time_t dVar7;\r\n  dispatch_queue_t pdVar8;\r\n  size_t local_2d8;\r\n  undefined1 auStack_2d0 [32];\r\n  uint local_2b0;\r\n  int local_48 [3];\r\n  pid_t local_3c;\r\n  long local_38;\r\n  \r\n  local_38 = *(long *)PTR____stack_chk_guard_000a0040;\r\n  if (((DAT_000aee4c != 0) && (iVar4 = FUN_00042b20(), iVar4 == 0x37)) &&\r\n     (iVar4 = FUN_00004e2c(), iVar4 != 0)) {\r\n    local_48[0] = 1;\r\n    local_48[1] = 0xe;\r\n    local_48[2] = 1;\r\n    local_3c = _getpid();\r\n    _bzero(auStack_2d0,0x288);\r\n    local_2d8 = 0x288;\r\n    iVar4 = _sysctl(local_48,4,auStack_2d0,&local_2d8,(void *)0x0,0);\r\n    if (iVar4 != 0) {\r\n      uVar6 = 1;\r\n      goto LAB_00009648;\r\n    }\r\n    uVar6 = 1;\r\n    if ((local_2b0 >> 0xb & 1) == 0) goto LAB_00009648;\r\n  }\r\n  do {\r\n    bVar3 = DAT_000aee65;\r\n    cVar1 = '\\x01';\r\n    bVar2 = (bool)ExclusiveMonitorPass(0xaee65,0x10);\r\n    if (bVar2) {\r\n      DAT_000aee65 = 1;\r\n      cVar1 = ExclusiveMonitorsStatus();\r\n    }\r\n  } while (cVar1 != '\\0');\r\n  if ((bVar3 & 1) == 0) {\r\n    uVar5 = _arc4random_uniform(0x11);\r\n    dVar7 = _dispatch_time(0,(ulong)(uVar5 + 0x12) * 1000000000);\r\n    pdVar8 = _dispatch_get_global_queue(-0x8000,0);\r\n    _dispatch_after(dVar7,pdVar8,&PTR___NSConcreteGlobalBlock_000a0ad0);\r\n  }\r\n  uVar6 = 0;\r\nLAB_00009648:\r\n  if (*(long *)PTR____stack_chk_guard_000a0040 != local_38) {\r\n                    /* WARNING: Subroutine does not return */\r\n    ___stack_chk_fail(uVar6);\r\n  }\r\n  return;\r\n}\r\n\r\n",
+      "callers": [
+        {
+          "address": "0x34cd8",
+          "name": "FUN_00034cd8"
+        },
+        {
+          "address": "0x35af0",
+          "name": "FUN_00035af0"
+        },
+        {
+          "address": "0x36234",
+          "name": "FUN_00036234"
+        }
+      ],
+      "callees": [
+        {
+          "address": "0x4e2c",
+          "name": "FUN_00004e2c"
+        },
+        {
+          "address": "0x42b20",
+          "name": "FUN_00042b20"
+        },
+        {
+          "address": "0x86f20",
+          "name": "_objc_release"
+        },
+        {
+          "address": "0x86f2c",
+          "name": "_dispatch_after"
+        },
+        {
+          "address": "0x86f38",
+          "name": "_objc_retainAutoreleasedReturnValue"
+        },
+        {
+          "address": "0x86f44",
+          "name": "_dispatch_get_global_queue"
+        },
+        {
+          "address": "0x86f50",
+          "name": "_dispatch_time"
+        },
+        {
+          "address": "0x86f5c",
+          "name": "_arc4random_uniform"
+        },
+        {
+          "address": "0x86f74",
+          "name": "___stack_chk_fail"
+        },
+        {
+          "address": "0x86ff8",
+          "name": "_sysctl"
+        },
+        {
+          "address": "0x87004",
+          "name": "_bzero"
+        },
+        {
+          "address": "0x87010",
+          "name": "_getpid"
+        }
+      ],
+      "limitations": [
+        "The session serves operations only after Ghidra reports default auto-analysis complete; incomplete analysis does not expose partial results.",
+        "The imported Program and temporary project are ephemeral and deleted on close. Annotation operations edit session database metadata; original executable bytes are never written.",
+        "Cancelling an active Ghidra request terminates its ephemeral database and discards session annotations. The selected target remains open; the next provider query imports the original artifact again.",
+        "Default-space addresses use lowercase 0x-prefixed hexadecimal; other address spaces use <percent-encoded-space>:0x<hex>.",
+        "References cover the complete Ghidra function-body AddressSet and exact entry. Dossier incoming edges omit sources owned by that function; procedure_references also retains those internal edges.",
+        "The dossier combines Ghidra FunctionManager, Listing, ReferenceManager, BasicBlockModel, and decompiler observations; provider-specific pseudocode and assembly are not cross-provider text invariants.",
+        "Resolved reference metadata identifies computed, indirect, external, call, jump, and data edges; unresolved targetless flows remain unknown, and function classifications distinguish thunks and externals.",
+        "Synthetic Ghidra entry-point references without actionable memory sources are omitted.",
+        "The Java bridge serializes one function request per Program and lets each decompilation run until it completes or the caller cancels.",
+        "Ghidra Listing reports a terminal call at 0x967c to 0x86f74 ___stack_chk_fail (external=false, thunk=true, hasNoReturn=true); fallthrough is excluded by Ghidra's flow model. This records Ghidra's FunctionManager flag, not an independent verification that the callee cannot return.",
+        "Windows Ghidra P0 accepts native x86 and x86-64 PE applications and DLLs, and explicitly selected raw 6502 images; managed, hostile, sensitive, and mutable-path targets are unsupported.",
+        "The Windows bridge uses authenticated IPv4 loopback because Node path-based IPC does not expose Java AF_UNIX sockets; the endpoint file contains no bearer token.",
+        "Windows sessions require the matching packaged Windows x64 native addon, local NTFS targets and runtimes, and Windows 10 or later. Native handles enforce path admission, private DACLs, and Job Object ownership automatically.",
+        "This session uses Ghidra 12.1.3. The bridge is verified against 12.1.4; other 12.1.x builds are accepted and the observed version is reported."
+      ]
+    }
+  ],
+  "limitations": [
+    "The native-analysis MCP transport closed during a later function trace; complete canonical evidence export and remaining trace were not obtained.",
+    "No device execution or verified bypass."
+  ]
+}

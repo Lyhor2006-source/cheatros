@@ -1,0 +1,37 @@
+ESP DIAG (compare which position is real)
+ME KdorBas★ҳғɪ
+  position    -6240.5 -353.0 1317.8
+  model.pos   -
+  modelCenter -6240.9 -341.8 1317.1
+  viewPos     -6235.2 -314.6 1295.0
+E 戰神メBennaiG
+  position    -3686.9 -699.9 -2170.0
+  model.pos   -
+  modelCenter -3684.5 -686.9 -2172.6
+  viewPos     -3684.5 -686.9 -2172.6
+E Ez4•To ✘ᴄ�
+  position    -3062.3 -422.3 -5091.7
+  model.pos   -
+  modelCenter -3061.6 -411.4 -5092.5
+  viewPos     -3061.6 -411.4 -5092.5
+E VTX•Ahpoy✵
+  position    -10356.2 -649.4 2031.4
+  model.pos   -
+  modelCenter -10345.6 -640.0 2021.9
+  viewPos     -10345.6 -640.0 2021.9
+E Leap•ᴮᴬᴰ
+  position    -6354.1 -784.1 -1932.6
+  model.pos   -
+  modelCenter -6352.3 -778.8 -1937.7
+  viewPos     -6352.3 -778.8 -1937.7
+E Ez4•Nxth• �
+  position    -2817.0 -553.2 -4955.3
+  model.pos   -
+  modelCenter -2810.5 -551.9 -4955.9
+  viewPos     -2810.5 -551.9 -4955.9
+E Mirage
+  position    -12280.1 -711.2 -1873.4
+  model.pos   -
+  modelCenter -12281.9 -707.3 -1876.0
+  viewPos     -12281.9 -707.3 -1876.0
+ME viewDir -0.0 -0.5 0.9

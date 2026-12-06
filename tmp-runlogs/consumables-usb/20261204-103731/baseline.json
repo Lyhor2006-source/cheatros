@@ -1,0 +1,2049 @@
+{
+  "catalog": {
+    "cell_class": "PyServer",
+    "cell_limitation": "Mailbox enumeration may be incomplete; no RPC invoked or acknowledged.",
+    "cell_names": [],
+    "item_symbols": {
+      "HORMONE_GUN": 90050,
+      "HORMONE_GUN_DECAY_FREQUENCY": 1,
+      "HORMONE_GUN_MAX_RECOVERY": 100,
+      "HORMONE_GUN_SELF_USE": 122
+    },
+    "methods": [
+      {
+        "args": [
+          "self",
+          "itemID",
+          "number",
+          "info"
+        ],
+        "code": "9b00005d00005d01005d02005d0300830400680400a001048300006e24005e00008400005d01009b0200600300970200944900a004005d00005d01005d0200830300395e00008400009b05006006005d01008301006805009b0700a00805650100a009006502000a43258301006806005d060065030097040094d300a00a008300006e9100a00b006e9100a00c0094ad009b0d00600e00600f009b1000650400830100830100395e0000840000a01100830000395d0300b012005d0100b01300a014005d06005d01005d020083030039841300a015005d01005d02006505005d0300830201395e0000",
+        "code_truncated": false,
+        "constants": [
+          null,
+          1,
+          100.0,
+          0,
+          "<str>",
+          "info"
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.useProp",
+        "name": "useProp",
+        "refs": [
+          "DtsItemProxy",
+          "checkUsable",
+          "const",
+          "HORMONE_GUN",
+          "useHormoneGun",
+          "legacyProperties",
+          "getBattleGroundPropData",
+          "int",
+          "SING_TIME",
+          "dancingCakeMedicineBuff",
+          "isRunningJetBag",
+          "inControlDrone",
+          "inRunningDelayControlDroneCoro",
+          "Globals",
+          "uiMgr",
+          "systemJumpTip",
+          "_g89na_trans",
+          "cancelOtherSingProcess",
+          "curSingPropInfo",
+          "curSingItemID",
+          "startPropSing",
+          "doUseProp"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\iDtsProp.py"
+      },
+      {
+        "args": [
+          "self",
+          "itemID",
+          "number",
+          "info"
+        ],
+        "code": "9b00005d00005d01005d02005d0300830400680400a00104830000395e0000",
+        "code_truncated": false,
+        "constants": [
+          null
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.doUseProp",
+        "name": "doUseProp",
+        "refs": [
+          "DtsItemProxy",
+          "useItemRequest"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\iDtsProp.py"
+      },
+      {
+        "args": [
+          "self",
+          "secs",
+          "itemID",
+          "number"
+        ],
+        "code": "9b00006001008101008102005d0100810000600200650100780000780100780200870300650200ac0000780000780100870200650300ac00008307006804008100006003006004006504008301006005009b06006007005d0400830200398101009b0800600900970600949b009b0a00600b00600c00600d006505009b0e006506005d0100650700810100650800810200830003830200398400005e0000",
+        "code_truncated": false,
+        "constants": [
+          null,
+          10,
+          {
+            "args": [],
+            "code": "8100006000008101008102008302004a",
+            "code_truncated": false,
+            "constants": [
+              null
+            ],
+            "flags": 19,
+            "freevars": [
+              "self",
+              "itemID",
+              "number"
+            ],
+            "name": "<lambda>",
+            "refs": [
+              "onPropSingFinish"
+            ],
+            "refs_truncated": false,
+            "source": "entities\\iDtsProp.py"
+          },
+          {
+            "args": [],
+            "code": "8100006000008101008301004a",
+            "code_truncated": false,
+            "constants": [
+              null
+            ],
+            "flags": 19,
+            "freevars": [
+              "self",
+              "itemID"
+            ],
+            "name": "<lambda>",
+            "refs": [
+              "onPropSingInterrupt"
+            ],
+            "refs_truncated": false,
+            "source": "entities\\iDtsProp.py"
+          },
+          "PlayerMachineMgr",
+          "onStartMedicineSing",
+          "singTime",
+          "itemID",
+          "number"
+        ],
+        "flags": 3,
+        "freevars": [],
+        "method": "PLAYER.startPropSing",
+        "name": "startPropSing",
+        "refs": [
+          "infos",
+          "PropSingInfo",
+          "position",
+          "gameObject",
+          "GetComponent",
+          "onTrigger",
+          "PWEventEnum",
+          "TRIGGER_SINGING_START",
+          "dts_utils",
+          "MEDICINE_CODE",
+          "Globals",
+          "uiMgr",
+          "UIBattlegroundsInGame",
+          "SendMessage",
+          "MessageArgs"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\iDtsProp.py"
+      },
+      {
+        "args": [
+          "self",
+          "itemID",
+          "number"
+        ],
+        "code": "a000005d01005d0200a00100830300395e0000",
+        "code_truncated": false,
+        "constants": [
+          null
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.onPropSingFinishServer",
+        "name": "onPropSingFinishServer",
+        "refs": [
+          "doUseProp",
+          "curSingPropInfo"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\iDtsProp.py"
+      },
+      {
+        "args": [
+          "self",
+          "itemID",
+          "number"
+        ],
+        "code": "9b00006001006002006003006501009b0400830200395e0000",
+        "code_truncated": false,
+        "constants": [
+          null,
+          "onStopMedicineSing"
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.onPropSingFinish",
+        "name": "onPropSingFinish",
+        "refs": [
+          "Globals",
+          "uiMgr",
+          "UIBattlegroundsInGame",
+          "SendMessage",
+          "False"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\iDtsProp.py"
+      },
+      {
+        "args": [
+          "self",
+          "itemID"
+        ],
+        "code": "9b00006001006002006003006501009b0400830200399b0500600600830000600700600800830000399b0900600a005d0100830100680200a00b02600c00600d00650200970200948b00a00b02600e00650300970400948b009b0500600600830000600f00a00b02600e00830100399b0500600600830000601000601100a00b02600e00830100398400009b000060010060120094b9009b00006001006012006003006504009b13006505005d0100830001830200398400009b000060010060140094e7009b00006001006014006003006504009b13006505005d0100830001830200398400009b00006001006015009424019b00006001006015006016009424019b00006001006015006003006504009b13006505005d0100830001830200398400009b0500600600830000601700650600830100601800830000395e0000",
+        "code_truncated": false,
+        "constants": [
+          null,
+          "onStopMedicineSing",
+          "SingItem",
+          0,
+          "resetMedicineItem",
+          "itemID",
+          "MoveUnit"
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.onPropSingInterrupt",
+        "name": "onPropSingInterrupt",
+        "refs": [
+          "Globals",
+          "uiMgr",
+          "UIBattlegroundsInGame",
+          "SendMessage",
+          "True",
+          "BigWorld",
+          "player",
+          "base",
+          "cancelPropSing",
+          "legacyProperties",
+          "getBattleGroundPropData",
+          "PROP_TYPE",
+          "__class__",
+          "__name__",
+          "BREAK_SKILL_ID",
+          "clientBreakSkill",
+          "cell",
+          "resetHeroSkillCd",
+          "UIDtsPackage",
+          "MessageArgs",
+          "UIDtsPackage2",
+          "UIAutoRoyalePackage",
+          "is_enter",
+          "GetComponent",
+          "trySetJumpHeight"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\iDtsProp.py"
+      },
+      {
+        "args": [
+          "self",
+          "itemID",
+          "cnt"
+        ],
+        "code": "a000006001005d01005d0200830200399b02005d00005d01005d0200650000830400680300a0040383000039a00500830000399b06006007005d0100830100944c00a00800830000398439009b06006009005d0100830100946500a00a00830000398420009b0600600b005d0100830100947e00a00c0083000039840700a00d0083000039a00e00830000399b0f0060100060110069aa009b0f00601000601100601200650100830100395d01009b130060140097020094c400a01500830000398400005e0000",
+        "code_truncated": false,
+        "constants": [
+          null,
+          "refreshMedcineBtn"
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.onDelDtsFoldedItem",
+        "name": "onDelDtsFoldedItem",
+        "refs": [
+          "dtsItemPackage",
+          "doDelFoldedItem",
+          "DtsItemProxy",
+          "None",
+          "onItemCountChangedClient",
+          "refreshDtsPackage",
+          "dts_utils",
+          "isPlayerPanelItemType",
+          "refreshMedicineListComponent",
+          "isJetBagItem",
+          "refreshAirWarItemListComponent",
+          "isDroneItemType",
+          "refreshDroneItemListComponent",
+          "refreshGunItemListCompnent",
+          "refreshVehicleItemListComponent",
+          "Globals",
+          "uiMgr",
+          "UIBattlegroundsInGame",
+          "SendMessage",
+          "battle_reborn_common",
+          "TOKEN_ITEM_ID",
+          "refreshBattleRebornTokenComponent"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\iDtsPackage.py"
+      },
+      {
+        "args": [
+          "self",
+          "items"
+        ],
+        "code": "a000006001005d010083010039a0020083000039a0030083000039a0040083000039a0050083000039a00600830000395e0000",
+        "code_truncated": false,
+        "constants": [
+          null
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.onDelFoldedItemBatch",
+        "name": "onDelFoldedItemBatch",
+        "refs": [
+          "dtsItemPackage",
+          "delFoldedItemBatch",
+          "refreshDtsPackage",
+          "refreshGunItemListCompnent",
+          "refreshAirWarItemListComponent",
+          "refreshVehicleItemListComponent",
+          "refreshMedicineListComponent"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\iDtsPackage.py"
+      },
+      {
+        "args": [
+          "self",
+          "itemList",
+          "packageCapacity"
+        ],
+        "code": "5d0100a000009c01005d0200a000009c0200a00300830000395e0000",
+        "code_truncated": false,
+        "constants": [
+          null
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.onUpdateCustomRoomAllPackage",
+        "name": "onUpdateCustomRoomAllPackage",
+        "refs": [
+          "dtsItemPackage",
+          "itemList",
+          "packageCapacity",
+          "refreshDtsPackage"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\iDtsPackage.py"
+      },
+      {
+        "args": [
+          "self",
+          "itemID",
+          "changedItemList",
+          "itemSrc",
+          "number"
+        ],
+        "code": "a000009b01006002005d0100830100176003005d01005d020083020039a004005d01005d02005d03005d0400830400395e0000",
+        "code_truncated": false,
+        "constants": [
+          null
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.onAddItem",
+        "name": "onAddItem",
+        "refs": [
+          "package_list",
+          "PackageStyle",
+          "getPackageStyle",
+          "onAddItem",
+          "addItemUICall"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\iPackage3.py"
+      },
+      {
+        "args": [
+          "self",
+          "itemID"
+        ],
+        "code": "a000009b01006002005d0100830100176003005d01008301004a",
+        "code_truncated": false,
+        "constants": [
+          null
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.getItemCnt",
+        "name": "getItemCnt",
+        "refs": [
+          "package_list",
+          "PackageStyle",
+          "getPackageStyle",
+          "getItemCnt"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\iPackage3.py"
+      },
+      {
+        "args": [
+          "self",
+          "itemID",
+          "number"
+        ],
+        "code": "720000680300a000005d01008301006804005d04006e1c006300004a9e8700a001048300002b7d7c00950200680500680600a002066501008301009457005d0600650100176002006502008301009457006726008400005d0200650300970100946700546726005d02005d0600650400179705009492005d02005d0600650400172a6802006505005d03005d05003a6726005d02005d03005d05003a650300680200672600216300006807009e4e009b03006503009b0400a005008301008302002b7d3700680800a005005d08001765000097090094c200a005005d080017650600175d030097060094c200a007075d08008301003967c20067c200219e4700a001038300002b7d3c009502006805006809005d0900650300970000942f01a008005d01005d0500830200396707015d04005d0500176504006f0200175d09002a233a670701215d07004a",
+        "code_truncated": false,
+        "constants": [
+          null,
+          "info",
+          "readonly",
+          0,
+          "number",
+          -1,
+          1
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PACKAGE.doDelFoldedItem",
+        "name": "doDelFoldedItem",
+        "refs": [
+          "_getItemById",
+          "iteritems",
+          "get",
+          "range",
+          "len",
+          "layoutInfo",
+          "None",
+          "append",
+          "doDelItem"
+        ],
+        "refs_truncated": false,
+        "source": "common\\package_common\\Package3.py"
+      },
+      {
+        "args": [
+          "self",
+          "itemID",
+          "uuid"
+        ],
+        "code": "5d0100a000009707006e1c005d0200a000005d0100179707009422005e0000840000a000005d0100175d0200479b0100a000005d010017830100650100970200944d00a000005d0100478400009e41009b02006501009b0100a003008301008302002b7d2a00680300a003005d0300175d01005d0200870200970200946300650000a003005d03003a5d03004a676300216500004a",
+        "code_truncated": false,
+        "constants": [
+          null,
+          0
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PACKAGE.doDelItem",
+        "name": "doDelItem",
+        "refs": [
+          "itemList",
+          "len",
+          "range",
+          "layoutInfo",
+          "None"
+        ],
+        "refs_truncated": false,
+        "source": "common\\package_common\\Package3.py"
+      },
+      {
+        "args": [
+          "self",
+          "itemId",
+          "uuid",
+          "number"
+        ],
+        "code": "5d0100a000009707006e1c005d0200a000005d0100179707009438009b01006501005d01005d0200870200428301006601005e00008400005d0300a000005d0100175d0200176502003a5e0000",
+        "code_truncated": false,
+        "constants": [
+          null,
+          "<str>",
+          "number"
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PACKAGE.updateItemNumber",
+        "name": "updateItemNumber",
+        "refs": [
+          "itemList",
+          "ValueError"
+        ],
+        "refs_truncated": false,
+        "source": "common\\package_common\\Package3.py"
+      },
+      {
+        "args": [
+          "self",
+          "itemID",
+          "changedItemList"
+        ],
+        "code": "9e55005d02002b7d4d006803005d0300650100176804005d0100a00000970700943000720000a000005d01003a8400007202005d0300650200176502004d5d0300650300176503004da000005d0100175d04003a670700215e0000",
+        "code_truncated": false,
+        "constants": [
+          null,
+          "uuid",
+          "number",
+          "info"
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PACKAGE.onAddItem",
+        "name": "onAddItem",
+        "refs": [
+          "itemList"
+        ],
+        "refs_truncated": false,
+        "source": "package_client\\PackageClient3.py"
+      },
+      {
+        "args": [
+          "self",
+          "changedItems",
+          "layoutInfo"
+        ],
+        "code": "9e2100a000018300002b7d16009502006803006804005d0400a001005d03003a670a00215d0200b002005e0000",
+        "code_truncated": false,
+        "constants": [
+          null
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PACKAGE.refreshPackageLayout",
+        "name": "refreshPackageLayout",
+        "refs": [
+          "iteritems",
+          "itemList",
+          "layoutInfo"
+        ],
+        "refs_truncated": false,
+        "source": "package_client\\PackageClient3.py"
+      },
+      {
+        "args": [
+          "self",
+          "itemID"
+        ],
+        "code": "a000005d01008301006802005d02009444006501006803009e2500a001028300002b7d1a009502006804006805005d03005d05006502001716680300672200215d03004a5e01005e0000",
+        "code_truncated": false,
+        "constants": [
+          null,
+          0,
+          "number"
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PACKAGE.getItemCnt",
+        "name": "getItemCnt",
+        "refs": [
+          "_getItemById",
+          "iteritems"
+        ],
+        "refs_truncated": false,
+        "source": "common\\package_common\\Package3.py"
+      },
+      {
+        "args": [
+          "self",
+          "itemID"
+        ],
+        "code": "a000006001005d01008301004a",
+        "code_truncated": false,
+        "constants": [
+          null
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PACKAGE._getItemById",
+        "name": "_getItemById",
+        "refs": [
+          "itemList",
+          "get"
+        ],
+        "refs_truncated": false,
+        "source": "common\\package_common\\Package3.py"
+      },
+      {
+        "args": [
+          "self",
+          "host",
+          "itemID",
+          "number",
+          "info"
+        ],
+        "code": "9b00009b01005d0000830200600200830000395d0100b003005d0200b004005d0300b005005d0400b006005e0000",
+        "code_truncated": false,
+        "constants": [
+          null
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "DtsItemProxy.__init__",
+        "name": "__init__",
+        "refs": [
+          "super",
+          "DtsItemProxy",
+          "__init__",
+          "host",
+          "itemID",
+          "number",
+          "info"
+        ],
+        "refs_truncated": false,
+        "source": "common\\item\\DtsItem.py"
+      },
+      {
+        "args": [
+          "self",
+          "name"
+        ],
+        "code": "a000006501009701009412005e00008400009b0100600200a000008301006003006004006005006802009b06009b07006008006009005d02009b0a008302005d00008301005d01008302004a",
+        "code_truncated": false,
+        "constants": [
+          null,
+          0
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "DtsItemProxy.__getattr__",
+        "name": "__getattr__",
+        "refs": [
+          "itemID",
+          "properties",
+          "getBattleGroundPropData",
+          "PROP_TYPE",
+          "__class__",
+          "__name__",
+          "getattr",
+          "ItemMetaClass",
+          "typesDict",
+          "get",
+          "Item"
+        ],
+        "refs_truncated": false,
+        "source": "common\\item\\DtsItem.py"
+      },
+      {
+        "args": [
+          "self",
+          "host",
+          "item",
+          "num"
+        ],
+        "code": "a000008300006e0f00a001009428009b02006003006004009b0500600600830100395e0000840000a007009447009b02006003006004009b0500600600830100395e00008400009b08006009009478009b0a00600b00830000600c006501009702009478009b0a00600b00830000600d0083000039841c009b0200600e00600f0065020083010060100060110065010083010039a0120094aa00a01300601400a0120083010039840000a01300601500a016005d01005d02005d0300830300830100b012005e0000",
+        "code_truncated": false,
+        "constants": [
+          null,
+          2,
+          "InputInterpred"
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.useHormoneGun",
+        "name": "useHormoneGun",
+        "refs": [
+          "isWounded",
+          "deadInGame",
+          "Globals",
+          "uiMgr",
+          "systemJumpTip",
+          "errtxt",
+          "USE_NOT_MEET_DEMAND",
+          "isSwimming",
+          "switches",
+          "PCEnableMode",
+          "BigWorld",
+          "player",
+          "dtsCurWeapon",
+          "postSkillProcess",
+          "userInput",
+          "GetComponent",
+          "fightOperation",
+          "ChangeWeapon",
+          "prepareHormoneGunCor",
+          "behaviour",
+          "StopCoroutine",
+          "StartCoroutine",
+          "prepareHormoneGun"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\iDtsProp.py"
+      },
+      {
+        "args": [
+          "self",
+          "runType"
+        ],
+        "code": "a000009b01006002006003009703006802005d01006500009708009422005d02004a5d0200693a00a005006006006501008301005d01009702004a5e0000",
+        "code_truncated": false,
+        "constants": [
+          null,
+          "type"
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.isRunningJetBag",
+        "name": "isRunningJetBag",
+        "refs": [
+          "runJetBagStage",
+          "air_war_utils",
+          "RunJetBagStage",
+          "NONE",
+          "None",
+          "runningJetBagData",
+          "get"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\iAirWar.py"
+      },
+      {
+        "args": [
+          "self",
+          "txt"
+        ],
+        "code": "9b00005d01008301006501009704009425009b01006002006003005d0100830100398400005e0000",
+        "code_truncated": false,
+        "constants": [
+          null,
+          0
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.systemJumpTip",
+        "name": "systemJumpTip",
+        "refs": [
+          "len",
+          "Globals",
+          "uiMgr",
+          "systemJumpTip"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\Avatar.py"
+      },
+      {
+        "args": [
+          "self"
+        ],
+        "code": "a00000830000395e0000",
+        "code_truncated": false,
+        "constants": [
+          null
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.cancelOtherSingProcess",
+        "name": "cancelOtherSingProcess",
+        "refs": [
+          "checkCancelBattleRecoverSing"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\iDtsProp.py"
+      },
+      {
+        "args": [
+          "self",
+          "componentClass"
+        ],
+        "code": "a00000941300a000006001005d01008301004a5e0000",
+        "code_truncated": false,
+        "constants": [
+          null
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.GetComponent",
+        "name": "GetComponent",
+        "refs": [
+          "gameObject",
+          "GetComponent"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\ClientEntity.py"
+      },
+      {
+        "args": [
+          "self",
+          "methodName",
+          "value",
+          "options"
+        ],
+        "code": "a00000941900a000006001005d01005d02005d03008303004a5e0000",
+        "code_truncated": false,
+        "constants": [
+          null
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.SendMessage",
+        "name": "SendMessage",
+        "refs": [
+          "gameObject",
+          "SendMessage"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\ClientEntity.py"
+      },
+      {
+        "args": [
+          "self",
+          "skillID"
+        ],
+        "code": "a000006001005d0100830100395e0000",
+        "code_truncated": false,
+        "constants": [
+          null
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.clientBreakSkill",
+        "name": "clientBreakSkill",
+        "refs": [
+          "cell",
+          "breakSkillRequest"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\iSkill.py"
+      },
+      {
+        "args": [
+          "self",
+          "changePart"
+        ],
+        "code": "a00000941600a001009b0200600300830100398479009b04006005006006009481009b04006005006006006007006802009b04006005006006006008006501009b0900650200630000830001830200395d02009481005d01009481009b04006005006006006008006503009b09006504005d010083000183020039678100840000a00a0083000039a00b00830000395e0000",
+        "code_truncated": false,
+        "constants": [
+          null,
+          "refreshPanel",
+          "exclude",
+          "showEquipFinsihHint",
+          "changePart"
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.refreshDtsPackage",
+        "name": "refreshDtsPackage",
+        "refs": [
+          "isGod",
+          "onObservedEntityEvent",
+          "GodObservedEventEnum",
+          "PACKAGE_CHANGE",
+          "Globals",
+          "uiMgr",
+          "UIDtsPackage",
+          "pickDrag",
+          "SendMessage",
+          "MessageArgs",
+          "refreshNearbyPopupItem",
+          "refreshDtsScopePackage"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\iDtsProp.py"
+      },
+      {
+        "args": [
+          "self"
+        ],
+        "code": "9b0000600100600200945a009b0000600100600200600300650100830100600400830000399b0000600100600200600300650200830100600400830000399b0000600100600200600300650300830100600500830000398400009b000060010060060094aa009b000060010060060060070094aa009b0000600100600600600300650400830100600400830000399b0000600100600600600300650300830100600500830000398400009b000060010060080094d2009b0000600100600800600300650500830100600900830000398400005e0000",
+        "code_truncated": false,
+        "constants": [
+          null,
+          "GunItemListCompnent",
+          "WildModeItemListComponent",
+          "TabControlComponent",
+          "MedicineListComponent",
+          "UIPanelMain"
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.refreshMedicineListComponent",
+        "name": "refreshMedicineListComponent",
+        "refs": [
+          "Globals",
+          "uiMgr",
+          "UIDtsPackage2",
+          "GetComponent",
+          "refreshPanel",
+          "setPackageWeight",
+          "UIAutoRoyalePackage",
+          "is_enter",
+          "UIBattlegroundsInGame",
+          "refreshPackageWeight"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\iDtsProp.py"
+      },
+      {
+        "args": [
+          "self"
+        ],
+        "code": "9b0000600100600200945a009b0000600100600200600300650100830100600400830000399b0000600100600200600300650200830100600400830000399b0000600100600200600300650300830100600500830000398400009b00006001006006009482009b0000600100600600600300650400830100600700830000398400005e0000",
+        "code_truncated": false,
+        "constants": [
+          null,
+          "AirWarItemListComponent",
+          "AirWarLayoutComponent",
+          "TabControlComponent",
+          "UIPanelMain"
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.refreshAirWarItemListComponent",
+        "name": "refreshAirWarItemListComponent",
+        "refs": [
+          "Globals",
+          "uiMgr",
+          "UIDtsPackage2",
+          "GetComponent",
+          "refreshPanel",
+          "setPackageWeight",
+          "UIBattlegroundsInGame",
+          "refreshPackageWeight"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\iDtsProp.py"
+      },
+      {
+        "args": [
+          "self"
+        ],
+        "code": "9b0000600100600200945a009b0000600100600200600300650100830100600400830000399b0000600100600200600300650200830100600400830000399b0000600100600200600300650300830100600500830000398400009b00006001006006009482009b0000600100600600600300650400830100600700830000398400005e0000",
+        "code_truncated": false,
+        "constants": [
+          null,
+          "DroneLayoutComponent",
+          "DroneItemListComponent",
+          "TabControlComponent",
+          "UIPanelMain"
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.refreshDroneItemListComponent",
+        "name": "refreshDroneItemListComponent",
+        "refs": [
+          "Globals",
+          "uiMgr",
+          "UIDtsPackage2",
+          "GetComponent",
+          "refreshPanel",
+          "setPackageWeight",
+          "UIBattlegroundsInGame",
+          "refreshPackageWeight"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\iDtsProp.py"
+      },
+      {
+        "args": [
+          "self"
+        ],
+        "code": "9b0000600100600200945a009b0000600100600200600300650100830100600400830000399b0000600100600200600300650200830100600400830000399b0000600100600200600300650300830100600500830000398400009b000060010060060094aa009b000060010060060060070094aa009b0000600100600600600300650100830100600400830000399b0000600100600600600300650300830100600500830000398400009b000060010060080094d2009b0000600100600800600300650400830100600900830000398400005e0000",
+        "code_truncated": false,
+        "constants": [
+          null,
+          "GunItemListCompnent",
+          "WildModeItemListComponent",
+          "TabControlComponent",
+          "UIPanelMain"
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.refreshGunItemListCompnent",
+        "name": "refreshGunItemListCompnent",
+        "refs": [
+          "Globals",
+          "uiMgr",
+          "UIDtsPackage2",
+          "GetComponent",
+          "refreshPanel",
+          "setPackageWeight",
+          "UIAutoRoyalePackage",
+          "is_enter",
+          "UIBattlegroundsInGame",
+          "refreshPackageWeight"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\iDtsProp.py"
+      },
+      {
+        "args": [
+          "self"
+        ],
+        "code": "9b00006001006002009437009b00006001006002006003009437009b0000600100600200600400650100830100600500830000398400005e0000",
+        "code_truncated": false,
+        "constants": [
+          null,
+          "VehicleItemListCompnent"
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.refreshVehicleItemListComponent",
+        "name": "refreshVehicleItemListComponent",
+        "refs": [
+          "Globals",
+          "uiMgr",
+          "UIAutoRoyalePackage",
+          "is_enter",
+          "GetComponent",
+          "refreshPanel"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\iDtsProp.py"
+      },
+      {
+        "args": [
+          "self"
+        ],
+        "code": "9b00006001006002009422009b0000600100600200600300650100830100398400005e0000",
+        "code_truncated": false,
+        "constants": [
+          null,
+          "onCheckRefreshBattleRebornTeammateList"
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.refreshBattleRebornTokenComponent",
+        "name": "refreshBattleRebornTokenComponent",
+        "refs": [
+          "Globals",
+          "uiMgr",
+          "UIBattlegroundsInGame",
+          "SendMessage"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\iBattleReborn.py"
+      },
+      {
+        "args": [
+          "self",
+          "itemId",
+          "changedItemList",
+          "itemSrc",
+          "number"
+        ],
+        "code": "a000005d0100830100399b0100600200600300650100830100940a019b01006002006004006005009b0600600700970300940a019b08006009005d01008301009b0800600a0097020094d9009e8a005d02002b7d7f006805005d0500650200176806005d0500650300176807007202005d06006502004d5d0500650400176504004d6808005d0500650500176809005d070065060097020094ad00a00b005d01005d09008302006807008400009b0100600200600400600c009b0600600d005d01005d09005d08005d06005d070083060039675300218400005d0100650000970900940a019b0f006010005d0100830100940a019b010060020060040060110083000039670a01840000a01200830000395e0000",
+        "code_truncated": false,
+        "constants": [
+          null,
+          "UIPackage",
+          "number",
+          "layout",
+          "info",
+          "uuid",
+          -1
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.addItemUICall",
+        "name": "addItemUICall",
+        "refs": [
+          "onItemCntChange",
+          "Globals",
+          "uiMgr",
+          "get_ui_by_name",
+          "UIPackage",
+          "showingPanel",
+          "PackageListType",
+          "TempPackage",
+          "PackageStyle",
+          "getPackageStyle",
+          "ITEMPACKAGE",
+          "getItemPos",
+          "packageAddItem",
+          "ItemPackage",
+          "None",
+          "ItemTypeSelect",
+          "isEquip",
+          "equipChanged",
+          "refreshOpenBox"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\iPackage3.py"
+      },
+      {
+        "args": [
+          "self"
+        ],
+        "code": "9b00004a",
+        "code_truncated": false,
+        "constants": [
+          null
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "Item.checkUsable",
+        "name": "checkUsable",
+        "refs": [
+          "True"
+        ],
+        "refs_truncated": false,
+        "source": "common\\item\\DtsItem.py"
+      },
+      {
+        "args": [
+          "self"
+        ],
+        "code": "9b0000600100830000944d00a00200600300650100970300944300a00400600500a00200600300970300944300a004006006009b070065020083010083010039678e00a0080083000039844100a00200600300650100970300948700a00400600500a00200600300970300948700a004006009006006009b070065020083010083010039840700a00a00830000395e0000",
+        "code_truncated": false,
+        "constants": [
+          null,
+          0,
+          "<str>"
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "Item.useItemRequest",
+        "name": "useItemRequest",
+        "refs": [
+          "ServiceAPI",
+          "isClientSide",
+          "propData",
+          "GENDER",
+          "host",
+          "dtsAppearanceGender",
+          "systemJumpTip",
+          "_g89na_trans",
+          "useItemRequestClient",
+          "cell",
+          "useItemRequestServer"
+        ],
+        "refs_truncated": false,
+        "source": "common\\item\\DtsItem.py"
+      },
+      {
+        "args": [
+          "self"
+        ],
+        "code": "a000009418009b0100600200a00000830100680100840600650100680100a00300600400600500a00600a007005d0100830300395e0000",
+        "code_truncated": false,
+        "constants": [
+          null,
+          ""
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "Item.useItemRequestClient",
+        "name": "useItemRequestClient",
+        "refs": [
+          "info",
+          "json",
+          "dumps",
+          "host",
+          "base",
+          "useProp",
+          "itemID",
+          "number"
+        ],
+        "refs_truncated": false,
+        "source": "common\\item\\DtsItem.py"
+      },
+      {
+        "args": [
+          "self"
+        ],
+        "code": "5e0000",
+        "code_truncated": false,
+        "constants": [
+          null
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "Item.useItemRequestServer",
+        "name": "useItemRequestServer",
+        "refs": [],
+        "refs_truncated": false,
+        "source": "common\\item\\DtsItem.py"
+      },
+      {
+        "args": [
+          "self"
+        ],
+        "code": "9b000060010083000094d200650100650000860200680100650100650000860300680200a004018300006005008300006e3f00a00401830000600600945600a007026008009b0900650200830100830100399b0a004aa00b00600c00a00d00600e00600f00970500948200a007026008009b0900650200830100830100399b0a004aa0040183000060100094a500a007026008009b0900650200830100830100399b0a004a9b0000601100a0040183000083010094ce00a007026008009b0900650200830100830100399b0a004a9b12004a9b12004a5e0000",
+        "code_truncated": false,
+        "constants": [
+          null,
+          -1,
+          "<str>"
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "MedicineItem.checkUsable",
+        "name": "checkUsable",
+        "refs": [
+          "ServiceAPI",
+          "isClientSide",
+          "BigWorld",
+          "Globals",
+          "player",
+          "isWounded",
+          "deadInGame",
+          "uiMgr",
+          "systemJumpTip",
+          "_g89na_trans",
+          "False",
+          "host",
+          "hp",
+          "propData",
+          "PROP_TYPE",
+          "DOWN_LIMIT",
+          "isSwimming",
+          "isRobotAssistant",
+          "True"
+        ],
+        "refs_truncated": false,
+        "source": "common\\item\\DtsItem.py"
+      },
+      {
+        "args": [
+          "self"
+        ],
+        "code": "a00000600100a00200a0030083020039a00000600400600500a00600600700600800830100395e0000",
+        "code_truncated": false,
+        "constants": [
+          null
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "InstantMedicineItem.useItemRequestServer",
+        "name": "useItemRequestServer",
+        "refs": [
+          "host",
+          "delDtsFoldedItem",
+          "itemID",
+          "number",
+          "cell",
+          "UseInstantMedicine",
+          "propData",
+          "PROP_TYPE",
+          "EFFECT"
+        ],
+        "refs_truncated": false,
+        "source": "common\\item\\DtsItem.py"
+      },
+      {
+        "args": [
+          "self"
+        ],
+        "code": "a00000600100a00200a0030083020039a00400600500600600947f00a00000600700600800a004006005006009009b0a00a00400600500600b008301000aa00400600500600b00a00400600500600c00a00400600500600d0083040039a00000600700600e00a00400600500600600a0040060050060090083020039844100a00000600700600f00a004006005006009009b0a00a00400600500600b008301000aa00400600500600b00a00400600500600c00a00400600500600d00830400395e0000",
+        "code_truncated": false,
+        "constants": [
+          null
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "GentleMedicineItem.useItemRequestServer",
+        "name": "useItemRequestServer",
+        "refs": [
+          "host",
+          "delDtsFoldedItem",
+          "itemID",
+          "number",
+          "propData",
+          "PROP_TYPE",
+          "SPEED_ADD",
+          "cell",
+          "startGentleHeal",
+          "EFFECT_TIME",
+          "float",
+          "TIMES",
+          "EFFECT",
+          "UP_LIMIT",
+          "changeSpeedAddition",
+          "startGentleHeal_2"
+        ],
+        "refs_truncated": false,
+        "source": "common\\item\\DtsItem.py"
+      },
+      {
+        "args": [
+          "self"
+        ],
+        "code": "9b0000600100830000947d00650100650000860200680100650100650000860300680200a004018300006005008300006e3f00a00401830000600600945600a007026008009b0900650200830100830100399b0a004aa00401830000600b00947900a007026008009b0900650200830100830100399b0a004a9b0c004a9b0c004a5e0000",
+        "code_truncated": false,
+        "constants": [
+          null,
+          -1,
+          "<str>"
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "BoostRecoverItem.checkUsable",
+        "name": "checkUsable",
+        "refs": [
+          "ServiceAPI",
+          "isClientSide",
+          "BigWorld",
+          "Globals",
+          "player",
+          "isWounded",
+          "deadInGame",
+          "uiMgr",
+          "systemJumpTip",
+          "_g89na_trans",
+          "False",
+          "isSwimming",
+          "True"
+        ],
+        "refs_truncated": false,
+        "source": "common\\item\\DtsItem.py"
+      },
+      {
+        "args": [
+          "self"
+        ],
+        "code": "a00000600100a00200a0030083020039a00000600400600500a00600600700600800830100395e0000",
+        "code_truncated": false,
+        "constants": [
+          null
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "BoostRecoverItem.useItemRequestServer",
+        "name": "useItemRequestServer",
+        "refs": [
+          "host",
+          "delDtsFoldedItem",
+          "itemID",
+          "number",
+          "cell",
+          "addBoost",
+          "propData",
+          "PROP_TYPE",
+          "BOOST"
+        ],
+        "refs_truncated": false,
+        "source": "common\\item\\DtsItem.py"
+      },
+      {
+        "args": [
+          "self"
+        ],
+        "code": "a00000691e009b01006002008300006003009b04006005006006009702004a",
+        "code_truncated": false,
+        "constants": [
+          null
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.isWounded",
+        "name": "isWounded",
+        "refs": [
+          "isAlive",
+          "BigWorld",
+          "player",
+          "pose",
+          "const",
+          "PlayerPose",
+          "WOUNDED"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\iNormalCombatUnit.py"
+      },
+      {
+        "args": [
+          "self"
+        ],
+        "code": "a000009b0100600200830000600000970200943700a003006004006501008301006005006801005d0100693300a00601830000398400005e0000",
+        "code_truncated": false,
+        "constants": [
+          null,
+          "PlayerAvatarController"
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.postSkillProcess",
+        "name": "postSkillProcess",
+        "refs": [
+          "id",
+          "BigWorld",
+          "player",
+          "gameObject",
+          "GetComponent",
+          "curRail",
+          "checkMagazineEmpty"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\iSkill.py"
+      },
+      {
+        "args": [
+          "self",
+          "host",
+          "item",
+          "num"
+        ],
+        "code": "6501006804009ea3009b000094ab009b010065020083010040395d0400650200166804005d040065030097040094340054840000a00200650400970200940900a003006505008301006805005d05006e5800670900840000a004056e6400670900840000a0040560050083000060060065010097040094a4009b07005d01005d02005d0300650000830400680200a0090283000094a400a00a008300003967a40084000054670900670900215e0000",
+        "code_truncated": false,
+        "constants": [
+          null,
+          0,
+          0.1,
+          6,
+          2,
+          "WeaponBag"
+        ],
+        "flags": 99,
+        "freevars": [],
+        "method": "PLAYER.prepareHormoneGun",
+        "name": "prepareHormoneGun",
+        "refs": [
+          "True",
+          "WaitForSeconds",
+          "dtsCurWeapon",
+          "GetComponent",
+          "curWeapon",
+          "getCurMagazine",
+          "bullet_count",
+          "DtsItemProxy",
+          "None",
+          "checkUsable",
+          "doUseHormoneGun"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\iDtsProp.py"
+      },
+      {
+        "args": [
+          "self"
+        ],
+        "code": "a00000941000a00100830000398400005e0000",
+        "code_truncated": false,
+        "constants": [
+          null
+        ],
+        "flags": 67,
+        "freevars": [],
+        "method": "PLAYER.checkCancelBattleRecoverSing",
+        "name": "checkCancelBattleRecoverSing",
+        "refs": [
+          "checkBattleRecoverSingPosTimerID",
+          "cancelBattleRecoverSing"
+        ],
+        "refs_truncated": false,
+        "source": "entities\\iBattleReborn.py"
+      }
+    ],
+    "pending_methods": 228
+  },
+  "experiment": {
+    "attempt_count": 0,
+    "attempts": [],
+    "catalog_source": "native_items",
+    "detail": "EXPERIMENTAL: off; healing acceptance unverified",
+    "enabled": false,
+    "events": [],
+    "experiment": "native_consumption_observation",
+    "experimental": true,
+    "limitations": [
+      "This version observes native timed consumption without altering quantities.",
+      "No verified unlimited-consumption path is available in the supplied client evidence.",
+      "Native inventory deletion and its return value are preserved.",
+      "Native finish and interrupt callbacks are observed for telemetry only.",
+      "Callbacks, local HP/count changes and count preservation do not prove authoritative repeatable healing.",
+      "No inventory/HP writes or additional use requests are performed.",
+      "Delayed samples start at observed native finish; missing finish and cancellation remain incomplete.",
+      "At most 16 attempts and 128 events retained; ambiguous overlapping callbacks are not attributed.",
+      "Same-item terminal history remains ambiguous for 30 seconds; unique asynchronous matching is provisional."
+    ],
+    "mode": "diagnostic_only",
+    "retention": {
+      "attempts_dropped": 0,
+      "attempts_retained": 0,
+      "events_dropped": 0,
+      "events_retained": 0
+    },
+    "unlimited_available": false,
+    "verified": false,
+    "version": 4
+  },
+  "generated_at": 1796355452.035244,
+  "limitation": "This probe reads metadata and sampled inventory/HP/boost. The separate enabled experiment changes the timed start quantity before the external start request. Native completion and doUseProp quantities are unchanged. Request return and local changes do not prove server acceptance.",
+  "native_items": {
+    "inventory": {
+      "complete": true,
+      "ids_seen": 21,
+      "invalid_keys": 0,
+      "status": "complete",
+      "unresolved_total": 0,
+      "unresolved_truncated": 0,
+      "unsupported_ids": [
+        1102,
+        1103,
+        1105,
+        1401,
+        1402,
+        1403,
+        1404,
+        1406,
+        1407,
+        3604,
+        99003
+      ],
+      "unsupported_total": 11,
+      "unsupported_truncated": 0
+    },
+    "items": [
+      {
+        "down_limit": 1000,
+        "effect": 1,
+        "effect_time": 8,
+        "id": 101,
+        "in_inventory": true,
+        "metadata_source": "dts_utils.properties",
+        "name": "Bandage",
+        "name_resolved": true,
+        "resolved": true,
+        "sing_time": 4.0,
+        "speed_add": 0,
+        "supported": true,
+        "times": 10,
+        "type": "GentleMedicine",
+        "up_limit": 1000
+      },
+      {
+        "down_limit": 1000,
+        "effect": 50,
+        "id": 102,
+        "in_inventory": true,
+        "metadata_source": "dts_utils.properties",
+        "name": "Med Kit",
+        "name_resolved": true,
+        "resolved": true,
+        "sing_time": 6.0,
+        "supported": true,
+        "type": "InstantMedicine"
+      },
+      {
+        "down_limit": 1000,
+        "effect": 1000,
+        "id": 103,
+        "in_inventory": true,
+        "metadata_source": "dts_utils.properties",
+        "name": "First Aid Kit",
+        "name_resolved": true,
+        "resolved": true,
+        "sing_time": 8.0,
+        "supported": true,
+        "type": "InstantMedicine"
+      },
+      {
+        "down_limit": 1010,
+        "effect": 1,
+        "effect_time": 120,
+        "id": 105,
+        "in_inventory": true,
+        "metadata_source": "dts_utils.properties",
+        "name": "Sports Drink",
+        "name_resolved": true,
+        "resolved": true,
+        "sing_time": 4.0,
+        "speed_add": 10,
+        "supported": true,
+        "times": 40,
+        "type": "GentleMedicine",
+        "up_limit": 1000
+      },
+      {
+        "down_limit": 1010,
+        "effect": 1,
+        "effect_time": 180,
+        "id": 106,
+        "in_inventory": true,
+        "metadata_source": "dts_utils.properties",
+        "name": "Cardio Tonic",
+        "name_resolved": true,
+        "resolved": true,
+        "sing_time": 7.0,
+        "speed_add": 15,
+        "supported": true,
+        "times": 75,
+        "type": "GentleMedicine",
+        "up_limit": 1000
+      },
+      {
+        "down_limit": 500,
+        "effect": 10,
+        "effect_time": 8,
+        "id": 117,
+        "in_inventory": true,
+        "metadata_source": "dts_utils.properties",
+        "name": "Greater Bandage",
+        "name_resolved": true,
+        "resolved": true,
+        "sing_time": 4.0,
+        "speed_add": 0,
+        "supported": true,
+        "times": 10,
+        "type": "GentleMedicine",
+        "up_limit": 500
+      },
+      {
+        "down_limit": 2001,
+        "effect": 5,
+        "effect_time": 120,
+        "id": 119,
+        "in_inventory": true,
+        "metadata_source": "dts_utils.properties",
+        "name": "Super Drink",
+        "name_resolved": true,
+        "resolved": true,
+        "sing_time": 4.0,
+        "speed_add": 10,
+        "supported": true,
+        "times": 40,
+        "type": "GentleMedicine",
+        "up_limit": 2000
+      },
+      {
+        "down_limit": 2001,
+        "effect": 2000,
+        "id": 120,
+        "in_inventory": true,
+        "metadata_source": "dts_utils.properties",
+        "name": "Super Aid",
+        "name_resolved": true,
+        "resolved": true,
+        "sing_time": 8.0,
+        "supported": true,
+        "type": "InstantMedicine"
+      },
+      {
+        "down_limit": 2001,
+        "effect": 5,
+        "effect_time": 180,
+        "id": 121,
+        "in_inventory": true,
+        "metadata_source": "dts_utils.properties",
+        "name": "Super Serum",
+        "name_resolved": true,
+        "resolved": true,
+        "sing_time": 7.0,
+        "speed_add": 15,
+        "supported": true,
+        "times": 120,
+        "type": "GentleMedicine",
+        "up_limit": 2000
+      },
+      {
+        "down_limit": 101,
+        "effect": 1,
+        "effect_time": 120,
+        "id": 108,
+        "in_inventory": true,
+        "metadata_source": "dts_utils.properties",
+        "name": "Painkiller",
+        "name_resolved": true,
+        "resolved": true,
+        "sing_time": 4.0,
+        "speed_add": 5,
+        "supported": true,
+        "times": 25,
+        "type": "GentleMedicine",
+        "up_limit": 100
+      },
+      {
+        "down_limit": 100,
+        "effect": 100,
+        "id": 104,
+        "in_inventory": false,
+        "metadata_source": "dts_utils.properties",
+        "name": "Greater Aid Kit",
+        "name_resolved": true,
+        "resolved": true,
+        "sing_time": 8.0,
+        "supported": true,
+        "type": "InstantMedicine"
+      },
+      {
+        "down_limit": 1000,
+        "effect": 10,
+        "effect_time": 8,
+        "id": 99271,
+        "in_inventory": false,
+        "metadata_source": "dts_utils.properties",
+        "name": "Bandage",
+        "name_resolved": true,
+        "resolved": true,
+        "sing_time": 4.0,
+        "speed_add": 0,
+        "supported": true,
+        "times": 10,
+        "type": "GentleMedicine",
+        "up_limit": 1000
+      },
+      {
+        "down_limit": 1000,
+        "effect": 500,
+        "id": 99272,
+        "in_inventory": false,
+        "metadata_source": "dts_utils.properties",
+        "name": "Med Kit",
+        "name_resolved": true,
+        "resolved": true,
+        "sing_time": 6.0,
+        "supported": true,
+        "type": "InstantMedicine"
+      },
+      {
+        "down_limit": 1000,
+        "effect": 1000,
+        "id": 99273,
+        "in_inventory": false,
+        "metadata_source": "dts_utils.properties",
+        "name": "First Aid Kit",
+        "name_resolved": true,
+        "resolved": true,
+        "sing_time": 8.0,
+        "supported": true,
+        "type": "InstantMedicine"
+      },
+      {
+        "down_limit": 1001,
+        "effect": 10,
+        "effect_time": 120,
+        "id": 99274,
+        "in_inventory": false,
+        "metadata_source": "dts_utils.properties",
+        "name": "Sports Drink",
+        "name_resolved": true,
+        "resolved": true,
+        "sing_time": 4.0,
+        "speed_add": 10,
+        "supported": true,
+        "times": 40,
+        "type": "GentleMedicine",
+        "up_limit": 1000
+      },
+      {
+        "down_limit": 1001,
+        "effect": 10,
+        "effect_time": 180,
+        "id": 99275,
+        "in_inventory": false,
+        "metadata_source": "dts_utils.properties",
+        "name": "Cardio Tonic",
+        "name_resolved": true,
+        "resolved": true,
+        "sing_time": 7.0,
+        "speed_add": 25,
+        "supported": true,
+        "times": 75,
+        "type": "GentleMedicine",
+        "up_limit": 1000
+      },
+      {
+        "down_limit": 1000,
+        "effect": 10,
+        "effect_time": 8,
+        "id": 9900201,
+        "in_inventory": false,
+        "metadata_source": "dts_utils.properties",
+        "name": "Bandage",
+        "name_resolved": true,
+        "resolved": true,
+        "sing_time": 4.0,
+        "speed_add": 0,
+        "supported": true,
+        "times": 10,
+        "type": "GentleMedicine",
+        "up_limit": 1000
+      },
+      {
+        "down_limit": 1000,
+        "effect": 500,
+        "id": 9900202,
+        "in_inventory": false,
+        "metadata_source": "dts_utils.properties",
+        "name": "Med Kit",
+        "name_resolved": true,
+        "resolved": true,
+        "sing_time": 6.0,
+        "supported": true,
+        "type": "InstantMedicine"
+      },
+      {
+        "down_limit": 1000,
+        "effect": 1000,
+        "id": 9900203,
+        "in_inventory": false,
+        "metadata_source": "dts_utils.properties",
+        "name": "First Aid Kit",
+        "name_resolved": true,
+        "resolved": true,
+        "sing_time": 8.0,
+        "supported": true,
+        "type": "InstantMedicine"
+      },
+      {
+        "down_limit": 1010,
+        "effect": 10,
+        "effect_time": 120,
+        "id": 9900204,
+        "in_inventory": false,
+        "metadata_source": "dts_utils.properties",
+        "name": "Sports Drink",
+        "name_resolved": true,
+        "resolved": true,
+        "sing_time": 4.0,
+        "speed_add": 10,
+        "supported": true,
+        "times": 40,
+        "type": "GentleMedicine",
+        "up_limit": 1000
+      },
+      {
+        "down_limit": 1010,
+        "effect": 10,
+        "effect_time": 180,
+        "id": 9900205,
+        "in_inventory": false,
+        "metadata_source": "dts_utils.properties",
+        "name": "Cardio Tonic",
+        "name_resolved": true,
+        "resolved": true,
+        "sing_time": 7.0,
+        "speed_add": 25,
+        "supported": true,
+        "times": 75,
+        "type": "GentleMedicine",
+        "up_limit": 1000
+      },
+      {
+        "down_limit": 101,
+        "effect": 1,
+        "effect_time": 240,
+        "id": 107,
+        "in_inventory": false,
+        "metadata_source": "dts_utils.properties",
+        "name": "Sports Drink Lv 3",
+        "name_resolved": true,
+        "resolved": true,
+        "sing_time": 3.0,
+        "speed_add": 7,
+        "supported": true,
+        "times": 25,
+        "type": "GentleMedicine",
+        "up_limit": 100
+      },
+      {
+        "down_limit": 100,
+        "effect": 1,
+        "id": 111,
+        "in_inventory": false,
+        "metadata_source": "dts_utils.properties",
+        "name": "Rose",
+        "name_resolved": true,
+        "resolved": true,
+        "sing_time": 4.0,
+        "supported": true,
+        "type": "InstantMedicine"
+      },
+      {
+        "down_limit": 101,
+        "effect": 1,
+        "effect_time": 120,
+        "id": 115,
+        "in_inventory": false,
+        "metadata_source": "dts_utils.properties",
+        "name": "Sports Drink",
+        "name_resolved": true,
+        "resolved": true,
+        "sing_time": 4.0,
+        "speed_add": 10,
+        "supported": true,
+        "times": 40,
+        "type": "GentleMedicine",
+        "up_limit": 100
+      },
+      {
+        "down_limit": 100,
+        "effect": 50,
+        "id": 2504,
+        "in_inventory": false,
+        "metadata_source": "dts_utils.properties",
+        "name": "Med Kit",
+        "name_resolved": true,
+        "resolved": true,
+        "sing_time": 6.0,
+        "supported": true,
+        "type": "InstantMedicine"
+      }
+    ],
+    "items_reported": 25,
+    "items_total": 25,
+    "items_truncated": 0,
+    "medicine_code": {
+      "complete": true,
+      "ids_seen": 22,
+      "invalid_entries": 0,
+      "status": "complete"
+    },
+    "scan": {
+      "all_native_entries_covered": true,
+      "catalog_truncated": false,
+      "complete": true,
+      "entries_seen": 3765,
+      "error": null,
+      "invalid_entries": 0,
+      "iterator_attempts": 1,
+      "iterator_provider": "dts_utils.properties",
+      "last_tick_budget_exceeded": false,
+      "last_tick_elapsed_ms": 0.12803077697753906,
+      "last_tick_entries": 21,
+      "limits": {
+        "budget_mode": "cooperative_native_calls_and_report_not_preemptible",
+        "entries_per_tick": 256,
+        "interval_ms": 250,
+        "reported_inventory_ids": 128,
+        "reported_rows": 128,
+        "seed_cache_rows": 8192,
+        "supported_rows": 4096,
+        "tick_budget_ms": 2
+      },
+      "metadata_provider": "dts_utils.properties",
+      "status": "complete"
+    },
+    "unresolved_inventory_ids": [],
+    "version": 1
+  },
+  "observations": [
+    {
+      "at": 1796355381.918197,
+      "state": {
+        "boost": null,
+        "curSingItemID": 0,
+        "energy": null,
+        "hp": 100,
+        "inventory_error": null,
+        "items": {},
+        "maxBoost": null,
+        "maxHp": 100
+      }
+    },
+    {
+      "at": 1796355382.919375,
+      "state": {
+        "boost": null,
+        "curSingItemID": 0,
+        "energy": null,
+        "hp": 100,
+        "inventory_error": null,
+        "items": {
+          "101": 2,
+          "102": 2,
+          "103": 2,
+          "105": 2,
+          "106": 2,
+          "108": 2,
+          "1102": 120,
+          "1103": 120,
+          "1105": 120,
+          "117": 2,
+          "119": 2,
+          "120": 2,
+          "121": 2,
+          "1401": 2,
+          "1402": 2,
+          "1403": 2,
+          "1404": 2,
+          "1406": 2,
+          "1407": 2,
+          "3604": 2,
+          "99003": 2
+        },
+        "maxBoost": null,
+        "maxHp": 100
+      }
+    },
+    {
+      "at": 1796355387.011028,
+      "state": {
+        "boost": null,
+        "curSingItemID": 105,
+        "energy": null,
+        "hp": 100,
+        "inventory_error": null,
+        "items": {
+          "101": 2,
+          "102": 2,
+          "103": 2,
+          "105": 2,
+          "106": 2,
+          "108": 2,
+          "1102": 120,
+          "1103": 120,
+          "1105": 120,
+          "117": 2,
+          "119": 2,
+          "120": 2,
+          "121": 2,
+          "1401": 2,
+          "1402": 2,
+          "1403": 2,
+          "1404": 2,
+          "1406": 2,
+          "1407": 2,
+          "3604": 2,
+          "99003": 2
+        },
+        "maxBoost": null,
+        "maxHp": 100
+      }
+    },
+    {
+      "at": 1796355390.101691,
+      "state": {
+        "boost": null,
+        "curSingItemID": 0,
+        "energy": null,
+        "hp": 100,
+        "inventory_error": null,
+        "items": {
+          "101": 2,
+          "102": 2,
+          "103": 2,
+          "105": 2,
+          "106": 2,
+          "108": 2,
+          "1102": 120,
+          "1103": 120,
+          "1105": 120,
+          "117": 2,
+          "119": 2,
+          "120": 2,
+          "121": 2,
+          "1401": 2,
+          "1402": 2,
+          "1403": 2,
+          "1404": 2,
+          "1406": 2,
+          "1407": 2,
+          "3604": 2,
+          "99003": 2
+        },
+        "maxBoost": null,
+        "maxHp": 100
+      }
+    }
+  ],
+  "omitted": {},
+  "package_class": "DtsPackageClient3",
+  "player_class": "AvatarFreeParadise.PlayerAvatarFreeParadise",
+  "version": 3
+}

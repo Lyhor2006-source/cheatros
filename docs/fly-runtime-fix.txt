@@ -1,0 +1,39 @@
+Hariki v146 Fly investigation
+
+The packaged Payload/client.app/script.npk SHA256 is
+ace464e41ae5f1d35cb864214aeabb1f7208c4b387477760c5a80f2983b1fe38.
+It matches the recovered script manifest in analysis_v146/consumable_re.
+
+Recovered entry 3056, helpers/move_unit.py, MoveUnit.setCharacterPosNoTeleport:
+the earlier decoder labeled opcode 0x43 BINARY_SUBTRACT_INFERRED. That label
+must not be treated as an established runtime opcode map. In pullToGround,
+the same opcode combines player height with a positive 5000 ray length; its
+camera adjustment combines the existing Y with a difference computed by
+opcode 0x3f. realHeight also uses 0x3f for height minus terrain height.
+resetCapsuleParam removes the old capsule offset and adds the replacement.
+These paths support addition for 0x43, contradicting the earlier setter mock.
+The bundled lib/opcode.py lists stock Python opcode numbers, not this runtime's
+private opcode permutation. This is static evidence, not device execution.
+
+MoveUnit._updateGodObseverHeight, offsets 150..191, reads character.position,
+constructs a vector from its X/Z and an adjusted Y, then assigns the vector
+directly to character.position. Fly now uses that same body-space write path.
+It never converts the body through the entity setter or reads _offsetHeight.
+The previous conversion applied the offset again and failed its own readback,
+restoring gravity instead of moving. The old regression mock repeated the
+decoder's sign assumption, so it missed the failure.
+
+The revised tick preserves X/Z, changes body Y by speed * direction * elapsed,
+and verifies the body Y result. Status explicitly labels body Y and reports
+rejected writes, invalid state, and runtime/key failures. Existing scene/body
+restoration and terrain collision ownership remain unchanged.
+
+Floating control group: two arrow icons in a blue/violet capsule and a center
+drag grip. No text labels or third button; use the menu toggle to disable Fly.
+Positions are saved as normalized travel coordinates and clamped on resize.
+Holding an arrow controls vertical input; dragging the handle never does.
+
+Regression coverage includes body/entity separation, exact displacement for
+positive/zero/negative capsule offsets, absent offset/entity-setter members,
+rejected native body writes, below-zero Y, gravity restoration and held-input
+release/cancel. Actual flight and server correction require an on-device test.

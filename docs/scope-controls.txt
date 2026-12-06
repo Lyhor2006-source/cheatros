@@ -1,0 +1,33 @@
+Scope controls - ROS v146
+
+Aim > Scope Control:
+- Auto Scope enables the existing native default-optic override. Scope Type
+  selects Red Dot, 2x, 4x or 8x. This is an optic selector, not auto-ADS.
+- High Scope enables the existing native height adjustment. Scope Height can
+  be changed from 19.4 to the previous feature's 95.0 maximum while enabled.
+- Selection and height persist; enable switches start OFF each session.
+
+Mappings are established by the recovered Prop data in
+analysis_v146/consumable_re/npk_item_tables/assets_00657_502032c7.py:
+1271 -> reddotsight / UI_PANEL_NAME 1x / FOV 40
+1273 -> sight_2times / UI_PANEL_NAME 2x / FOV 26
+1274 -> sight_4times / UI_PANEL_NAME 4x / FOV 14
+1275 -> sight_8times / UI_PANEL_NAME 8x / FOV 7.1
+
+The native Auto Scope scan is unchanged: 1280 followed by the 20053 weapon
+marker, within 512 bytes. It overrides matching default-optic data, not every
+weapon or an inventory attachment. Existing equipped optics may take priority.
+High Scope retains the existing double 19.4 / float 1.945 signature. Its height
+semantics and units have not been independently established by this change.
+No pattern match reports an error instead of claiming activation.
+
+Live value changes update only addresses still containing our previous value.
+Disable restores the original value only while we still own it. External
+changes are preserved; inaccessible memory retains a restoration record.
+Writes are read back before reporting an active result.
+
+Portable controller tests cover all choices, slider bounds, original restore,
+external ownership changes, duplicate candidates and read/write failures.
+Production menu rendering is checked in 15 page/viewport combinations. Native
+iOS builds and these tests do not establish the game runtime behavior; verify
+both optics and height on the target game before describing them as verified.

@@ -1,0 +1,28 @@
+Freeze Magazine and No Reload
+
+Aim > Weapon Control > Freeze Magazine starts disabled (config field 61).
+The old Unlimited Ammo feature has been removed; config field 44 is reserved. Freeze Magazine replaces its
+visible use case without inventing a reserve count or suppressing shot handling.
+
+Example with AKM 30/60:
+- Freeze Magazine on, No Reload off: 30/60 -> 0/60, native reload -> 30/60.
+- Both on: 30/60 -> last shot -> immediate 30/60.
+- Only No Reload on: rounds and reserve are consumed normally; refill is instant.
+- Both off: native shooting and reload behavior.
+
+Freeze Magazine preserves the reserve at each native transfer, including later
+pickups. Empty reserve cannot refill; a partial reserve limits the refill.
+Shell-fed native callbacks transfer only the requested shell count. Manual
+reloads keep native timing unless an empty magazine is refilled by No Reload.
+The currently active native reload is never completed twice or cancelled.
+
+Native decrement still runs for every shot. Freeze Magazine replaces only the
+reload transfer's inventory consumption, then updates the magazine HUD and
+syncBullet when available. No Reload refills after native decrement and returns
+the updated remaining-round count so callers do not see a stale empty magazine.
+Owned bindings restore on disable, weapon change or player loss. Stale heartbeat
+and lost binding ownership delegate to native transfer. Old config field 44 is ignored and cannot activate legacy ammo hooks.
+
+Checks: smoke_freeze_magazine.py, smoke_no_reload.py, smoke_reload.py,
+smoke_rapid_fire.py and the production UI smoke test.
+These isolated checks do not establish server acceptance or device behavior.
