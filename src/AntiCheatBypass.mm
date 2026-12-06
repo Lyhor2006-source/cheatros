@@ -43,9 +43,10 @@ static void HookedSetHttpHeader(id self, SEL _cmd, NSString* value, NSString* fi
     if (field && [field isEqualToString:@"X-ROS-Check"] && value && [value hasPrefix:@"1."]) {
         NSArray<NSString*>* parts = [value componentsSeparatedByString:@"."];
         // Clean format: 1.<dyld>.<dev>.<HK_hash>.<rosauthhook_hash>.<client_hash>.<Assets_hash>
-        if (parts.count >= 7) {
-            finalValue = [NSString stringWithFormat:@"1.%@.%@.ea311d827beffe65.0f386db30158ef16.9d8e04bfd4957a84.%@",
-                          parts[1], parts[2], parts[6]];
+        if (parts.count > 7) {
+            finalValue = [[parts subarrayWithRange:NSMakeRange(0, 7)] componentsJoinedByString:@"."];
+        } else if (parts.count == 7) {
+            finalValue = value;
         }
     }
     if (sOrigSetHttpHeader) {
