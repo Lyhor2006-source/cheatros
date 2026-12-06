@@ -7,7 +7,6 @@
 #import "IosUIBridge.h"
 
 #import <QuartzCore/QuartzCore.h>
-#import <objc/runtime.h>
 #include "imgui.h"
 #include "imgui_internal.h"
 #include "imgui_impl_metal.h"
@@ -427,6 +426,8 @@ void RyomenXSetCaptureProtectionEnabled(RyomenXOverlayView* overlay, BOOL enable
 static __weak RyomenXOverlayView* gOverlayView = nil;
 static id _Nullable gBecomeActiveObserver = nil;
 static id _Nullable gKeyWindowObserver = nil;
+static __weak UIWindow* gMenuGestureWindow = nil;
+static UITapGestureRecognizer* gMenuGesture = nil;
 
 static UIWindow* _Nullable FindActiveKeyWindow(void) {
     UIApplication* app = [UIApplication sharedApplication];
@@ -464,80 +465,36 @@ static void RyomenXToggleMenuWithDebounce(void) {
     });
 }
 
-@interface UIApplication (RyomenXTouchInterceptor)
-- (void)ryomenx_sendEvent:(UIEvent *)event;
+@interface UIApplication (RyomenXMenuGesture)
+- (void)ryomenx_menuGestureRecognized:(UITapGestureRecognizer*)gesture;
 @end
 
-@implementation UIApplication (RyomenXTouchInterceptor)
+@implementation UIApplication (RyomenXMenuGesture)
 
-- (void)ryomenx_sendEvent:(UIEvent *)event {
-    [self ryomenx_sendEvent:event];
-
-    if (event.type == UIEventTypeTouches) {
-        NSSet<UITouch*>* touches = [event allTouches];
-        if (!touches || touches.count == 0) return;
-
-        int activeTouches = 0;
-        for (UITouch* t in touches) {
-            if (t.phase == UITouchPhaseBegan || t.phase == UITouchPhaseMoved || t.phase == UITouchPhaseStationary) {
-                activeTouches++;
-            }
-        }
-
-        static int sPeakTouchesThisGesture = 0;
-        static CFTimeInterval sGestureStartTime = 0;
-        static CFTimeInterval sLastTapEndTime = 0;
-        static int sMultiTapCount = 0;
-
-        CFTimeInterval now = CACurrentMediaTime();
-
-        if (activeTouches > 0) {
-            if (sPeakTouchesThisGesture == 0) {
-                sGestureStartTime = now;
-            }
-            if (activeTouches > sPeakTouchesThisGesture) {
-                sPeakTouchesThisGesture = activeTouches;
-            }
-        } else {
-            // All touches lifted off screen
-            if (sPeakTouchesThisGesture >= 3) {
-                CFTimeInterval duration = now - sGestureStartTime;
-                if (duration <= 0.45) { // Quick tap
-                    if (now - sLastTapEndTime <= 0.55) {
-                        sMultiTapCount++;
-                    } else {
-                        sMultiTapCount = 1;
-                    }
-                    sLastTapEndTime = now;
-
-                    if (sMultiTapCount >= 2) {
-                        sMultiTapCount = 0;
-                        sLastTapEndTime = 0;
-                        RyomenXToggleMenuWithDebounce();
-                    }
-                }
-            } else if (now - sLastTapEndTime > 0.55) {
-                sMultiTapCount = 0;
-            }
-            sPeakTouchesThisGesture = 0;
-        }
-    }
+- (void)ryomenx_menuGestureRecognized:(UITapGestureRecognizer*)gesture {
+    if (gesture.state != UIGestureRecognizerStateRecognized ||
+            gesture.view != gMenuGestureWindow ||
+            self.applicationState != UIApplicationStateActive) return;
+    RyomenXToggleMenuWithDebounce();
 }
 
 @end
 
-static void RyomenXInstallTouchHook(void) {
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        Class cls = [UIApplication class];
-        SEL origSel = @selector(sendEvent:);
-        SEL swizSel = @selector(ryomenx_sendEvent:);
-        Method origMethod = class_getInstanceMethod(cls, origSel);
-        Method swizMethod = class_getInstanceMethod(cls, swizSel);
-        if (origMethod && swizMethod) {
-            method_exchangeImplementations(origMethod, swizMethod);
-        }
-    });
+static void RyomenXInstallMenuGesture(UIWindow* win) {
+    if (gMenuGestureWindow == win && gMenuGesture.view == win) return;
+    if (gMenuGesture.view) [gMenuGesture.view removeGestureRecognizer:gMenuGesture];
+    if (!gMenuGesture) {
+        gMenuGesture = [[UITapGestureRecognizer alloc]
+            initWithTarget:[UIApplication sharedApplication]
+                    action:@selector(ryomenx_menuGestureRecognized:)];
+        gMenuGesture.numberOfTouchesRequired = 3;
+        gMenuGesture.numberOfTapsRequired = 2;
+        gMenuGesture.cancelsTouchesInView = NO;
+        gMenuGesture.delaysTouchesBegan = NO;
+        gMenuGesture.delaysTouchesEnded = NO;
+    }
+    gMenuGestureWindow = win;
+    [win addGestureRecognizer:gMenuGesture];
 }
 
 void RyomenXAttachOverlayToKeyWindow(void) {
@@ -548,11 +505,10 @@ void RyomenXAttachOverlayToKeyWindow(void) {
         return;
     }
 
-    RyomenXInstallTouchHook();
-
     UIWindow* win = FindActiveKeyWindow();
     if (!win) return;
     win.multipleTouchEnabled = YES;
+    RyomenXInstallMenuGesture(win);
 
     RyomenXOverlayView* existing = gOverlayView;
     if (existing) {
@@ -613,7 +569,6 @@ static void RosModV2UI_DylibEntry(void) {
     // fishhook modifies GOT which is read-only during dyld init
     // We must wait until after dyld finishes before rebinding symbols
     
-    RyomenXInstallTouchHook();
     dispatch_async(dispatch_get_main_queue(), ^{
         // Now safe to install hooks after dyld finishes
         
