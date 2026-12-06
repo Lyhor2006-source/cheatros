@@ -26,6 +26,7 @@ namespace {
 std::atomic<bool> gAuthorized{false};
 std::atomic<bool> gBusy{false};
 std::atomic<bool> gTampered{false};
+std::atomic<int> gTamperReason{0}; // 0=none, 1=debugger, 2=reversing-dylib
 std::atomic<double> gExpiryEpoch{0.0};
 std::atomic<long long> gLastTamperCheckMs{0};
 std::mutex gMutex;
@@ -100,22 +101,10 @@ bool CheckInjectedDylibs() {
         if (std::strstr(name, OBF_STR("FridaGadget")) ||
             std::strstr(name, OBF_STR("frida-agent")) ||
             std::strstr(name, OBF_STR("cycript")) ||
-            std::strstr(name, OBF_STR("RevealServer")) ||
-            std::strstr(name, OBF_STR("Substrate")) ||
-            std::strstr(name, OBF_STR("Substitute")) ||
-            std::strstr(name, OBF_STR("ellekit")) ||
-            std::strstr(name, OBF_STR("TweakInject"))) {
+            std::strstr(name, OBF_STR("RevealServer"))) {
             return true;
         }
     }
-    return false;
-}
-
-bool CheckSuspiciousEnv() {
-    const char* dyldInsert = std::getenv(OBF_STR("DYLD_INSERT_LIBRARIES"));
-    if (dyldInsert && dyldInsert[0] != '\0') return true;
-    const char* safeMode = std::getenv(OBF_STR("MSSafeMode"));
-    if (safeMode && safeMode[0] != '\0') return true;
     return false;
 }
 
@@ -125,7 +114,12 @@ void ApplyAntiDebug() {
     if (fn) {
         fn(31 /* PT_DENY_ATTACH */, 0, nullptr, 0);
     }
-    if (CheckDebuggerSysctl() || CheckInjectedDylibs() || CheckSuspiciousEnv()) {
+    if (CheckDebuggerSysctl()) {
+        gTamperReason.store(1, std::memory_order_relaxed);
+        gTampered.store(true);
+        gAuthorized.store(false);
+    } else if (CheckInjectedDylibs()) {
+        gTamperReason.store(2, std::memory_order_relaxed);
         gTampered.store(true);
         gAuthorized.store(false);
     }
@@ -138,8 +132,11 @@ void PerformActivation(NSString* keyStr) {
         return;
     }
     if (IsTampered()) {
+        int reason = gTamperReason.load(std::memory_order_relaxed);
         std::lock_guard<std::mutex> lock(gMutex);
-        gStatus = "Security check failed";
+        gStatus = (reason == 1)   ? "Security check failed (DBG)"
+                  : (reason == 2) ? "Security check failed (RE)"
+                                  : "Security check failed";
         return;
     }
 
@@ -249,17 +246,6 @@ void Init() {
     std::call_once(once, []() {
         LegacyBypass::Init();
         ApplyAntiDebug();
-        NSString* bundleId = [[NSBundle mainBundle] bundleIdentifier];
-        NSString* expectedBundle = [NSString stringWithUTF8String:OBF_STR("pro.hariki.ros")];
-        NSString* legacyBundle = [NSString stringWithUTF8String:OBF_STR("net.roslegacy.ios")];
-        NSString* ryoBundle = [NSString stringWithUTF8String:OBF_STR("com.rosryo.ios")];
-        if (!bundleId || (![bundleId containsString:expectedBundle] && ![bundleId containsString:legacyBundle] && ![bundleId containsString:ryoBundle])) {
-            gTampered.store(true);
-            gAuthorized.store(false);
-            std::lock_guard<std::mutex> lock(gMutex);
-            gStatus = "Unsupported app";
-            return;
-        }
         NSString* idfv = [[[UIDevice currentDevice] identifierForVendor] UUIDString];
         const char* idfv_text = [idfv UTF8String];
         gDeviceId = idfv_text && *idfv_text ? idfv_text : "ios-unknown-device";
@@ -294,7 +280,16 @@ bool IsTampered() {
         return false;
     }
     gLastTamperCheckMs.store(nowMs, std::memory_order_relaxed);
-    if (CheckDebuggerSysctl() || CheckInjectedDylibs() || CheckSuspiciousEnv()) {
+    if (CheckDebuggerSysctl()) {
+        gTamperReason.store(1, std::memory_order_relaxed);
+        gTampered.store(true);
+        gAuthorized.store(false);
+        std::lock_guard<std::mutex> lock(gMutex);
+        ClearPayloadKeyLocked();
+        return true;
+    }
+    if (CheckInjectedDylibs()) {
+        gTamperReason.store(2, std::memory_order_relaxed);
         gTampered.store(true);
         gAuthorized.store(false);
         std::lock_guard<std::mutex> lock(gMutex);
