@@ -1206,8 +1206,8 @@ void ApplyRecommendedSettings() {
 
     aim.masterAim = true;
     aim.triggerMode = static_cast<int>(IosUIBridge::AimTriggerMode::ScopedOrFiring);
-    aim.fovRadiusPx = 100.0f;
-    aim.aimRangeMeters = 350.0f;
+    aim.fovRadiusPx = 120.0f;
+    aim.aimRangeMeters = 250.0f;
     aim.aimPower = 40.0f;
     aim.visibleCheck = true;
     aim.ignoreKnocked = true;
@@ -1219,9 +1219,11 @@ void ApplyRecommendedSettings() {
 
     esp.masterEsp = true;
     esp.boxes = true;
+    esp.maxDistance = 1158.0f;
     esp.name = true;
     esp.distance = true;
 
+    ctx.layout.hideRecording = true;
     ctx.layout.engineStarted = true;
     if (ctx.backend) ctx.backend->SetEngineEnabled(true);
     SaveSettings();
