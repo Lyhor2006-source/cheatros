@@ -142,8 +142,6 @@ void SaveSettings() {
     dict[@"fov_circle"] = @(aim.showFovCircle);
     dict[@"aim_line"] = @(aim.showAimLine);
     dict[@"aim_line_mode"] = @(aim.aimLineMode);
-    dict[@"scope_type"] = @(aim.scopeType);
-    dict[@"scope_height"] = @(aim.scopeHeight);
 
     // Note: Memory features are strictly session-only (never persisted; always default OFF on app launch)
 
@@ -270,11 +268,10 @@ void LoadSettings() {
     readBool(@"aim_line", aim.showAimLine);
     readInt(@"aim_line_mode", aim.aimLineMode);
     aim.aimLineMode = std::clamp(aim.aimLineMode, 0, 2);
+    aim.freezeMagazine = false;
     aim.recoilLevel = 0;
-    readInt(@"scope_type", aim.scopeType);
-    readFloat(@"scope_height", aim.scopeHeight);
-    aim.scopeType = std::clamp(aim.scopeType, 0, 3);
-    aim.scopeHeight = std::isfinite(aim.scopeHeight) ? std::clamp(aim.scopeHeight, 19.4f, 95.0f) : 19.4f;
+    aim.scopeType = 0;
+    aim.scopeHeight = 95.0f;
     aim.targetBone = std::clamp(aim.targetBone, 0, 3);
 
     if (esp.masterEsp || aim.masterAim || visual.enabled) {
@@ -875,9 +872,7 @@ void RenderFeatureRow(IosUIBridge::MemoryFeature feature, const char* customLabe
     if (ToggleSwitch(name, &val, badge, badgeCol) && be) {
         float param = (feature == IosUIBridge::MemoryFeature::SpeedHack)
             ? IosUIBridge::GetContext().layout.speedMultiplier
-            : (feature == IosUIBridge::MemoryFeature::NoRecoil ? IosUIBridge::GetContext().aim.RecoilReduction() : 1.0f);
-        if (feature == IosUIBridge::MemoryFeature::AutoScope) param = static_cast<float>(IosUIBridge::GetContext().aim.scopeType);
-        if (feature == IosUIBridge::MemoryFeature::HighScope) param = IosUIBridge::GetContext().aim.scopeHeight;
+            : 1.0f;
         bool ok = be->RequestMemoryFeature(feature, val, param);
         if (!ok) {
             PushToast((std::string(name) + ": Request not accepted").c_str());
@@ -1050,34 +1045,6 @@ void RenderAimTab() {
                  "Normal Aim Assist until the selected player qualifies"));
         }
         LabeledSlider("##silent_dist", "Silent Aim Distance", &aim.silentDistMeters, 10.0f, 1000.0f, "%.0fm");
-        EndCard();
-
-        BeginCard("##aim_weapon", "WEAPON CONTROL", 2, false);
-        ToggleSwitch("Freeze Magazine", &aim.freezeMagazine, nullptr, IM_COL32(175, 180, 195, 255));
-        RenderFeatureRow(IosUIBridge::MemoryFeature::NoRecoil, "No Recoil");
-        ImGui::TextDisabled("Strength: Low");
-        if (auto* backend = IosUIBridge::GetContext().backend) {
-            const auto state = backend->GetMemoryFeatureStatus(IosUIBridge::MemoryFeature::NoRecoil);
-            if (!state.detail.empty()) ImGui::TextWrapped("%s", state.detail.c_str());
-        }
-        EndCard();
-
-        BeginCard("##scope_controls", "SCOPE CONTROL", 4, false);
-        RenderFeatureRow(IosUIBridge::MemoryFeature::AutoScope, "Auto Scope");
-        static const char* kScopeTypes[] = {"Red Dot", "2x", "4x", "8x"};
-        if (LabeledCombo("Scope Type", "##scope_type", &aim.scopeType, kScopeTypes, 4)) {
-            if (auto* backend = IosUIBridge::GetContext().backend) {
-                if (backend->GetMemoryFeatureStatus(IosUIBridge::MemoryFeature::AutoScope).enabled)
-                    backend->RequestMemoryFeature(IosUIBridge::MemoryFeature::AutoScope, true, static_cast<float>(aim.scopeType));
-            }
-        }
-        RenderFeatureRow(IosUIBridge::MemoryFeature::HighScope, "High Scope");
-        if (LabeledSlider("##scope_height", "Scope Height", &aim.scopeHeight, 19.4f, 95.0f, "%.1f")) {
-            if (auto* backend = IosUIBridge::GetContext().backend) {
-                if (backend->GetMemoryFeatureStatus(IosUIBridge::MemoryFeature::HighScope).enabled)
-                    backend->RequestMemoryFeature(IosUIBridge::MemoryFeature::HighScope, true, aim.scopeHeight);
-            }
-        }
         EndCard();
 
         ImGui::TableNextColumn();

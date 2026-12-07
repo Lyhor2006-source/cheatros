@@ -71,7 +71,7 @@ public:
             ctx.layout.engineStarted ||
             ctx.esp.masterEsp ||
             ctx.visualGun.enabled || (ctx.layout.activeTab == 2 && ctx.layout.menuOpen) ||
-            ctx.aim.masterAim || ctx.aim.freezeMagazine ||
+            ctx.aim.masterAim ||
             ctx.aim.silentAim || ctx.aim.silent360 || ctx.aim.silentTargetOnly ||
             ctx.esp.ipadView ||
             ctx.layout.enemyScale ||
@@ -85,19 +85,16 @@ public:
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::NoGrass).enabled ||
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::IpadView).enabled ||
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::ClearFog).enabled ||
-            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::NoRecoil).enabled ||
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::SuperJump).enabled ||
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::ZeroGravity).enabled ||
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::AutoReload).enabled ||
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::UnlimitedConsumables).enabled ||
             MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::HealerAim).enabled;
 
-        if (freezeMagazineWasEnabled_ != ctx.aim.freezeMagazine ||
-                enemyScaleWasEnabled_ != ctx.layout.enemyScale ||
+        if (enemyScaleWasEnabled_ != ctx.layout.enemyScale ||
                 wallWalkWasEnabled_ != ctx.layout.walkThroughWalls ||
                 underwaterWalkWasEnabled_ != ctx.layout.underwaterWalk) {
             WriteAimConfig(screenW, screenH);
-            freezeMagazineWasEnabled_ = ctx.aim.freezeMagazine;
             enemyScaleWasEnabled_ = ctx.layout.enemyScale;
             wallWalkWasEnabled_ = ctx.layout.walkThroughWalls;
             underwaterWalkWasEnabled_ = ctx.layout.underwaterWalk;
@@ -170,8 +167,6 @@ public:
         ctx.esp = IosUIBridge::EspSettings{};
         ctx.aim = IosUIBridge::AimSettings{};
         ctx.visualGun = IosUIBridge::VisualGunSettings{};
-        if (MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::NoRecoil).enabled)
-            MemoryCheats::RequestFeature(IosUIBridge::MemoryFeature::NoRecoil, true, ctx.aim.RecoilReduction());
         ctx.layout.speedMultiplier = 2.0f;
         ctx.layout.flySpeed = 3.0f;
         ctx.layout.walkThroughWalls = false;
@@ -256,6 +251,11 @@ public:
     }
 
     bool RequestMemoryFeature(IosUIBridge::MemoryFeature feature, bool enable, float param) override {
+        if (feature == IosUIBridge::MemoryFeature::NoRecoil ||
+                feature == IosUIBridge::MemoryFeature::AutoScope ||
+                feature == IosUIBridge::MemoryFeature::HighScope) {
+            return false;
+        }
         const bool ok = MemoryCheats::RequestFeature(feature, enable, param);
         WriteAimConfig(lastW_, lastH_);
         return ok;
@@ -636,7 +636,7 @@ private:
             flyVerticalInput_.load(std::memory_order_relaxed),      // c[58]
             (lay.enemyScale && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[59]
             std::clamp(lay.enemyScaleVal, 1.0f, 10.0f),             // c[60]
-            (aim.freezeMagazine && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[61]
+            0, // c[61] Freeze Magazine removed.
             (lay.walkThroughWalls && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[62]
             (lay.underwaterWalk && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0); // c[63]
 
@@ -864,7 +864,6 @@ private:
     std::atomic<float> flyVerticalInput_{0.0f};
 
     uint64_t tickCount_ = 0;
-    bool freezeMagazineWasEnabled_ = false;
     bool enemyScaleWasEnabled_ = false;
     bool wallWalkWasEnabled_ = false;
     bool underwaterWalkWasEnabled_ = false;
