@@ -24,7 +24,7 @@ NSString* const kSyncedClientUdidKey = @"_ryomenx_client_udid_synced";
 NSString* const kHarikiKeychainService = @"pro.hariki.ros.device";
 NSString* const kHarikiKeychainAccount = @"hwid";
 
-std::mutex g_mutex;
+std::recursive_mutex g_mutex;
 NSUUID* (*original_idfv)(id, SEL) = nullptr;
 NSUUID* spoofed_idfv = nil;
 bool installed = false;
@@ -115,7 +115,7 @@ void EnsureSpoofedUuidLocked() {
 NSUUID* hooked_idfv(id device, SEL selector) {
     NSUUID* current = nil;
     {
-        std::lock_guard<std::mutex> lock(g_mutex);
+        std::lock_guard<std::recursive_mutex> lock(g_mutex);
         current = spoofed_idfv;
     }
     if (current) {
@@ -156,12 +156,21 @@ bool install() {
         // Capture real hardware IDFV before swizzling UIDevice.identifierForVendor.
         detected_idfv();
 
-        std::lock_guard<std::mutex> lock(g_mutex);
-        EnsureSpoofedUuidLocked();
-        NSString* targetUuid = spoofed_idfv.UUIDString;
+        NSUUID* targetObj = nil;
+        NSString* targetUuid = nil;
+        {
+            std::lock_guard<std::recursive_mutex> lock(g_mutex);
+            EnsureSpoofedUuidLocked();
+            targetObj = spoofed_idfv;
+            targetUuid = [spoofed_idfv.UUIDString copy];
+        }
 
         // Sync Hariki Keychain HWID before HK.framework reads pro.hariki.ros.device / hwid.
-        bool keychainOk = WriteHarikiKeychainHwid(targetUuid);
+        bool keychainOk = false;
+        {
+            std::lock_guard<std::recursive_mutex> lock(g_mutex);
+            keychainOk = WriteHarikiKeychainHwid(targetUuid);
+        }
 
         // Reset NetEase client Keychain/UserDefaults UDID once per spoofed UUID so NtSdkBase
         // regenerates it through our hooked identifierForVendor.
@@ -186,7 +195,7 @@ bool install() {
         }
 
         NSUUID* observed = [[UIDevice currentDevice] identifierForVendor];
-        bool idfvOk = (observed != nil && [observed isEqual:spoofed_idfv]);
+        bool idfvOk = (observed != nil && [observed isEqual:targetObj]);
         installed = idfvOk || keychainOk;
         if (idfvOk && keychainOk) {
             status = "Active (Keychain + IDFV + X-ROS-HWID)";
@@ -216,7 +225,7 @@ void set_enabled_for_next_launch(bool enabled) {
 }
 
 bool active() {
-    std::lock_guard<std::mutex> lock(g_mutex);
+    std::lock_guard<std::recursive_mutex> lock(g_mutex);
     return installed && spoofed_idfv != nil;
 }
 
@@ -225,7 +234,7 @@ void rotate_for_next_launch() {
     NSString* nextStr = nextUuid.UUIDString;
 
     {
-        std::lock_guard<std::mutex> lock(g_mutex);
+        std::lock_guard<std::recursive_mutex> lock(g_mutex);
         spoofed_idfv = nextUuid;
         const char* chars = [nextStr UTF8String];
         active_uuid_buf = chars ? chars : "";
@@ -270,7 +279,7 @@ void clear_hariki_session() {
 }
 
 const char* detected_idfv() {
-    std::lock_guard<std::mutex> lock(g_mutex);
+    std::lock_guard<std::recursive_mutex> lock(g_mutex);
     if (detected_id.empty()) {
         UIDevice* device = [UIDevice currentDevice];
         NSUUID* value = original_idfv
@@ -284,7 +293,7 @@ const char* detected_idfv() {
 }
 
 const char* active_uuid_cstr() {
-    std::lock_guard<std::mutex> lock(g_mutex);
+    std::lock_guard<std::recursive_mutex> lock(g_mutex);
     if (active_uuid_buf.empty()) {
         EnsureSpoofedUuidLocked();
     }
@@ -292,7 +301,7 @@ const char* active_uuid_cstr() {
 }
 
 const char* keychain_hwid_cstr() {
-    std::lock_guard<std::mutex> lock(g_mutex);
+    std::lock_guard<std::recursive_mutex> lock(g_mutex);
     if (keychain_hwid_buf.empty()) {
         NSString* hwid = ReadHarikiKeychainHwid();
         const char* chars = hwid ? [hwid UTF8String] : nullptr;
@@ -311,7 +320,7 @@ const char* status_message() {
 }
 
 NSString* ActiveUuidNSString() {
-    std::lock_guard<std::mutex> lock(g_mutex);
+    std::lock_guard<std::recursive_mutex> lock(g_mutex);
     return spoofed_idfv ? spoofed_idfv.UUIDString : nil;
 }
 
