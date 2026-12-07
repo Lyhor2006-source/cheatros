@@ -148,14 +148,8 @@ bool install() {
     }
 
     NSUserDefaults* defaults = [NSUserDefaults standardUserDefaults];
-    if (![defaults objectForKey:kEnabledKey]) {
-        // Default ON on first launch so a fresh install does not reuse an existing banned Keychain HWID.
-        [defaults setBool:YES forKey:kEnabledKey];
-        [defaults synchronize];
-    }
-
     if (!enabled_for_next_launch()) {
-        status = "Disabled by user";
+        status = "Inactive (click Spoof New Device ID to enable)";
         return false;
     }
 
@@ -219,11 +213,7 @@ bool install() {
 }
 
 bool enabled_for_next_launch() {
-    NSUserDefaults* defaults = [NSUserDefaults standardUserDefaults];
-    if (![defaults objectForKey:kEnabledKey]) {
-        return true;
-    }
-    return [defaults boolForKey:kEnabledKey];
+    return [[NSUserDefaults standardUserDefaults] boolForKey:kEnabledKey];
 }
 
 void set_enabled_for_next_launch(bool enabled) {
