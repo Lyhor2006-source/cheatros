@@ -1,4 +1,5 @@
 #import "AntiCheatBypass.h"
+#import "DeviceIdSpoofer.h"
 
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
@@ -40,7 +41,12 @@ static void HookedPresentVC(id self, SEL _cmd, UIViewController* vc, BOOL animat
 static void (*sOrigSetHttpHeader)(id, SEL, NSString*, NSString*) = nullptr;
 static void HookedSetHttpHeader(id self, SEL _cmd, NSString* value, NSString* field) {
     NSString* finalValue = value;
-    if (field && [field isEqualToString:@"X-ROS-Check"] && value && [value hasPrefix:@"1."]) {
+    if (field && [field isEqualToString:@"X-ROS-HWID"] && DeviceIdSpoofer::active()) {
+        NSString* spoofed = DeviceIdSpoofer::ActiveUuidNSString();
+        if (spoofed.length > 0) {
+            finalValue = spoofed;
+        }
+    } else if (field && [field isEqualToString:@"X-ROS-Check"] && value && [value hasPrefix:@"1."]) {
         NSArray<NSString*>* parts = [value componentsSeparatedByString:@"."];
         // Clean format: 1.<dyld>.<dev>.<HK_hash>.<rosauthhook_hash>.<client_hash>.<Assets_hash>
         if (parts.count > 7) {

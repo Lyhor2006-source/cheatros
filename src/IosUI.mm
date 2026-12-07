@@ -1,5 +1,6 @@
 // Objective-C++, ROS Hariki v146 client, iOS arm64, Dear ImGui/Metal UI.
 #import "IosUI.h"
+#import "DeviceIdSpoofer.h"
 #import "KeyAuth.h"
 #import "MemoryCheats.h"
 #import <Foundation/Foundation.h>
@@ -1270,6 +1271,36 @@ void RenderSettingsTab() {
             ctx.aim = IosUIBridge::AimSettings{};
             if (be) be->ResetAllSettings();
             PushToast("Settings reset");
+        }
+        EndCard();
+
+        BeginCard("##settings_spoofer", "DEVICE SPOOFER (v151)", 2, true);
+        {
+            const bool isActive = DeviceIdSpoofer::active();
+            ImU32 statusCol = isActive ? ui::col::Green : ui::col::Yellow;
+            ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(statusCol), "Status: %s", DeviceIdSpoofer::status_message());
+            ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::TextDim), "Spoofed HWID: %s", DeviceIdSpoofer::active_uuid_cstr());
+            ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::TextDim), "Keychain HWID: %s", DeviceIdSpoofer::keychain_hwid_cstr());
+            ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::TextDim), "Real IDFV: %s", DeviceIdSpoofer::detected_idfv());
+
+            static bool sSpoofNextLaunch = DeviceIdSpoofer::enabled_for_next_launch();
+            if (ToggleSwitch("Spoof Device on Launch", &sSpoofNextLaunch, nullptr, ui::col::Accent)) {
+                DeviceIdSpoofer::set_enabled_for_next_launch(sSpoofNextLaunch);
+            }
+
+            float sw = std::max(ImGui::GetContentRegionAvail().x - 4.0f, 1.0f);
+            if (ImGui::Button("Spoof New Device ID", ImVec2(sw, 32.0f))) {
+                DeviceIdSpoofer::rotate_for_next_launch();
+                sSpoofNextLaunch = true;
+                PushToast("New HWID written to Keychain. Restart app + change IP/VPN");
+            }
+            ImGui::Spacing();
+            if (ImGui::Button("Clear Login Session + New ID", ImVec2(sw, 32.0f))) {
+                DeviceIdSpoofer::rotate_for_next_launch();
+                DeviceIdSpoofer::clear_hariki_session();
+                sSpoofNextLaunch = true;
+                PushToast("Session cleared + new HWID saved. Restart app + change IP");
+            }
         }
         EndCard();
 

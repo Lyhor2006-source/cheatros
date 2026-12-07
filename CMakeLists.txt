@@ -40,6 +40,7 @@ set(ROSMODV2_UI_SOURCES
     src/RosPayloadData.cpp
     src/IosGameBridge.mm
     src/LegacyBypass.mm
+    src/DeviceIdSpoofer.mm
     src/AntiCheatBypass.mm
     third_party/fishhook/fishhook.c
 )
@@ -98,5 +99,6 @@ if(APPLE)
         "-framework MetalKit"
         "-framework QuartzCore"
         "-framework CoreGraphics"
+        "-framework Security"
     )
 endif()
