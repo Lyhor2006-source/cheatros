@@ -1276,6 +1276,7 @@ void RenderSettingsTab() {
 
         BeginCard("##settings_spoofer", "DEVICE SPOOFER (v151)", 2, true);
         {
+#ifdef __OBJC__
             const bool isActive = DeviceIdSpoofer::active();
             ImU32 statusCol = isActive ? ui::col::Green : ui::col::Yellow;
             ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(statusCol), "Status: %s", DeviceIdSpoofer::status_message());
@@ -1301,6 +1302,9 @@ void RenderSettingsTab() {
                 sSpoofNextLaunch = true;
                 PushToast("Session cleared + new HWID saved. Restart app + change IP");
             }
+#else
+            ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::TextDim), "Device Spoofer (iOS runtime only)");
+#endif
         }
         EndCard();
 
