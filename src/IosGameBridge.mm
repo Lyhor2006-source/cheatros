@@ -636,7 +636,7 @@ private:
             flyVerticalInput_.load(std::memory_order_relaxed),      // c[58]
             (lay.enemyScale && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[59]
             std::clamp(lay.enemyScaleVal, 1.0f, 10.0f),             // c[60]
-            esp.xray ? 1 : 0, // c[61] native player-model perspective effect.
+            0, // c[61] Freeze Magazine removed.
             (lay.walkThroughWalls && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[62]
             (lay.underwaterWalk && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0); // c[63]
 

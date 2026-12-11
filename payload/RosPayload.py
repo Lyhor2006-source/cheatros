@@ -6832,38 +6832,6 @@ def _pb_esp_projection_units(origin, direction, w2s, cfg):
     return 0
 
 
-_PB_MODEL_XRAY = {}
-
-
-def _pb_model_xray(me, enabled):
-    # The v155 observer setting uses PlayerTPAppear on avatar game objects.
-    active = {}
-    if enabled and me is not None:
-        try:
-            avatars = list(me.avatarInAoI.values())
-        except Exception:
-            avatars = []
-        for avatar in avatars:
-            try:
-                game_object = avatar.gameObject
-                component = game_object.GetComponent('PlayerTPAppear')
-                if component is None:
-                    continue
-                key = int(avatar.id)
-                component.enablePerspectiveEffect(True)
-                active[key] = component
-            except Exception:
-                continue
-    for key, component in list(_PB_MODEL_XRAY.items()):
-        if key not in active or active[key] is not component:
-            try:
-                component.enablePerspectiveEffect(False)
-            except Exception:
-                pass
-    _PB_MODEL_XRAY.clear()
-    _PB_MODEL_XRAY.update(active)
-
-
 def _pb_esp(g):
 
     if g != _PB_GEN:
@@ -6879,9 +6847,6 @@ def _pb_esp(g):
     try:
 
         me = BigWorld.player()
-
-        frame_xray_cfg = _pb_aimcfg()
-        _pb_model_xray(me, bool(frame_xray_cfg and len(frame_xray_cfg) > 61 and frame_xray_cfg[61] >= 0.5))
 
         tn0 = type(me).__name__ if me is not None else 'None'
 
@@ -7297,8 +7262,6 @@ def _pb_esp(g):
 
     except _PBNotBattle:
 
-        _pb_model_xray(None, False)
-
         try:
 
             _pb_empty()
@@ -7308,8 +7271,6 @@ def _pb_esp(g):
             pass
 
     except Exception:
-
-        _pb_model_xray(None, False)
 
         try:
             import time, traceback
