@@ -6,7 +6,7 @@ from types import SimpleNamespace as Obj
 
 source=Path(__file__).resolve().parents[1]/'payload'/'RosPayload.py'
 tree=ast.parse(source.read_text())
-names={'_pb_local_entity','_pb_flag','_pb_world_position','_pb_gameplay_player','_pb_combat_entity','_pb_runtime_context','_pb_esp','_pb_esp_projection_xy','_pb_esp_projection_units'}
+names={'_pb_local_entity','_pb_flag','_pb_world_position','_pb_gameplay_player','_pb_combat_entity','_pb_runtime_context','_pb_esp','_pb_esp_projection_xy','_pb_esp_projection_units','_pb_model_xray'}
 functions=[n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name in names]
 class Vec:
     def __init__(self,x=0,y=0,z=0): self.x,self.y,self.z=x,y,z
@@ -29,6 +29,7 @@ class BattleGroundLobbyPlayer(RostopiaPlayAvatar): pass
 published={};actions=[];callbacks=[];empty=[];scale_calls=[];scale_restores=[]
 config=[0.0]*53;config[8:11]=[100,100,250]
 env=dict(unicode=str,_RYOMENX_DIR='runtime',_PB_GEN=1,_PB_PATH='esp',_PB_STAT='stat',_PB_T=0,
+         _PB_MODEL_XRAY={},
          _PB_BMAP={},_PB_SKEL=[],_PB_BS={'s':None},_PB_TRG={'aim':0},_PB_SIL={'t':None},
          _PB_EMPTY=False,_PB_DIAG_TS=time.time(),_pb_publish=lambda path,text:published.__setitem__(path,text),
          _pb_aimcfg=lambda:config,_pb_w2s_get=lambda:(1,lambda p:(.5,.6-p.y*.01)),
