@@ -24,7 +24,7 @@ args.output_dir.mkdir(parents=True, exist_ok=True)
 source = ROOT / 'payload/RosPayload.py'
 tree = ast.parse(source.read_text())
 functions = [node for node in tree.body if isinstance(node, ast.FunctionDef) and
-             node.name in ('_pb_esp', '_pb_esp_projection_xy', '_pb_esp_projection_units')]
+             node.name in ('_pb_esp', '_pb_esp_projection_xy', '_pb_esp_projection_units', '_pb_model_xray')]
 code = compile(ast.Module(body=functions, type_ignores=[]), str(source), 'exec')
 
 class Vec:
@@ -62,7 +62,7 @@ for name, rear, units, feet, head, on, side in cases:
         if point.z > 900: return (.5,.5) if units==1 else (1200,600)
         return head if point.y>1 else feet
     env=dict(BigWorld=Obj(player=lambda:me, entities={1:me,2:dummy}, callback=lambda *a:None),
-        _PB_GEN=1, _PB_T=0, _PB_BMAP={}, _PB_BS={'s':None}, _PB_SIL={'t':None},
+        _PB_GEN=1, _PB_T=0, _PB_BMAP={}, _PB_MODEL_XRAY={}, _PB_BS={'s':None}, _PB_SIL={'t':None},
         _PB_TRG={'aim':0}, _PB_SKEL=[], _PB_EMPTY=False, _PB_DIAG_TS=time.time(),
         _PB_PATH='esp', _PB_STAT='stat', _RYOMENX_DIR='runtime', _PBNotBattle=RuntimeError,
         _pb_publish=lambda path,text:published.__setitem__(path,text), _pb_runtime_context=lambda me:None,
