@@ -16,15 +16,11 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      - name: Embed current game payload
-        env:
-          RYOMENX_PAYLOAD_KEY: ${{ secrets.RYOMENX_PAYLOAD_KEY }}
+      - name: Verify embedded game payload source
         run: |
-          python3 -m venv /tmp/cheatros-payload-venv
-          /tmp/cheatros-payload-venv/bin/python -m pip install cryptography
-          /tmp/cheatros-payload-venv/bin/python tools/embed_payload.py
-          /tmp/cheatros-payload-venv/bin/python tools/smoke_wounded_state.py
-          /tmp/cheatros-payload-venv/bin/python tools/smoke_model_xray.py
+          shasum -a 256 -c payload/RosPayload.sha256
+          python3 tools/smoke_wounded_state.py
+          python3 tools/smoke_model_xray.py
 
       - name: Select Xcode & iOS SDK
         run: |
