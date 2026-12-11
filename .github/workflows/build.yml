@@ -16,6 +16,15 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      - name: Embed current game payload
+        env:
+          RYOMENX_PAYLOAD_KEY: ${{ secrets.RYOMENX_PAYLOAD_KEY }}
+        run: |
+          python3 -m pip install cryptography
+          python3 tools/embed_payload.py
+          python3 tools/smoke_wounded_state.py
+          python3 tools/smoke_model_xray.py
+
       - name: Select Xcode & iOS SDK
         run: |
           if [ -d "/Applications/Xcode.app/Contents/Developer" ]; then

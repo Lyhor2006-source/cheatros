@@ -139,6 +139,7 @@ void SaveSettings() {
     dict[@"trigger"] = @(aim.triggerMode);
     dict[@"silent_range"] = @(aim.silentDistMeters);
     dict[@"power"] = @(aim.aimPower);
+    dict[@"aim_lock"] = @(aim.aimLock);
     dict[@"aim_bots"] = @(aim.targetBots);
     dict[@"fov_circle"] = @(aim.showFovCircle);
     dict[@"aim_line"] = @(aim.showAimLine);
@@ -264,6 +265,7 @@ void LoadSettings() {
     readInt(@"trigger", aim.triggerMode);
     readFloat(@"silent_range", aim.silentDistMeters);
     readFloat(@"power", aim.aimPower);
+    readBool(@"aim_lock", aim.aimLock);
     readBool(@"aim_bots", aim.targetBots);
     readBool(@"fov_circle", aim.showFovCircle);
     readBool(@"aim_line", aim.showAimLine);
@@ -947,6 +949,7 @@ void RenderEspTab() {
         ImGui::TableNextColumn();
         BeginCard("##esp_detail", "DISPLAY", 2, true);
         LabeledSlider("##esp_range", "ESP Range", &esp.espRangeMeters, 50.0f, 3000.0f, "%.0fm");
+        ImGui::TextDisabled("Applies to players loaded by the game");
         esp.boxStyle = 0;
 
         ImVec2 lp2 = ImGui::GetCursorScreenPos();
@@ -1054,6 +1057,7 @@ void RenderAimTab() {
         LabeledSlider("##aim_dist", "Aim Range", &aim.aimRangeMeters, 10.0f, 1000.0f, "%.0fm");
         aim.aimPower = std::clamp(aim.aimPower, 10.0f, 100.0f);
         LabeledSlider("##aim_power", "Aim Assist", &aim.aimPower, 10.0f, 100.0f, "%.0f%%");
+        ToggleSwitch("Aim Lock", &aim.aimLock, nullptr, IM_COL32(175, 180, 195, 255));
         EndCard();
 
         BeginCard("##aim_targeting", "TARGETING", 3, false);

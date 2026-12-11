@@ -69,6 +69,15 @@ check([candidate(friend)],False)
 check([candidate(enemy,knocked=True)],False)
 check([candidate(enemy,distance=1001)],False)
 check([candidate(enemy,x=95)],False)
+config[3] = 2  # Aim Lock acquires inside FOV, then holds the moving target.
+check([candidate(enemy,x=50)],True)
+check([candidate(other,x=50),candidate(enemy,x=95)],True)
+assert env['_PB_AIM']['target'] == enemy.id
+check([candidate(other,x=50),candidate(enemy,x=150)],True)
+assert env['_PB_AIM']['target'] == enemy.id
+check([candidate(other,x=50),candidate(enemy,x=150,knocked=True)],True)
+assert env['_PB_AIM']['target'] == other.id
+config[3] = 1
 world_visible[0] = False
 check([candidate(enemy)],False)
 world_visible[0] = True

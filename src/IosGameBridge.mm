@@ -596,7 +596,7 @@ private:
             aim.masterAim ? 1 : 0,                                  // c[0]
             aim.triggerMode,                                        // c[1]
             aim.fovRadiusPx,                                        // c[2]
-            1.0,                                                    // c[3] reserved, no extra smoothing
+            aim.aimLock ? 2.0 : 1.0,                                // c[3] camera aimlock mode
             assistPct,                                              // c[4] Aim Assist 10..100%
             aim.visibleCheck ? 1 : 0,                               // c[5]
             aim.ignoreKnocked ? 1 : 0,                              // c[6]
@@ -636,7 +636,7 @@ private:
             flyVerticalInput_.load(std::memory_order_relaxed),      // c[58]
             (lay.enemyScale && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[59]
             std::clamp(lay.enemyScaleVal, 1.0f, 10.0f),             // c[60]
-            0, // c[61] Freeze Magazine removed.
+            esp.xray ? 1 : 0, // c[61] native player-model perspective effect.
             (lay.walkThroughWalls && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[62]
             (lay.underwaterWalk && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0); // c[63]
 

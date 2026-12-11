@@ -988,6 +988,7 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
         return
 
     en, mode, fov, smooth, power, vischk, ignkn, bone, W, H, maxd = c[:11]
+    aim_lock = abs(float(smooth) - 2.0) < 0.01
 
     metrics = c[16:22] if len(c) >= 22 else []
 
@@ -1034,7 +1035,8 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
                 continue
             ax, ay = dynamic_screen
         d = ((ax - cx) ** 2 + (ay - cy) ** 2) ** 0.5
-        if not (0.0 <= ax <= W and 0.0 <= ay <= H and d <= fov):
+        held = aim_lock and getattr(e, 'id', id(e)) == _PB_AIM.get('target')
+        if not held and not (0.0 <= ax <= W and 0.0 <= ay <= H and d <= fov):
             continue
         try:
             point = dynamic_point if int(bone) == 3 else _pb_boneworld(e, aim_key)
@@ -1051,7 +1053,7 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
         chosen = min(eligible, key=lambda item: item[0])
         for item in eligible:
             if (getattr(item[1], 'id', id(item[1])) == _PB_AIM.get('target') and
-                    item[0] <= chosen[0] + min(16.0, fov * 0.1)):
+                    (aim_lock or item[0] <= chosen[0] + min(16.0, fov * 0.1))):
                 chosen = item
                 break
         d, e, p, point, visible = chosen
@@ -1151,7 +1153,7 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
 
 
 
-    raw_p = float(power) if power is not None else 100.0
+    raw_p = 100.0 if aim_lock else (float(power) if power is not None else 100.0)
 
     if raw_p > 1.0:
 
@@ -2585,11 +2587,16 @@ def _pb_team_id(entity):
 
 
 def _pb_wounded(entity):
-    try:
-        value = getattr(entity, 'isWounded', False)
-        return bool(value() if callable(value) else value)
-    except Exception:
-        return False
+    # Builds expose the replicated downed state under either name. A stale
+    # public flag must not make a downed player eligible for aim selection.
+    for name in ('isWounded', '_isWounded'):
+        try:
+            value = getattr(entity, name, None)
+            if value is not None and bool(value() if callable(value) else value):
+                return True
+        except Exception:
+            continue
+    return False
 
 
 def _pb_trackable(entity):
@@ -6825,6 +6832,38 @@ def _pb_esp_projection_units(origin, direction, w2s, cfg):
     return 0
 
 
+_PB_MODEL_XRAY = {}
+
+
+def _pb_model_xray(me, enabled):
+    # The v155 observer setting uses PlayerTPAppear on avatar game objects.
+    active = {}
+    if enabled and me is not None:
+        try:
+            avatars = list(me.avatarInAoI.values())
+        except Exception:
+            avatars = []
+        for avatar in avatars:
+            try:
+                game_object = avatar.gameObject
+                component = game_object.GetComponent('PlayerTPAppear')
+                if component is None:
+                    continue
+                key = int(avatar.id)
+                component.enablePerspectiveEffect(True)
+                active[key] = component
+            except Exception:
+                continue
+    for key, component in list(_PB_MODEL_XRAY.items()):
+        if key not in active or active[key] is not component:
+            try:
+                component.enablePerspectiveEffect(False)
+            except Exception:
+                pass
+    _PB_MODEL_XRAY.clear()
+    _PB_MODEL_XRAY.update(active)
+
+
 def _pb_esp(g):
 
     if g != _PB_GEN:
@@ -6840,6 +6879,9 @@ def _pb_esp(g):
     try:
 
         me = BigWorld.player()
+
+        frame_xray_cfg = _pb_aimcfg()
+        _pb_model_xray(me, bool(frame_xray_cfg and len(frame_xray_cfg) > 61 and frame_xray_cfg[61] >= 0.5))
 
         tn0 = type(me).__name__ if me is not None else 'None'
 
@@ -7255,6 +7297,8 @@ def _pb_esp(g):
 
     except _PBNotBattle:
 
+        _pb_model_xray(None, False)
+
         try:
 
             _pb_empty()
@@ -7264,6 +7308,8 @@ def _pb_esp(g):
             pass
 
     except Exception:
+
+        _pb_model_xray(None, False)
 
         try:
             import time, traceback

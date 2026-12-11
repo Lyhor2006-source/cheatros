@@ -133,6 +133,7 @@ struct AimSettings {
     float fovRadiusPx = 100.0f; // [30.0 .. 450.0]
     float aimRangeMeters = 350.0f; // [10.0 .. 1000.0]
     float aimPower = 40.0f;  // [10.0 .. 100.0] Aim Assist %
+    bool aimLock = false;
     float silentDistMeters = 250.0f; // [10.0 .. 1000.0]
     bool autoFire = false;
     bool freezeMagazine = false;
