@@ -20,10 +20,11 @@ jobs:
         env:
           RYOMENX_PAYLOAD_KEY: ${{ secrets.RYOMENX_PAYLOAD_KEY }}
         run: |
-          python3 -m pip install cryptography
-          python3 tools/embed_payload.py
-          python3 tools/smoke_wounded_state.py
-          python3 tools/smoke_model_xray.py
+          python3 -m venv /tmp/cheatros-payload-venv
+          /tmp/cheatros-payload-venv/bin/python -m pip install cryptography
+          /tmp/cheatros-payload-venv/bin/python tools/embed_payload.py
+          /tmp/cheatros-payload-venv/bin/python tools/smoke_wounded_state.py
+          /tmp/cheatros-payload-venv/bin/python tools/smoke_model_xray.py
 
       - name: Select Xcode & iOS SDK
         run: |
