@@ -8,6 +8,7 @@
 #import "AntiCheatBypass.h"
 #import "IosUI.h"
 #import "IosUIBridge.h"
+#import "MemoryCheats.h"
 
 #import <QuartzCore/QuartzCore.h>
 #import <objc/runtime.h>
@@ -429,6 +430,7 @@ void RyomenXSetCaptureProtectionEnabled(RyomenXOverlayView* overlay, BOOL enable
 
 static __weak RyomenXOverlayView* gOverlayView = nil;
 static id _Nullable gBecomeActiveObserver = nil;
+static id _Nullable gResignActiveObserver = nil;
 static id _Nullable gKeyWindowObserver = nil;
 
 static UIWindow* _Nullable FindActiveKeyWindow(void) {
@@ -461,6 +463,10 @@ static void RyomenXToggleMenuWithDebounce(void) {
 
     dispatch_async(dispatch_get_main_queue(), ^{
         auto& ctx = IosUIBridge::GetContext();
+        if (!ctx.backend || !ctx.backend->IsPlayableScene()) {
+            ctx.layout.menuOpen = false;
+            return;
+        }
         ctx.layout.menuOpen = !ctx.layout.menuOpen;
         RyomenXAttachOverlayToKeyWindow();
         IosUI::PushToast(ctx.layout.menuOpen ? "Menu Opened" : "Menu Closed");
@@ -491,6 +497,14 @@ static void RyomenXToggleMenuWithDebounce(void) {
         static CFTimeInterval sGestureStartTime = 0;
         static CFTimeInterval sLastTapEndTime = 0;
         static int sMultiTapCount = 0;
+
+        auto* backend = IosUIBridge::GetContext().backend;
+        if (!backend || !backend->IsPlayableScene()) {
+            sPeakTouchesThisGesture = 0;
+            sMultiTapCount = 0;
+            sLastTapEndTime = 0;
+            return;
+        }
 
         CFTimeInterval now = CACurrentMediaTime();
 
@@ -635,6 +649,18 @@ static void RosModV2UI_DylibEntry(void) {
                         usingBlock:^(NSNotification* _Nonnull note) {
                             (void)note;
                             RyomenXAttachOverlayToKeyWindow();
+                        }];
+        }
+        if (!gResignActiveObserver) {
+            gResignActiveObserver = [[NSNotificationCenter defaultCenter]
+                addObserverForName:UIApplicationWillResignActiveNotification
+                            object:nil
+                             queue:[NSOperationQueue mainQueue]
+                        usingBlock:^(NSNotification* _Nonnull note) {
+                            (void)note;
+                            IosUIBridge::GetContext().layout.menuOpen = false;
+                            IosGameBridge::Backend().SetFlyEnabled(false);
+                            MemoryCheats::SetPlayableScene(false);
                         }];
         }
         if (!gKeyWindowObserver) {

@@ -9,6 +9,7 @@ namespace MemoryCheats {
 
 void Initialize();
 void Shutdown();
+void SetPlayableScene(bool playable);
 
 IosUIBridge::FeatureStatus GetStatus(IosUIBridge::MemoryFeature feature);
 bool RequestFeature(IosUIBridge::MemoryFeature feature, bool enable, float param = 1.0f);

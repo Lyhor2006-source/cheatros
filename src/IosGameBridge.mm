@@ -44,6 +44,8 @@ public:
                                                         error:nil];
         baseDir_ = [dir UTF8String] ? [dir UTF8String] : "/tmp";
         espPath_ = baseDir_ + "/esp.txt";
+        // A previous app run must not authorize the menu before a live scene frame arrives.
+        std::remove(espPath_.c_str());
         cfgPath_ = baseDir_ + "/aim_cfg.txt";
     }
 
@@ -59,37 +61,10 @@ public:
             }
         }
 
-        // Apply pending Native memory freezes
-        MemoryCheats::Tick();
-
         if ([UIApplication sharedApplication].applicationState != UIApplicationStateActive &&
                 MemoryCheats::GetFlyEnabled()) {
             SetFlyEnabled(false);
         }
-
-        const bool wantRuntime =
-            ctx.layout.engineStarted ||
-            ctx.esp.masterEsp ||
-            ctx.visualGun.enabled || (ctx.layout.activeTab == 2 && ctx.layout.menuOpen) ||
-            ctx.aim.masterAim ||
-            ctx.aim.silentAim || ctx.aim.silent360 || ctx.aim.silentTargetOnly ||
-            ctx.esp.ipadView ||
-            ctx.layout.enemyScale ||
-            ctx.layout.walkThroughWalls || ctx.layout.underwaterWalk ||
-            MemoryCheats::GetFlyEnabled() ||
-            MemoryCheats::GetUndergroundEnabled() ||
-            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::SpeedHack).enabled ||
-            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::WallV1).enabled ||
-            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::WallV2).enabled ||
-            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::NoFallDamage).enabled ||
-            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::NoGrass).enabled ||
-            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::IpadView).enabled ||
-            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::ClearFog).enabled ||
-            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::SuperJump).enabled ||
-            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::ZeroGravity).enabled ||
-            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::AutoReload).enabled ||
-            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::UnlimitedConsumables).enabled ||
-            MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::HealerAim).enabled;
 
         if (enemyScaleWasEnabled_ != ctx.layout.enemyScale ||
                 wallWalkWasEnabled_ != ctx.layout.walkThroughWalls ||
@@ -99,13 +74,8 @@ public:
             wallWalkWasEnabled_ = ctx.layout.walkThroughWalls;
             underwaterWalkWasEnabled_ = ctx.layout.underwaterWalk;
         }
-        if (!wantRuntime) {
-            entities_.clear();
-            lockablePlayers_.clear();
-            inBattle_ = false;
-            lastEspData_.clear();
-            return;
-        }
+        // Keep the scene probe running while features are off, so the menu can
+        // become available on entering a match or training area.
 
         ++tickCount_;
         if (tickCount_ % 10 == 1) {
@@ -120,10 +90,27 @@ public:
         if (payloadInjected_) {
             RefreshEspFrame(screenW, screenH);
         }
+
+        const bool playable = IsPlayableScene();
+        MemoryCheats::SetPlayableScene(playable);
+        if (playable && !wasPlayable_ && ctx.esp.ipadView) {
+            MemoryCheats::RequestFeature(IosUIBridge::MemoryFeature::IpadView, true);
+        }
+        if (!playable && wasPlayable_) {
+            flyVerticalInput_.store(0.0f, std::memory_order_relaxed);
+            WriteAimConfig(screenW, screenH);
+        }
+        wasPlayable_ = playable;
+        if (playable) MemoryCheats::Tick();
     }
 
     const std::vector<IosUIBridge::OverlayEntity>& GetEntities() override {
         return entities_;
+    }
+
+    bool IsPlayableScene() override {
+        return inBattle_ &&
+            std::chrono::steady_clock::now() - lastSceneFrame_ < std::chrono::seconds(1);
     }
 
     const std::vector<IosUIBridge::LootEntry>& GetLootEntries(bool catalog) override {
@@ -283,6 +270,7 @@ public:
     }
 
     void SetFlyVerticalInput(float dir) override {
+        if (!IsPlayableScene()) dir = 0.0f;
         const float clamped = std::isfinite(dir) ? std::clamp(dir, -1.0f, 1.0f) : 0.0f;
         if (std::fabs(clamped - flyVerticalInput_.load(std::memory_order_relaxed)) > 0.01f) {
             flyVerticalInput_.store(clamped, std::memory_order_relaxed);
@@ -327,7 +315,7 @@ public:
     bool ExecuteTeleportAction(const char* action, const char* target, int arg) override {
         (void)target;
         (void)arg;
-        if (!action) return false;
+        if (!action || !IsPlayableScene()) return false;
         const std::string act(action);
 
         if (act == "save") {
@@ -734,6 +722,7 @@ private:
             return;
         }
         inBattle_ = true;
+        lastSceneFrame_ = std::chrono::steady_clock::now();
         lastLootFrame_ = std::chrono::steady_clock::now();
         uint64_t session = 0;
         hdrStream >> session;
@@ -871,6 +860,8 @@ private:
     bool payloadInjected_ = false;
     std::string injectionStatus_ = "Waiting for Python runtime";
     bool inBattle_ = false;
+    bool wasPlayable_ = false;
+    std::chrono::steady_clock::time_point lastSceneFrame_{};
     bool hasSavedLoc_ = false;
     float localX_ = 0.0f, localY_ = 0.0f, localZ_ = 0.0f;
     float savedX_ = 0.0f, savedY_ = 0.0f, savedZ_ = 0.0f;

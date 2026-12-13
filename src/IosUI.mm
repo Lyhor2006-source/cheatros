@@ -1992,6 +1992,9 @@ void RenderFrame() {
         LoadSettings();
     }
 
+    const bool playable = ctx.backend && ctx.backend->IsPlayableScene();
+    if (!playable) layout.menuOpen = false;
+
     static bool sPrevMenuOpen = false;
     if (sPrevMenuOpen && !layout.menuOpen) {
         SaveSettings();
@@ -2000,6 +2003,8 @@ void RenderFrame() {
 
     layout.menuBackdropActive = false;
     layout.hubBackdropActive = false;
+
+    if (!playable) return;
 
     if (layout.menuOpen) {
         RenderMainMenu();
@@ -2022,6 +2027,7 @@ void RenderFrame() {
 
 bool IsPointInMenuOrFloatingHUD(float x, float y, float viewW, float viewH) {
     const auto& ctx = IosUIBridge::GetContext();
+    if (!ctx.backend || !ctx.backend->IsPlayableScene()) return false;
     const auto& layout = ctx.layout;
 
     if (ctx.backend && ctx.backend->GetFlyEnabled() && !layout.menuOpen) {

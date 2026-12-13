@@ -59,6 +59,7 @@ std::vector<ParachuteCandidate> gParachuteCandidates;
 std::mutex gStateMutex;
 FeatureRuntimeState gFeatures[kFeatureCount];
 std::atomic<bool> gRecoilWanted{false};
+std::atomic<bool> gPlayableScene{false};
 std::atomic<float> gRecoilReduction{1.0f};
 GuardedRecoil::Controller gRecoilController;
 
@@ -909,6 +910,7 @@ void WorkerLoop() {
             task = gTaskQueue.front();
             gTaskQueue.pop_front();
         }
+        if (task.enable && !gPlayableScene.load(std::memory_order_relaxed)) task.enable = false;
         ExecuteTask(task);
     }
 }
@@ -970,6 +972,7 @@ void ScanAndApplyUnderground(bool enable) {
     }
 
     std::lock_guard<std::mutex> lock(gUndergroundMutex);
+    if (!gPlayableScene.load(std::memory_order_relaxed)) return;
     ApplyFloatToTargets(gUndergroundPatches, animAddrs, 4.0f);
     ApplyDoubleToTargets(gUndergroundPatches, depthAddrs, 135.0);
 }
@@ -985,6 +988,9 @@ void Initialize() {
 }
 
 void Shutdown() {
+    gPlayableScene.store(false, std::memory_order_relaxed);
+    gFlyEnabled.store(false, std::memory_order_relaxed);
+    gUndergroundEnabled.store(false, std::memory_order_relaxed);
     gRecoilWanted.store(false, std::memory_order_relaxed);
     {
         std::lock_guard<std::mutex> lock(gWorkerMutex);
@@ -995,6 +1001,20 @@ void Shutdown() {
     gWorkerCv.notify_all();
     if (gWorkerThread.joinable()) {
         gWorkerThread.join();
+    }
+    {
+        std::lock_guard<std::mutex> lock(gStateMutex);
+        for (auto& feature : gFeatures) {
+            feature.patches.RestoreAll();
+            feature.freezeAddrs.clear();
+            feature.enabled = false;
+            feature.pending = false;
+            feature.active = false;
+        }
+    }
+    {
+        std::lock_guard<std::mutex> lock(gUndergroundMutex);
+        gUndergroundPatches.RestoreAll();
     }
     gRecoilController.Restore();
     gScopeController.restore();
@@ -1019,6 +1039,7 @@ IosUIBridge::FeatureStatus GetStatus(IosUIBridge::MemoryFeature feature) {
 bool RequestFeature(IosUIBridge::MemoryFeature feature, bool enable, float param) {
     const size_t idx = static_cast<size_t>(feature);
     if (idx >= kFeatureCount || idx == 0x26) return false;
+    if (enable && !gPlayableScene.load(std::memory_order_relaxed)) return false;
     Initialize();
     if (feature == IosUIBridge::MemoryFeature::NoRecoil) {
         param = std::isfinite(param) ? std::clamp(param, 0.0f, 1.0f) : 1.0f;
@@ -1042,6 +1063,28 @@ bool RequestFeature(IosUIBridge::MemoryFeature feature, bool enable, float param
     }
     gWorkerCv.notify_one();
     return true;
+}
+
+void SetPlayableScene(bool playable) {
+    if (gPlayableScene.exchange(playable, std::memory_order_relaxed) == playable || playable) return;
+    {
+        std::lock_guard<std::mutex> lock(gWorkerMutex);
+        gTaskQueue.clear();
+    }
+    gFlyEnabled.store(false, std::memory_order_relaxed);
+    if (gUndergroundEnabled.exchange(false, std::memory_order_relaxed)) {
+        std::thread([] { ScanAndApplyUnderground(false); }).detach();
+    }
+    std::vector<IosUIBridge::MemoryFeature> enabled;
+    {
+        std::lock_guard<std::mutex> lock(gStateMutex);
+        for (size_t index = 0; index < kFeatureCount; ++index) {
+            if (gFeatures[index].enabled || gFeatures[index].pending) {
+                enabled.push_back(static_cast<IosUIBridge::MemoryFeature>(index));
+            }
+        }
+    }
+    for (const auto feature : enabled) RequestFeature(feature, false);
 }
 
 const char* GetFeatureName(IosUIBridge::MemoryFeature feature) {
@@ -1095,7 +1138,7 @@ void SetSpeedMultiplier(float multiplier) {
     gSpeedMultiplier.store(mult, std::memory_order_relaxed);
     std::lock_guard<std::mutex> lock(gStateMutex);
     auto& st = gFeatures[static_cast<size_t>(IosUIBridge::MemoryFeature::SpeedHack)];
-    if (st.enabled) {
+    if (st.enabled && gPlayableScene.load(std::memory_order_relaxed)) {
         char buf[64];
         if (st.patches.Count() > 0) {
             const double dMult = static_cast<double>(mult);
@@ -1118,6 +1161,7 @@ bool GetFlyEnabled() {
 }
 
 void SetFlyEnabled(bool enabled) {
+    if (enabled && !gPlayableScene.load(std::memory_order_relaxed)) return;
     gFlyEnabled.store(enabled, std::memory_order_relaxed);
     // Flight is controlled by the evidenced MoveUnit API in the payload.
 }
@@ -1127,11 +1171,13 @@ bool GetUndergroundEnabled() {
 }
 
 void SetUndergroundEnabled(bool enabled) {
+    if (enabled && !gPlayableScene.load(std::memory_order_relaxed)) return;
     gUndergroundEnabled.store(enabled, std::memory_order_relaxed);
     std::thread([enabled]() { ScanAndApplyUnderground(enabled); }).detach();
 }
 
 void Tick() {
+    if (!gPlayableScene.load(std::memory_order_relaxed)) return;
     std::vector<WorkerTask> retries;
     {
         std::lock_guard<std::mutex> lock(gStateMutex);

@@ -19,6 +19,7 @@ class RostopiaPlayAvatar:
     def getViewDirection(self): return Vec(0,0,1)
 class RostopiaEditAvatar(RostopiaPlayAvatar): pass
 class GenericPlayableAvatar(RostopiaPlayAvatar): pass
+class FreeParadiseAvatar(RostopiaPlayAvatar): pass
 class LobbyPreviewAvatar(RostopiaPlayAvatar): pass
 class TrainingDummy:
     id=2;nickname='Training target';hp=100;isAlive=True;model=Obj();position=Vec(5,0,100)
@@ -41,7 +42,7 @@ env=dict(unicode=str,_RYOMENX_DIR='runtime',_PB_GEN=1,_PB_PATH='esp',_PB_STAT='s
 env.update(_pb_enemy_scale=lambda me, entities, cfg:scale_calls.append((me, entities, cfg)),
            _pb_rf_config=lambda:config, _pb_es_restore=lambda:scale_restores.append(True))
 exec(compile(ast.Module(body=functions,type_ignores=[]),str(source),'exec'),env)
-for cls in (RostopiaPlayAvatar,RostopiaEditAvatar,GenericPlayableAvatar,BattleGroundPlayer,BattleGroundLobbyPlayer):
+for cls in (RostopiaPlayAvatar,RostopiaEditAvatar,GenericPlayableAvatar,FreeParadiseAvatar,BattleGroundPlayer):
     player=cls();dummy=TrainingDummy();pickup=PickupItem();pickup.id=3
     env['BigWorld']=Obj(player=lambda:player,entities={1:player,2:dummy,3:pickup},
                         callback=lambda *args:callbacks.append(args))
@@ -66,6 +67,7 @@ env['_pb_esp'](1)
 assert actions and scale_restores
 env['_pb_enemy_scale']=lambda *args:None
 assert not env['_pb_gameplay_player'](LobbyPreviewAvatar())
+assert not env['_pb_gameplay_player'](BattleGroundLobbyPlayer())
 assert not env['_pb_gameplay_player'](Obj(position=Vec(),camCtrlComp=Obj()))
 assert not env['_pb_gameplay_player'](Obj(position=Vec(float('nan'),0,0)))
 assert not env['_pb_combat_entity'](PickupItem())
@@ -74,6 +76,8 @@ assert env['_pb_combat_entity'](TrainingDummy())
 # Editor has a world camera but no gun: allow non-weapon features to dispatch.
 editor=RostopiaEditAvatar();del editor.dtsCurWeapon;del editor.dtsWeaponMagazineBullets
 assert env['_pb_gameplay_player'](editor)
+paradise=FreeParadiseAvatar();del paradise.dtsCurWeapon;del paradise.dtsWeaponMagazineBullets
+assert env['_pb_gameplay_player'](paradise)
 print('Rostopia: Play/Edit runtime dispatch, training entities, generic avatar, editor camera, lobby/invalid-object rejection passed')
 
 # Run real collection, not just a class-name predicate: vehicles, duplicate

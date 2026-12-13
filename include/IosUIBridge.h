@@ -262,6 +262,7 @@ struct IHostBackend {
 
     // Engine & State
     virtual void TickFrame(float screenW, float screenH, float dt) = 0;
+    virtual bool IsPlayableScene() { return false; }
     virtual const std::vector<OverlayEntity>& GetEntities() = 0;
     // Frame-local view; the UI consumes it before the next backend tick.
     virtual const std::vector<LootEntry>& GetLootEntries(bool catalog) {

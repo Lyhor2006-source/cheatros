@@ -16,6 +16,14 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      - name: Embed current game payload
+        env:
+          RYOMENX_PAYLOAD_KEY: ${{ secrets.RYOMENX_PAYLOAD_KEY }}
+        run: |
+          python3 -m venv .build-venv
+          .build-venv/bin/pip install cryptography
+          .build-venv/bin/python tools/embed_payload.py
+
       - name: Verify embedded game payload source
         run: |
           # Temporarily disabled for IdleTimerBypass build

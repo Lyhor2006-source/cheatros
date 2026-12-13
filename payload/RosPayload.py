@@ -40,10 +40,10 @@ def _pb_gameplay_player(entity):
     if entity is None or not _pb_world_position(entity):
         return False
     name = type(entity).__name__.lower()
-    if 'battleground' in name:
-        return True
     if any(word in name for word in ('account', 'login', 'lobby', 'preview', 'selection')):
         return False
+    if 'battleground' in name:
+        return True
     view = callable(getattr(entity, 'getViewPos', None))
     camera = getattr(entity, 'camCtrlComp', None) is not None
     weapons = (hasattr(entity, 'dtsCurWeapon') and hasattr(entity, 'dtsWeaponMagazineBullets')) or any(
@@ -52,7 +52,7 @@ def _pb_gameplay_player(entity):
     space_id = getattr(entity, 'spaceID', None)
     world = space is not None or space_id not in (None, 0)
     mode_name = name + ' ' + type(space).__name__.lower()
-    training = any(word in mode_name for word in ('rostopia', 'rostopt', 'training', 'sandbox', 'ugc', 'playground'))
+    training = any(word in mode_name for word in ('rostopia', 'rostopt', 'training', 'freeparadise', 'paradise', 'sandbox', 'ugc', 'playground'))
     return bool(world and ((weapons and camera) or (training and (camera or weapons or view))))
 
 def _pb_combat_entity(entity):
