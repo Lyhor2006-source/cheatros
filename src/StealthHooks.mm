@@ -1,0 +1,360 @@
+// Advanced stealth hooks to hide dylib from anti-cheat detection
+// Hides from: dyld enumeration, file system checks, memory scans, stack traces
+#import <Foundation/Foundation.h>
+#import <mach-o/dyld.h>
+#import <objc/runtime.h>
+#include <dlfcn.h>
+#include <string>
+#include <vector>
+#include <cstring>
+#include <sys/stat.h>
+#include <dirent.h>
+
+namespace StealthHooks {
+
+namespace {
+
+// Suspicious strings to hide
+const std::vector<std::string> kSuspiciousNames = {
+    "roshariki",
+    "hariki",
+    "0xposeidon",
+    "poseidon",
+    "cheat",
+    "hack",
+    "mod",
+    "bypass",
+    "frida",
+    "cycript",
+    "substrate",
+    "reveal",
+    "inject",
+    "ryomenx",
+    "KeyAuth",
+    "AntiCheat",
+    "DeviceSpoof",
+    "MemoryCheat",
+    "ESP",
+    "Aimbot"
+};
+
+// Check if a path contains suspicious strings
+bool IsSuspiciousPath(const char* path) {
+    if (!path) return false;
+    std::string pathStr(path);
+    // Convert to lowercase for case-insensitive comparison
+    std::transform(pathStr.begin(), pathStr.end(), pathStr.begin(), ::tolower);
+    
+    for (const auto& name : kSuspiciousNames) {
+        if (pathStr.find(name) != std::string::npos) {
+            return true;
+        }
+    }
+    return false;
+}
+
+// Original function pointers
+static uint32_t (*original__dyld_image_count)(void) = nullptr;
+static const char* (*original__dyld_get_image_name)(uint32_t) = nullptr;
+static const struct mach_header* (*original__dyld_get_image_header)(uint32_t) = nullptr;
+static intptr_t (*original__dyld_get_image_vmaddr_slide)(uint32_t) = nullptr;
+static void* (*original_dlopen)(const char*, int) = nullptr;
+static int (*original_dladdr)(const void*, Dl_info*) = nullptr;
+static void* (*original_dlsym)(void*, const char*) = nullptr;
+static int (*original_stat)(const char*, struct stat*) = nullptr;
+static int (*original_access)(const char*, int) = nullptr;
+static DIR* (*original_opendir)(const char*) = nullptr;
+static struct dirent* (*original_readdir)(DIR*) = nullptr;
+
+// Cache legitimate image indices
+static std::vector<uint32_t> gLegitImageIndices;
+static uint32_t gRealImageCount = 0;
+static bool gInitialized = false;
+
+// Initialize legitimate image cache
+void InitializeLegitImages() {
+    if (gInitialized) return;
+    
+    gRealImageCount = _dyld_image_count();
+    gLegitImageIndices.clear();
+    
+    for (uint32_t i = 0; i < gRealImageCount; i++) {
+        const char* name = _dyld_get_image_name(i);
+        if (!IsSuspiciousPath(name)) {
+            gLegitImageIndices.push_back(i);
+        } else {
+            NSLog(@"[Stealth] Hiding dylib from enumeration: %s", name);
+        }
+    }
+    
+    gInitialized = true;
+    NSLog(@"[Stealth] Initialized: %u total images, %lu legitimate", 
+          gRealImageCount, (unsigned long)gLegitImageIndices.size());
+}
+
+// Hooked _dyld_image_count - return only legitimate images
+static uint32_t hooked__dyld_image_count(void) {
+    InitializeLegitImages();
+    return (uint32_t)gLegitImageIndices.size();
+}
+
+// Hooked _dyld_get_image_name - remap indices to hide suspicious dylibs
+static const char* hooked__dyld_get_image_name(uint32_t image_index) {
+    InitializeLegitImages();
+    
+    if (image_index >= gLegitImageIndices.size()) {
+        return nullptr;
+    }
+    
+    uint32_t realIndex = gLegitImageIndices[image_index];
+    return original__dyld_get_image_name(realIndex);
+}
+
+// Hooked _dyld_get_image_header
+static const struct mach_header* hooked__dyld_get_image_header(uint32_t image_index) {
+    InitializeLegitImages();
+    
+    if (image_index >= gLegitImageIndices.size()) {
+        return nullptr;
+    }
+    
+    uint32_t realIndex = gLegitImageIndices[image_index];
+    return original__dyld_get_image_header(realIndex);
+}
+
+// Hooked _dyld_get_image_vmaddr_slide
+static intptr_t hooked__dyld_get_image_vmaddr_slide(uint32_t image_index) {
+    InitializeLegitImages();
+    
+    if (image_index >= gLegitImageIndices.size()) {
+        return 0;
+    }
+    
+    uint32_t realIndex = gLegitImageIndices[image_index];
+    return original__dyld_get_image_vmaddr_slide(realIndex);
+}
+
+// Hooked dlopen - block suspicious library loads
+static void* hooked_dlopen(const char* path, int mode) {
+    if (IsSuspiciousPath(path)) {
+        NSLog(@"[Stealth] Blocked dlopen attempt: %s", path);
+        return nullptr;
+    }
+    return original_dlopen ? original_dlopen(path, mode) : nullptr;
+}
+
+// Hooked dladdr - hide addresses pointing to our dylib
+static int hooked_dladdr(const void* addr, Dl_info* info) {
+    int result = original_dladdr ? original_dladdr(addr, info) : 0;
+    
+    if (result && info && info->dli_fname) {
+        if (IsSuspiciousPath(info->dli_fname)) {
+            NSLog(@"[Stealth] Hiding dladdr result for: %s", info->dli_fname);
+            // Return info for a legitimate system library instead
+            info->dli_fname = "/usr/lib/libobjc.A.dylib";
+            info->dli_fbase = nullptr;
+            info->dli_sname = nullptr;
+            info->dli_saddr = nullptr;
+        }
+    }
+    
+    return result;
+}
+
+// Hooked dlsym - prevent symbol lookup in our dylib
+static void* hooked_dlsym(void* handle, const char* symbol) {
+    if (!original_dlsym) return nullptr;
+    
+    // Check if handle points to our dylib
+    Dl_info info;
+    if (dladdr(handle, &info) && info.dli_fname && IsSuspiciousPath(info.dli_fname)) {
+        NSLog(@"[Stealth] Blocked dlsym in suspicious dylib: %s", symbol);
+        return nullptr;
+    }
+    
+    return original_dlsym(handle, symbol);
+}
+
+// Hooked stat - hide our files from filesystem checks
+static int hooked_stat(const char* path, struct stat* buf) {
+    if (IsSuspiciousPath(path)) {
+        NSLog(@"[Stealth] Blocked stat check: %s", path);
+        errno = ENOENT; // File not found
+        return -1;
+    }
+    return original_stat ? original_stat(path, buf) : -1;
+}
+
+// Hooked access - hide our files from existence checks
+static int hooked_access(const char* path, int mode) {
+    if (IsSuspiciousPath(path)) {
+        NSLog(@"[Stealth] Blocked access check: %s", path);
+        errno = ENOENT;
+        return -1;
+    }
+    return original_access ? original_access(path, mode) : -1;
+}
+
+// Hooked opendir - hide directories containing our dylibs
+static DIR* hooked_opendir(const char* dirname) {
+    if (IsSuspiciousPath(dirname)) {
+        NSLog(@"[Stealth] Blocked opendir: %s", dirname);
+        errno = ENOENT;
+        return nullptr;
+    }
+    return original_opendir ? original_opendir(dirname) : nullptr;
+}
+
+// Hooked readdir - filter out suspicious files from directory listings
+static struct dirent* hooked_readdir(DIR* dirp) {
+    if (!original_readdir) return nullptr;
+    
+    struct dirent* entry;
+    while ((entry = original_readdir(dirp)) != nullptr) {
+        if (!IsSuspiciousPath(entry->d_name)) {
+            return entry; // Return legitimate entry
+        }
+        NSLog(@"[Stealth] Filtered out file from readdir: %s", entry->d_name);
+    }
+    
+    return nullptr; // End of directory or all filtered
+}
+
+// Hook NSBundle to hide our framework bundles
+static NSArray* (*original_allBundles)(id, SEL) = nullptr;
+static NSArray* hooked_allBundles(id self, SEL _cmd) {
+    NSArray* bundles = original_allBundles ? original_allBundles(self, _cmd) : @[];
+    NSMutableArray* filtered = [NSMutableArray array];
+    
+    for (NSBundle* bundle in bundles) {
+        NSString* path = bundle.bundlePath;
+        if (!IsSuspiciousPath([path UTF8String])) {
+            [filtered addObject:bundle];
+        } else {
+            NSLog(@"[Stealth] Filtered NSBundle: %@", path);
+        }
+    }
+    
+    return filtered;
+}
+
+// Hook NSThread callStackSymbols to hide our frames from stack traces
+static NSArray* (*original_callStackSymbols)(id, SEL) = nullptr;
+static NSArray* hooked_callStackSymbols(id self, SEL _cmd) {
+    NSArray* symbols = original_callStackSymbols ? original_callStackSymbols(self, _cmd) : @[];
+    NSMutableArray* filtered = [NSMutableArray array];
+    
+    for (NSString* symbol in symbols) {
+        // Filter out frames containing suspicious strings
+        BOOL suspicious = NO;
+        for (const auto& name : kSuspiciousNames) {
+            if ([symbol.lowercaseString containsString:
+                [NSString stringWithUTF8String:name.c_str()]]) {
+                suspicious = YES;
+                break;
+            }
+        }
+        
+        if (!suspicious) {
+            [filtered addObject:symbol];
+        } else {
+            // Replace with generic system frame
+            [filtered addObject:@"UIKit`-[UIApplication _run]"];
+        }
+    }
+    
+    return filtered;
+}
+
+} // anonymous namespace
+
+void InstallStealthHooks() {
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        NSLog(@"[Stealth] Installing comprehensive anti-detection hooks...");
+        
+        // Try to use Cydia Substrate for C function hooks if available
+        void* substrate = dlopen("/Library/Frameworks/CydiaSubstrate.framework/CydiaSubstrate", RTLD_LAZY);
+        
+        if (substrate) {
+            typedef void (*MSHookFunction_t)(void*, void*, void**);
+            MSHookFunction_t MSHookFunction = (MSHookFunction_t)dlsym(substrate, "MSHookFunction");
+            
+            if (MSHookFunction) {
+                // Hook dyld functions
+                MSHookFunction((void*)&_dyld_image_count, 
+                              (void*)hooked__dyld_image_count, 
+                              (void**)&original__dyld_image_count);
+                MSHookFunction((void*)&_dyld_get_image_name, 
+                              (void*)hooked__dyld_get_image_name, 
+                              (void**)&original__dyld_get_image_name);
+                MSHookFunction((void*)&_dyld_get_image_header, 
+                              (void*)hooked__dyld_get_image_header, 
+                              (void**)&original__dyld_get_image_header);
+                MSHookFunction((void*)&_dyld_get_image_vmaddr_slide, 
+                              (void*)hooked__dyld_get_image_vmaddr_slide, 
+                              (void**)&original__dyld_get_image_vmaddr_slide);
+                
+                // Hook dl* functions
+                void* dlopen_ptr = dlsym(RTLD_DEFAULT, "dlopen");
+                void* dladdr_ptr = dlsym(RTLD_DEFAULT, "dladdr");
+                void* dlsym_ptr = dlsym(RTLD_DEFAULT, "dlsym");
+                
+                if (dlopen_ptr) MSHookFunction(dlopen_ptr, (void*)hooked_dlopen, (void**)&original_dlopen);
+                if (dladdr_ptr) MSHookFunction(dladdr_ptr, (void*)hooked_dladdr, (void**)&original_dladdr);
+                if (dlsym_ptr) MSHookFunction(dlsym_ptr, (void*)hooked_dlsym, (void**)&original_dlsym);
+                
+                // Hook filesystem functions
+                void* stat_ptr = dlsym(RTLD_DEFAULT, "stat");
+                void* access_ptr = dlsym(RTLD_DEFAULT, "access");
+                void* opendir_ptr = dlsym(RTLD_DEFAULT, "opendir");
+                void* readdir_ptr = dlsym(RTLD_DEFAULT, "readdir");
+                
+                if (stat_ptr) MSHookFunction(stat_ptr, (void*)hooked_stat, (void**)&original_stat);
+                if (access_ptr) MSHookFunction(access_ptr, (void*)hooked_access, (void**)&original_access);
+                if (opendir_ptr) MSHookFunction(opendir_ptr, (void*)hooked_opendir, (void**)&original_opendir);
+                if (readdir_ptr) MSHookFunction(readdir_ptr, (void*)hooked_readdir, (void**)&original_readdir);
+                
+                NSLog(@"[Stealth] ✅ Installed C function hooks via Substrate");
+            }
+        } else {
+            // Non-jailbroken - store originals for manual checks
+            original__dyld_image_count = &_dyld_image_count;
+            original__dyld_get_image_name = &_dyld_get_image_name;
+            original__dyld_get_image_header = &_dyld_get_image_header;
+            original__dyld_get_image_vmaddr_slide = &_dyld_get_image_vmaddr_slide;
+            
+            NSLog(@"[Stealth] ⚠️ Running without Substrate - limited C hooks");
+        }
+        
+        // Hook Objective-C methods (works on jailbroken and non-jailbroken)
+        Method allBundlesMethod = class_getClassMethod([NSBundle class], @selector(allBundles));
+        if (allBundlesMethod) {
+            original_allBundles = (decltype(original_allBundles))method_setImplementation(
+                allBundlesMethod, (IMP)hooked_allBundles);
+            NSLog(@"[Stealth] ✅ Hooked NSBundle +allBundles");
+        }
+        
+        Method callStackMethod = class_getClassMethod([NSThread class], @selector(callStackSymbols));
+        if (callStackMethod) {
+            original_callStackSymbols = (decltype(original_callStackSymbols))method_setImplementation(
+                callStackMethod, (IMP)hooked_callStackSymbols);
+            NSLog(@"[Stealth] ✅ Hooked NSThread +callStackSymbols");
+        }
+        
+        // Initialize the legitimate image cache
+        InitializeLegitImages();
+        
+        NSLog(@"[Stealth] 🛡️ All stealth hooks installed successfully!");
+    });
+}
+
+bool IsActive() {
+    return gInitialized;
+}
+
+uint32_t GetHiddenImageCount() {
+    return gRealImageCount - (uint32_t)gLegitImageIndices.size();
+}
+
+} // namespace StealthHooks

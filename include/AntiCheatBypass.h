@@ -11,4 +11,10 @@ void InstallRuntimeHooks();
 // Returns true if all runtime patches have been verified in memory.
 bool IsActive();
 
+// Returns the number of blocked exit() attempts by anti-cheat
+int GetBlockedExitAttempts();
+
+// Returns the number of blocked UIApplication terminate attempts
+int GetBlockedTerminateAttempts();
+
 } // namespace AntiCheatBypass
