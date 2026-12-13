@@ -2,8 +2,10 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 #include <dlfcn.h>
-#include <substrate.h>
 #include <atomic>
+
+// Optional: Try to load CydiaSubstrate if available
+// Not required for ObjC method swizzling
 
 namespace ExitHooks {
 
@@ -47,7 +49,7 @@ static void hooked__exit(int status) {
 // Hooked abort
 static void hooked_abort(void) {
     gBlockedExits.fetch_add(1, std::memory_order_relaxed);
-    NSLog(@"[RosHariki] ⛔ Blocked abort() - Anti-cheat bypass active", status);
+    NSLog(@"[RosHariki] ⛔ Blocked abort() - Anti-cheat bypass active");
     // Don't call original_abort
 }
 
