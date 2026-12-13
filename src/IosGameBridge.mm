@@ -596,7 +596,7 @@ private:
             aim.masterAim ? 1 : 0,                                  // c[0]
             aim.triggerMode,                                        // c[1]
             aim.fovRadiusPx,                                        // c[2]
-            aim.aimLock ? 2.0 : 1.0,                                // c[3] camera aimlock mode
+            1.0,                                                   // c[3] normal camera aim mode
             assistPct,                                              // c[4] Aim Assist 10..100%
             aim.visibleCheck ? 1 : 0,                               // c[5]
             aim.ignoreKnocked ? 1 : 0,                              // c[6]

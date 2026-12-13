@@ -988,7 +988,6 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
         return
 
     en, mode, fov, smooth, power, vischk, ignkn, bone, W, H, maxd = c[:11]
-    aim_lock = abs(float(smooth) - 2.0) < 0.01
 
     metrics = c[16:22] if len(c) >= 22 else []
 
@@ -1035,8 +1034,7 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
                 continue
             ax, ay = dynamic_screen
         d = ((ax - cx) ** 2 + (ay - cy) ** 2) ** 0.5
-        held = aim_lock and getattr(e, 'id', id(e)) == _PB_AIM.get('target')
-        if not held and not (0.0 <= ax <= W and 0.0 <= ay <= H and d <= fov):
+        if not (0.0 <= ax <= W and 0.0 <= ay <= H and d <= fov):
             continue
         try:
             point = dynamic_point if int(bone) == 3 else _pb_boneworld(e, aim_key)
@@ -1053,7 +1051,7 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
         chosen = min(eligible, key=lambda item: item[0])
         for item in eligible:
             if (getattr(item[1], 'id', id(item[1])) == _PB_AIM.get('target') and
-                    (aim_lock or item[0] <= chosen[0] + min(16.0, fov * 0.1))):
+                    item[0] <= chosen[0] + min(16.0, fov * 0.1)):
                 chosen = item
                 break
         d, e, p, point, visible = chosen
@@ -1153,7 +1151,7 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
 
 
 
-    raw_p = 100.0 if aim_lock else (float(power) if power is not None else 100.0)
+    raw_p = float(power) if power is not None else 100.0
 
     if raw_p > 1.0:
 

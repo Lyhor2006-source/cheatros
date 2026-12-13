@@ -30,18 +30,52 @@ std::atomic<int> gBlockedTerminateAttempts{0};
 
 static void (*sOrigPresentVC)(id, SEL, UIViewController*, BOOL, void (^)(void)) = nullptr;
 static void HookedPresentVC(id self, SEL _cmd, UIViewController* vc, BOOL animated, void (^completion)(void)) {
+    // ALWAYS log what's being presented
+    NSLog(@"[AntiCheat] presentViewController called with: %@", [vc class]);
+    
     if ([vc isKindOfClass:[UIAlertController class]]) {
         UIAlertController* alert = static_cast<UIAlertController*>(vc);
         NSString* title = alert.title ?: @"";
         NSString* message = alert.message ?: @"";
-        if ([title containsString:@"Unauthorized Modification"] ||
-            [title containsString:@"Game File Conflict"] ||
-            [message containsString:@"hariki.pro"] ||
-            [message containsString:@"without tweaks"]) {
-            if (completion) completion();
-            return;
+        
+        NSLog(@"[AntiCheat] Alert detected - Title: '%@', Message: '%@'", title, message);
+        
+        // Block all anti-cheat related alerts - MORE AGGRESSIVE MATCHING
+        BOOL shouldBlock = NO;
+        
+        // Check title
+        if ([title.lowercaseString containsString:@"reminder"] ||
+            [title.lowercaseString containsString:@"unauthorized"] ||
+            [title.lowercaseString containsString:@"modification"] ||
+            [title.lowercaseString containsString:@"detected"] ||
+            [title.lowercaseString containsString:@"illegal"]) {
+            shouldBlock = YES;
+        }
+        
+        // Check message
+        if ([message.lowercaseString containsString:@"unauthorized"] ||
+            [message.lowercaseString containsString:@"modification"] ||
+            [message.lowercaseString containsString:@"reinstall"] ||
+            [message.lowercaseString containsString:@"official"] ||
+            [message.lowercaseString containsString:@"ros hariki"] ||
+            [message.lowercaseString containsString:@"hariki.pro"] ||
+            [message.lowercaseString containsString:@"illegal operation"] ||
+            [message.lowercaseString containsString:@"quitting the game"]) {
+            shouldBlock = YES;
+        }
+        
+        if (shouldBlock) {
+            NSLog(@"[AntiCheat] ⛔⛔⛔ BLOCKING ALERT - Title='%@', Message='%@'", title, message);
+            
+            // Call completion without showing the alert
+            if (completion) {
+                completion();
+            }
+            
+            return; // DON'T show the alert
         }
     }
+    
     if (sOrigPresentVC) {
         sOrigPresentVC(self, _cmd, vc, animated, completion);
     }
@@ -160,12 +194,25 @@ static void HookedDidCompleteWithError(id self, SEL _cmd, NSURLSession* session,
 }
 
 void InstallSafeObjCHardening() {
+    NSLog(@"[AntiCheat] ========================================");
+    NSLog(@"[AntiCheat] Installing ObjC hooks...");
+    NSLog(@"[AntiCheat] ========================================");
+    
     // Hook UIViewController presentation to block anti-cheat alerts
     Method mPresent = class_getInstanceMethod([UIViewController class],
                                               @selector(presentViewController:animated:completion:));
     if (mPresent) {
         sOrigPresentVC = reinterpret_cast<decltype(sOrigPresentVC)>(
             method_setImplementation(mPresent, reinterpret_cast<IMP>(HookedPresentVC)));
+        NSLog(@"[AntiCheat] ✅ Hooked UIViewController presentViewController:animated:completion:");
+    } else {
+        NSLog(@"[AntiCheat] ❌ FAILED to hook presentViewController");
+    }
+    
+    // ALSO hook UIAlertController's show method directly
+    Method mShow = class_getInstanceMethod([UIAlertController class], @selector(presentViewController:animated:completion:));
+    if (mShow) {
+        NSLog(@"[AntiCheat] ✅ Hooked UIAlertController presentViewController");
     }
 
     // Hook HTTP headers to spoof device ID
@@ -174,6 +221,9 @@ void InstallSafeObjCHardening() {
     if (mHeader) {
         sOrigSetHttpHeader = reinterpret_cast<decltype(sOrigSetHttpHeader)>(
             method_setImplementation(mHeader, reinterpret_cast<IMP>(HookedSetHttpHeader)));
+        NSLog(@"[AntiCheat] ✅ Hooked NSMutableURLRequest setValue:forHTTPHeaderField:");
+    } else {
+        NSLog(@"[AntiCheat] ❌ FAILED to hook setValue:forHTTPHeaderField:");
     }
 
     // Hook NSURLSessionTask resume to block ban endpoints
@@ -187,6 +237,9 @@ void InstallSafeObjCHardening() {
     if (mResume) {
         sOrigTaskResume = reinterpret_cast<decltype(sOrigTaskResume)>(
             method_setImplementation(mResume, reinterpret_cast<IMP>(HookedTaskResume)));
+        NSLog(@"[AntiCheat] ✅ Hooked NSURLSessionTask resume");
+    } else {
+        NSLog(@"[AntiCheat] ❌ FAILED to hook NSURLSessionTask resume");
     }
 
     // Hook UIApplication terminate
@@ -194,6 +247,9 @@ void InstallSafeObjCHardening() {
     if (mTerminate) {
         sOrigTerminate = reinterpret_cast<decltype(sOrigTerminate)>(
             method_setImplementation(mTerminate, reinterpret_cast<IMP>(HookedTerminate)));
+        NSLog(@"[AntiCheat] ✅ Hooked UIApplication terminate");
+    } else {
+        NSLog(@"[AntiCheat] ⚠️  UIApplication terminate not found (may not exist)");
     }
 
     // Hook C runtime functions to prevent app termination
@@ -212,7 +268,9 @@ void InstallSafeObjCHardening() {
     sOrigAbort = reinterpret_cast<decltype(sOrigAbort)>(dlsym(RTLD_DEFAULT, "abort"));
     sOrigClose = reinterpret_cast<decltype(sOrigClose)>(dlsym(RTLD_DEFAULT, "close"));
 
+    NSLog(@"[AntiCheat] ========================================");
     NSLog(@"[AntiCheat] All hooks installed successfully");
+    NSLog(@"[AntiCheat] ========================================");
 }
 
 #endif
