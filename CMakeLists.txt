@@ -45,6 +45,7 @@ set(ROSMODV2_UI_SOURCES
     src/StealthHooks.mm
     src/MemoryProtection.mm
     src/ExitHooks.mm
+    src/IdleTimerBypass.mm
     third_party/fishhook/fishhook.c
 )
 
