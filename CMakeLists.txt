@@ -42,6 +42,9 @@ set(ROSMODV2_UI_SOURCES
     src/LegacyBypass.mm
     src/DeviceIdSpoofer.mm
     src/AntiCheatBypass.mm
+    src/StealthHooks.mm
+    src/MemoryProtection.mm
+    src/ExitHooks.mm
     third_party/fishhook/fishhook.c
 )
 
