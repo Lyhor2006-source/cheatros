@@ -16,6 +16,15 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      - name: Check payload build key
+        env:
+          RYOMENX_PAYLOAD_KEY: ${{ secrets.RYOMENX_PAYLOAD_KEY }}
+        run: |
+          if [[ ! "$RYOMENX_PAYLOAD_KEY" =~ ^[0-9a-fA-F]{64}$ ]]; then
+            echo "::error::Set repository secret RYOMENX_PAYLOAD_KEY to the existing 64-character hex payload key used by the authorization server."
+            exit 1
+          fi
+
       - name: Embed current game payload
         env:
           RYOMENX_PAYLOAD_KEY: ${{ secrets.RYOMENX_PAYLOAD_KEY }}
