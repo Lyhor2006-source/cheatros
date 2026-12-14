@@ -33,7 +33,7 @@ jobs:
             -DCMAKE_OSX_SYSROOT=iphoneos \
             -DCMAKE_OSX_ARCHITECTURES=arm64 \
             -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 \
-            -DCMAKE_CXX_FLAGS="-fembed-bitcode-marker -fvisibility=hidden" \
+            -DCMAKE_CXX_FLAGS="-fvisibility=hidden -Os" \
             -DCMAKE_SHARED_LINKER_FLAGS="-Wl,-dead_strip"
 
           # Build
