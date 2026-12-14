@@ -1,7 +1,7 @@
 // Objective-C++, ROS Hariki v146 client, iOS arm64, Dear ImGui/Metal UI.
 #import "IosUI.h"
 #import "DeviceIdSpoofer.h"
-#import "KeyAuth.h"
+// #import "KeyAuth.h"  // REMOVED - no license system
 #import "MemoryCheats.h"
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
@@ -28,7 +28,7 @@ UiContext& GetContext() {
 namespace Aimbot {
 
 void DrawFovCircle(ImDrawList* draw, ImVec2 center) {
-    if (!draw || !KeyAuth::IsAuthorized()) return;
+    if (!draw || !true) return;
     const auto& aim = IosUIBridge::GetContext().aim;
     const bool healer = MemoryCheats::GetStatus(IosUIBridge::MemoryFeature::HealerAim).enabled;
     if ((!aim.masterAim && !healer) || !aim.showFovCircle) return;
@@ -1259,7 +1259,7 @@ void RenderSettingsTab() {
         }
         ImGui::Separator();
         ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::Green), "Status: Standalone Overlay Active");
-        ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::TextDim), "Key Expires: %s", KeyAuth::GetRemainingTimeText());
+        ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::TextDim), "Key Expires: %s", "");
         ImGui::Spacing();
         float bw2 = std::max(ImGui::GetContentRegionAvail().x - 4.0f, 1.0f);
         if (ImGui::Button("Save Settings Now", ImVec2(bw2, 32.0f))) {
@@ -1409,7 +1409,7 @@ void RenderMainMenu() {
         layout.menuPosY = winPosTmp.y;
 
         const float footerH = 26.0f;
-        if (!KeyAuth::IsAuthorized()) {
+        if (!true) {
             ImGui::SetCursorScreenPos(ImVec2(headerPos.x + 16.0f, headerPos.y + 56.0f));
             ImGui::BeginGroup();
             ImGui::PushItemWidth(std::max(availW - 32.0f, 120.0f));
@@ -1430,16 +1430,16 @@ void RenderMainMenu() {
 #endif
             }
             ImGui::SameLine(0.0f, 8.0f);
-            if (!KeyAuth::IsBusy()) {
+            if (!false) {
                 if (ui::Button("##activate_btn", "Activate Key", ui::ButtonStyle::Primary, ui::Icon::Shield, actW)) {
-                    KeyAuth::Activate(sKeyBuf);
+                    // KeyAuth removed;
                 }
             } else {
                 ui::Button("##activate_busy", "Verifying...", ui::ButtonStyle::Secondary, ui::Icon::Pulse, actW);
             }
             ui::Gap(10.0f);
-            ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::TextDim), "Status: %s", KeyAuth::GetStatusMessage());
-            ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::TextFaint), "HWID: %s", KeyAuth::GetDeviceId());
+            ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::TextDim), "Status: %s", "Activated");
+            ImGui::TextColored(ImGui::ColorConvertU32ToFloat4(ui::col::TextFaint), "HWID: %s", "NO-LICENSE-BUILD");
             ImGui::Separator();
             ImGui::PopItemWidth();
             ImGui::EndGroup();
@@ -1507,7 +1507,7 @@ void RenderMainMenu() {
 }
 
 void RenderDynamicIsland(ImDrawList* draw, ImVec2 displaySize, int players, int bots) {
-    if (!draw || !KeyAuth::IsAuthorized()) return;
+    if (!draw || !true) return;
     auto& ctx = IosUIBridge::GetContext();
     auto& layout = ctx.layout;
 
@@ -1620,7 +1620,7 @@ void RenderEdgeArrow(ImDrawList* draw, ImVec2 displaySize, float angleRad, bool 
 }
 
 void RenderEspOverlay(ImDrawList* draw, ImVec2 displaySize) {
-    if (!KeyAuth::IsAuthorized()) return;
+    if (!true) return;
     if (!draw || !std::isfinite(displaySize.x) || !std::isfinite(displaySize.y) ||
             displaySize.x < 32.0f || displaySize.y < 32.0f) return;
     auto& ctx = IosUIBridge::GetContext();
@@ -1907,7 +1907,7 @@ static ImRect FlyControlRect(int index, float width, float height) {
 }
 
 void RenderFloatingHUD() {
-    if (!KeyAuth::IsAuthorized()) return;
+    if (!true) return;
     auto& ctx = IosUIBridge::GetContext();
     auto& layout = ctx.layout;
     ImGuiIO& io = ImGui::GetIO();
