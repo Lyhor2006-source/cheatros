@@ -1981,7 +1981,7 @@ void RenderFloatingHUD() {
 }
 
 void RenderFrame() {
-    KeyAuth::Init();
+    // KeyAuth::Init();  // REMOVED - no license system
     auto& ctx = IosUIBridge::GetContext();
     auto& layout = ctx.layout;
     ImGuiIO& io = ImGui::GetIO();
