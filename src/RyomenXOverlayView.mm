@@ -396,8 +396,8 @@ void RyomenXSetCaptureProtectionEnabled(RyomenXOverlayView* overlay, BOOL enable
             RyomenXSetCaptureProtectionEnabled(self, ctx.layout.hideRecording ? YES : NO);
         }
 
-        KeyAuth::Init();
-        if (ctx.backend && KeyAuth::IsAuthorized()) {
+        // KeyAuth::Init();  // REMOVED - no license
+        if (ctx.backend && true) {  // Always authorized
             ctx.backend->TickFrame(w, h, dt);
         }
 
