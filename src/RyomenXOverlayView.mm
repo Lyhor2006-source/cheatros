@@ -499,12 +499,13 @@ static void RyomenXToggleMenuWithDebounce(void) {
         static int sMultiTapCount = 0;
 
         auto* backend = IosUIBridge::GetContext().backend;
-        if (!backend || !backend->IsPlayableScene()) {
-            sPeakTouchesThisGesture = 0;
-            sMultiTapCount = 0;
-            sLastTapEndTime = 0;
-            return;
-        }
+        // Allow gesture anywhere (removed IsPlayableScene check)
+        // if (!backend || !backend->IsPlayableScene()) {
+        //     sPeakTouchesThisGesture = 0;
+        //     sMultiTapCount = 0;
+        //     sLastTapEndTime = 0;
+        //     return;
+        // }
 
         CFTimeInterval now = CACurrentMediaTime();
 
