@@ -21,6 +21,10 @@ jobs:
         run: |
           brew install cmake ninja
 
+      - name: Clone Dear ImGui
+        run: |
+          git clone --depth 1 --branch v1.85 https://github.com/ocornut/imgui.git third_party/imgui
+
       - name: Build RosModV2UI.dylib
         run: |
           mkdir -p build-rosmod
