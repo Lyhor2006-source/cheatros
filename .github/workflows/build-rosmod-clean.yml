@@ -1,0 +1,55 @@
+name: Build RosModV2UI (No KeyAuth)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'src/IosUI.mm'
+      - 'CMakeLists.txt'
+      - '.github/workflows/build-rosmod-clean.yml'
+
+jobs:
+  build-rosmod:
+    runs-on: macos-latest
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v3
+    
+    - name: Install dependencies
+      run: |
+        brew install cmake ninja
+    
+    - name: Build RosModV2UI.dylib
+      run: |
+        mkdir -p build-rosmod
+        cd build-rosmod
+        
+        # Configure with CMake
+        cmake .. \
+          -G Ninja \
+          -DCMAKE_BUILD_TYPE=Release \
+          -DCMAKE_OSX_SYSROOT=iphoneos \
+          -DCMAKE_OSX_ARCHITECTURES=arm64 \
+          -DCMAKE_OSX_DEPLOYMENT_TARGET=14.0 \
+          -DCMAKE_CXX_FLAGS="-fembed-bitcode-marker -fvisibility=hidden" \
+          -DCMAKE_SHARED_LINKER_FLAGS="-Wl,-dead_strip"
+        
+        # Build
+        ninja
+        
+        # Strip debug symbols to minimize size
+        xcrun -sdk iphoneos strip -x RosModV2UI.dylib
+        
+        # Show final size and info
+        ls -lh RosModV2UI.dylib
+        file RosModV2UI.dylib
+        otool -L RosModV2UI.dylib
+    
+    - name: Upload RosModV2UI.dylib artifact
+      uses: actions/upload-artifact@v3
+      with:
+        name: RosModV2UI-no-keyauth
+        path: build-rosmod/RosModV2UI.dylib
+        retention-days: 30
