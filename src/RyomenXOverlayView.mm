@@ -3,7 +3,7 @@
 #import "CaptureContainerView.h"
 #import "BrandAssets.h"
 #import "IosGameBridge.h"
-#import "KeyAuth.h"
+// #import "KeyAuth.h"  // REMOVED - no license system
 #import "DeviceIdSpoofer.h"
 #import "AntiCheatBypass.h"
 #import "IosUI.h"
