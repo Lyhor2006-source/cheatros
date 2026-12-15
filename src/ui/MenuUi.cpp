@@ -236,7 +236,7 @@ float SectionAimAssist(ImDrawList* dl, UiModel& m, float x, float y, float w) {
     float ry = y + kPanelPad + kHeadingH;
     ToggleLine(dl, "master_aim", rx, ry, rw, kToggleH, "Master Aim", &m.masterAim);
     ry += kToggleH;
-    ToggleLine(dl, "aim_lock", rx, ry, rw, kToggleH, "Aim Lock (Sticky 1:1)", &m.aimLock);
+    ToggleLine(dl, "aim_lock", rx, ry, rw, kToggleH, "Aim Lock", &m.aimLock);
     ry += kToggleH;
     DropdownField(dl, "trigger_mode", rx, ry, rw, kDropdownH, "Trigger Mode", UiModel::kTriggerModes, kTriggerModeCount, &m.triggerMode);
     return y + h;

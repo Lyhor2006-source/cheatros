@@ -515,6 +515,21 @@ def _pb_aim(me, cands, allc=None):
             break
         if d < bd:
             bd = d; best = (e, p, cbone)
+    if best is None and locked_ent is not None and allc:
+        for (e2, kn2, vis2, p2, dist2) in allc:
+            if e2 is not locked_ent:
+                continue
+            if not _pb_silent_target_valid(me, e2):
+                break
+            if ignkn >= 0.5 and kn2:
+                break
+            if vischk >= 0.5 and not vis2:
+                break
+            if dist2 / 10.0 > maxd:
+                break
+            lb = globals().get('_PB_AIM_BONE', 0 if not dynamic_bone else 1)
+            best = (e2, p2, min(2, max(0, int(lb))))
+            break
     if best is None:
         _PB_TRG['message'] = 'No eligible target inside FOV and distance'
         _pb_clear_aim()
@@ -547,6 +562,28 @@ def _pb_aim(me, cands, allc=None):
             ty = top - fr * (top - p.y)
         except Exception:
             tx, ty, tz = p.x, p.y + (17.5 * (1.0 - fr)), p.z
+
+    # Short velocity lead when Aim Lock is active so fast-moving/strafing targets stay glued
+    if aim_lock:
+        import time as _t
+        now_t = _t.time()
+        raw_tx, raw_ty, raw_tz = tx, ty, tz
+        prev_pos = globals().get('_PB_AIM_LEAD')
+        if prev_pos is not None and prev_pos[0] is e:
+            dt = now_t - prev_pos[1]
+            if 0.004 <= dt <= 0.12:
+                vx = (raw_tx - prev_pos[2]) / dt
+                vy = (raw_ty - prev_pos[3]) / dt
+                vz = (raw_tz - prev_pos[4]) / dt
+                spd = (vx * vx + vy * vy + vz * vz) ** 0.5
+                if 1.0 < spd < 350.0:
+                    lead_t = 0.028
+                    tx = raw_tx + vx * lead_t
+                    ty = raw_ty + vy * lead_t * 0.5
+                    tz = raw_tz + vz * lead_t
+        globals()['_PB_AIM_LEAD'] = (e, now_t, raw_tx, raw_ty, raw_tz)
+    else:
+        globals()['_PB_AIM_LEAD'] = None
     cam_x, cam_y, cam_z = _pb_xyz(cam)
     dx = tx - cam_x; dy = ty - cam_y; dz = tz - cam_z
     length = (dx * dx + dy * dy + dz * dz) ** 0.5
@@ -584,12 +621,12 @@ def _pb_aim(me, cands, allc=None):
     if aim_lock:
         _PB_AIM_V[0], _PB_AIM_V[1] = 0.0, 0.0
         prev_v = (view_x, view_y, view_z)
-        for _step in range(4):
+        for _step in range(8):
             ux = math.degrees(yaw_error) / factor_x
             uy = -math.degrees(pitch_error) / factor_y
             ux = max(-180.0 / abs(factor_x), min(180.0 / abs(factor_x), ux))
             uy = max(-180.0 / abs(factor_y), min(180.0 / abs(factor_y), uy))
-            if abs(ux) + abs(uy) < 0.0005:
+            if abs(ux) + abs(uy) < 0.0002:
                 _PB_TRG['message'] = 'Target aligned'
                 break
             accepted, message = _pb_rotate_camera(cc, ux, uy)
@@ -601,7 +638,7 @@ def _pb_aim(me, cands, allc=None):
             try:
                 nx, ny, nz = _pb_xyz(me.getViewDirection())
                 nl = (nx * nx + ny * ny + nz * nz) ** 0.5
-                if nl < 0.001 or (abs(nx - prev_v[0]) + abs(ny - prev_v[1]) + abs(nz - prev_v[2])) < 1e-6:
+                if nl < 0.001 or (abs(nx - prev_v[0]) + abs(ny - prev_v[1]) + abs(nz - prev_v[2])) < 1e-7:
                     break
                 prev_v = (nx, ny, nz)
                 cur_yaw = math.atan2(nx, nz)
@@ -612,7 +649,7 @@ def _pb_aim(me, cands, allc=None):
                 while yaw_error < -math.pi: yaw_error += 2.0 * math.pi
                 while pitch_error > math.pi: pitch_error -= 2.0 * math.pi
                 while pitch_error < -math.pi: pitch_error += 2.0 * math.pi
-                if (abs(yaw_error) + abs(pitch_error)) < 0.0015:
+                if (abs(yaw_error) + abs(pitch_error)) < 0.0004:
                     break
             except Exception:
                 break
@@ -1832,6 +1869,8 @@ def _pb_esp(g):
         live_bone_ids = set()
         mode, w2s = _pb_w2s_get()
         frame_cfg = _pb_aimcfg()
+        if frame_cfg and len(frame_cfg) >= 4 and frame_cfg[0] >= 0.5 and frame_cfg[3] <= 0.5:
+            delay = 0.012
         hide_bots = bool(frame_cfg and len(frame_cfg) >= 26 and frame_cfg[25] >= 0.5)
         draw_skeleton = not frame_cfg or len(frame_cfg) < 27 or frame_cfg[26] >= 0.5
         try:
