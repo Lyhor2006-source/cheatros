@@ -12,9 +12,27 @@ static constexpr ImU32 kColEnemyVis     = IM_COL32(255, 72, 72, 255);
 static constexpr ImU32 kColEnemyHidden  = IM_COL32(255, 190, 50, 255);
 static constexpr ImU32 kColBot          = IM_COL32(90, 200, 255, 255);
 static constexpr ImU32 kColKnocked      = IM_COL32(180, 180, 180, 220);
-static constexpr ImU32 kColAimLine      = IM_COL32(110, 172, 255, 230);
+static constexpr ImU32 kColAimLine      = IM_COL32(48, 245, 92, 255);
+static constexpr ImU32 kColAimOutline   = IM_COL32(0, 0, 0, 185);
 static constexpr ImU32 kColFov          = 0xB4412DEB;
 static constexpr ImU32 kColCrosshair    = IM_COL32(255, 0, 0, 255);
+
+static ImU32 TeamAccentColor(int teamId, bool isBot, bool isKnocked) {
+    if (isKnocked) return kColKnocked;
+    if (isBot) return kColBot;
+    static constexpr ImU32 kPalette[] = {
+        IM_COL32(168, 128, 255, 255), // violet
+        IM_COL32(255, 92, 108, 255),  // coral red
+        IM_COL32(96, 188, 255, 255),  // sky blue
+        IM_COL32(255, 178, 72, 255),  // amber
+        IM_COL32(92, 232, 168, 255),  // mint
+        IM_COL32(255, 118, 214, 255), // pink
+        IM_COL32(154, 226, 86, 255),  // lime
+        IM_COL32(255, 134, 88, 255),  // tangerine
+    };
+    const unsigned idx = static_cast<unsigned>(teamId < 0 ? -teamId : teamId) % (sizeof(kPalette) / sizeof(kPalette[0]));
+    return kPalette[idx];
+}
 
 static constexpr int kSkelPairs[][2] = {
     {0, 1}, {1, 2}, {2, 3},
@@ -157,20 +175,42 @@ void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
             }
 
             if (cfg.espPlayerName || cfg.espDistance) {
-                char label[96];
-                float meters = e.distance * 0.1f;
+                const float meters = e.distance * 0.1f;
                 const char* displayName = e.isBot ? "AI" : (e.name.empty() ? "Enemy" : e.name.c_str());
-                if (cfg.espPlayerName && cfg.espDistance) {
-                    std::snprintf(label, sizeof(label), "%s  %.0fm", displayName, meters);
-                } else if (cfg.espPlayerName) {
-                    std::snprintf(label, sizeof(label), "%s", displayName);
-                } else {
-                    std::snprintf(label, sizeof(label), "%.0fm", meters);
+                char distBuf[24];
+                std::snprintf(distBuf, sizeof(distBuf), "%.0fm", meters);
+
+                const ImU32 accent = TeamAccentColor(e.teamId, e.isBot, e.isKnocked);
+                const ImVec2 nameSz = cfg.espPlayerName ? ImGui::CalcTextSize(displayName) : ImVec2(0.0f, 0.0f);
+                const ImVec2 distSz = cfg.espDistance ? ImGui::CalcTextSize(distBuf) : ImVec2(0.0f, 0.0f);
+                const float textH = std::max(nameSz.y, distSz.y);
+                const float gap = (cfg.espPlayerName && cfg.espDistance) ? 7.0f : 0.0f;
+                const float barW = 3.0f;
+                const float barGap = 6.0f;
+                const float padX = 7.0f;
+                const float padY = 4.0f;
+                const float pillW = padX + barW + barGap + nameSz.x + gap + distSz.x + padX;
+                const float pillH = textH + padY * 2.0f;
+                const float px = centerX - pillW * 0.5f;
+                const float py = boxY - pillH - 6.0f;
+
+                drawList->AddRectFilled(ImVec2(px, py), ImVec2(px + pillW, py + pillH), IM_COL32(14, 15, 20, 215), 7.0f);
+                drawList->AddRect(ImVec2(px, py), ImVec2(px + pillW, py + pillH), IM_COL32(255, 255, 255, 26), 7.0f, 0, 1.0f);
+
+                // Left team-colored accent bar
+                drawList->AddRectFilled(ImVec2(px + padX, py + padY + 1.0f),
+                                        ImVec2(px + padX + barW, py + pillH - padY - 1.0f),
+                                        accent, 1.5f);
+
+                float tx = px + padX + barW + barGap;
+                const float ty = py + (pillH - textH) * 0.5f;
+                if (cfg.espPlayerName) {
+                    drawList->AddText(ImVec2(tx, ty), IM_COL32(244, 246, 250, 255), displayName);
+                    tx += nameSz.x + gap;
                 }
-                ImVec2 ts = ImGui::CalcTextSize(label);
-                ImVec2 pos(boxX + (boxW - ts.x) * 0.5f, boxY - ts.y - 4.0f);
-                drawList->AddText(ImVec2(pos.x + 1.0f, pos.y + 1.0f), IM_COL32(0, 0, 0, 220), label);
-                drawList->AddText(pos, IM_COL32(255, 255, 255, 255), label);
+                if (cfg.espDistance) {
+                    drawList->AddText(ImVec2(tx, ty), accent, distBuf);
+                }
             }
         }
 
@@ -188,8 +228,11 @@ void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
     }
 
     if (cfg.aimShowLine && hasAimTarget) {
-        drawList->AddLine(ImVec2(cx, cy), bestAimPt, kColAimLine, 1.4f);
-        drawList->AddCircleFilled(bestAimPt, 3.0f, kColAimLine, 12);
+        drawList->AddLine(ImVec2(cx, cy), bestAimPt, kColAimOutline, 3.8f);
+        drawList->AddLine(ImVec2(cx, cy), bestAimPt, kColAimLine, 2.0f);
+        drawList->AddCircleFilled(ImVec2(cx, cy), 5.0f, kColAimLine, 16);
+        drawList->AddCircle(bestAimPt, 5.5f, kColAimOutline, 16, 3.2f);
+        drawList->AddCircle(bestAimPt, 5.5f, kColAimLine, 16, 1.8f);
     }
 
     if (cfg.settingsCrosshair) {
