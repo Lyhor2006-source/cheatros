@@ -164,19 +164,22 @@ void Panel(ImDrawList* dl, float x, float y, float w, float h, float rounding) {
 
 bool ToggleLine(ImDrawList* dl, const char* id, float x, float y, float w, float h, const char* title, bool* value) {
     if (!Visible(dl, y, y + h)) return false;
+    const float tx = x + w - kSwitchW - 4.f;
+    const float ty = y + (h - kSwitchH) * 0.5f;
+
     ImGui::PushID(id);
-    ImGui::SetCursorScreenPos(ImVec2(x, y));
-    const bool clicked = ImGui::InvisibleButton("##line", ImVec2(w, h));
+    // Only the toggle switch pill (with comfortable touch margin) is clickable,
+    // so touching/scrolling on the feature name never accidentally toggles it.
+    ImGui::SetCursorScreenPos(ImVec2(tx - 10.f, y));
+    const bool clicked = ImGui::InvisibleButton("##sw", ImVec2(kSwitchW + 18.f, h));
     const bool held = ImGui::IsItemActive();
     if (clicked) *value = !*value;
     const float on = Animate(ImGui::GetID("##on"), *value ? 1.f : 0.f, 22.f);
     ImGui::PopID();
 
-    if (held) dl->AddRectFilled(ImVec2(x, y), ImVec2(x + w, y + h), WithAlpha(col::White, 0.04f), 8.f);
+    if (held) dl->AddRectFilled(ImVec2(tx - 6.f, ty - 4.f), ImVec2(tx + kSwitchW + 6.f, ty + kSwitchH + 4.f), WithAlpha(col::White, 0.06f), (kSwitchH + 8.f) * 0.5f);
     TextFit(dl, GetFonts().body, ImVec2(x + 6.f, y + (h - FontHeight(GetFonts().body)) * 0.5f), col::Text, title,
             w - 6.f - kSwitchW - 18.f);
-    const float tx = x + w - kSwitchW - 4.f;
-    const float ty = y + (h - kSwitchH) * 0.5f;
     dl->AddRectFilled(ImVec2(tx, ty), ImVec2(tx + kSwitchW, ty + kSwitchH), LerpColor(col::SwitchOff, col::Accent, on), kSwitchH * 0.5f);
     const float kr = kSwitchH * 0.5f - 3.f;
     dl->AddCircleFilled(ImVec2(tx + 3.f + kr + (kSwitchW - kSwitchH) * on, ty + kSwitchH * 0.5f), kr,
