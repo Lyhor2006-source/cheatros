@@ -84,9 +84,7 @@ void SaveUiPreferences(const UiModel& m) {
             @"espHideBots": @(m.espHideBots),
             @"espRange": @(m.espRange),
             @"memSpeedValue": @(m.memSpeedValue),
-            @"memNoRecoil": @(m.memNoRecoil),
             @"memFreezeMagazine": @(m.memFreezeMagazine),
-            @"memAutoScope": @(m.memAutoScope),
             @"memAutoScopeMode": @(m.memAutoScopeMode),
             @"screenCrosshair": @(m.screenCrosshair),
             @"hideInRecordings": @(m.hideInRecordings),
@@ -144,9 +142,7 @@ bool LoadUiPreferences(UiModel& m) {
         readBool(@"espHideBots", m.espHideBots);
         readFloat(@"espRange", m.espRange);
         readFloat(@"memSpeedValue", m.memSpeedValue);
-        readBool(@"memNoRecoil", m.memNoRecoil);
         readBool(@"memFreezeMagazine", m.memFreezeMagazine);
-        readBool(@"memAutoScope", m.memAutoScope);
         readInt(@"memAutoScopeMode", m.memAutoScopeMode);
         readBool(@"screenCrosshair", m.screenCrosshair);
         readBool(@"hideInRecordings", m.hideInRecordings);
