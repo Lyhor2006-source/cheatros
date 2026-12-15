@@ -1171,51 +1171,53 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
 
     factor_x = max(0.001, factor_x); factor_y = max(0.001, factor_y)
 
+    max_iters = 4 if aim_lock else 1
+    for _step in range(max_iters):
+        # Aim Assist percentage is the only strength multiplier.
+        ux = (math.degrees(yaw_error) / factor_x) * assist_ratio
+        uy = (-math.degrees(pitch_error) / factor_y) * assist_ratio
 
+        ux = max(-180.0 / factor_x, min(180.0 / factor_x, ux))
+        uy = max(-180.0 / factor_y, min(180.0 / factor_y, uy))
 
-    # Aim Assist percentage is the only strength multiplier.
+        if abs(ux) + abs(uy) < 0.0005:
+            break
 
-    ux = (math.degrees(yaw_error) / factor_x) * assist_ratio
+        calls = [lambda: cc.onRotateCameraFromUser((ux, uy)),
+                 lambda: cc.onRotateCameraFromUser((ux, uy), 0),
+                 lambda: cc.onRotateCameraFromUser(ux, uy)]
+        try:
+            import math3d
+            calls.append(lambda: cc.onRotateCameraFromUser(math3d.vector2(ux, uy)))
+        except Exception:
+            pass
 
-    uy = (-math.degrees(pitch_error) / factor_y) * assist_ratio
-
-
-
-    ux = max(-180.0 / factor_x, min(180.0 / factor_x, ux))
-
-    uy = max(-180.0 / factor_y, min(180.0 / factor_y, uy))
-
-    if abs(ux) + abs(uy) < 0.0005:
-
-        return
-
-
-
-    calls = [lambda: cc.onRotateCameraFromUser((ux, uy)),
-
-             lambda: cc.onRotateCameraFromUser((ux, uy), 0),
-
-             lambda: cc.onRotateCameraFromUser(ux, uy)]
-
-    try:
-
-        import math3d
-
-        calls.append(lambda: cc.onRotateCameraFromUser(math3d.vector2(ux, uy)))
-
-    except Exception:
-
-        pass
-
-    for call in calls:
+        rotated_step = False
+        for call in calls:
+            try:
+                call(); _PB_TRG['rotated'] = 1; rotated_step = True; break
+            except Exception:
+                pass
+        if not rotated_step or not aim_lock:
+            break
 
         try:
-
-            call(); _PB_TRG['rotated'] = 1; break
-
+            new_vd = me.getViewDirection()
         except Exception:
-
-            pass
+            break
+        if (abs(new_vd.x - vd.x) + abs(new_vd.y - vd.y) + abs(new_vd.z - vd.z)) < 1e-6:
+            break
+        vd = new_vd
+        cur_yaw = math.atan2(vd.x, vd.z)
+        cur_pitch = math.asin(max(-1.0, min(1.0, vd.y)))
+        yaw_error = want_yaw - cur_yaw
+        pitch_error = want_pitch - cur_pitch
+        while yaw_error > math.pi: yaw_error -= 2.0 * math.pi
+        while yaw_error < -math.pi: yaw_error += 2.0 * math.pi
+        while pitch_error > math.pi: pitch_error -= 2.0 * math.pi
+        while pitch_error < -math.pi: pitch_error += 2.0 * math.pi
+        if (abs(yaw_error) + abs(pitch_error)) < 0.0015:
+            break
 
 
 
@@ -6369,6 +6371,8 @@ def _pb_actions(me, cands, allc, tm_cands=None):
 
     except Exception:
 
+        _pb_model_xray(None, False)
+
         try:
 
             if _PB_AF['on']:
@@ -6834,6 +6838,40 @@ def _pb_esp_projection_units(origin, direction, w2s, cfg):
     return 0
 
 
+_PB_MODEL_XRAY = {}
+
+
+def _pb_model_xray(me, enabled):
+    # The v155 native chams/perspective effect uses PlayerTPAppear on enemy avatar game objects.
+    active = {}
+    if enabled and me is not None:
+        try:
+            avatars = list(me.avatarInAoI.values())
+        except Exception:
+            avatars = []
+        for avatar in avatars:
+            try:
+                if _pb_enemy(me, avatar) != 1:
+                    continue
+                game_object = avatar.gameObject
+                component = game_object.GetComponent('PlayerTPAppear')
+                if component is None:
+                    continue
+                key = int(avatar.id)
+                component.enablePerspectiveEffect(True)
+                active[key] = component
+            except Exception:
+                continue
+    for key, component in list(_PB_MODEL_XRAY.items()):
+        if key not in active or active[key] is not component:
+            try:
+                component.enablePerspectiveEffect(False)
+            except Exception:
+                pass
+    _PB_MODEL_XRAY.clear()
+    _PB_MODEL_XRAY.update(active)
+
+
 def _pb_esp(g):
 
     if g != _PB_GEN:
@@ -6849,6 +6887,9 @@ def _pb_esp(g):
     try:
 
         me = BigWorld.player()
+
+        frame_xray_cfg = _pb_aimcfg()
+        _pb_model_xray(me, bool(frame_xray_cfg and len(frame_xray_cfg) > 61 and frame_xray_cfg[61] >= 0.5))
 
         tn0 = type(me).__name__ if me is not None else 'None'
 
@@ -7264,6 +7305,8 @@ def _pb_esp(g):
 
     except _PBNotBattle:
 
+        _pb_model_xray(None, False)
+
         try:
 
             _pb_empty()
@@ -7273,6 +7316,8 @@ def _pb_esp(g):
             pass
 
     except Exception:
+
+        _pb_model_xray(None, False)
 
         try:
             import time, traceback

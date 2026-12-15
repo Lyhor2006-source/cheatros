@@ -598,7 +598,7 @@ private:
             fbW, fbH,                                               // c[20..21]
             std::clamp(aim.aimRangeMeters, 5.0f, 500.0f),           // c[23]
             (!aim.targetBots || esp.hideBots) ? 1 : 0,              // c[25]
-            (esp.skeleton || esp.xray) ? 1 : 0,                     // c[26]
+            esp.skeleton ? 1 : 0,                                   // c[26]
             esp.ipadView ? 1 : 0,                                   // c[27]
             esp.cameraFovDeg,                                       // c[28]
             speedOn,                                                // c[29]
@@ -624,7 +624,7 @@ private:
             flyVerticalInput_.load(std::memory_order_relaxed),      // c[58]
             (lay.enemyScale && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[59]
             std::clamp(lay.enemyScaleVal, 1.0f, 10.0f),             // c[60]
-            0, // c[61] Freeze Magazine removed.
+            esp.xray ? 1 : 0, // c[61] native player-model perspective effect.
             (lay.walkThroughWalls && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0, // c[62]
             (lay.underwaterWalk && [UIApplication sharedApplication].applicationState == UIApplicationStateActive) ? 1 : 0); // c[63]
 
