@@ -1021,9 +1021,13 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
 
     eligible = []
     aim_key = ['head', 'chest', 'pelvis'][min(2, max(0, int(bone)))]
+    aim_lock = (abs(smooth - 2.0) < 0.1)
+    locked_id = _PB_AIM.get('target')
     for e, fs, hs, kn, vis, p, dist in cands:
         if _pb_enemy(me, e) != 1 or (ignkn >= 0.5 and kn) or dist / 10.0 > maxd:
             continue
+        eid = getattr(e, 'id', id(e))
+        is_locked = (aim_lock and locked_id is not None and eid == locked_id)
         fx, fy = _pb_aim_screen(fs, W, H, metrics)
         hx, hy = _pb_aim_screen(hs, W, H, metrics)
         ax, ay = hx, hy + fr * (fy - hy)
@@ -1034,7 +1038,7 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
                 continue
             ax, ay = dynamic_screen
         d = ((ax - cx) ** 2 + (ay - cy) ** 2) ** 0.5
-        if not (0.0 <= ax <= W and 0.0 <= ay <= H and d <= fov):
+        if not is_locked and not (0.0 <= ax <= W and 0.0 <= ay <= H and d <= fov):
             continue
         try:
             point = dynamic_point if int(bone) == 3 else _pb_boneworld(e, aim_key)
@@ -1050,8 +1054,8 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
     if eligible:
         chosen = min(eligible, key=lambda item: item[0])
         for item in eligible:
-            if (getattr(item[1], 'id', id(item[1])) == _PB_AIM.get('target') and
-                    item[0] <= chosen[0] + min(16.0, fov * 0.1)):
+            if (getattr(item[1], 'id', id(item[1])) == locked_id and
+                    (aim_lock or item[0] <= chosen[0] + min(16.0, fov * 0.1))):
                 chosen = item
                 break
         d, e, p, point, visible = chosen
@@ -1151,15 +1155,15 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
 
 
 
-    raw_p = float(power) if power is not None else 100.0
-
-    if raw_p > 1.0:
-
-        assist_ratio = max(10.0, min(100.0, raw_p)) / 100.0
-
+    # When Aim Lock (smooth >= 1.5) is active, ignore Aim Assist percentage and lock 1:1.
+    if aim_lock:
+        assist_ratio = 1.0
     else:
-
-        assist_ratio = max(0.10, min(1.0, raw_p))
+        raw_p = float(power) if power is not None else 100.0
+        if raw_p > 1.0:
+            assist_ratio = max(10.0, min(100.0, raw_p)) / 100.0
+        else:
+            assist_ratio = max(0.10, min(1.0, raw_p))
 
     factor_x = abs(float(getattr(cc, '_rotate_factor_x', 0.2) or 0.2))
 
@@ -1177,11 +1181,11 @@ def _pb_aim(me, cands, allc=None, tm_cands=None):
 
 
 
-    ux = max(-45.0 / factor_x, min(45.0 / factor_x, ux))
+    ux = max(-180.0 / factor_x, min(180.0 / factor_x, ux))
 
-    uy = max(-45.0 / factor_y, min(45.0 / factor_y, uy))
+    uy = max(-180.0 / factor_y, min(180.0 / factor_y, uy))
 
-    if abs(ux) + abs(uy) < 0.005:
+    if abs(ux) + abs(uy) < 0.0005:
 
         return
 

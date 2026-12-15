@@ -127,6 +127,7 @@ void SaveSettings() {
     // Aim settings
     dict[@"auto_fire"] = @(aim.autoFire);
     dict[@"aim"] = @(aim.masterAim);
+    dict[@"aim_lock"] = @(aim.instantAim);
     dict[@"bone"] = @(aim.targetBone);
     dict[@"fov"] = @(aim.fovRadiusPx);
     dict[@"aim_range"] = @(aim.aimRangeMeters);
@@ -252,6 +253,7 @@ void LoadSettings() {
 
     readBool(@"auto_fire", aim.autoFire);
     readBool(@"aim", aim.masterAim);
+    readBool(@"aim_lock", aim.instantAim);
     readInt(@"bone", aim.targetBone);
     readFloat(@"fov", aim.fovRadiusPx);
     readFloat(@"aim_range", aim.aimRangeMeters);
@@ -995,8 +997,9 @@ void RenderAimTab() {
     ImGui::PushStyleVar(ImGuiStyleVar_CellPadding, ImVec2(5.0f, 4.0f));
     if (ImGui::BeginTable("##aim_grid", cols, ImGuiTableFlags_SizingStretchSame)) {
         ImGui::TableNextColumn();
-        BeginCard("##aim_master", "AIM ASSIST", 3, false);
+        BeginCard("##aim_master", "AIM ASSIST", 4, false);
         ToggleSwitch("Master Aim", &aim.masterAim, nullptr, IM_COL32(175, 180, 195, 255));
+        ToggleSwitch("Aim Lock", &aim.instantAim, nullptr, IM_COL32(175, 180, 195, 255));
         static const char* kTriggers[] = {"Trigger: Always", "Trigger: Scoped", "Trigger: Hip Firing", "Trigger: Scoped or Firing"};
         LabeledCombo("Trigger Mode", "##aim_trigger", &aim.triggerMode, kTriggers, 4);
         EndCard();
@@ -1054,7 +1057,9 @@ void RenderAimTab() {
         LabeledSlider("##fov_radius", "FOV", &aim.fovRadiusPx, 30.0f, 450.0f, "%.0f px");
         LabeledSlider("##aim_dist", "Aim Range", &aim.aimRangeMeters, 10.0f, 1000.0f, "%.0fm");
         aim.aimPower = std::clamp(aim.aimPower, 10.0f, 100.0f);
-        LabeledSlider("##aim_power", "Aim Assist", &aim.aimPower, 10.0f, 100.0f, "%.0f%%");
+        ImGui::BeginDisabled(aim.instantAim);
+        LabeledSlider("##aim_power", aim.instantAim ? "Aim Assist (Off: Aim Lock)" : "Aim Assist", &aim.aimPower, 10.0f, 100.0f, "%.0f%%");
+        ImGui::EndDisabled();
         EndCard();
 
         BeginCard("##aim_targeting", "TARGETING", 3, false);
