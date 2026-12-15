@@ -463,7 +463,7 @@ static void RyomenXToggleMenuWithDebounce(void) {
 
     dispatch_async(dispatch_get_main_queue(), ^{
         auto& ctx = IosUIBridge::GetContext();
-        if (!ctx.backend || !ctx.backend->IsPlayableScene()) {
+        if (!ctx.backend) {
             ctx.layout.menuOpen = false;
             return;
         }
