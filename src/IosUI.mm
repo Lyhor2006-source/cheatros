@@ -1998,7 +1998,6 @@ void RenderFrame() {
     }
 
     const bool playable = ctx.backend && ctx.backend->IsPlayableScene();
-    if (!playable) layout.menuOpen = false;
 
     static bool sPrevMenuOpen = false;
     if (sPrevMenuOpen && !layout.menuOpen) {
@@ -2009,30 +2008,29 @@ void RenderFrame() {
     layout.menuBackdropActive = false;
     layout.hubBackdropActive = false;
 
-    if (!playable) return;
-
     if (layout.menuOpen) {
         RenderMainMenu();
     }
 
-    RenderEspOverlay(ImGui::GetBackgroundDrawList(), io.DisplaySize);
+    if (playable) {
+        RenderEspOverlay(ImGui::GetBackgroundDrawList(), io.DisplaySize);
 
-    int players = 0, bots = 0;
-    if (ctx.backend) {
-        for (const auto& e : ctx.backend->GetEntities()) {
-            if (e.isBot) ++bots;
-            else ++players;
+        int players = 0, bots = 0;
+        if (ctx.backend) {
+            for (const auto& e : ctx.backend->GetEntities()) {
+                if (e.isBot) ++bots;
+                else ++players;
+            }
         }
-    }
-    if (ctx.esp.playerCount) {
-        RenderDynamicIsland(ImGui::GetForegroundDrawList(), io.DisplaySize, players, bots);
+        if (ctx.esp.playerCount) {
+            RenderDynamicIsland(ImGui::GetForegroundDrawList(), io.DisplaySize, players, bots);
+        }
     }
     RenderFloatingHUD();
 }
 
 bool IsPointInMenuOrFloatingHUD(float x, float y, float viewW, float viewH) {
     const auto& ctx = IosUIBridge::GetContext();
-    if (!ctx.backend || !ctx.backend->IsPlayableScene()) return false;
     const auto& layout = ctx.layout;
 
     if (ctx.backend && ctx.backend->GetFlyEnabled() && !layout.menuOpen) {
