@@ -147,10 +147,13 @@ void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
             }
 
             if (cfg.espShowBox) {
+                const ImU32 boxCol = TeamAccentColor(e.teamId, e.isBot, e.isKnocked);
                 if (cfg.espBoxStyle == static_cast<int>(BoxStyle::CornerBox)) {
-                    DrawCornerBox(drawList, boxX, boxY, boxW, boxH, col, 1.5f);
+                    DrawCornerBox(drawList, boxX, boxY, boxW, boxH, IM_COL32(0, 0, 0, 180), 3.0f);
+                    DrawCornerBox(drawList, boxX, boxY, boxW, boxH, boxCol, 1.6f);
                 } else {
-                    drawList->AddRect(ImVec2(boxX, boxY), ImVec2(boxX + boxW, boxY + boxH), col, 0.0f, 0, 1.5f);
+                    drawList->AddRect(ImVec2(boxX, boxY), ImVec2(boxX + boxW, boxY + boxH), IM_COL32(0, 0, 0, 175), 5.0f, 0, 3.0f);
+                    drawList->AddRect(ImVec2(boxX, boxY), ImVec2(boxX + boxW, boxY + boxH), boxCol, 5.0f, 0, 1.5f);
                 }
             }
 
@@ -159,8 +162,15 @@ void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
                     const auto& a = e.bones[pair[0]];
                     const auto& b = e.bones[pair[1]];
                     if (a.valid && b.valid) {
-                        drawList->AddLine(ImVec2(a.x, a.y), ImVec2(b.x, b.y), IM_COL32(255, 255, 255, 225), 1.3f);
+                        drawList->AddLine(ImVec2(a.x, a.y), ImVec2(b.x, b.y), IM_COL32(0, 0, 0, 210), 3.6f);
+                        drawList->AddLine(ImVec2(a.x, a.y), ImVec2(b.x, b.y), IM_COL32(255, 255, 255, 255), 1.8f);
                     }
+                }
+                if (e.bones[0].valid) {
+                    const float headR = std::clamp(boxH * 0.11f, 3.5f, 10.0f);
+                    const ImVec2 hp(e.bones[0].x, e.bones[0].y);
+                    drawList->AddCircle(hp, headR, IM_COL32(0, 0, 0, 220), 20, 3.8f);
+                    drawList->AddCircle(hp, headR, IM_COL32(255, 255, 255, 255), 20, 1.8f);
                 }
             }
 
