@@ -483,7 +483,8 @@ static void InstallTouchHook(void) {
         fin.scrollDeltaY = scrollDelta;
         fin.lowQuality   = _lowTier;
 
-        Poseidon::PythonBridge::Instance().UpdateScreenMetrics(w, h, sx, sy);
+        const float gameScale = (float)std::max<CGFloat>(UIScreen.mainScreen.nativeScale, 1.0);
+        Poseidon::PythonBridge::Instance().UpdateScreenMetrics(w, h, gameScale, gameScale);
 
         const bool authorized = KeyAuth::IsAuthorized();
         Poseidon::EspSnapshot snap;

@@ -39,7 +39,7 @@ double EpochSeconds() {
 
 std::pair<float, float> MapProjectedPoint(float x, float y, float width, float height,
                                           float scaleX, float scaleY, int mode) {
-    if (mode == 1 || (mode == 0 && std::fabs(x) <= 2.0f && std::fabs(y) <= 2.0f)) {
+    if (mode == 1 || (std::fabs(x) <= 2.0f && std::fabs(y) <= 2.0f)) {
         return {x * width, y * height};
     }
     return {x / std::max(1.0f, scaleX), y / std::max(1.0f, scaleY)};
@@ -307,11 +307,22 @@ void PythonBridge::ReadSurfaceData(float screenW, float screenH, float scaleX, f
     sLastMtimeNsec = st.st_mtimespec.tv_nsec;
     sLastSize = st.st_size;
 
-    std::ifstream ifs(path);
+    std::ifstream ifs(path, std::ios::binary);
     if (!ifs.is_open()) return;
 
+    std::string raw((std::istreambuf_iterator<char>(ifs)), std::istreambuf_iterator<char>());
+    if (raw.empty()) return;
+
+    // _pb_publish() in 0xposeidon_hariki.py XOR-scrambles .surface_data.bin with 0x5A
+    if (raw[0] != '0' && (raw[0] < '1' || raw[0] > '9')) {
+        for (char& ch : raw) {
+            ch = static_cast<char>(static_cast<unsigned char>(ch) ^ 0x5Au);
+        }
+    }
+
+    std::istringstream iss(raw);
     std::string header;
-    if (!std::getline(ifs, header) || header.empty()) return;
+    if (!std::getline(iss, header) || header.empty()) return;
 
     EspSnapshot snap;
     snap.timestampSec = SteadySeconds();
@@ -339,7 +350,7 @@ void PythonBridge::ReadSurfaceData(float screenW, float screenH, float scaleX, f
     const float camYaw = std::atan2(view[6], view[8]);
 
     std::string line;
-    while (std::getline(ifs, line)) {
+    while (std::getline(iss, line)) {
         if (line.empty()) continue;
         const size_t pipe1 = line.find('|');
         const size_t pipe2 = (pipe1 == std::string::npos) ? std::string::npos : line.find('|', pipe1 + 1);

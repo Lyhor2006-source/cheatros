@@ -430,8 +430,8 @@ void SyncModelToCheatConfig(const UiModel& m) {
     cfg.aimSilentDistance  = m.silentDistance;
     cfg.aimFovRadius       = m.fov;
     cfg.aimDistance        = m.aimRange;
-    cfg.aimSmoothness      = std::clamp(1.0f + (100.0f - m.aimAssist) * 0.24f, 1.0f, 25.0f);
-    cfg.aimPower           = std::clamp(0.5f + m.aimAssist * 0.02f, 0.5f, 2.5f);
+    cfg.aimSmoothness      = 1.0f;
+    cfg.aimPower           = std::clamp(m.aimAssist / 100.0f, 0.10f, 1.0f);
     cfg.aimVisibleCheck    = m.visibleCheck;
     cfg.aimIgnoreKnocked   = m.ignoreKnocked;
     cfg.aimShowFovCircle   = m.fovCircle;
