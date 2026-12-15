@@ -115,7 +115,7 @@ std::string CheatConfig::serializeAimCfg(float screenW, float screenH, float sca
     c[10] = static_cast<double>(aimDistance);
     c[11] = static_cast<double>((aimSilent || aimSilent360) ? std::max(10.0f, aimSilentDistance) : aimDistance);
     c[13] = aimSilent ? 1.0 : 0.0;
-    c[14] = aimSilent360 ? 1.0 : 0.0;
+    c[14] = (aimSilent360 || aimSilent360Target) ? 1.0 : 0.0;
     // Framebuffer & viewport metrics [16..21] expected by _pb_aim_screen
     c[16] = static_cast<double>(fbW);
     c[17] = static_cast<double>(fbH);
@@ -354,7 +354,8 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
     sig.scaleY = scaleY;
 
     const double nowSteady = SteadySeconds();
-    if (sHasSig && sig == sLastSig && (nowSteady - sLastWriteSec) < 1.0) {
+    const double heartbeatSec = (cfg.aimSilent || cfg.aimSilent360 || cfg.aimSilent360Target) ? 0.5 : 1.5;
+    if (sHasSig && sig == sLastSig && (nowSteady - sLastWriteSec) < heartbeatSec) {
         return;
     }
     sLastSig = sig;

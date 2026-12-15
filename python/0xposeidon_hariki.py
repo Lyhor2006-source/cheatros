@@ -86,6 +86,72 @@ def _pb_health(entity):
     sample = _pb_health_sample(entity)
     return sample['hp'], sample['max_hp']
 
+def _pb_world_position(entity):
+    import math
+    try:
+        point = getattr(entity, 'position', None)
+        if point is None:
+            return False
+        return all(not math.isnan(v) and not math.isinf(v) for v in (point.x, point.y, point.z))
+    except Exception:
+        return False
+
+def _pb_is_training_dummy(entity):
+    if entity is None:
+        return False
+    try:
+        if getattr(entity, 'isTrainingTarget', False):
+            return True
+    except Exception:
+        pass
+    try:
+        name = ' '.join(cls.__name__.lower() for cls in type(entity).__mro__)
+        return any(w in name for w in ('dummy', 'trainingtarget', 'practicetarget', 'targetdummy', 'shoottarget'))
+    except Exception:
+        return False
+
+def _pb_gameplay_player(entity):
+    if entity is None or not _pb_world_position(entity):
+        return False
+    name = type(entity).__name__.lower()
+    if any(word in name for word in ('account', 'login', 'lobby', 'preview', 'selection')):
+        return False
+    if 'battleground' in name:
+        return True
+    view = callable(getattr(entity, 'getViewPos', None))
+    camera = getattr(entity, 'camCtrlComp', None) is not None
+    weapons = (hasattr(entity, 'dtsCurWeapon') and hasattr(entity, 'dtsWeaponMagazineBullets')) or any(
+        getattr(entity, key, None) is not None for key in ('weapon_mgr', 'weapon_bag', 'weaponManager'))
+    space = getattr(entity, 'space', None)
+    space_id = getattr(entity, 'spaceID', None)
+    world = space is not None or space_id not in (None, 0)
+    mode_name = name + ' ' + type(space).__name__.lower()
+    training = any(word in mode_name for word in ('rostopia', 'rostopt', 'training', 'freeparadise', 'paradise', 'sandbox', 'ugc', 'playground'))
+    return bool(world and ((weapons and camera) or (training and (camera or weapons or view))))
+
+def _pb_combat_entity(entity):
+    if entity is None or not _pb_world_position(entity):
+        return False
+    classes = [cls.__name__.lower() for cls in type(entity).__mro__]
+    name = ' '.join(classes)
+    if 'battleground' in name and not any(w in name for w in ('car', 'vehicle', 'boat', 'bike', 'plane', 'drop', 'item', 'box')):
+        return True
+    if any(word in name for word in ('space', 'projectile', 'vehicle', 'bicycle', 'bike', 'motorcycle',
+                                     'boat', 'helicopter', 'aircraft', 'truck', 'jeep', 'buggy', 'sedan',
+                                     'dropitem', 'pickup', 'trigger', 'camera', 'account')):
+        return False
+    if any(cls.endswith(('car', 'bus', 'suv', 'van', 'kart', 'plane')) or
+           cls.startswith(('car', 'battlegroundcar', 'dtscar')) for cls in classes):
+        return False
+    if _pb_flag((entity,), ('isVehicle', 'isCar', 'isBike', 'isBoat')):
+        return False
+    if _pb_is_training_dummy(entity):
+        return True
+    health = any(hasattr(entity, key) for key in ('hp', 'health', 'isAlive', 'isWounded', 'maxHp'))
+    body = getattr(entity, 'model', None) is not None or any(callable(getattr(entity, key, None)) for key in ('getModelCenter', 'getViewPos'))
+    avatar = any(word in name for word in ('player', 'avatar', 'character', 'robot', 'dummy', 'freeparadise', 'paradise', 'rostopia'))
+    return bool((health or _pb_flag((entity,), ('isPlayer', 'isTrainingTarget'))) and body and (avatar or _pb_flag((entity,), ('isPlayer', 'isTrainingTarget'))))
+
 def _pb_target_alive(entity):
     try:
         dead = getattr(entity, 'deadInGame', False)
@@ -94,7 +160,12 @@ def _pb_target_alive(entity):
         alive = alive() if callable(alive) else alive
         if dead or alive is False or alive == 0:
             return False
-        return _pb_health(entity)[0] > 0
+        hp, mhp = _pb_health(entity)
+        if hp > 0:
+            return True
+        if _pb_is_training_dummy(entity) and mhp == 0:
+            return True
+        return False
     except Exception:
         return False
 
@@ -125,8 +196,8 @@ def _pb_retarget_silent(bone_override=None):
     if not config or len(config) < 15:
         _pb_clear_silent()
         return False
-    bone = _pb_current_bone(config[7]) if bone_override is None else bone_override
-    if (_PB_SIL['t'] is not None and 0.0 <= now - _PB_SIL['ts'] <= .3 and
+    bone = _PB_SIL.get('bone', _pb_current_bone(config[7])) if bone_override is None else bone_override
+    if (_PB_SIL['t'] is not None and 0.0 <= now - _PB_SIL['ts'] <= .35 and
             _pb_silent_target_valid(_PB_SIL.get('local'), _PB_SIL.get('entity'))):
         if config[14] >= .5:
             entity = _PB_SIL['entity']
@@ -146,7 +217,7 @@ def _pb_retarget_silent(bone_override=None):
     try:
         frame = _PB_SIL_FRAME
         me = frame.get('local')
-        if me is None or not 0.0 <= now - frame.get('ts', 0.0) <= .08:
+        if me is None or not 0.0 <= now - frame.get('ts', 0.0) <= .20:
             return False
         origin = me.position
 
@@ -1269,16 +1340,18 @@ def _pb_owner_ray_valid(rail, bone_override=None):
         return True  # Preserve the separate Client trajectory path.
     if len(c) < 55:
         return False
+    now = time.time()
+    if not (c[47] >= .5 and 0 <= now - c[42] <= 5.0 and _PB_NRS['sil']):
+        return False
+    if not (_pb_retarget_silent(bone_override) and
+            _pb_silent_target_valid(_PB_SIL.get('local'), _PB_SIL.get('entity')) and
+            _PB_SIL['t'] is not None and 0 <= now - _PB_SIL['ts'] <= .35):
+        return False
     try:
         unused, entity, unused_weapon, current_rail = _pb_local_attack()
-        return (_pb_retarget_silent(bone_override) and
-                _pb_silent_target_valid(_PB_SIL.get('local'), _PB_SIL.get('entity')) and
-                rail is current_rail and entity.id == _PB_SIL.get('owner_id') and
-                c[47] >= .5 and 0 <= time.time() - c[42] <= .75 and
-                _PB_NRS['sil'] and _PB_SIL['t'] is not None and
-                0 <= time.time() - _PB_SIL['ts'] <= .3)
+        return rail is current_rail and entity.id == _PB_SIL.get('owner_id')
     except Exception:
-        return False
+        return _pb_local_shot_valid(rail)
 
 
 
@@ -1346,22 +1419,12 @@ def _pb_origin(it, cam):
                     return (x.x, x.y, x.z)
     return cam
 def _pb_silgen(g, t, cam, entity, me, selected_at, rail=None):
-    # Latch once for the emitted trajectory, independently of enemy selection.
-    # Rechecks, pellets and interleaved iterators keep their own shot's joint.
-    shot_checked = False
-    shot_bone = None
     for it in g:
         try:
-            if not shot_checked:
-                shot_checked = True
-                config = _PB_NRS.get('config') or _pb_aimcfg() or []
-                if (len(config) >= 8 and int(config[7]) == 3 and
-                        (_PB_NRS['sil'] or config[0] >= .5) and _pb_local_shot_valid(rail)):
-                    shot_bone = _pb_next_shot_bone()
             if not _PB_NRS['sil']:
                 yield it
                 continue
-            if not _pb_retarget_silent(shot_bone) or not _pb_owner_ray_valid(rail, shot_bone):
+            if not _pb_retarget_silent(None) or not _pb_owner_ray_valid(rail, None):
                 yield it
                 continue
             t, cam = _PB_SIL['t'], _PB_SIL['cam']
@@ -1506,6 +1569,7 @@ def _pb_silent(me, cands, allc, cache_frame=True, bone_override=None):
     except Exception:
         _PB_SIL['cam'] = None
     _PB_SIL['t'] = t
+    _PB_SIL['bone'] = best_bone
     _PB_SIL['owner_id'] = getattr(me, 'id', None)
     _PB_SIL['ts'] = time.time()
     _PB_SIL['dist'] = edist
@@ -1553,9 +1617,8 @@ def _pb_nrs_tick():
         return
     _PB_NRS['nr'] = False
     _PB_NRS['ns'] = False
-    _PB_NRS['sil'] = (len(c) >= 14 and c[13] >= 0.5) or (len(c) >= 15 and c[14] >= 0.5)
-    observe_shots = c[0] >= .5 and int(c[7]) == 3
-    if (_PB_NRS['sil'] or observe_shots) and time.time() >= _PB_NRS.get('next_install', 0):
+    _PB_NRS['sil'] = (len(c) >= 14 and c[13] >= 0.5) or (len(c) >= 15 and c[14] >= 0.5) or (len(c) >= 48 and c[47] >= 0.5)
+    if _PB_NRS['sil'] and time.time() >= _PB_NRS.get('next_install', 0):
         _PB_NRS['next_install'] = time.time() + 1.0
         _pb_nrs_install()  # Re-check bindings after weapon/class initialization or replacement.
 _PB_VIS = {}
@@ -1737,9 +1800,15 @@ def _pb_enemy(me, entity):
             pass
     if my_team is not None and other_team is not None:
         return 1
+    if _pb_is_training_dummy(entity):
+        return 1
     # The live game API can resolve opponents when numeric IDs are absent.
     # A positive teammate result in either direction takes precedence.
-    return method_enemy if method_enemy is not None else -1
+    if method_enemy is not None:
+        return method_enemy
+    if _pb_combat_entity(entity):
+        return 1
+    return -1
 
 def _pb_weapon_kind(entity):
     # Resolve only exposed weapon names; numeric IDs are not guessed.
@@ -1840,8 +1909,7 @@ def _pb_esp(g):
     me6 = [0.0] * 9
     try:
         me = BigWorld.player()
-        tn0 = type(me).__name__ if me is not None else 'None'
-        if me is None or 'BattleGround' not in tn0:
+        if not _pb_gameplay_player(me):
             raise _PBNotBattle('not battle')
         delay = 0.020
         ents = BigWorld.entities
@@ -1879,22 +1947,12 @@ def _pb_esp(g):
             cam = me.getViewPos() if hasattr(me, 'getViewPos') else mp
         for k in list(ents.keys()):
             e = ents[k]
-            tn = type(e).__name__
-            if 'BattleGround' not in tn or e is me:
+            if e is me or not _pb_combat_entity(e):
                 continue
             try:
                 eid = int(getattr(e, 'id', k) or k)
                 hp, mhp = _pb_health(e)
-                is_alive = True
-                try:
-                    if hasattr(e, 'isAlive'):
-                        v_alive = e.isAlive
-                        is_alive = bool(v_alive() if callable(v_alive) else v_alive)
-                    elif hasattr(e, 'hp'):
-                        is_alive = hp != 0
-                except Exception:
-                    is_alive = True
-                if not is_alive:
+                if not _pb_target_alive(e):
                     _PB_BMAP.pop(eid, None)
                     continue
                 live_bone_ids.add(eid)

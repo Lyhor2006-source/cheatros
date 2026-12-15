@@ -365,12 +365,10 @@ float SectionPreferences(ImDrawList* dl, UiModel& m, float x, float y, float w) 
 
     const float btnH = 36.f;
     const float msgH = showMsg ? (FontHeight(GetFonts().caption) + 6.f) : 0.f;
-    const float h = kPanelPad * 2.f + kHeadingH + kToggleH * 3.f + 10.f + btnH + 8.f + msgH;
+    const float h = kPanelPad * 2.f + kHeadingH + kToggleH + 10.f + btnH + 4.f + msgH;
     SectionPanel(dl, x, y, w, h, "PREFERENCES");
     const float rx = x + kPanelPad, rw = w - kPanelPad * 2.f;
     float ry = y + kPanelPad + kHeadingH;
-    ToggleLine(dl, "pref_crosshair", rx, ry, rw, kToggleH, "Screen Crosshair", &m.screenCrosshair);
-    ry += kToggleH;
     ToggleLine(dl, "pref_hide_rec", rx, ry, rw, kToggleH, "Hide in Recordings", &m.hideInRecordings);
     ry += kToggleH;
     RowDivider(dl, rx, ry, rw);
@@ -391,17 +389,12 @@ float SectionPreferences(ImDrawList* dl, UiModel& m, float x, float y, float w) 
         }
         sCfgMsgUntil = now + 2.5;
     }
-    ry += btnH + 8.f;
+    ry += btnH + 4.f;
 
     if (showMsg) {
         TextFit(dl, GetFonts().caption, ImVec2(rx + 4.f, ry), col::TextDim, sCfgMsg, rw - 8.f);
-        ry += FontHeight(GetFonts().caption) + 6.f;
     }
 
-    bool resetClick = false;
-    if (ToggleLine(dl, "pref_reset", rx, ry, rw, kToggleH, "Reset All Settings", &resetClick) && resetClick) {
-        m.resetRequested = true;
-    }
     return y + h;
 }
 
@@ -492,7 +485,7 @@ void SyncModelToCheatConfig(const UiModel& m) {
     cfg.memNoRecoil              = m.memNoRecoil;
     cfg.memAutoScope             = m.memAutoScope;
     cfg.memAutoScopeMode         = m.memAutoScopeMode;
-    cfg.settingsCrosshair        = m.screenCrosshair;
+    cfg.settingsCrosshair        = false;
     cfg.settingsHideInRecordings = m.hideInRecordings;
 }
 
