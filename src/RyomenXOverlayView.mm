@@ -3,7 +3,7 @@
 #import "CaptureContainerView.h"
 #import "BrandAssets.h"
 #import "IosGameBridge.h"
-// #import "KeyAuth.h"  // REMOVED - no license system
+#import "KeyAuth.h"
 #import "DeviceIdSpoofer.h"
 #import "AntiCheatBypass.h"
 #import "IosUI.h"
@@ -396,8 +396,8 @@ void RyomenXSetCaptureProtectionEnabled(RyomenXOverlayView* overlay, BOOL enable
             RyomenXSetCaptureProtectionEnabled(self, ctx.layout.hideRecording ? YES : NO);
         }
 
-        // KeyAuth::Init();  // REMOVED - no license
-        if (ctx.backend && true) {  // Always authorized
+        KeyAuth::Init();
+        if (ctx.backend && KeyAuth::IsAuthorized()) {
             ctx.backend->TickFrame(w, h, dt);
         }
 

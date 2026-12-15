@@ -30,7 +30,7 @@ set(ROSMODV2_UI_SOURCES
     src/CaptureContainerView.mm
     src/RyomenXOverlayView.mm
     src/IosUI.mm
-    # src/KeyAuth.mm  # REMOVED - no license system
+    src/KeyAuth.mm
     src/ui/Theme.cpp
     src/ui/Widgets.cpp
     src/MachMemory.cpp
