@@ -145,7 +145,7 @@ bool MemoryCheats::ApplyOrRestore(MemoryFeature feat, bool enable, float param) 
         }
         st.scanning = true;
         std::atomic<bool> wanted{true};
-        auto regions = MachMemory::EnumerateRegions(true);
+        auto regions = MachMemory::QueryAllWritableRegions();
         auto res = gRecoilController.Apply(regions, wanted, 1.0);
         st.scanning = false;
         st.matchedCount = gRecoilController.Count();
