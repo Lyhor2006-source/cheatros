@@ -1,4 +1,4 @@
-"""Regenerate RosPayloadData.cpp from the editable BigWorld Python payload (AES-256-CTR + HMAC-SHA256)."""
+"""Regenerate src/RosPayloadData.cpp from python/0xposeidon_hariki.py (AES-256-CTR + HMAC-SHA256)."""
 
 import hashlib
 import hmac
@@ -8,7 +8,7 @@ from pathlib import Path
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "payload" / "RosPayload.py"
+SOURCE = ROOT / "python" / "0xposeidon_hariki.py"
 OUTPUT = ROOT / "src" / "RosPayloadData.cpp"
 
 
@@ -65,4 +65,4 @@ if __name__ == "__main__":
     plaintext = SOURCE.read_bytes().replace(b"\r\n", b"\n")
     iv, tag, ciphertext = encrypt_payload(plaintext, master_key)
     OUTPUT.write_text(render(iv, tag, ciphertext), encoding="utf-8")
-    print(f"Encrypted {len(plaintext)} bytes -> {OUTPUT.name}")
+    print(f"Encrypted {len(plaintext)} bytes from {SOURCE.name} -> {OUTPUT.name}")

@@ -1,0 +1,607 @@
+#import "MetalOverlay.h"
+#import "AntiCheatBypass.h"
+#import "CaptureContainerView.h"
+#import "DeviceIdSpoofer.h"
+#import "KeyAuth.h"
+
+#import <QuartzCore/QuartzCore.h>
+#import <objc/runtime.h>
+
+#include "CheatConfig.h"
+#include "ESPRenderer.h"
+#include "MemoryCheats.h"
+#include "PythonBridge.h"
+#include "imgui.h"
+#include "imgui_impl_metal.h"
+#include "ui/MenuUi.h"
+#include "ui/Theme.h"
+#include "ui/UiBridge.h"
+#include "ui/UiModel.h"
+
+#include <algorithm>
+#include <cfloat>
+#include <cmath>
+#include <string>
+
+namespace Poseidon {
+static CheatConfig gConfig;
+CheatConfig& GetConfig() { return gConfig; }
+} // namespace Poseidon
+
+static ui::UiModel gPoseidonModel;
+static ui::LogBuffer gPoseidonLog;
+
+namespace ui {
+
+std::string ReadClipboardText() {
+    @autoreleasepool {
+        NSString* clip = [UIPasteboard generalPasteboard].string;
+        if (!clip || clip.length == 0) return {};
+        NSString* trimmed = [clip stringByTrimmingCharactersInSet:[NSCharacterSet whitespaceAndNewlineCharacterSet]];
+        return trimmed.UTF8String ? std::string(trimmed.UTF8String) : std::string();
+    }
+}
+
+void WriteClipboardText(const char* text) {
+    if (!text) return;
+    @autoreleasepool {
+        [UIPasteboard generalPasteboard].string = [NSString stringWithUTF8String:text];
+    }
+}
+
+void SaveUiPreferences(const UiModel& m) {
+    @autoreleasepool {
+        NSDictionary* dict = @{
+            @"masterAim": @(m.masterAim),
+            @"aimLock": @(m.aimLock),
+            @"triggerMode": @(m.triggerMode),
+            @"silentAim": @(m.silentAim),
+            @"silent360": @(m.silent360),
+            @"aimSilent360Target": @(m.aimSilent360Target),
+            @"silentDistance": @(m.silentDistance),
+            @"fov": @(m.fov),
+            @"aimRange": @(m.aimRange),
+            @"aimAssist": @(m.aimAssist),
+            @"visibleCheck": @(m.visibleCheck),
+            @"ignoreKnocked": @(m.ignoreKnocked),
+            @"targetBots": @(m.targetBots),
+            @"fovCircle": @(m.fovCircle),
+            @"aimLine": @(m.aimLine),
+            @"targetBone": @(m.targetBone),
+            @"espMaster": @(m.espMaster),
+            @"espLines": @(m.espLines),
+            @"espShowBox": @(m.espShowBox),
+            @"espSkeleton": @(m.espSkeleton),
+            @"espHealthBar": @(m.espHealthBar),
+            @"espPlayerName": @(m.espPlayerName),
+            @"espDistance": @(m.espDistance),
+            @"espEdgeArrows": @(m.espEdgeArrows),
+            @"espEnemyCount": @(m.espEnemyCount),
+            @"espXRay": @(m.espXRay),
+            @"espBoxStyle": @(m.espBoxStyle),
+            @"espLineOrigin": @(m.espLineOrigin),
+            @"espLineHeight": @(m.espLineHeight),
+            @"memSpeedValue": @(m.memSpeedValue),
+            @"memAutoScopeMode": @(m.memAutoScopeMode),
+            @"screenCrosshair": @(m.screenCrosshair),
+            @"hideInRecordings": @(m.hideInRecordings),
+        };
+        [[NSUserDefaults standardUserDefaults] setObject:dict forKey:@"PoseidonHarikiPrefsV2"];
+        [[NSUserDefaults standardUserDefaults] synchronize];
+    }
+}
+
+void LoadUiPreferences(UiModel& m) {
+    @autoreleasepool {
+        NSDictionary* dict = [[NSUserDefaults standardUserDefaults] dictionaryForKey:@"PoseidonHarikiPrefsV2"];
+        if (![dict isKindOfClass:[NSDictionary class]]) return;
+        auto readBool = [&](NSString* k, bool& dst) {
+            id v = dict[k];
+            if ([v respondsToSelector:@selector(boolValue)]) dst = [v boolValue];
+        };
+        auto readInt = [&](NSString* k, int& dst) {
+            id v = dict[k];
+            if ([v respondsToSelector:@selector(intValue)]) dst = [v intValue];
+        };
+        auto readFloat = [&](NSString* k, float& dst) {
+            id v = dict[k];
+            if ([v respondsToSelector:@selector(floatValue)]) dst = [v floatValue];
+        };
+        readBool(@"masterAim", m.masterAim);
+        readBool(@"aimLock", m.aimLock);
+        readInt(@"triggerMode", m.triggerMode);
+        readBool(@"silentAim", m.silentAim);
+        readBool(@"silent360", m.silent360);
+        readBool(@"aimSilent360Target", m.aimSilent360Target);
+        readFloat(@"silentDistance", m.silentDistance);
+        readFloat(@"fov", m.fov);
+        readFloat(@"aimRange", m.aimRange);
+        readFloat(@"aimAssist", m.aimAssist);
+        readBool(@"visibleCheck", m.visibleCheck);
+        readBool(@"ignoreKnocked", m.ignoreKnocked);
+        readBool(@"targetBots", m.targetBots);
+        readBool(@"fovCircle", m.fovCircle);
+        readBool(@"aimLine", m.aimLine);
+        readInt(@"targetBone", m.targetBone);
+        readBool(@"espMaster", m.espMaster);
+        readBool(@"espLines", m.espLines);
+        readBool(@"espShowBox", m.espShowBox);
+        readBool(@"espSkeleton", m.espSkeleton);
+        readBool(@"espHealthBar", m.espHealthBar);
+        readBool(@"espPlayerName", m.espPlayerName);
+        readBool(@"espDistance", m.espDistance);
+        readBool(@"espEdgeArrows", m.espEdgeArrows);
+        readBool(@"espEnemyCount", m.espEnemyCount);
+        readBool(@"espXRay", m.espXRay);
+        readInt(@"espBoxStyle", m.espBoxStyle);
+        readInt(@"espLineOrigin", m.espLineOrigin);
+        readFloat(@"espLineHeight", m.espLineHeight);
+        readFloat(@"memSpeedValue", m.memSpeedValue);
+        readInt(@"memAutoScopeMode", m.memAutoScopeMode);
+        readBool(@"screenCrosshair", m.screenCrosshair);
+        readBool(@"hideInRecordings", m.hideInRecordings);
+    }
+}
+
+} // namespace ui
+
+namespace {
+
+constexpr float kScrollStartPx       = 8.f;
+constexpr float kVerticalBias        = 1.2f;
+constexpr float kFlingMinSpeed       = 10.f;
+constexpr float kFlingMaxSpeed       = 4000.f;
+constexpr float kFlingDecayPerSecond = 3.2f;
+constexpr double kStaleVelocitySec   = 0.08;
+
+std::string BundleFontPath(NSString* name) {
+    NSString* p = [[NSBundle mainBundle] pathForResource:name ofType:@"ttf"];
+    if (!p) p = [[NSBundle mainBundle] pathForResource:name ofType:@"ttf" inDirectory:@"Fonts"];
+    return p != nil ? std::string(p.fileSystemRepresentation) : std::string();
+}
+
+static __weak MTKSurfaceCompositorView* gOverlayView = nil;
+static id gBecomeActiveObs = nil;
+static id gKeyWindowObs = nil;
+
+static UIWindow* FindActiveKeyWindow(void) {
+    UIApplication* app = [UIApplication sharedApplication];
+    if (@available(iOS 13.0, *)) {
+        UIWindow* fallback = nil;
+        for (UIScene* scene in app.connectedScenes) {
+            if (![scene isKindOfClass:[UIWindowScene class]]) continue;
+            UIWindowScene* ws = (UIWindowScene*)scene;
+            if (scene.activationState != UISceneActivationStateForegroundActive && fallback) continue;
+            for (UIWindow* w in ws.windows) {
+                if (w.isHidden) continue;
+                if (w.isKeyWindow) return w;
+                if (!fallback) fallback = w;
+            }
+        }
+        if (fallback) return fallback;
+    }
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+    return app.keyWindow ?: app.windows.firstObject;
+#pragma clang diagnostic pop
+}
+
+static CaptureContainerView* FindCaptureContainer(UIView* view) {
+    UIView* cur = view.superview;
+    while (cur) {
+        if ([cur isKindOfClass:[CaptureContainerView class]]) return (CaptureContainerView*)cur;
+        cur = cur.superview;
+    }
+    return nil;
+}
+
+static void SetCaptureProtection(MTKSurfaceCompositorView* overlay, BOOL enabled) {
+    if (!overlay) return;
+    CaptureContainerView* existing = FindCaptureContainer(overlay);
+    if (enabled && existing) {
+        Poseidon::GetConfig().captureProtectionActive = true;
+        return;
+    }
+    if (!enabled && !existing) {
+        Poseidon::GetConfig().captureProtectionActive = false;
+        return;
+    }
+
+    UIWindow* hostWin = overlay.window ?: FindActiveKeyWindow();
+    if (!hostWin) return;
+
+    if (enabled) {
+        [overlay removeFromSuperview];
+        CaptureContainerView* container = [[CaptureContainerView alloc] initWithFrame:hostWin.bounds];
+        container.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        [hostWin addSubview:container];
+        [container attachContent:overlay];
+        Poseidon::GetConfig().captureProtectionActive = true;
+    } else {
+        [overlay removeFromSuperview];
+        [existing removeFromSuperview];
+        overlay.frame = hostWin.bounds;
+        [hostWin addSubview:overlay];
+        Poseidon::GetConfig().captureProtectionActive = false;
+    }
+}
+
+static void AttachOverlayToKeyWindow(void);
+
+static void ToggleMenuWithDebounce(void) {
+    static CFTimeInterval sLastToggle = 0;
+    CFTimeInterval now = CACurrentMediaTime();
+    if (now - sLastToggle < 0.35) return;
+    sLastToggle = now;
+
+    dispatch_async(dispatch_get_main_queue(), ^{
+        gPoseidonModel.menuOpen = !gPoseidonModel.menuOpen;
+        Poseidon::GetConfig().menuOpen = gPoseidonModel.menuOpen;
+        if (!gPoseidonModel.menuOpen) {
+            ui::SaveUiPreferences(gPoseidonModel);
+        }
+        AttachOverlayToKeyWindow();
+    });
+}
+
+// Reliable 3-finger double-tap hook on UIWindow sendEvent: (never blocked by game views)
+static IMP gOrigSendEvent = nullptr;
+static void PoseidonSendEvent(id self, SEL _cmd, UIEvent* event) {
+    if (gOrigSendEvent) {
+        ((void (*)(id, SEL, UIEvent*))gOrigSendEvent)(self, _cmd, event);
+    }
+    if (!event || event.type != UIEventTypeTouches) return;
+
+    static int sPeakTouches = 0;
+    static CFTimeInterval sLastTapEnd = 0;
+    static int sTapCount = 0;
+
+    NSSet<UITouch*>* allTouches = [event allTouches];
+    int activeTouches = 0;
+    for (UITouch* t in allTouches) {
+        if (t.phase == UITouchPhaseBegan || t.phase == UITouchPhaseMoved || t.phase == UITouchPhaseStationary) {
+            ++activeTouches;
+        }
+    }
+
+    CFTimeInterval now = CACurrentMediaTime();
+    if (activeTouches > 0) {
+        if (activeTouches > sPeakTouches) sPeakTouches = activeTouches;
+    } else {
+        if (sPeakTouches >= 3) {
+            if (now - sLastTapEnd <= 0.45) {
+                ++sTapCount;
+            } else {
+                sTapCount = 1;
+            }
+            sLastTapEnd = now;
+            if (sTapCount >= 2) {
+                sTapCount = 0;
+                ToggleMenuWithDebounce();
+            }
+        }
+        sPeakTouches = 0;
+    }
+}
+
+static void InstallTouchHook(void) {
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        Method m = class_getInstanceMethod([UIWindow class], @selector(sendEvent:));
+        if (m) {
+            gOrigSendEvent = method_setImplementation(m, (IMP)PoseidonSendEvent);
+        }
+    });
+}
+
+} // namespace
+
+@implementation MTKSurfaceCompositorView {
+    BOOL _imguiReady;
+    UITouch* _activeTouch;
+    CGPoint _touchStart;
+    CGPoint _touchLast;
+    NSTimeInterval _touchLastTime;
+    BOOL _scrolling;
+    float _velocity;
+    float _pendingScroll;
+    BOOL _lowTier;
+}
+
+- (instancetype)initWithFrame:(CGRect)frame device:(id<MTLDevice>)device {
+    self = [super initWithFrame:frame device:device];
+    if (self) {
+        self.delegate = self;
+        self.colorPixelFormat = MTLPixelFormatBGRA8Unorm;
+        self.clearColor = MTLClearColorMake(0.0, 0.0, 0.0, 0.0);
+        self.backgroundColor = [UIColor clearColor];
+        self.opaque = NO;
+        self.layer.opaque = NO;
+        self.framebufferOnly = NO;
+        self.preferredFramesPerSecond = std::max<NSInteger>(UIScreen.mainScreen.maximumFramesPerSecond, 60);
+        self.multipleTouchEnabled = NO;
+        self.commandQueue = [device newCommandQueue];
+
+        _lowTier = NSProcessInfo.processInfo.physicalMemory < 3758096384ULL;
+        const CGFloat nativeScale = std::max<CGFloat>(UIScreen.mainScreen.nativeScale, 1.0);
+        self.contentScaleFactor = _lowTier ? std::min<CGFloat>(nativeScale, 2.0) : nativeScale;
+
+        IMGUI_CHECKVERSION();
+        ImGui::CreateContext();
+        ImGuiIO& io = ImGui::GetIO();
+        io.IniFilename = nullptr;
+        io.ConfigFlags |= ImGuiConfigFlags_IsTouchScreen | ImGuiConfigFlags_NoMouseCursorChange;
+
+        const std::string regular = BundleFontPath(@"JetBrainsMono-Regular");
+        const std::string bold    = BundleFontPath(@"JetBrainsMono-Bold");
+        ui::LoadFonts(io, (float)self.contentScaleFactor,
+                      regular.empty() ? nullptr : regular.c_str(),
+                      bold.empty() ? nullptr : bold.c_str());
+        ui::ApplyStyle();
+        ImGui_ImplMetal_Init(device);
+        _imguiReady = YES;
+    }
+    return self;
+}
+
+- (BOOL)applyCaptureProtection:(BOOL)enabled {
+    SetCaptureProtection(self, enabled);
+    return YES;
+}
+
+- (void)resetInput {
+    _activeTouch = nil;
+    _scrolling = NO;
+    _velocity = 0.f;
+    _pendingScroll = 0.f;
+    if (!_imguiReady) return;
+    ImGuiIO& io = ImGui::GetIO();
+    io.AddMouseButtonEvent(0, false);
+    io.AddMousePosEvent(-FLT_MAX, -FLT_MAX);
+}
+
+#pragma mark - Touch Passthrough & Smooth Scrolling
+
+- (UIView*)hitTest:(CGPoint)point withEvent:(UIEvent*)event {
+    return gPoseidonModel.menuOpen ? self : nil;
+}
+
+- (void)touchesBegan:(NSSet<UITouch*>*)touches withEvent:(UIEvent*)event {
+    if (!_imguiReady || !gPoseidonModel.menuOpen) return;
+    UITouch* t = touches.anyObject;
+    if (!t) return;
+    _activeTouch = t;
+    _touchStart = [t locationInView:self];
+    _touchLast = _touchStart;
+    _touchLastTime = t.timestamp;
+    _scrolling = NO;
+    _velocity = 0.f;
+
+    ImGuiIO& io = ImGui::GetIO();
+    io.AddMousePosEvent((float)_touchStart.x, (float)_touchStart.y);
+    io.AddMouseButtonEvent(0, true);
+}
+
+- (void)touchesMoved:(NSSet<UITouch*>*)touches withEvent:(UIEvent*)event {
+    if (!_imguiReady || !_activeTouch || ![touches containsObject:_activeTouch]) return;
+    CGPoint pt = [_activeTouch locationInView:self];
+    const float dx = (float)(pt.x - _touchStart.x);
+    const float dy = (float)(pt.y - _touchStart.y);
+    const float stepY = (float)(pt.y - _touchLast.y);
+    const double dt = _activeTouch.timestamp - _touchLastTime;
+
+    if (!_scrolling && !ui::Frame().out.lockScroll &&
+        std::fabs(dy) >= kScrollStartPx && std::fabs(dy) > std::fabs(dx) * kVerticalBias) {
+        _scrolling = YES;
+        ImGuiIO& io = ImGui::GetIO();
+        io.AddMouseButtonEvent(0, false);
+        io.AddMousePosEvent(-FLT_MAX, -FLT_MAX);
+    }
+
+    if (_scrolling) {
+        _pendingScroll += stepY;
+        if (dt > 0.0005) {
+            float v = (float)(stepY / dt);
+            _velocity = std::clamp(v, -kFlingMaxSpeed, kFlingMaxSpeed);
+        }
+    } else {
+        ImGui::GetIO().AddMousePosEvent((float)pt.x, (float)pt.y);
+    }
+
+    _touchLast = pt;
+    _touchLastTime = _activeTouch.timestamp;
+}
+
+- (void)touchesEnded:(NSSet<UITouch*>*)touches withEvent:(UIEvent*)event {
+    if (!_imguiReady || !_activeTouch || ![touches containsObject:_activeTouch]) return;
+    if (_scrolling) {
+        if (_activeTouch.timestamp - _touchLastTime > kStaleVelocitySec) _velocity = 0.f;
+    } else {
+        CGPoint pt = [_activeTouch locationInView:self];
+        ImGuiIO& io = ImGui::GetIO();
+        io.AddMousePosEvent((float)pt.x, (float)pt.y);
+        io.AddMouseButtonEvent(0, false);
+    }
+    _activeTouch = nil;
+    _scrolling = NO;
+}
+
+- (void)touchesCancelled:(NSSet<UITouch*>*)touches withEvent:(UIEvent*)event {
+    [self resetInput];
+}
+
+#pragma mark - MTKViewDelegate
+
+- (void)mtkView:(MTKView*)view drawableSizeWillChange:(CGSize)size {}
+
+- (void)drawInMTKView:(MTKView*)view {
+    @autoreleasepool {
+        if ([UIApplication sharedApplication].applicationState != UIApplicationStateActive) return;
+
+        KeyAuth::Init();
+
+        auto& cfg = Poseidon::GetConfig();
+        const bool protectedNow = (FindCaptureContainer(self) != nil);
+        if (cfg.settingsHideInRecordings != protectedNow) {
+            SetCaptureProtection(self, cfg.settingsHideInRecordings ? YES : NO);
+        }
+
+        MTLRenderPassDescriptor* rpd = view.currentRenderPassDescriptor;
+        id<CAMetalDrawable> drawable = view.currentDrawable;
+        if (!rpd || !drawable || view.bounds.size.width <= 0 || view.bounds.size.height <= 0) return;
+
+        rpd.colorAttachments[0].loadAction  = MTLLoadActionClear;
+        rpd.colorAttachments[0].storeAction = MTLStoreActionStore;
+        rpd.colorAttachments[0].clearColor  = MTLClearColorMake(0.0, 0.0, 0.0, 0.0);
+
+        id<MTLCommandBuffer> cmdBuf = [self.commandQueue commandBuffer];
+        id<MTLRenderCommandEncoder> enc = [cmdBuf renderCommandEncoderWithDescriptor:rpd];
+        if (!cmdBuf || !enc) return;
+
+        [CATransaction begin];
+        [CATransaction setDisableActions:YES];
+
+        ImGuiIO& io = ImGui::GetIO();
+        const float w  = (float)view.bounds.size.width;
+        const float h  = (float)view.bounds.size.height;
+        const float sx = (float)(view.drawableSize.width  / view.bounds.size.width);
+        const float sy = (float)(view.drawableSize.height / view.bounds.size.height);
+        io.DisplaySize = ImVec2(w, h);
+        io.DisplayFramebufferScale = ImVec2(sx, sy);
+
+        CFTimeInterval now = CACurrentMediaTime();
+        float dt = (self.lastFrame > 0.0) ? (float)std::clamp(now - self.lastFrame, 0.001, 0.1) : (1.0f / 60.0f);
+        io.DeltaTime = dt;
+        self.lastFrame = now;
+
+        float scrollDelta = _pendingScroll;
+        _pendingScroll = 0.f;
+        if (!_activeTouch && std::fabs(_velocity) >= kFlingMinSpeed) {
+            scrollDelta += _velocity * dt;
+            _velocity *= std::exp(-kFlingDecayPerSecond * dt);
+            if ((scrollDelta > 0.f && ui::Frame().out.atTop) ||
+                (scrollDelta < 0.f && ui::Frame().out.atBottom)) {
+                _velocity = 0.f;
+            }
+        } else if (!_activeTouch) {
+            _velocity = 0.f;
+        }
+
+        UIEdgeInsets sa = view.safeAreaInsets;
+        ui::FrameInput& fin = ui::Frame().in;
+        fin.safeArea     = {(float)sa.top, (float)sa.left, (float)sa.bottom, (float)sa.right};
+        fin.scrollDeltaY = scrollDelta;
+        fin.lowQuality   = _lowTier;
+
+        Poseidon::PythonBridge::Instance().UpdateScreenMetrics(w, h, sx, sy);
+
+        ImGui_ImplMetal_NewFrame(rpd);
+        ImGui::NewFrame();
+
+        // 1. Render ESP / Crosshair / FOV Circle only when authorized
+        if (KeyAuth::IsAuthorized()) {
+            Poseidon::EspSnapshot snap;
+            if (Poseidon::PythonBridge::Instance().GetLatestSnapshot(snap) ||
+                cfg.settingsCrosshair || cfg.aimShowFovCircle) {
+                Poseidon::RenderESPOverlay(w, h, ImGui::GetBackgroundDrawList(), snap, cfg);
+            }
+        }
+
+        // 2. Render Poseidon UI (shows KeyAuth gate until authorized)
+        if (gPoseidonModel.menuOpen) {
+            ui::Draw(gPoseidonModel, gPoseidonLog);
+            if (gPoseidonModel.resetRequested) {
+                Poseidon::MemoryCheats::Instance().RestoreAll();
+                gPoseidonModel = ui::UiModel{};
+                gPoseidonModel.menuOpen = true;
+                ui::SaveUiPreferences(gPoseidonModel);
+            }
+        }
+
+        ImGui::Render();
+        ImGui_ImplMetal_RenderDrawData(ImGui::GetDrawData(), cmdBuf, enc);
+
+        [CATransaction commit];
+        [enc endEncoding];
+        [cmdBuf presentDrawable:drawable];
+        [cmdBuf commit];
+    }
+}
+
+@end
+
+namespace {
+
+static void AttachOverlayToKeyWindow(void) {
+    UIWindow* keyWin = FindActiveKeyWindow();
+    if (!keyWin) {
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(0.5 * NSEC_PER_SEC)),
+                       dispatch_get_main_queue(), ^{ AttachOverlayToKeyWindow(); });
+        return;
+    }
+
+    MTKSurfaceCompositorView* overlay = gOverlayView;
+    if (!overlay) {
+        id<MTLDevice> dev = MTLCreateSystemDefaultDevice();
+        if (!dev) return;
+        overlay = [[MTKSurfaceCompositorView alloc] initWithFrame:keyWin.bounds device:dev];
+        overlay.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+        gOverlayView = overlay;
+    }
+
+    CaptureContainerView* cap = FindCaptureContainer(overlay);
+    if (cap) {
+        if (cap.superview != keyWin) {
+            [cap removeFromSuperview];
+            cap.frame = keyWin.bounds;
+            [keyWin addSubview:cap];
+        }
+        [keyWin bringSubviewToFront:cap];
+    } else {
+        if (overlay.superview != keyWin) {
+            [overlay removeFromSuperview];
+            overlay.frame = keyWin.bounds;
+            [keyWin addSubview:overlay];
+        }
+        [keyWin bringSubviewToFront:overlay];
+    }
+}
+
+} // namespace
+
+__attribute__((constructor))
+static void PoseidonEntry(void) {
+    @autoreleasepool {
+        DeviceIdSpoofer::install();
+        AntiCheatBypass::InstallRuntimeHooks();
+        InstallTouchHook();
+
+        dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)),
+                       dispatch_get_main_queue(), ^{
+            ui::LoadUiPreferences(gPoseidonModel);
+            AttachOverlayToKeyWindow();
+            Poseidon::PythonBridge::Instance().Start();
+
+            if (!gBecomeActiveObs) {
+                gBecomeActiveObs = [[NSNotificationCenter defaultCenter]
+                    addObserverForName:UIApplicationDidBecomeActiveNotification
+                                object:nil
+                                 queue:[NSOperationQueue mainQueue]
+                            usingBlock:^(NSNotification* note) {
+                                (void)note;
+                                AttachOverlayToKeyWindow();
+                            }];
+            }
+            if (!gKeyWindowObs) {
+                gKeyWindowObs = [[NSNotificationCenter defaultCenter]
+                    addObserverForName:UIWindowDidBecomeKeyNotification
+                                object:nil
+                                 queue:[NSOperationQueue mainQueue]
+                            usingBlock:^(NSNotification* note) {
+                                (void)note;
+                                AttachOverlayToKeyWindow();
+                            }];
+            }
+        });
+    }
+}

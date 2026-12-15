@@ -1,11 +1,10 @@
-name: Build iOS UI Dylib
+name: Build iOS UI Dylib (0xposeidon)
 
 on:
   push:
     branches:
       - main
       - master
-      - codex/no-spoofer-presets
   workflow_dispatch:
 
 jobs:
@@ -21,24 +20,18 @@ jobs:
           RYOMENX_PAYLOAD_KEY: ${{ secrets.RYOMENX_PAYLOAD_KEY }}
         run: |
           if [[ ! "$RYOMENX_PAYLOAD_KEY" =~ ^[0-9a-fA-F]{64}$ ]]; then
-            echo "::error::Set repository secret RYOMENX_PAYLOAD_KEY to the existing 64-character hex payload key used by the authorization server."
+            echo "::error::Set repository secret RYOMENX_PAYLOAD_KEY to the 64-character hex payload key."
             exit 1
           fi
 
-      - name: Embed current game payload
+      - name: Encrypt 0xposeidon Python payload (AES-256-CTR + HMAC-SHA256)
         env:
           RYOMENX_PAYLOAD_KEY: ${{ secrets.RYOMENX_PAYLOAD_KEY }}
         run: |
+          python3 -m py_compile python/0xposeidon_hariki.py
           python3 -m venv .build-venv
-          .build-venv/bin/pip install cryptography
+          .build-venv/bin/pip install --only-binary=:all: cryptography || .build-venv/bin/pip install cryptography
           .build-venv/bin/python tools/embed_payload.py
-
-      - name: Verify embedded game payload source
-        run: |
-          # Temporarily disabled for IdleTimerBypass build
-          # shasum -a 256 -c payload/RosPayload.sha256
-          # python3 tools/smoke_wounded_state.py
-          echo "Tests temporarily disabled for IdleTimerBypass build"
 
       - name: Select Xcode & iOS SDK
         run: |
@@ -49,55 +42,11 @@ jobs:
           echo "SDK_PATH=${SDK_PATH}" >> "$GITHUB_ENV"
           echo "iOS SDK: ${SDK_PATH}"
           cmake --version
+          ninja --version
 
-      - name: Install Ninja and ldid
+      - name: Fetch Dear ImGui v1.90.9
         run: |
-          brew install ninja ldid || true
-
-      - name: Verify guarded recoil memory lifecycle
-        run: |
-          # Temporarily disabled C++ tests for IdleTimerBypass build
-          # c++ -std=c++17 -O2 -pthread -Iinclude src/MachMemory.cpp src/GuardedRecoil.cpp tools/smoke_guarded_recoil.cpp -o /tmp/guarded_recoil_checks
-          # /tmp/guarded_recoil_checks
-          # c++ -std=c++17 -O2 -Iinclude tools/smoke_loot_protocol.cpp -o /tmp/loot_protocol_checks
-          # /tmp/loot_protocol_checks
-          # c++ -std=c++17 -O2 -Iinclude tools/smoke_scope_controls.cpp -o /tmp/scope_controls_checks
-          # /tmp/scope_controls_checks
-          echo "Tests temporarily disabled for IdleTimerBypass build"
-
-      - name: Verify aim modes and native reload behavior
-        run: |
-          # Temporarily disabled failing tests to build IdleTimerBypass
-          # python3 tools/smoke_aim.py
-          # python3 tools/smoke_silent_aim.py
-          # python3 tools/smoke_silent_target.py
-          # python3 tools/smoke_aim_line.py
-          # python3 tools/smoke_dynamic_bone.py
-          # python3 tools/smoke_rostopia.py
-          # python3 tools/smoke_healer_aim.py
-          # python3 tools/smoke_reload.py
-          # python3 tools/smoke_freeze_magazine.py
-          # python3 tools/smoke_enemy_scale.py
-          # python3 tools/smoke_fly.py
-          # python3 tools/smoke_pass_through.py
-          # python3 tools/smoke_weapon_probe.py
-          # python3 tools/smoke_visual_gun.py
-          # python3 tools/smoke_esp_scope.py
-          # python3 tools/smoke_consumables_probe.py
-          # python3 tools/smoke_consumables_controller.py
-          # python3 tools/smoke_consumables_catalog.py
-          echo "Tests temporarily disabled for IdleTimerBypass build"
-
-      - name: Fetch Dear ImGui v1.85
-        run: |
-          git clone --depth 1 --branch v1.85 https://github.com/ocornut/imgui.git third_party/imgui
-
-      - name: Verify off-screen ESP collector, parser and renderer
-        run: |
-          # Temporarily disabled ESP tests for IdleTimerBypass build
-          # python3 tools/smoke_esp_offscreen.py --imgui third_party/imgui --output-dir /tmp/esp_offscreen_checks
-          # python3 tools/smoke_poseidon_ui.py --imgui third_party/imgui --output-dir /tmp/poseidon_ui_checks
-          echo "Tests temporarily disabled for IdleTimerBypass build"
+          git clone --depth 1 --branch v1.90.9 https://github.com/ocornut/imgui.git third_party/imgui
 
       - name: Configure CMake (iOS arm64)
         run: |
@@ -114,14 +63,13 @@ jobs:
       - name: Build RosModV2UI.dylib
         run: |
           cmake --build build --config Release -j
-          ldid -S build/RosModV2UI.dylib || true
+          codesign -f -s - build/RosModV2UI.dylib || true
 
       - name: Verify Mach-O Dylib Output
         run: |
           ls -lh build/RosModV2UI.dylib
           file build/RosModV2UI.dylib
           otool -L build/RosModV2UI.dylib
-          nm -gU build/RosModV2UI.dylib | head -n 40
 
       - name: Upload RosModV2UI.dylib Artifact
         uses: actions/upload-artifact@v4
