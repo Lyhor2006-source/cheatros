@@ -152,8 +152,8 @@ void DrawIcon(ImDrawList* dl, Icon icon, ImVec2 c, float s, ImU32 color) {
 
 void SectionPanel(ImDrawList* dl, float x, float y, float w, float h, const char* heading) {
     if (!Visible(dl, y, y + h)) return;
-    Panel(dl, x, y, w, h, 18.f);
-    TextFit(dl, GetFonts().body, ImVec2(x + 16.f, y + 12.f), col::TextDim, heading, w - 32.f);
+    Panel(dl, x, y, w, h, 10.f);
+    TextFit(dl, GetFonts().caption, ImVec2(x + 14.f, y + 10.f), col::TextDim, heading, w - 28.f);
 }
 
 void Panel(ImDrawList* dl, float x, float y, float w, float h, float rounding) {
@@ -169,10 +169,10 @@ bool ToggleLine(ImDrawList* dl, const char* id, float x, float y, float w, float
     const bool clicked = ImGui::InvisibleButton("##line", ImVec2(w, h));
     const bool held = ImGui::IsItemActive();
     if (clicked) *value = !*value;
-    const float on = Animate(ImGui::GetID("##on"), *value ? 1.f : 0.f, 20.f);
+    const float on = Animate(ImGui::GetID("##on"), *value ? 1.f : 0.f, 22.f);
     ImGui::PopID();
 
-    if (held) dl->AddRectFilled(ImVec2(x, y), ImVec2(x + w, y + h), WithAlpha(col::White, 0.04f), 12.f);
+    if (held) dl->AddRectFilled(ImVec2(x, y), ImVec2(x + w, y + h), WithAlpha(col::White, 0.04f), 8.f);
     TextFit(dl, GetFonts().body, ImVec2(x + 6.f, y + (h - FontHeight(GetFonts().body)) * 0.5f), col::Text, title,
             w - 6.f - kSwitchW - 18.f);
     const float tx = x + w - kSwitchW - 4.f;
@@ -214,8 +214,9 @@ bool SliderLine(ImDrawList* dl, const char* id, float x, float y, float w, float
         const float t = Clamp01((ImGui::GetIO().MousePos.x - trackX) / trackW);
         *value = lo + (hi - lo) * t;
     }
-    *value = std::clamp(std::round(*value), lo, hi);
-    changed = *value != before;
+    const float q = (step > 0.f) ? std::round(*value / step) * step : *value;
+    *value = std::clamp(q, lo, hi);
+    changed = std::abs(*value - before) > 1e-5f;
 
     const float t = hi > lo ? Clamp01((*value - lo) / (hi - lo)) : 0.f;
     TextFit(dl, f.body, ImVec2(x + 6.f, y + 6.f), col::Text, title, w - 12.f - TextWidth(f.body, valueText) - 10.f);
@@ -226,8 +227,8 @@ bool SliderLine(ImDrawList* dl, const char* id, float x, float y, float w, float
     dl->AddRectFilled(ImVec2(trackX, cy - trackH * 0.5f), ImVec2(trackX + trackW, cy + trackH * 0.5f), col::AccentTrack, trackH * 0.5f);
     const float fillW = trackW * t;
     if (fillW > 0.5f) dl->AddRectFilled(ImVec2(trackX, cy - trackH * 0.5f), ImVec2(trackX + fillW, cy + trackH * 0.5f), col::Accent, trackH * 0.5f);
-    const float tr = dragging ? 9.f : 8.f;
-    dl->AddCircleFilled(ImVec2(trackX + fillW, cy), tr, col::Knob, 20);
+    const float tr = dragging ? 8.f : 7.f;
+    dl->AddCircleFilled(ImVec2(trackX + fillW, cy), tr, col::White, 20);
     dl->AddCircle(ImVec2(trackX + fillW, cy), tr, WithAlpha(col::Black, 0.35f), 20, 1.f);
     return changed;
 }
@@ -300,12 +301,18 @@ bool NavButton(ImDrawList* dl, const char* id, float x, float y, float w, float 
     const bool clicked = ImGui::InvisibleButton("##nav", ImVec2(w, h));
     ImGui::PopID();
 
-    const ImU32 fg = LerpColor(col::TextFaint, col::Text, sel01);
-    const float iconX = showLabel ? x + 16.f + 9.f : x + w * 0.5f;
-    DrawIcon(dl, icon, ImVec2(iconX, y + h * 0.5f), 18.f, fg);
+    const ImU32 fg = LerpColor(col::TextDim, col::Text, sel01);
+    const float iconX = showLabel ? x + 14.f + 8.f : x + w * 0.5f;
+    DrawIcon(dl, icon, ImVec2(iconX, y + h * 0.5f), 16.f, fg);
     if (showLabel) {
         const Fonts& f = GetFonts();
-        TextFit(dl, f.body, ImVec2(x + 16.f + 18.f + 12.f, y + (h - FontHeight(f.body)) * 0.5f), fg, label, w - 16.f - 18.f - 12.f - 8.f);
+        TextFit(dl, f.body, ImVec2(x + 14.f + 16.f + 10.f, y + (h - FontHeight(f.body)) * 0.5f), fg, label, w - 58.f);
+        if (sel01 > 0.5f) {
+            const float cx = x + w - 14.f;
+            const float cy = y + h * 0.5f;
+            dl->AddLine(ImVec2(cx - 3.f, cy - 4.f), ImVec2(cx + 1.f, cy), col::TextDim, 1.3f);
+            dl->AddLine(ImVec2(cx + 1.f, cy), ImVec2(cx - 3.f, cy + 4.f), col::TextDim, 1.3f);
+        }
     }
     return clicked;
 }

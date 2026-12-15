@@ -81,6 +81,8 @@ void SaveUiPreferences(const UiModel& m) {
             @"espBoxStyle": @(m.espBoxStyle),
             @"espLineOrigin": @(m.espLineOrigin),
             @"espLineHeight": @(m.espLineHeight),
+            @"espHideBots": @(m.espHideBots),
+            @"espRange": @(m.espRange),
             @"memSpeedValue": @(m.memSpeedValue),
             @"memAutoScopeMode": @(m.memAutoScopeMode),
             @"screenCrosshair": @(m.screenCrosshair),
@@ -135,6 +137,8 @@ void LoadUiPreferences(UiModel& m) {
         readInt(@"espBoxStyle", m.espBoxStyle);
         readInt(@"espLineOrigin", m.espLineOrigin);
         readFloat(@"espLineHeight", m.espLineHeight);
+        readBool(@"espHideBots", m.espHideBots);
+        readFloat(@"espRange", m.espRange);
         readFloat(@"memSpeedValue", m.memSpeedValue);
         readInt(@"memAutoScopeMode", m.memAutoScopeMode);
         readBool(@"screenCrosshair", m.screenCrosshair);

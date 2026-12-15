@@ -3,50 +3,52 @@
 
 namespace ui {
 
-enum class Tab { Aimbot, Visuals, Settings };
+enum class Tab { Esp, Aimbot, Memory, Settings };
 
-// Unified Poseidon UI state — synced every frame into Poseidon::CheatConfig.
+// Unified Dev@0xposeidon_c2 UI state — synced every frame into Poseidon::CheatConfig.
 struct UiModel {
-    Tab tab = Tab::Aimbot;
+    Tab tab = Tab::Esp;
     bool menuOpen = false;
 
-    // --- Aimbot tab ---
-    bool masterAim = false;
-    bool aimLock = false;             // Sticky 1:1 super-glue Aim Lock (ignores Aim Assist)
-    int triggerMode = 0;              // index into kTriggerModes
-
-    bool silentAim = false;
-    bool silent360 = false;
-    bool aimSilent360Target = false;
-    float silentDistance = 150.f;     // m, 10..500
-
-    float fov = 120.f;                // px, 20..500
-    float aimRange = 300.f;           // m, 10..1000
-    float aimAssist = 60.f;           // %, 10..100 (used when aimLock is OFF)
-
-    bool visibleCheck = true;
-    bool ignoreKnocked = true;
-    bool targetBots = true;
-    bool fovCircle = true;
-    bool aimLine = false;
-    int targetBone = 0;               // index into kTargetBones
-
-    // --- Visuals tab (Hariki ESP + X-Ray) ---
+    // --- ESP tab ---
     bool espMaster = true;
-    bool espLines = true;
     bool espShowBox = true;
     bool espSkeleton = false;
     bool espHealthBar = true;
     bool espPlayerName = true;
     bool espDistance = true;
     bool espEdgeArrows = false;
-    bool espEnemyCount = true;
-    bool espXRay = false;
+    bool espLines = false;
     int espBoxStyle = 1;              // 0=2D Box, 1=Corner Box
-    int espLineOrigin = 0;            // 0=Top, 1=Crosshair, 2=Bottom, 3=Floating Bar
+    int espLineOrigin = 2;            // 0=Top, 1=Crosshair, 2=Bottom, 3=Floating Bar
     float espLineHeight = 120.f;      // px, 20..500
+    bool espHideBots = false;
+    bool espEnemyCount = false;
+    float espRange = 600.f;           // m, 50..1200
+    bool espXRay = false;
 
-    // --- Settings tab (Hariki Memory Cheats + Preferences) ---
+    // --- Aimbot tab ---
+    bool masterAim = false;
+    bool aimLock = false;             // Sticky 1:1 super-glue Aim Lock (ignores Aim Assist)
+    int triggerMode = 3;              // 3 = Trigger: Scoped or Firing
+
+    bool silentAim = false;
+    bool silent360 = false;
+    bool aimSilent360Target = false;
+    float silentDistance = 150.f;     // m, 10..500
+
+    float fov = 100.f;                // px, 20..500
+    float aimRange = 350.f;           // m, 10..1000
+    float aimAssist = 40.f;           // %, 10..100 (used when aimLock is OFF)
+
+    bool visibleCheck = true;
+    bool ignoreKnocked = true;
+    bool targetBots = true;
+    bool fovCircle = false;
+    bool aimLine = false;
+    int targetBone = 0;               // 0 = Dynamic Crosshair
+
+    // --- Memory tab ---
     bool memSpeed = false;
     float memSpeedValue = 1.4f;       // 1.4..3.0x
     bool memFastParachute = false;
@@ -54,6 +56,7 @@ struct UiModel {
     bool memAutoScope = false;
     int memAutoScopeMode = 0;         // 0=Red Dot, 1=X4
 
+    // --- Settings tab ---
     bool screenCrosshair = false;
     bool hideInRecordings = false;
     bool resetRequested = false;

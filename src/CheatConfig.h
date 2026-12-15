@@ -48,6 +48,7 @@ struct CheatConfig {
     int espBoxStyle = static_cast<int>(BoxStyle::CornerBox);
     int espLineOrigin = static_cast<int>(LineOrigin::Top);
     float espLineHeight = 120.0f;
+    float espRange = 600.0f;
     bool espHideBots = false;
 
     // Aimbot

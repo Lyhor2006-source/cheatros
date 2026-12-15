@@ -76,6 +76,7 @@ void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
         for (const auto& e : snap.entities) {
             if (!e.isEnemy) continue;
             if (cfg.espHideBots && e.isBot) continue;
+            if (cfg.espRange > 0.0f && (e.distance * 0.1f) > cfg.espRange) continue;
 
             if (e.isBot) botCount++;
             else enemyCount++;
