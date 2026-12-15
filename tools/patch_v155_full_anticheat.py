@@ -47,8 +47,8 @@ HK_TEXT_SHA256 = bytes.fromhex("846743124fdd5b3e4ddd1a63967ee67756eee5757070b3ae
 
 HK_MEMBER = "Payload/client.app/Frameworks/HK.framework/HK"
 CLIENT_MEMBER = "Payload/client.app/client"
-DYLIB_MEMBER = "Payload/client.app/Frameworks/libswiftRosMod.dylib"
-LOAD_NAME = b"@executable_path/Frameworks/libswiftRosMod.dylib\0"
+DYLIB_MEMBER = "Payload/client.app/Frameworks/RosModV2UI.dylib"
+LOAD_NAME = b"@executable_path/Frameworks/RosModV2UI.dylib\0"
 
 LC_LOAD_DYLIB = 0xC
 MH_MAGIC_64 = 0xFEEDFACF
@@ -233,8 +233,24 @@ def patch_hk(data: bytes) -> bytes:
             pproof += enc_adr(pc, op[2], op[1])
         else:
             pproof += enc_bcond(pc, labels[op[1]], cond_map[op[0]])
-    assert 0x5240 + len(pproof) <= 0x5414, f"pproof code too big: {len(pproof)}"
+    assert 0x5240 + len(pproof) <= 0x5320, f"pproof code too big: {len(pproof)}"
     hk[0x5240 : 0x5240 + len(pproof)] = pproof
+
+    # 0x5320: dual strstr filter for 0x12F54 (skip /Frameworks/libswift AND RosModV2UI)
+    fcode = (
+        bytes.fromhex("fd7bbea9") + # stp x29, x30, [sp, #-0x20]!
+        bytes.fromhex("e00b00f9") + # str x0, [sp, #0x10]
+        enc_bl(0x5328, 0x98024) +   # bl strstr(x0, x1)
+        bytes.fromhex("800000b5") + # cbnz x0, +16 (0x533c)
+        bytes.fromhex("e00b40f9") + # ldr x0, [sp, #0x10]
+        enc_adr(0x5334, 0x5348, 1) +# adr x1, #0x5348
+        enc_bl(0x5338, 0x98024) +   # bl strstr(x0, "RosModV2UI")
+        bytes.fromhex("fd7bc2a8") + # ldp x29, x30, [sp], #0x20
+        RET +
+        b"RosModV2UI\x00\x00"
+    )
+    hk[0x5320 : 0x5320 + len(fcode)] = fcode
+    hk[0x12F54:0x12F58] = enc_bl(0x12F54, 0x5320)
 
     # Build diff table AFTER all __text edits (including pproof at 0x5240), stored at 0xB2500 (outside __text)
     diffs = bytearray()
@@ -267,7 +283,7 @@ def inject_load_dylib(client: bytearray) -> None:
     size = (24 + len(LOAD_NAME) + 7) & ~7
     if insert_at + size > 0x4000 or any(client[insert_at : insert_at + size]):
         raise ValueError("no zero padding for LC_LOAD_DYLIB")
-    cmd = struct.pack("<IIIIII", LC_LOAD_DYLIB, size, 24, 2, 0x10000, 0x10000) + LOAD_NAME
+    cmd = struct.pack("<IIIIII", LC_LOAD_DYLIB, size, 24, 0, 0, 0) + LOAD_NAME
     client[insert_at : insert_at + size] = cmd.ljust(size, b"\x00")
     struct.pack_into("<II", client, 16, ncmds + 1, sizeofcmds + size)
 
