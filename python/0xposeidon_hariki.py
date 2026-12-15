@@ -518,6 +518,12 @@ def _pb_aim(me, cands, allc=None):
         _pb_clear_aim()
         return
     en, mode, fov, smooth, power, vischk, ignkn, bone, W, H, maxd = c[:11]
+    aim_lock = (float(smooth) <= 0.5)
+    silent_on = (len(c) >= 14 and c[13] >= 0.5) or (len(c) >= 15 and c[14] >= 0.5) or (len(c) >= 48 and c[47] >= 0.5)
+    if silent_on and not aim_lock:
+        _PB_TRG['message'] = 'Silent Aim active'
+        _pb_clear_aim()
+        return
     if (any(math.isnan(v) or math.isinf(v) for v in c[:11]) or
             W <= 0 or H <= 0 or fov <= 0 or maxd <= 0):
         _PB_TRG['message'] = 'Waiting for valid aim settings and viewport'
@@ -547,7 +553,6 @@ def _pb_aim(me, cands, allc=None):
         _pb_clear_aim()
         return
 
-    aim_lock = (float(smooth) <= 0.5)
     prev_pair = globals().get('_PB_AIM_TARGET')
     locked_ent = prev_pair[1] if (aim_lock and isinstance(prev_pair, tuple) and len(prev_pair) == 2 and prev_pair[0] is me) else None
 
@@ -690,40 +695,46 @@ def _pb_aim(me, cands, allc=None):
         return
 
     if aim_lock:
+        import time as _t2
         _PB_AIM_V[0], _PB_AIM_V[1] = 0.0, 0.0
-        prev_v = (view_x, view_y, view_z)
-        for _step in range(8):
-            ux = math.degrees(yaw_error) / factor_x
-            uy = -math.degrees(pitch_error) / factor_y
-            ux = max(-180.0 / abs(factor_x), min(180.0 / abs(factor_x), ux))
-            uy = max(-180.0 / abs(factor_y), min(180.0 / abs(factor_y), uy))
-            if abs(ux) + abs(uy) < 0.0002:
-                _PB_TRG['message'] = 'Target aligned'
-                break
-            accepted, message = _pb_rotate_camera(cc, ux, uy)
-            if accepted:
-                _PB_TRG['rotated'] = 1
-            _PB_TRG['message'] = message
-            if not accepted:
-                break
-            try:
-                nx, ny, nz = _pb_xyz(me.getViewDirection())
-                nl = (nx * nx + ny * ny + nz * nz) ** 0.5
-                if nl < 0.001 or (abs(nx - prev_v[0]) + abs(ny - prev_v[1]) + abs(nz - prev_v[2])) < 1e-7:
-                    break
-                prev_v = (nx, ny, nz)
-                cur_yaw = math.atan2(nx, nz)
-                cur_pitch = math.asin(max(-1.0, min(1.0, ny / nl)))
-                yaw_error = want_yaw - cur_yaw
-                pitch_error = want_pitch - cur_pitch
-                while yaw_error > math.pi: yaw_error -= 2.0 * math.pi
-                while yaw_error < -math.pi: yaw_error += 2.0 * math.pi
-                while pitch_error > math.pi: pitch_error -= 2.0 * math.pi
-                while pitch_error < -math.pi: pitch_error += 2.0 * math.pi
-                if (abs(yaw_error) + abs(pitch_error)) < 0.0004:
-                    break
-            except Exception:
-                break
+        now_g = _t2.time()
+        # Adaptive gain: learn true deg-per-unit from previous frame's camera response (handles hipfire + all scopes)
+        gain_st = globals().setdefault('_PB_LOCK_GAIN', {'gx': None, 'gy': None, 'last': None})
+        last_rec = gain_st.get('last')
+        if last_rec is not None and 0.004 <= (now_g - last_rec[0]) <= 0.08:
+            lyaw, lpitch, lux, luy = last_rec[1], last_rec[2], last_rec[3], last_rec[4]
+            dy_deg = math.degrees(cur_yaw - lyaw)
+            while dy_deg > 180.0: dy_deg -= 360.0
+            while dy_deg < -180.0: dy_deg += 360.0
+            dp_deg = math.degrees(cur_pitch - lpitch)
+            if abs(lux) > 0.5 and abs(dy_deg) > 0.05 and (dy_deg * lux) > 0:
+                meas_gx = max(0.02, min(2.0, abs(dy_deg / lux)))
+                gain_st['gx'] = meas_gx if gain_st['gx'] is None else (gain_st['gx'] * 0.6 + meas_gx * 0.4)
+            if abs(luy) > 0.5 and abs(dp_deg) > 0.05 and (-dp_deg * luy) > 0:
+                meas_gy = max(0.02, min(2.0, abs(dp_deg / luy)))
+                gain_st['gy'] = meas_gy if gain_st['gy'] is None else (gain_st['gy'] * 0.6 + meas_gy * 0.4)
+        eff_x = gain_st['gx'] if gain_st['gx'] is not None else abs(factor_x)
+        eff_y = gain_st['gy'] if gain_st['gy'] is not None else abs(factor_y)
+        if factor_x < 0: eff_x = -eff_x
+        if factor_y < 0: eff_y = -eff_y
+        # Slight overdrive (1.08x) on active error so fast-moving targets stay dead-center
+        ux = (math.degrees(yaw_error) / eff_x) * 1.08
+        uy = (-math.degrees(pitch_error) / eff_y) * 1.08
+        max_ux = 180.0 / max(0.02, abs(eff_x))
+        max_uy = 180.0 / max(0.02, abs(eff_y))
+        ux = max(-max_ux, min(max_ux, ux))
+        uy = max(-max_uy, min(max_uy, uy))
+        if abs(ux) + abs(uy) < 0.0002:
+            _PB_TRG['message'] = 'Target aligned'
+            gain_st['last'] = None
+            return
+        accepted, message = _pb_rotate_camera(cc, ux, uy)
+        if accepted:
+            _PB_TRG['rotated'] = 1
+            gain_st['last'] = (now_g, cur_yaw, cur_pitch, ux, uy)
+        else:
+            gain_st['last'] = None
+        _PB_TRG['message'] = message
         return
 
     smooth_value = max(1.0, float(smooth))
@@ -1347,6 +1358,12 @@ def _pb_owner_ray_valid(rail, bone_override=None):
             _pb_silent_target_valid(_PB_SIL.get('local'), _PB_SIL.get('entity')) and
             _PB_SIL['t'] is not None and 0 <= now - _PB_SIL['ts'] <= .35):
         return False
+    if rail is None:
+        try:
+            me = BigWorld.player()
+            return me is not None and me is _PB_SIL.get('local') and _pb_target_alive(me)
+        except Exception:
+            return False
     try:
         unused, entity, unused_weapon, current_rail = _pb_local_attack()
         return rail is current_rail and entity.id == _PB_SIL.get('owner_id')
@@ -1441,17 +1458,23 @@ def _pb_wray(orig):
         g = orig(self, *a, **k)
         try:
             if not _PB_NRS['sil']:
-                _pb_clear_silent()
-                _PB_SIL_FRAME.clear()
-                config = _PB_NRS.get('config') or _pb_aimcfg() or []
-                if len(config) < 8 or config[0] < .5 or int(config[7]) != 3:
-                    return g
-            rail = k.get('rail', a[1] if len(a) > 1 else None)
-            # A target may become available after iterator creation. Select at
-            # each yield; the original rail/owner guard still gates redirection.
-            return _pb_silgen(g, None, None, None, None, 0.0, rail)
+                return g
+            rail = k.get('rail', None)
+            if rail is None:
+                for arg in a:
+                    if hasattr(arg, '_magazine') or hasattr(arg, '_isFiring') or hasattr(arg, 'weaponID'):
+                        rail = arg
+                        break
+            if hasattr(g, 'next') or hasattr(g, '__next__'):
+                return _pb_silgen(g, None, None, None, None, 0.0, rail)
+            if _pb_retarget_silent(None) and _pb_owner_ray_valid(rail, None):
+                t, cam = _PB_SIL['t'], _PB_SIL['cam']
+                org = _pb_origin(g, cam)
+                if org is not None:
+                    _PB_SIL['n'] += 1
+                    return _pb_redir(g, t, org)
+            return g
         except Exception:
-            _pb_clear_silent()
             return g
     return w
 
@@ -1577,31 +1600,39 @@ def _pb_silent(me, cands, allc, cache_frame=True, bone_override=None):
     _PB_SIL['local'] = me
 def _pb_nrs_install():
     import sys
-    cls = getattr(sys.modules.get('weapon.MechanicalEvaluator'), 'MechanicalEvaluator', None)
-    if not isinstance(cls, type):
-        import gc
-        cls = None
-        for o in gc.get_objects():
-            try:
-                t = type(o)
-                if t.__name__ == 'MechanicalEvaluator' and not isinstance(o, type):
-                    cls = t
-                    break
-            except Exception:
-                pass
-    if cls is None:
-        return
-    ray = getattr(cls, 'getRayTrajectory', None)
-    if not callable(ray):
-        return
-    if not getattr(ray, '_pb_silent_wrapped', False):
+    installed = []
+    seen = set()
+    for module in list(sys.modules.values()):
         try:
-            wrapped = _pb_wray(ray)
-            wrapped._pb_silent_wrapped = True
-            setattr(cls, 'getRayTrajectory', wrapped)
+            candidates = [getattr(module, 'MechanicalEvaluator', None)]
+            name = getattr(module, '__name__', '').lower()
+            if 'weapon' in name or 'shoot' in name or 'evaluat' in name:
+                candidates.extend(
+                    value for key, value in list(vars(module).items())
+                    if ('evaluat' in key.lower() or
+                        (isinstance(value, type) and callable(getattr(value, 'getRayTrajectory', None))))
+                )
+            for cls in candidates:
+                if cls is None or id(cls) in seen:
+                    continue
+                seen.add(id(cls))
+                try:
+                    ray = getattr(cls, 'getRayTrajectory', None)
+                    if not callable(ray):
+                        continue
+                    if getattr(ray, '_pb_silent_version', 0) != 2:
+                        wrapped = _pb_wray(ray)
+                        wrapped._pb_silent_wrapped = True
+                        wrapped._pb_silent_version = 2
+                        setattr(cls, 'getRayTrajectory', wrapped)
+                    installed.append(cls)
+                except Exception:
+                    continue
         except Exception:
-            return
-    _PB_NRS['cls'] = cls
+            continue
+    if installed:
+        _PB_NRS['cls'] = installed[0]
+    _PB_NRS['classes'] = installed
 def _pb_nrs_tick():
     import time
     c = _pb_aimcfg()
@@ -1844,7 +1875,10 @@ def _pb_actions(me, cands, allc):
     import time
     global _PB_ACTION_TS
     now = time.time()
-    if now - _PB_ACTION_TS < 0.020:
+    c = _pb_aimcfg()
+    fast_lock = bool(c and len(c) >= 4 and c[0] >= 0.5 and c[3] <= 0.5)
+    min_dt = 0.008 if fast_lock else 0.018
+    if now - _PB_ACTION_TS < min_dt:
         return
     _PB_ACTION_TS = now
     try:
@@ -2059,7 +2093,7 @@ def _pb_esp(g):
         mode, w2s = _pb_w2s_get()
         frame_cfg = _pb_aimcfg()
         if frame_cfg and len(frame_cfg) >= 4 and frame_cfg[0] >= 0.5 and frame_cfg[3] <= 0.5:
-            delay = 0.012
+            delay = 0.008
         hide_bots = bool(frame_cfg and len(frame_cfg) >= 26 and frame_cfg[25] >= 0.5)
         draw_skeleton = not frame_cfg or len(frame_cfg) < 27 or frame_cfg[26] >= 0.5
         try:
