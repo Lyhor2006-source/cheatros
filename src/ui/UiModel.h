@@ -53,6 +53,7 @@ struct UiModel {
     float memSpeedValue = 1.4f;       // 1.4..3.0x
     bool memFastParachute = false;
     bool memNoRecoil = false;
+    bool memFreezeMagazine = false;
     bool memAutoScope = false;
     int memAutoScopeMode = 0;         // 0=Red Dot, 1=X4
 

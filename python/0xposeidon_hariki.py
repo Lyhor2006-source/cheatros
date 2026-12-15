@@ -1898,6 +1898,127 @@ def _pb_esp_detail(fs, hs, config, distance):
     return True
 
 
+_PB_FMAG = {}
+
+def _pb_freeze_mag_restore():
+    rec = _PB_FMAG.pop('rec', None)
+    if not rec:
+        return
+    mag = rec.get('mag')
+    if mag is None:
+        return
+    try:
+        ns = vars(mag)
+        if ns.get('addBulletToMagazine') is rec.get('applied'):
+            if rec.get('had_own'):
+                setattr(mag, 'addBulletToMagazine', rec.get('prev'))
+            else:
+                delattr(mag, 'addBulletToMagazine')
+    except Exception:
+        pass
+
+def _pb_active_magazine(me):
+    weapon = None
+    try:
+        import sys
+        gp = getattr(sys.modules.get('Globals'), 'player', None)
+        if gp is not None and callable(getattr(gp, 'GetComponent', None)):
+            wm = gp.GetComponent('WeaponManager')
+            weapon = getattr(wm, '_weapon', None)
+    except Exception:
+        weapon = None
+    if weapon is None:
+        for attr in ('weapon_mgr', 'weaponManager', 'weapon_bag'):
+            mgr = getattr(me, attr, None)
+            w = getattr(mgr, '_weapon', None) if mgr is not None else None
+            if w is not None:
+                weapon = w
+                break
+    if weapon is None:
+        return None, None
+    rail = getattr(weapon, '_curRail', None)
+    mag = getattr(rail, '_magazine', None) if rail is not None else None
+    if mag is None:
+        return None, None
+    slot = getattr(me, 'dtsCurWeapon', None)
+    return mag, slot
+
+def _pb_freeze_mag_tick(me, cfg):
+    enabled = bool(cfg and len(cfg) > 61 and cfg[61] >= 0.5)
+    if not enabled:
+        _pb_freeze_mag_restore()
+        return
+    mag, slot = _pb_active_magazine(me)
+    if mag is None:
+        _pb_freeze_mag_restore()
+        return
+    rec = _PB_FMAG.get('rec')
+    if rec is not None:
+        try:
+            if (rec['player'] is me and rec['mag'] is mag and
+                    vars(mag).get('addBulletToMagazine') is rec['applied']):
+                rec['slot'] = slot
+                return
+        except Exception:
+            pass
+        _pb_freeze_mag_restore()
+    orig_transfer = getattr(mag, 'addBulletToMagazine', None)
+    if not callable(orig_transfer):
+        return
+    if not all(hasattr(mag, a) for a in ('bullet_count', 'magazine_capacity', 'ammo_box_bullet_count')):
+        return
+    try:
+        ns = vars(mag)
+    except Exception:
+        return
+    rec = dict(player=me, mag=mag, slot=slot, had_own=('addBulletToMagazine' in ns),
+               prev=ns.get('addBulletToMagazine'), applied=None)
+
+    def frozen_transfer(this, count=None):
+        try:
+            cur_cfg = _pb_aimcfg()
+            if not (cur_cfg and len(cur_cfg) > 61 and cur_cfg[61] >= 0.5 and
+                    BigWorld.player() is me and _PB_FMAG.get('rec') is rec):
+                return orig_transfer(count) if count is not None else orig_transfer()
+            reserve = max(0, int(this.ammo_box_bullet_count))
+            cap = max(0, int(this.magazine_capacity))
+            cur = max(0, int(this.bullet_count))
+            missing = max(0, cap - cur)
+            amount = min(reserve, missing)
+            if count is not None:
+                amount = min(amount, max(0, int(count)))
+            if amount > 0:
+                this.bullet_count = min(cap, cur + amount)
+                s_idx = rec.get('slot')
+                if s_idx is not None:
+                    try:
+                        bullets = getattr(me, 'dtsWeaponMagazineBullets', None)
+                        if bullets is not None and 0 <= int(s_idx) < len(bullets):
+                            bullets[int(s_idx)] = this.bullet_count
+                    except Exception:
+                        pass
+                notify = getattr(getattr(this, '_bag', None), '_notifyUIChange', None)
+                if callable(notify):
+                    try:
+                        notify()
+                    except Exception:
+                        pass
+                sync = getattr(this, 'syncBullet', None)
+                if callable(sync):
+                    sync()
+            return this.bullet_count
+        except Exception:
+            _pb_freeze_mag_restore()
+            return orig_transfer(count) if count is not None else orig_transfer()
+
+    try:
+        applied = frozen_transfer.__get__(mag, type(mag))
+        rec['applied'] = applied
+        _PB_FMAG['rec'] = rec
+        setattr(mag, 'addBulletToMagazine', applied)
+    except Exception:
+        _pb_freeze_mag_restore()
+
 def _pb_esp(g):
     import time
     if g != _PB_GEN:
@@ -2079,6 +2200,10 @@ def _pb_esp(g):
                 _PB_BMAP.pop(cached_id, None)
         _pb_actions(me, cands, allc)
         try:
+            _pb_freeze_mag_tick(me, frame_cfg)
+        except Exception:
+            _pb_freeze_mag_restore()
+        try:
             _pb_xray_sync(frame_cfg, me, enemy_entities)
         except Exception as exc:
             _PB_XRAY.last_error = str(exc)[:120]
@@ -2090,6 +2215,10 @@ def _pb_esp(g):
         global _PB_EMPTY
         _PB_EMPTY = False
     except _PBNotBattle:
+        try:
+            _pb_freeze_mag_restore()
+        except Exception:
+            pass
         try:
             _pb_xray_clear()
         except Exception:
@@ -2103,6 +2232,10 @@ def _pb_esp(g):
     except Exception as exc:
         # An incomplete tick must not replace a complete snapshot with an empty one.
         # Native code expires the last complete frame after 100 ms without an update.
+        try:
+            _pb_freeze_mag_restore()
+        except Exception:
+            pass
         try:
             _pb_xray_clear()
         except Exception:

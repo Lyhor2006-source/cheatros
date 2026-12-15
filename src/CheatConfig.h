@@ -74,6 +74,7 @@ struct CheatConfig {
     float memSpeedValue = 1.4f;
     bool memFastParachute = false;
     bool memNoRecoil = false;
+    bool memFreezeMagazine = false;
     bool memAutoScope = false;
     int memAutoScopeMode = static_cast<int>(AutoScopeMode::RedDot);
 

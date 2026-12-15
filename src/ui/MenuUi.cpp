@@ -331,11 +331,13 @@ float SectionMovement(ImDrawList* dl, UiModel& m, float x, float y, float w) {
 }
 
 float SectionWeapons(ImDrawList* dl, UiModel& m, float x, float y, float w) {
-    const float h = kPanelPad * 2.f + kHeadingH + kToggleH * 2.f + kDropdownH;
+    const float h = kPanelPad * 2.f + kHeadingH + kToggleH * 3.f + kDropdownH;
     SectionPanel(dl, x, y, w, h, "WEAPON CONTROL");
     const float rx = x + kPanelPad, rw = w - kPanelPad * 2.f;
     float ry = y + kPanelPad + kHeadingH;
     ToggleLine(dl, "mem_norecoil", rx, ry, rw, kToggleH, "No Recoil", &m.memNoRecoil);
+    ry += kToggleH;
+    ToggleLine(dl, "mem_freeze_mag", rx, ry, rw, kToggleH, "Freeze Magazine", &m.memFreezeMagazine);
     ry += kToggleH;
     ToggleLine(dl, "mem_autoscope", rx, ry, rw, kToggleH, "Auto Scope", &m.memAutoScope);
     ry += kToggleH;
@@ -483,6 +485,7 @@ void SyncModelToCheatConfig(const UiModel& m) {
     cfg.memSpeedValue            = m.memSpeedValue;
     cfg.memFastParachute         = m.memFastParachute;
     cfg.memNoRecoil              = m.memNoRecoil;
+    cfg.memFreezeMagazine        = m.memFreezeMagazine;
     cfg.memAutoScope             = m.memAutoScope;
     cfg.memAutoScopeMode         = m.memAutoScopeMode;
     cfg.settingsCrosshair        = false;
