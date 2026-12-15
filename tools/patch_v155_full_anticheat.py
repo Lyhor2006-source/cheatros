@@ -47,8 +47,8 @@ HK_TEXT_SHA256 = bytes.fromhex("846743124fdd5b3e4ddd1a63967ee67756eee5757070b3ae
 
 HK_MEMBER = "Payload/client.app/Frameworks/HK.framework/HK"
 CLIENT_MEMBER = "Payload/client.app/client"
-DYLIB_MEMBER = "Payload/client.app/Frameworks/RosModV2UI.dylib"
-LOAD_NAME = b"@executable_path/Frameworks/RosModV2UI.dylib\0"
+DYLIB_MEMBER = "Payload/client.app/Frameworks/0xposeidon.dylib"
+LOAD_NAME = b"@executable_path/Frameworks/0xposeidon.dylib\0"
 
 LC_LOAD_DYLIB = 0xC
 MH_MAGIC_64 = 0xFEEDFACF
@@ -236,7 +236,7 @@ def patch_hk(data: bytes) -> bytes:
     assert 0x5240 + len(pproof) <= 0x5320, f"pproof code too big: {len(pproof)}"
     hk[0x5240 : 0x5240 + len(pproof)] = pproof
 
-    # 0x5320: dual strstr filter for 0x12F54 (skip /Frameworks/libswift AND RosModV2UI)
+    # 0x5320: dual strstr filter for 0x12F54 (skip /Frameworks/libswift AND 0xposeidon)
     fcode = (
         bytes.fromhex("fd7bbea9") + # stp x29, x30, [sp, #-0x20]!
         bytes.fromhex("e00b00f9") + # str x0, [sp, #0x10]
@@ -244,10 +244,10 @@ def patch_hk(data: bytes) -> bytes:
         bytes.fromhex("800000b5") + # cbnz x0, +16 (0x533c)
         bytes.fromhex("e00b40f9") + # ldr x0, [sp, #0x10]
         enc_adr(0x5334, 0x5348, 1) +# adr x1, #0x5348
-        enc_bl(0x5338, 0x98024) +   # bl strstr(x0, "RosModV2UI")
+        enc_bl(0x5338, 0x98024) +   # bl strstr(x0, "0xposeidon")
         bytes.fromhex("fd7bc2a8") + # ldp x29, x30, [sp], #0x20
         RET +
-        b"RosModV2UI\x00\x00"
+        b"0xposeidon\x00\x00"
     )
     hk[0x5320 : 0x5320 + len(fcode)] = fcode
     hk[0x12F54:0x12F58] = enc_bl(0x12F54, 0x5320)
@@ -305,7 +305,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="Path to original v155 IPA")
     parser.add_argument("output", type=Path, help="Path to destination patched IPA")
-    parser.add_argument("--dylib", type=Path, default=None, help="Optional .dylib to embed as libswiftRosMod.dylib")
+    parser.add_argument("--dylib", type=Path, default=None, help="Optional .dylib to embed as 0xposeidon.dylib")
     args = parser.parse_args()
 
     dylib_data = args.dylib.read_bytes() if args.dylib else None

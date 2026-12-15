@@ -10,7 +10,7 @@ if(APPLE)
 endif()
 
 if(NOT APPLE)
-    message(FATAL_ERROR "RosModV2UI is an iOS dylib and must be built on macOS with an Apple iOS SDK (Xcode/Clang).")
+    message(FATAL_ERROR "0xposeidon.dylib is an iOS dylib and must be built on macOS with an Apple iOS SDK (Xcode/Clang).")
 endif()
 
 set(IMGUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/third_party/imgui" CACHE PATH "Path to Dear ImGui v1.90.9 source tree")
@@ -61,17 +61,17 @@ else()
     message(FATAL_ERROR "IMGUI_DIR ('${IMGUI_DIR}') does not contain imgui.cpp; clone Dear ImGui v1.90.9 into third_party/imgui.")
 endif()
 
-add_library(RosModV2UI SHARED ${POSEIDON_SOURCES})
+add_library(0xposeidon SHARED ${POSEIDON_SOURCES})
 
-set_target_properties(RosModV2UI PROPERTIES
+set_target_properties(0xposeidon PROPERTIES
     PREFIX ""
     SUFFIX ".dylib"
-    OUTPUT_NAME "RosModV2UI"
+    OUTPUT_NAME "0xposeidon"
     MACOSX_RPATH ON
     INSTALL_NAME_DIR "@rpath"
 )
 
-target_include_directories(RosModV2UI
+target_include_directories(0xposeidon
     PUBLIC
         "${CMAKE_CURRENT_SOURCE_DIR}/include"
         "${CMAKE_CURRENT_SOURCE_DIR}/src"
@@ -80,19 +80,19 @@ target_include_directories(RosModV2UI
         "${IMGUI_DIR}/backends"
 )
 
-target_compile_options(RosModV2UI PRIVATE
+target_compile_options(0xposeidon PRIVATE
     -fvisibility=hidden
     -fvisibility-inlines-hidden
     -O3
     $<$<COMPILE_LANGUAGE:OBJCXX>:-fobjc-arc>
 )
 
-add_custom_command(TARGET RosModV2UI POST_BUILD
-    COMMAND strip -x "$<TARGET_FILE:RosModV2UI>"
-    COMMENT "Stripping non-essential symbols from RosModV2UI.dylib"
+add_custom_command(TARGET 0xposeidon POST_BUILD
+    COMMAND strip -x "$<TARGET_FILE:0xposeidon>"
+    COMMENT "Stripping non-essential symbols from 0xposeidon.dylib"
 )
 
-target_link_libraries(RosModV2UI PRIVATE
+target_link_libraries(0xposeidon PRIVATE
     "-framework Foundation"
     "-framework UIKit"
     "-framework Metal"
