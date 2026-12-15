@@ -17,6 +17,7 @@
 #include <fstream>
 #include <mutex>
 #include <sstream>
+#include <sys/stat.h>
 #include <thread>
 #include <utility>
 
@@ -257,6 +258,17 @@ bool PythonBridge::BootstrapSupportScript() {
 }
 
 void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float screenH, float scaleX, float scaleY) {
+    static std::string sLastStatic;
+    static double sLastWriteSec = 0.0;
+
+    const double nowSteady = SteadySeconds();
+    std::string probe = cfg.serializeAimCfg(screenW, screenH, scaleX, scaleY, 0.0);
+    if (probe == sLastStatic && (nowSteady - sLastWriteSec) < 0.25) {
+        return;
+    }
+    sLastStatic = std::move(probe);
+    sLastWriteSec = nowSteady;
+
     std::string tmpPath = workDir_ + "/aim_cfg.txt.tmp";
     std::string dstPath = workDir_ + "/aim_cfg.txt";
     std::string content = cfg.serializeAimCfg(screenW, screenH, scaleX, scaleY, EpochSeconds());
@@ -272,6 +284,21 @@ void PythonBridge::ReadSurfaceData(float screenW, float screenH, float scaleX, f
     if (screenW <= 0.0f || screenH <= 0.0f) return;
 
     std::string path = workDir_ + "/.surface_data.bin";
+    struct stat st{};
+    if (stat(path.c_str(), &st) != 0) return;
+
+    static time_t sLastMtimeSec = 0;
+    static long sLastMtimeNsec = 0;
+    static off_t sLastSize = -1;
+    if (st.st_mtimespec.tv_sec == sLastMtimeSec &&
+        st.st_mtimespec.tv_nsec == sLastMtimeNsec &&
+        st.st_size == sLastSize) {
+        return;
+    }
+    sLastMtimeSec = st.st_mtimespec.tv_sec;
+    sLastMtimeNsec = st.st_mtimespec.tv_nsec;
+    sLastSize = st.st_size;
+
     std::ifstream ifs(path);
     if (!ifs.is_open()) return;
 
@@ -426,7 +453,7 @@ void PythonBridge::WorkerLoop() {
             MemoryCheats::Instance().SyncFromConfig();
         }
 
-        std::this_thread::sleep_for(std::chrono::milliseconds(16));
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
     }
 }
 

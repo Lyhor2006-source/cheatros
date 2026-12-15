@@ -87,7 +87,6 @@ void SaveUiPreferences(const UiModel& m) {
             @"hideInRecordings": @(m.hideInRecordings),
         };
         [[NSUserDefaults standardUserDefaults] setObject:dict forKey:@"PoseidonHarikiPrefsV2"];
-        [[NSUserDefaults standardUserDefaults] synchronize];
     }
 }
 
@@ -317,14 +316,14 @@ static void InstallTouchHook(void) {
         self.backgroundColor = [UIColor clearColor];
         self.opaque = NO;
         self.layer.opaque = NO;
-        self.framebufferOnly = NO;
-        self.preferredFramesPerSecond = std::max<NSInteger>(UIScreen.mainScreen.maximumFramesPerSecond, 60);
+        self.framebufferOnly = YES;
+        self.preferredFramesPerSecond = 60;
         self.multipleTouchEnabled = NO;
         self.commandQueue = [device newCommandQueue];
 
         _lowTier = NSProcessInfo.processInfo.physicalMemory < 3758096384ULL;
         const CGFloat nativeScale = std::max<CGFloat>(UIScreen.mainScreen.nativeScale, 1.0);
-        self.contentScaleFactor = _lowTier ? std::min<CGFloat>(nativeScale, 2.0) : nativeScale;
+        self.contentScaleFactor = std::min<CGFloat>(nativeScale, 2.0);
 
         IMGUI_CHECKVERSION();
         ImGui::CreateContext();
@@ -446,20 +445,7 @@ static void InstallTouchHook(void) {
             SetCaptureProtection(self, cfg.settingsHideInRecordings ? YES : NO);
         }
 
-        MTLRenderPassDescriptor* rpd = view.currentRenderPassDescriptor;
-        id<CAMetalDrawable> drawable = view.currentDrawable;
-        if (!rpd || !drawable || view.bounds.size.width <= 0 || view.bounds.size.height <= 0) return;
-
-        rpd.colorAttachments[0].loadAction  = MTLLoadActionClear;
-        rpd.colorAttachments[0].storeAction = MTLStoreActionStore;
-        rpd.colorAttachments[0].clearColor  = MTLClearColorMake(0.0, 0.0, 0.0, 0.0);
-
-        id<MTLCommandBuffer> cmdBuf = [self.commandQueue commandBuffer];
-        id<MTLRenderCommandEncoder> enc = [cmdBuf renderCommandEncoderWithDescriptor:rpd];
-        if (!cmdBuf || !enc) return;
-
-        [CATransaction begin];
-        [CATransaction setDisableActions:YES];
+        if (view.bounds.size.width <= 0 || view.bounds.size.height <= 0) return;
 
         ImGuiIO& io = ImGui::GetIO();
         const float w  = (float)view.bounds.size.width;
@@ -495,16 +481,46 @@ static void InstallTouchHook(void) {
 
         Poseidon::PythonBridge::Instance().UpdateScreenMetrics(w, h, sx, sy);
 
+        const bool authorized = KeyAuth::IsAuthorized();
+        Poseidon::EspSnapshot snap;
+        const bool hasSnap = authorized && Poseidon::PythonBridge::Instance().GetLatestSnapshot(snap);
+        const bool wantOverlayDraw = gPoseidonModel.menuOpen ||
+                                     (authorized && (hasSnap || cfg.settingsCrosshair ||
+                                                     (cfg.aimShowFovCircle && (cfg.aimMaster || cfg.aimSilent || cfg.aimSilent360))));
+        static bool sClearedIdle = false;
+        if (!wantOverlayDraw && sClearedIdle) {
+            return;
+        }
+        sClearedIdle = !wantOverlayDraw;
+
+        MTLRenderPassDescriptor* rpd = view.currentRenderPassDescriptor;
+        id<CAMetalDrawable> drawable = view.currentDrawable;
+        if (!rpd || !drawable) return;
+
+        rpd.colorAttachments[0].loadAction  = MTLLoadActionClear;
+        rpd.colorAttachments[0].storeAction = MTLStoreActionStore;
+        rpd.colorAttachments[0].clearColor  = MTLClearColorMake(0.0, 0.0, 0.0, 0.0);
+
+        id<MTLCommandBuffer> cmdBuf = [self.commandQueue commandBuffer];
+        id<MTLRenderCommandEncoder> enc = [cmdBuf renderCommandEncoderWithDescriptor:rpd];
+        if (!cmdBuf || !enc) return;
+
+        if (!wantOverlayDraw) {
+            [enc endEncoding];
+            [cmdBuf presentDrawable:drawable];
+            [cmdBuf commit];
+            return;
+        }
+
+        [CATransaction begin];
+        [CATransaction setDisableActions:YES];
+
         ImGui_ImplMetal_NewFrame(rpd);
         ImGui::NewFrame();
 
         // 1. Render ESP / Crosshair / FOV Circle only when authorized
-        if (KeyAuth::IsAuthorized()) {
-            Poseidon::EspSnapshot snap;
-            if (Poseidon::PythonBridge::Instance().GetLatestSnapshot(snap) ||
-                cfg.settingsCrosshair || cfg.aimShowFovCircle) {
-                Poseidon::RenderESPOverlay(w, h, ImGui::GetBackgroundDrawList(), snap, cfg);
-            }
+        if (authorized && (hasSnap || cfg.settingsCrosshair || cfg.aimShowFovCircle)) {
+            Poseidon::RenderESPOverlay(w, h, ImGui::GetBackgroundDrawList(), snap, cfg);
         }
 
         // 2. Render Poseidon UI (shows KeyAuth gate until authorized)
