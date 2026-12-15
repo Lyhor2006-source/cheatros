@@ -631,8 +631,4 @@ void Draw(UiModel& model, LogBuffer& /*log*/) {
     SyncModelToCheatConfig(model);
 }
 
-}  // namespace
-
-void SyncConfig(const UiModel& model) {
-    SyncModelToCheatConfig(model);
-} ui
+}  // namespace ui

@@ -240,6 +240,10 @@ def patch_hk(data: bytes) -> bytes:
     # Prevents HK from compositing UIKit/Metal ESP overlays onto admin ac_shot.jpg screenshots.
     hk[0x15364:0x1536C] = MOV_W0_0_RET
 
+    # 0x15E44: com.hariki.ac.shotipc (".ac_shot_ipc") block invoke -> RET
+    # Disables the HK background IPC admin-screenshot watcher launched at 0x04E80.
+    hk[0x15E44:0x15E48] = RET
+
     # 0x5320: dual strstr filter for 0x12F54 (skip /Frameworks/libswift AND 0xposeidon)
     fcode = (
         bytes.fromhex("fd7bbea9") + # stp x29, x30, [sp, #-0x20]!
