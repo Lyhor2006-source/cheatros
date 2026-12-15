@@ -35,6 +35,7 @@ struct UiModel {
     bool silentAim = false;
     bool silent360 = false;
     bool aimSilent360Target = false;
+    int aimSilentTargetId = 0;
     float silentDistance = 150.f;     // m, 10..500
 
     float fov = 100.f;                // px, 20..500

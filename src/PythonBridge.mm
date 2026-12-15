@@ -130,9 +130,10 @@ std::string CheatConfig::serializeAimCfg(float screenW, float screenH, float sca
     c[45] = static_cast<double>(aimDistance);
     c[46] = 600.0;
     c[47] = (aimSilent || aimSilent360 || aimSilent360Target) ? 1.0 : 0.0;
+    c[48] = static_cast<double>(aimSilentTargetId);
     c[54] = 1.0;
     c[61] = memFreezeMagazine ? 1.0 : 0.0;
-    c[68] = (espXRay && !settingsHideInRecordings) ? 1.0 : 0.0;
+    c[68] = (espXRay && !(settingsHideInRecordings && screenRecordingActive)) ? 1.0 : 0.0;
     c[99] = 0.0;
 
     std::ostringstream oss;
@@ -319,8 +320,8 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
     struct CfgSig {
         bool aimMaster, aimLock, aimVisibleCheck, aimIgnoreKnocked;
         bool aimSilent, aimSilent360, aimSilent360Target;
-        bool espMaster, espHideBots, espSkeleton, espXRay, settingsHideInRecordings, memFreezeMagazine;
-        int aimTriggerMode, aimBoneMode;
+        bool espMaster, espHideBots, espSkeleton, espXRay, settingsHideInRecordings, screenRecordingActive, memFreezeMagazine;
+        int aimTriggerMode, aimBoneMode, aimSilentTargetId;
         float aimFovRadius, aimSmoothness, aimPower, aimDistance, aimSilentDistance;
         float screenW, screenH, scaleX, scaleY;
         bool operator==(const CfgSig& o) const { return std::memcmp(this, &o, sizeof(CfgSig)) == 0; }
@@ -342,9 +343,11 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
     sig.espSkeleton = cfg.espSkeleton;
     sig.espXRay = cfg.espXRay;
     sig.settingsHideInRecordings = cfg.settingsHideInRecordings;
+    sig.screenRecordingActive = cfg.screenRecordingActive;
     sig.memFreezeMagazine = cfg.memFreezeMagazine;
     sig.aimTriggerMode = cfg.aimTriggerMode;
     sig.aimBoneMode = cfg.aimBoneMode;
+    sig.aimSilentTargetId = cfg.aimSilentTargetId;
     sig.aimFovRadius = cfg.aimFovRadius;
     sig.aimSmoothness = cfg.aimSmoothness;
     sig.aimPower = cfg.aimPower;

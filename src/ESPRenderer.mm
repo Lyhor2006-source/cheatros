@@ -37,11 +37,11 @@ static ImU32 TeamAccentColor(int teamId, bool isBot, bool isKnocked) {
 }
 
 static constexpr int kSkelPairs[][2] = {
-    {0, 1}, {1, 2}, {2, 3},
-    {1, 4}, {4, 6}, {6, 8},
-    {1, 5}, {5, 7}, {7, 9},
-    {3, 10}, {10, 12}, {12, 14},
-    {3, 11}, {11, 13}, {13, 15},
+    {0, 1}, {1, 2}, {2, 3},         // head -> neck -> chest -> pelvis
+    {1, 4}, {4, 5}, {5, 6},         // neck -> L shoulder -> L elbow -> L hand
+    {1, 7}, {7, 8}, {8, 9},         // neck -> R shoulder -> R elbow -> R hand
+    {3, 10}, {10, 11}, {11, 12},    // pelvis -> L hip -> L knee -> L foot
+    {3, 13}, {13, 14}, {14, 15},    // pelvis -> R hip -> R knee -> R foot
 };
 
 static void DrawCornerBox(ImDrawList* dl, float x, float y, float w, float h, ImU32 col, float thickness) {

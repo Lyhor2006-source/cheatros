@@ -448,6 +448,11 @@ static void InstallTouchHook(void) {
         KeyAuth::Init();
 
         auto& cfg = Poseidon::GetConfig();
+        if (@available(iOS 11.0, *)) {
+            cfg.screenRecordingActive = (UIScreen.mainScreen.isCaptured == YES);
+        } else {
+            cfg.screenRecordingActive = false;
+        }
         const bool protectedNow = (FindCaptureContainer(self) != nil);
         if (cfg.settingsHideInRecordings != protectedNow) {
             SetCaptureProtection(self, cfg.settingsHideInRecordings ? YES : NO);

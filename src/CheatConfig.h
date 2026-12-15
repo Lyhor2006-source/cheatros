@@ -63,6 +63,7 @@ struct CheatConfig {
     bool aimSilent = false;
     bool aimSilent360 = false;
     bool aimSilent360Target = false;
+    int aimSilentTargetId = 0;
     float aimSilentDistance = 150.0f;
     bool aimVisibleCheck = true;
     bool aimIgnoreKnocked = true;
@@ -82,6 +83,7 @@ struct CheatConfig {
     bool settingsCrosshair = false;
     bool settingsHideInRecordings = false;
     bool captureProtectionActive = false;
+    bool screenRecordingActive = false;
 
     void resetDefaults() {
         *this = CheatConfig{};

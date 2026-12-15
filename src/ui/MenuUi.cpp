@@ -245,7 +245,7 @@ float SectionAimAssist(ImDrawList* dl, UiModel& m, float x, float y, float w) {
 }
 
 float SectionSilentAim(ImDrawList* dl, UiModel& m, float x, float y, float w) {
-    const float h = kPanelPad * 2.f + kHeadingH + kToggleH * 3.f + kSliderH;
+    const float h = kPanelPad * 2.f + kHeadingH + kToggleH * 3.f + (m.aimSilent360Target ? kDropdownH : 0.f) + kSliderH;
     SectionPanel(dl, x, y, w, h, "SILENT AIM");
     const float rx = x + kPanelPad, rw = w - kPanelPad * 2.f;
     float ry = y + kPanelPad + kHeadingH;
@@ -255,8 +255,43 @@ float SectionSilentAim(ImDrawList* dl, UiModel& m, float x, float y, float w) {
     ry += kToggleH;
     ToggleLine(dl, "silent_360", rx, ry, rw, kToggleH, "360 Silent Aim", &m.silent360);
     ry += kToggleH;
-    ToggleLine(dl, "silent_360_target", rx, ry, rw, kToggleH, "Aim Silent 360 Target", &m.aimSilent360Target);
+    if (ToggleLine(dl, "silent_360_target", rx, ry, rw, kToggleH, "Aim Silent 360 Target", &m.aimSilent360Target) && !m.aimSilent360Target) {
+        m.aimSilentTargetId = 0;
+    }
     ry += kToggleH;
+    if (m.aimSilent360Target) {
+        static std::vector<std::string> sLabels;
+        static std::vector<const char*> sLabelPtrs;
+        static std::vector<int> sEntityIds;
+        sLabels.clear();
+        sLabelPtrs.clear();
+        sEntityIds.clear();
+        sLabels.push_back("Auto (Nearest)");
+        sEntityIds.push_back(0);
+        if (auto snap = Poseidon::PythonBridge::Instance().GetLatestSnapshot()) {
+            for (const auto& e : snap->entities) {
+                if (!e.isEnemy || e.entityId == 0) continue;
+                char itemBuf[64];
+                const char* nm = e.isBot ? "AI" : (e.name.empty() ? "Player" : e.name.c_str());
+                std::snprintf(itemBuf, sizeof itemBuf, "%s (%.0fm)", nm, e.distance * 0.1f);
+                sLabels.emplace_back(itemBuf);
+                sEntityIds.push_back(e.entityId);
+                if (sLabels.size() >= 32) break;
+            }
+        }
+        int selIdx = 0;
+        for (size_t i = 0; i < sEntityIds.size(); ++i) {
+            sLabelPtrs.push_back(sLabels[i].c_str());
+            if (sEntityIds[i] == m.aimSilentTargetId) selIdx = static_cast<int>(i);
+        }
+        if (DropdownField(dl, "silent_target_player", rx, ry, rw, kDropdownH, "Target Player",
+                          sLabelPtrs.data(), static_cast<int>(sLabelPtrs.size()), &selIdx)) {
+            if (selIdx >= 0 && selIdx < static_cast<int>(sEntityIds.size())) {
+                m.aimSilentTargetId = sEntityIds[selIdx];
+            }
+        }
+        ry += kDropdownH;
+    }
     char v[24];
     std::snprintf(v, sizeof v, "%dm", static_cast<int>(m.silentDistance));
     SliderLine(dl, "silent_distance", rx, ry, rw, kSliderH, "Silent Aim Distance", v, &m.silentDistance, 10.f, 500.f, 5.f);
@@ -456,6 +491,7 @@ void SyncModelToCheatConfig(const UiModel& m) {
     cfg.aimSilent          = m.silentAim;
     cfg.aimSilent360       = m.silent360;
     cfg.aimSilent360Target = m.aimSilent360Target;
+    cfg.aimSilentTargetId  = m.aimSilent360Target ? m.aimSilentTargetId : 0;
     cfg.aimSilentDistance  = m.silentDistance;
     cfg.aimFovRadius       = m.fov;
     cfg.aimDistance        = m.aimRange;

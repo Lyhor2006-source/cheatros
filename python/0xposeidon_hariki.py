@@ -1406,36 +1406,77 @@ def _pb_wv(orig, flag, val):
     return w
 def _pb_isvec(v):
     return hasattr(v, 'x') and hasattr(v, 'y') and hasattr(v, 'z') and not hasattr(v, 'w')
+
+def _pb_ray_pack(original, items):
+    if type(original) is tuple:
+        return tuple(items)
+    if type(original) is list:
+        return list(items)
+    try:
+        if isinstance(original, tuple) and hasattr(original, '_fields'):
+            return type(original)(*items)
+        return type(original)(items)
+    except Exception:
+        return original
+
 def _pb_redir(v, t, org):
+    import math
     if _pb_isvec(v):
-        L = (v.x * v.x + v.y * v.y + v.z * v.z) ** 0.5
+        vals = (v.x, v.y, v.z) + tuple(t) + tuple(org)
+        if any(math.isnan(float(x)) or math.isinf(float(x)) for x in vals):
+            return v
         dx = t[0] - org[0]; dy = t[1] - org[1]; dz = t[2] - org[2]
         n = (dx * dx + dy * dy + dz * dz) ** 0.5
-        if n < 1e-3:
+        if n < 1e-6:
             return v
+        L = (v.x * v.x + v.y * v.y + v.z * v.z) ** 0.5
         if 0.9 < L < 1.1:
             return type(v)(dx / n, dy / n, dz / n)
         ox = v.x - org[0]; oy = v.y - org[1]; oz = v.z - org[2]
         d = (ox * ox + oy * oy + oz * oz) ** 0.5
-        if d > 50.0:
-            target_dist = max(d, n + 60.0)
-            return type(v)(org[0] + dx / n * target_dist, org[1] + dy / n * target_dist, org[2] + dz / n * target_dist)
-        return v
-    if isinstance(v, tuple):
-        return tuple([_pb_redir(x, t, org) for x in v])
-    if isinstance(v, list):
-        return [_pb_redir(x, t, org) for x in v]
+        if d < 1e-6:
+            return v
+        # Redirect close-range endpoints too (no 50-unit cutoff)
+        reach = max(d, n + 1e-3)
+        return type(v)(org[0] + dx / n * reach, org[1] + dy / n * reach, org[2] + dz / n * reach)
+    if isinstance(v, (tuple, list)):
+        return _pb_ray_pack(v, [_pb_redir(x, t, org) for x in v])
     return v
+
 def _pb_origin(it, cam):
-    items = it if isinstance(it, (tuple, list)) else [it]
-    for x in items:
-        if _pb_isvec(x):
-            L = (x.x * x.x + x.y * x.y + x.z * x.z) ** 0.5
-            if not (0.9 < L < 1.1) and cam is not None:
-                if abs(x.x - cam[0]) + abs(x.y - cam[1]) + abs(x.z - cam[2]) < 60.0:
-                    return (x.x, x.y, x.z)
+    if not isinstance(it, (tuple, list)) or cam is None:
+        return cam
+    vecs = [x for x in it if _pb_isvec(x)]
+    if len(vecs) >= 2:
+        first = vecs[0]
+        if abs(first.x - cam[0]) + abs(first.y - cam[1]) + abs(first.z - cam[2]) < 60.0:
+            return (first.x, first.y, first.z)
     return cam
+
+def _pb_ray_result(value, target, camera):
+    if camera is None:
+        return value
+    if isinstance(value, (tuple, list)):
+        if any(_pb_isvec(item) for item in value):
+            org = _pb_origin(value, camera)
+            out = []
+            skipped_origin = False
+            for item in value:
+                if (not skipped_origin and _pb_isvec(item) and org is not None and
+                        abs(item.x - org[0]) + abs(item.y - org[1]) + abs(item.z - org[2]) < 1e-4):
+                    skipped_origin = True
+                    out.append(item)
+                else:
+                    out.append(_pb_redir(item, target, org))
+            return _pb_ray_pack(value, out)
+        return _pb_ray_pack(value, [_pb_ray_result(item, target, camera) for item in value])
+    if _pb_isvec(value):
+        return _pb_redir(value, target, camera)
+    return value
+
 def _pb_silgen(g, t, cam, entity, me, selected_at, rail=None):
+    origin = None
+    first_vec = True
     for it in g:
         try:
             if not _PB_NRS['sil']:
@@ -1445,14 +1486,23 @@ def _pb_silgen(g, t, cam, entity, me, selected_at, rail=None):
                 yield it
                 continue
             t, cam = _PB_SIL['t'], _PB_SIL['cam']
-            org = _pb_origin(it, cam)
-            if org is None:
+            if origin is None:
+                origin = cam
+            if _pb_isvec(it) and first_vec and cam is not None:
+                first_vec = False
+                mag = (it.x * it.x + it.y * it.y + it.z * it.z) ** 0.5
+                if not (0.9 < mag < 1.1) and abs(it.x - cam[0]) + abs(it.y - cam[1]) + abs(it.z - cam[2]) < 60.0:
+                    origin = (it.x, it.y, it.z)
+                    yield it
+                    continue
+            if origin is None:
                 yield it
             else:
                 _PB_SIL['n'] += 1
-                yield _pb_redir(it, t, org)
+                yield _pb_ray_result(it, t, origin)
         except Exception:
             yield it
+
 def _pb_wray(orig):
     def w(self, *a, **k):
         g = orig(self, *a, **k)
@@ -1469,10 +1519,9 @@ def _pb_wray(orig):
                 return _pb_silgen(g, None, None, None, None, 0.0, rail)
             if _pb_retarget_silent(None) and _pb_owner_ray_valid(rail, None):
                 t, cam = _PB_SIL['t'], _PB_SIL['cam']
-                org = _pb_origin(g, cam)
-                if org is not None:
+                if cam is not None:
                     _PB_SIL['n'] += 1
-                    return _pb_redir(g, t, org)
+                    return _pb_ray_result(g, t, cam)
             return g
         except Exception:
             return g
@@ -1538,6 +1587,9 @@ def _pb_silent(me, cands, allc, cache_frame=True, bone_override=None):
     dynamic_bone = (bone_override is None and bone_mode == 3)
     bone = _pb_current_bone(bone_mode) if bone_override is None else bone_override
     s360 = len(c) >= 15 and c[14] >= 0.5
+    selected_id = int(c[48]) if (len(c) >= 49 and c[47] >= 0.5) else 0
+    if selected_id > 0:
+        s360 = True
     metrics = c[16:22] if len(c) >= 22 else []
     best = None; bd = fov; best_bone = bone
     projection = None
@@ -1550,6 +1602,8 @@ def _pb_silent(me, cands, allc, cache_frame=True, bone_override=None):
         bd2 = 1e18
         for (e2, kn2, vis2, p2, dist2) in allc:
             if not _pb_silent_target_valid(me, e2):
+                continue
+            if selected_id > 0 and getattr(e2, 'id', 0) != selected_id:
                 continue
             if vischk >= 0.5 and not vis2:
                 continue
