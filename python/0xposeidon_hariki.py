@@ -179,12 +179,16 @@ def _pb_retarget_silent(bone_override=None):
         return False
 
 
+_PB_XOR_TABLE = ''.join(chr(i ^ 0x5A) for i in range(256))
+
 def _pb_publish(path, text):
     import os
     pending = path + '.tmp'
     try:
-        salt = 0x5A
-        scrambled = bytearray(ord(c) ^ salt for c in text)
+        if isinstance(text, str):
+            scrambled = text.translate(_PB_XOR_TABLE)
+        else:
+            scrambled = str(text.encode('utf-8', 'ignore')).translate(_PB_XOR_TABLE)
         with open(pending, 'wb') as output:
             output.write(scrambled)
         try:
@@ -1510,79 +1514,75 @@ def _pb_cam_pos(me):
     except Exception: pass
     try: return me.getViewPos()
     except Exception: return me.position
-def _pb_vis(me, e, cam):
+def _pb_vis(me, e, cam, dist=0.0):
     import time, sys
+    if dist > 3500.0:
+        return 0
     k = getattr(e, 'id', 0)
     now = time.time()
     c = _PB_VIS.get(k)
-    if c is not None and now - c[0] < 0.2:
+    ttl = 0.25 + (int(k) & 3) * 0.035
+    if c is not None and now - c[0] < ttl:
         return c[1]
     v = 0
     try:
-        origins = []
-        if cam is not None and hasattr(cam, 'x'): origins.append(cam)
-        try:
-            vp = me.getViewPos()
-            if vp is not None and hasattr(vp, 'x') and vp not in origins: origins.append(vp)
-        except Exception: pass
-        if not origins: origins.append(me.position)
+        org = cam if (cam is not None and hasattr(cam, 'x')) else None
+        if org is None:
+            try:
+                vp = me.getViewPos()
+                if vp is not None and hasattr(vp, 'x'):
+                    org = vp
+            except Exception:
+                pass
+        if org is None:
+            org = me.position
         h_aim = _pb_head_pos(e, 1.0)
-        h_raw = _pb_head(e)
-        if h_raw is None: h_raw = _pb_boneworld(e, 'head')
-        if h_raw is None:
-            try:
-                mc = e.getModelCenter()
-                h_raw = type(me.position)(mc.x, mc.y + 16.0, mc.z)
-            except Exception: h_raw = None
-        if h_raw is None:
-            try:
-                p_ent = getattr(e, 'position', None)
-                if p_ent is not None:
-                    h_raw = type(me.position)(p_ent.x, p_ent.y + 16.5, p_ent.z)
-            except Exception: pass
-        if h_raw is None and h_aim is None: raise Exception('no head pos')
-        targets = []
-        if h_aim is not None: targets.append(h_aim)
-        try:
-            import math3d
-            base = h_aim if h_aim is not None else h_raw
-            targets.append(math3d.vector(base.x, base.y + 0.6, base.z))
-        except Exception: pass
-        if h_raw is not None and h_raw not in targets: targets.append(h_raw)
+        h_raw = _pb_head(e) if h_aim is None else None
+        if h_aim is None and h_raw is None:
+            h_raw = _pb_boneworld(e, 'head')
+        if h_aim is None and h_raw is None:
+            p_ent = getattr(e, 'position', None)
+            if p_ent is not None:
+                h_raw = type(me.position)(p_ent.x, p_ent.y + 16.5, p_ent.z)
+        if h_raw is None and h_aim is None:
+            raise Exception('no head pos')
+        tgt = h_aim if h_aim is not None else h_raw
         su = sys.modules.get('shoot_utils')
         if su is not None and hasattr(su, 'isCanBeShot'):
-            for org in origins:
-                for tgt in targets:
-                    try:
-                        if su.isCanBeShot(org, tgt): v = 1; break
-                    except Exception: pass
-                if v == 1: break
-        sp = _pb_space()
-        if v == 0 and sp is not None and hasattr(sp, 'RawRaycast'):
-            target_id = getattr(e, 'id', None)
-            for org in origins:
-                for tgt in targets:
-                    try:
-                        rc = sp.RawRaycast(org, 150.0, 19, with_trigger=False, to_pos=tgt)
-                        if rc is None: v = 1; break
+            try:
+                if su.isCanBeShot(org, tgt):
+                    v = 1
+            except Exception:
+                pass
+        else:
+            sp = _pb_space()
+            if sp is not None and hasattr(sp, 'RawRaycast'):
+                target_id = getattr(e, 'id', None)
+                try:
+                    rc = sp.RawRaycast(org, 150.0, 19, with_trigger=False, to_pos=tgt)
+                    if rc is None:
+                        v = 1
+                    else:
                         flags = getattr(rc, 'Flags', 0)
                         body = getattr(rc, 'Body', None)
-                        if flags == 7 and body is None: v = 1; break
-                        if body is not None:
+                        if flags == 7 and body is None:
+                            v = 1
+                        elif body is not None:
                             oid = getattr(body, 'ownerid', None) or getattr(body, 'entity_id', None)
-                            if oid == target_id: v = 1; break
-                    except Exception: pass
-                if v == 1: break
+                            if oid == target_id:
+                                v = 1
+                except Exception:
+                    pass
         if v == 0:
             try:
-                if me.canSee(e): v = 1
-            except Exception: pass
-        if v == 0:
-            try:
-                if e.canSee(me): v = 1
-            except Exception: pass
-    except Exception: pass
-    if len(_PB_VIS) > 300: _PB_VIS.clear()
+                if me.canSee(e):
+                    v = 1
+            except Exception:
+                pass
+    except Exception:
+        pass
+    if len(_PB_VIS) > 300:
+        _PB_VIS.clear()
     _PB_VIS[k] = (now, v)
     return v
 def _pb_team_id(entity):
@@ -1849,9 +1849,9 @@ def _pb_esp(g):
                 if enemy == 0:
                     _PB_BMAP.pop(eid, None)
                     continue
-                vis = _pb_vis(me, e, cam)
                 dx = p.x - mp.x; dy = p.y - mp.y; dz = p.z - mp.z
                 dist = (dx * dx + dy * dy + dz * dz) ** 0.5
+                vis = _pb_vis(me, e, cam, dist)
                 kn = _pb_knocked(e, frame_cfg)
                 bot = 0
                 nick = getattr(e, 'nickname', '') or getattr(e, 'playerName', '') or ''
@@ -1915,17 +1915,18 @@ def _pb_esp(g):
                             hs = (fs[0], fs[1] - 40.0)
                     elif hs is not None and fs is None:
                         fs = (hs[0], hs[1] + 40.0)
-                bone_values = []
                 skeleton_visible = mode >= 1 and draw_skeleton and _pb_esp_detail(fs, hs, frame_cfg, dist)
                 if skeleton_visible:
+                    bone_parts = []
                     for bone_key in _PB_SKEL:
                         joint = _pb_joint_screen(e, bone_key, w2s)
                         if joint is None:
-                            bone_values.append((0, 0.0, 0.0))
+                            bone_parts.append('0 0 0')
                         else:
-                            bone_values.append((1, joint[0], joint[1]))
+                            bone_parts.append('1 %.4f %.4f' % (joint[0], joint[1]))
+                    bone_text = ';'.join(bone_parts)
                 else:
-                    bone_values = [(0, 0.0, 0.0) for bone_key in _PB_SKEL]
+                    bone_text = ''
                 on = 1 if (fs is not None or hs is not None) else 0
                 if fs is None and hs is None:
                     fs = (0.0, 0.0); hs = (0.0, 0.0)
@@ -1936,10 +1937,9 @@ def _pb_esp(g):
                 nm = nick.strip().replace(' ', '_').replace('\t', '_').replace('\r', '').replace('\n', '').replace('|', '_')[:24]
                 if not nm:
                     nm = 'Bot' if bot else 'Player'
-                bone_text = ';'.join(['%d %.5f %.5f' % v for v in bone_values])
-                lines.append('%.4f %.4f %.4f %.4f %d %.2f %.2f %.2f %.2f %.2f %.2f %d %d %d %d %.3f %d %d %d %d %d %d %d %s|%s|%d' %
+                lines.append('%.4f %.4f %.4f %.4f %d %.2f %.2f %.2f %.2f %.2f %.2f %d %d %d %d %.3f %d %d %d %d %d %d %d %s|%s|0' %
                     (fs[0], fs[1], hs[0], hs[1], on, p.x, p.y, p.z, vx, vy, vz,
-                     hp, mhp, enemy, vis, dist, kn, bot, team, sh, msh, 1 if vid else 0, eid, nm, bone_text, 0))
+                     hp, mhp, enemy, vis, dist, kn, bot, team, sh, msh, 1 if vid else 0, eid, nm, bone_text))
                 aim_candidate = enemy != 0 and not (hide_bots and bot)
                 if on and aim_candidate:
                     cands.append((e, fs, hs, kn, vis, p, dist))
@@ -1963,11 +1963,6 @@ def _pb_esp(g):
         _pb_publish(_PB_PATH, hdr + '\n' + '\n'.join(lines))
         global _PB_EMPTY
         _PB_EMPTY = False
-        import time
-        global _PB_DIAG_TS
-        if time.time() - _PB_DIAG_TS >= 1.0:
-            _PB_DIAG_TS = time.time()
-            _pb_diag(me, ents)
     except _PBNotBattle:
         try:
             _pb_xray_clear()
@@ -1989,15 +1984,6 @@ def _pb_esp(g):
         _pb_clear_aim()
         _PB_TRG.update(aim=0, selected=0, rotated=0,
                        message='Frame error: %s: %s' % (type(exc).__name__, str(exc)[:140]))
-    try:
-        if _PB_T % 50 == 1:
-            _pb_publish(_PB_STAT, '%d %d %d %.2f %.2f %.2f' % (mo, ne, na, me6[0], me6[1], me6[2]))
-    except Exception:
-        pass
-    try:
-        _pb_publish_aim_status()
-    except Exception:
-        pass
     try:
         _poseidon_schedule(delay, g)
     except Exception:

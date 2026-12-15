@@ -238,7 +238,7 @@ def patch_hk(data: bytes) -> bytes:
 
     # 0x15364: isAcShotPath ("ac_shot.jpg") -> MOV W0, #0; RET
     # Prevents HK from compositing UIKit/Metal ESP overlays onto admin ac_shot.jpg screenshots.
-    hk[0x15364:0x1536C] = MOV_W0_0 + RET
+    hk[0x15364:0x1536C] = MOV_W0_0_RET
 
     # 0x5320: dual strstr filter for 0x12F54 (skip /Frameworks/libswift AND 0xposeidon)
     fcode = (

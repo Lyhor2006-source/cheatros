@@ -64,6 +64,7 @@ void LoadFonts(ImGuiIO& io, float pixelScale, const char* regularTtfPath, const 
     g_fonts.bodyBold = make(boldTtfPath, haveBoldFile, fonts::kJetBrainsMonoBold, fonts::kJetBrainsMonoBoldSize, 15.f);
     g_fonts.label    = make(boldTtfPath, haveBoldFile, fonts::kJetBrainsMonoBold, fonts::kJetBrainsMonoBoldSize, 12.f);
     g_fonts.caption  = make(regularTtfPath, haveRegularFile, fonts::kJetBrainsMonoRegular, fonts::kJetBrainsMonoRegularSize, 11.f);
+    g_fonts.esp      = make(regularTtfPath, haveRegularFile, fonts::kJetBrainsMonoRegular, fonts::kJetBrainsMonoRegularSize, 10.f);
     g_fonts.custom   = true;
     io.FontDefault   = g_fonts.body;
     io.Fonts->Flags |= ImFontAtlasFlags_NoMouseCursors;

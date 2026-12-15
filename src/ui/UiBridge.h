@@ -43,7 +43,7 @@ FrameContext& Frame();
 std::string ReadClipboardText();
 void WriteClipboardText(const char* text);
 void SaveUiPreferences(const UiModel& model);
-void LoadUiPreferences(UiModel& model);
+bool LoadUiPreferences(UiModel& model);
 
 class LogBuffer {
 public:

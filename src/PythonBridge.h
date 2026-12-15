@@ -1,6 +1,7 @@
 #pragma once
 
 #include "CheatConfig.h"
+#include <memory>
 #include <string>
 
 namespace Poseidon {
@@ -14,7 +15,7 @@ public:
 
     void UpdateScreenMetrics(float width, float height, float scaleX, float scaleY);
 
-    bool GetLatestSnapshot(EspSnapshot& outSnap) const;
+    std::shared_ptr<const EspSnapshot> GetLatestSnapshot() const;
 
     std::string GetStatus() const;
 
@@ -32,7 +33,7 @@ private:
     float screenH_ = 0.0f;
     float scaleX_ = 1.0f;
     float scaleY_ = 1.0f;
-    EspSnapshot latestSnap_;
+    std::shared_ptr<const EspSnapshot> latestSnap_;
     std::string status_ = "Idle";
 };
 

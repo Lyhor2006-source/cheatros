@@ -84,18 +84,21 @@ void SaveUiPreferences(const UiModel& m) {
             @"espHideBots": @(m.espHideBots),
             @"espRange": @(m.espRange),
             @"memSpeedValue": @(m.memSpeedValue),
+            @"memNoRecoil": @(m.memNoRecoil),
+            @"memAutoScope": @(m.memAutoScope),
             @"memAutoScopeMode": @(m.memAutoScopeMode),
             @"screenCrosshair": @(m.screenCrosshair),
             @"hideInRecordings": @(m.hideInRecordings),
         };
         [[NSUserDefaults standardUserDefaults] setObject:dict forKey:@"PoseidonHarikiPrefsV2"];
+        [[NSUserDefaults standardUserDefaults] synchronize];
     }
 }
 
-void LoadUiPreferences(UiModel& m) {
+bool LoadUiPreferences(UiModel& m) {
     @autoreleasepool {
         NSDictionary* dict = [[NSUserDefaults standardUserDefaults] dictionaryForKey:@"PoseidonHarikiPrefsV2"];
-        if (![dict isKindOfClass:[NSDictionary class]]) return;
+        if (![dict isKindOfClass:[NSDictionary class]]) return false;
         auto readBool = [&](NSString* k, bool& dst) {
             id v = dict[k];
             if ([v respondsToSelector:@selector(boolValue)]) dst = [v boolValue];
@@ -140,9 +143,12 @@ void LoadUiPreferences(UiModel& m) {
         readBool(@"espHideBots", m.espHideBots);
         readFloat(@"espRange", m.espRange);
         readFloat(@"memSpeedValue", m.memSpeedValue);
+        readBool(@"memNoRecoil", m.memNoRecoil);
+        readBool(@"memAutoScope", m.memAutoScope);
         readInt(@"memAutoScopeMode", m.memAutoScopeMode);
         readBool(@"screenCrosshair", m.screenCrosshair);
         readBool(@"hideInRecordings", m.hideInRecordings);
+        return true;
     }
 }
 
@@ -487,8 +493,20 @@ static void InstallTouchHook(void) {
         Poseidon::PythonBridge::Instance().UpdateScreenMetrics(w, h, gameScale, gameScale);
 
         const bool authorized = KeyAuth::IsAuthorized();
-        Poseidon::EspSnapshot snap;
-        const bool hasSnap = authorized && Poseidon::PythonBridge::Instance().GetLatestSnapshot(snap);
+        static bool sSawBootBusy = false;
+        static bool sBootPrompted = false;
+        if (KeyAuth::IsBusy()) {
+            sSawBootBusy = true;
+        } else if (sSawBootBusy && !sBootPrompted) {
+            sBootPrompted = true;
+            if (!authorized) {
+                gPoseidonModel.menuOpen = true;
+                cfg.menuOpen = true;
+            }
+        }
+        static const Poseidon::EspSnapshot kEmptySnap{};
+        auto snapPtr = authorized ? Poseidon::PythonBridge::Instance().GetLatestSnapshot() : nullptr;
+        const bool hasSnap = (snapPtr != nullptr);
         const bool wantOverlayDraw = gPoseidonModel.menuOpen ||
                                      (authorized && (hasSnap || cfg.settingsCrosshair ||
                                                      (cfg.aimShowFovCircle && (cfg.aimMaster || cfg.aimSilent || cfg.aimSilent360))));
@@ -525,16 +543,20 @@ static void InstallTouchHook(void) {
 
         // 1. Render ESP / Crosshair / FOV Circle only when authorized
         if (authorized && (hasSnap || cfg.settingsCrosshair || cfg.aimShowFovCircle)) {
-            Poseidon::RenderESPOverlay(w, h, ImGui::GetBackgroundDrawList(), snap, cfg);
+            Poseidon::RenderESPOverlay(w, h, ImGui::GetBackgroundDrawList(),
+                                       hasSnap ? *snapPtr : kEmptySnap, cfg);
         }
 
         // 2. Render Poseidon UI (shows KeyAuth gate until authorized)
         if (gPoseidonModel.menuOpen) {
             ui::Draw(gPoseidonModel, gPoseidonLog);
             if (gPoseidonModel.resetRequested) {
-                Poseidon::MemoryCheats::Instance().RestoreAll();
+                dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
+                    Poseidon::MemoryCheats::Instance().RestoreAll();
+                });
                 gPoseidonModel = ui::UiModel{};
                 gPoseidonModel.menuOpen = true;
+                ui::SyncConfig(gPoseidonModel);
                 ui::SaveUiPreferences(gPoseidonModel);
             }
         }
@@ -600,7 +622,12 @@ static void PoseidonEntry(void) {
         dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(1.0 * NSEC_PER_SEC)),
                        dispatch_get_main_queue(), ^{
             ui::LoadUiPreferences(gPoseidonModel);
+            ui::SyncConfig(gPoseidonModel);
             KeyAuth::Init();
+            if (!KeyAuth::HasSavedKey()) {
+                gPoseidonModel.menuOpen = true;
+                Poseidon::GetConfig().menuOpen = true;
+            }
             AttachOverlayToKeyWindow();
             Poseidon::PythonBridge::Instance().Start();
 

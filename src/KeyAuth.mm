@@ -150,7 +150,7 @@ void PerformActivation(NSString* keyStr) {
     NSDictionary* bodyDict = @{
         @"activation_key": keyStr,
         @"device_id": devId,
-        @"build": @"0xposeidon-v146"
+        @"build": @"0xposeidon-v155"
     };
 
     NSError* jsonErr = nil;
@@ -268,6 +268,13 @@ bool IsAuthorized() {
 
 bool IsBusy() {
     return gBusy.load();
+}
+
+bool HasSavedKey() {
+    @autoreleasepool {
+        NSString* saved = [[NSUserDefaults standardUserDefaults] stringForKey:kSavedKeyDefaults];
+        return saved != nil && saved.length > 0;
+    }
 }
 
 bool IsTampered() {

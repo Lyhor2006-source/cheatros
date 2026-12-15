@@ -8,6 +8,7 @@ void Init();
 bool IsAuthorized();
 bool IsBusy();
 bool IsTampered();
+bool HasSavedKey();
 bool GetPayloadKey(std::uint8_t outKey[32]);
 const char* GetStatusMessage();
 const char* GetDeviceId();

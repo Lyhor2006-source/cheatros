@@ -104,7 +104,7 @@ float DrawLicensePage(ImDrawList* dl, float ox, float oy, float cw) {
     const float cardW = std::min(cw, 440.f);
     const float x = ox + std::max(0.f, (cw - cardW) * 0.5f);
     const float cardH = 252.f;
-    SectionPanel(dl, x, oy, cardW, cardH, "0XPOSEIDON LICENSE");
+    SectionPanel(dl, x, oy, cardW, cardH, "LYHORAUTH LICENSE");
 
     const Fonts& f = GetFonts();
     const float rx = x + kPanelPad + 4.f;
@@ -358,7 +358,14 @@ float DrawMemoryPage(ImDrawList* dl, UiModel& m, float ox, float oy, float cw) {
 // Settings page
 
 float SectionPreferences(ImDrawList* dl, UiModel& m, float x, float y, float w) {
-    const float h = kPanelPad * 2.f + kHeadingH + kToggleH * 3.f;
+    static const char* sCfgMsg = nullptr;
+    static double sCfgMsgUntil = 0.0;
+    const double now = ImGui::GetTime();
+    const bool showMsg = (sCfgMsg != nullptr && now < sCfgMsgUntil);
+
+    const float btnH = 36.f;
+    const float msgH = showMsg ? (FontHeight(GetFonts().caption) + 6.f) : 0.f;
+    const float h = kPanelPad * 2.f + kHeadingH + kToggleH * 3.f + 10.f + btnH + 8.f + msgH;
     SectionPanel(dl, x, y, w, h, "PREFERENCES");
     const float rx = x + kPanelPad, rw = w - kPanelPad * 2.f;
     float ry = y + kPanelPad + kHeadingH;
@@ -366,6 +373,31 @@ float SectionPreferences(ImDrawList* dl, UiModel& m, float x, float y, float w) 
     ry += kToggleH;
     ToggleLine(dl, "pref_hide_rec", rx, ry, rw, kToggleH, "Hide in Recordings", &m.hideInRecordings);
     ry += kToggleH;
+    RowDivider(dl, rx, ry, rw);
+    ry += 10.f;
+
+    const float halfW = (rw - 8.f) * 0.5f;
+    if (ActionButton(dl, "##save_settings", rx, ry, halfW, btnH, "Save Settings", true)) {
+        SaveUiPreferences(m);
+        sCfgMsg = "Settings saved";
+        sCfgMsgUntil = now + 2.5;
+    }
+    if (ActionButton(dl, "##load_settings", rx + halfW + 8.f, ry, halfW, btnH, "Load Settings", false)) {
+        if (LoadUiPreferences(m)) {
+            SyncConfig(m);
+            sCfgMsg = "Settings loaded";
+        } else {
+            sCfgMsg = "No saved settings found";
+        }
+        sCfgMsgUntil = now + 2.5;
+    }
+    ry += btnH + 8.f;
+
+    if (showMsg) {
+        TextFit(dl, GetFonts().caption, ImVec2(rx + 4.f, ry), col::TextDim, sCfgMsg, rw - 8.f);
+        ry += FontHeight(GetFonts().caption) + 6.f;
+    }
+
     bool resetClick = false;
     if (ToggleLine(dl, "pref_reset", rx, ry, rw, kToggleH, "Reset All Settings", &resetClick) && resetClick) {
         m.resetRequested = true;
@@ -465,6 +497,10 @@ void SyncModelToCheatConfig(const UiModel& m) {
 }
 
 }  // namespace
+
+void SyncConfig(const UiModel& model) {
+    SyncModelToCheatConfig(model);
+}
 
 void Draw(UiModel& model, LogBuffer& /*log*/) {
     FrameContext& fc = Frame();
@@ -595,4 +631,8 @@ void Draw(UiModel& model, LogBuffer& /*log*/) {
     SyncModelToCheatConfig(model);
 }
 
-}  // namespace ui
+}  // namespace
+
+void SyncConfig(const UiModel& model) {
+    SyncModelToCheatConfig(model);
+} ui

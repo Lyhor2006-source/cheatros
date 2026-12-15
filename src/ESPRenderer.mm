@@ -1,10 +1,12 @@
 #include "ESPRenderer.h"
 #include "imgui.h"
+#include "ui/Theme.h"
 
 #include <algorithm>
 #include <cfloat>
 #include <cmath>
 #include <cstdio>
+#include <string>
 
 namespace Poseidon {
 
@@ -14,7 +16,7 @@ static constexpr ImU32 kColBot          = IM_COL32(90, 200, 255, 255);
 static constexpr ImU32 kColKnocked      = IM_COL32(180, 180, 180, 220);
 static constexpr ImU32 kColAimLine      = IM_COL32(48, 245, 92, 255);
 static constexpr ImU32 kColAimOutline   = IM_COL32(0, 0, 0, 185);
-static constexpr ImU32 kColFov          = 0xB4412DEB;
+static constexpr ImU32 kColFov          = IM_COL32(255, 255, 255, 200);
 static constexpr ImU32 kColCrosshair    = IM_COL32(255, 0, 0, 255);
 
 static ImU32 TeamAccentColor(int teamId, bool isBot, bool isKnocked) {
@@ -66,7 +68,7 @@ void RenderScreenCrosshair(float screenW, float screenH, ImDrawList* drawList) {
 void RenderFOVCircle(float centerX, float centerY, ImDrawList* drawList, const CheatConfig& cfg) {
     if (!drawList || !cfg.aimShowFovCircle) return;
     if (!cfg.aimMaster && !cfg.aimSilent && !cfg.aimSilent360) return;
-    drawList->AddCircle(ImVec2(centerX, centerY), cfg.aimFovRadius, kColFov, 64, 1.2f);
+    drawList->AddCircle(ImVec2(centerX, centerY), cfg.aimFovRadius, kColFov, 72, 1.2f);
 }
 
 void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
@@ -149,28 +151,43 @@ void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
             if (cfg.espShowBox) {
                 const ImU32 boxCol = TeamAccentColor(e.teamId, e.isBot, e.isKnocked);
                 if (cfg.espBoxStyle == static_cast<int>(BoxStyle::CornerBox)) {
-                    DrawCornerBox(drawList, boxX, boxY, boxW, boxH, IM_COL32(0, 0, 0, 180), 3.0f);
-                    DrawCornerBox(drawList, boxX, boxY, boxW, boxH, boxCol, 1.6f);
+                    DrawCornerBox(drawList, boxX, boxY, boxW, boxH, IM_COL32(0, 0, 0, 165), 2.2f);
+                    DrawCornerBox(drawList, boxX, boxY, boxW, boxH, boxCol, 1.2f);
                 } else {
-                    drawList->AddRect(ImVec2(boxX, boxY), ImVec2(boxX + boxW, boxY + boxH), IM_COL32(0, 0, 0, 175), 5.0f, 0, 3.0f);
-                    drawList->AddRect(ImVec2(boxX, boxY), ImVec2(boxX + boxW, boxY + boxH), boxCol, 5.0f, 0, 1.5f);
+                    drawList->AddRect(ImVec2(boxX, boxY), ImVec2(boxX + boxW, boxY + boxH), IM_COL32(0, 0, 0, 165), 4.0f, 0, 2.2f);
+                    drawList->AddRect(ImVec2(boxX, boxY), ImVec2(boxX + boxW, boxY + boxH), boxCol, 4.0f, 0, 1.2f);
                 }
             }
 
             if (cfg.espSkeleton && e.bones.size() >= 16) {
+                const float skelScale = std::clamp(boxH / 110.0f, 0.55f, 1.0f);
+                const float coreW = 1.15f * skelScale;
+                const float outW = coreW + 1.15f;
+                const ImU32 skelOut = IM_COL32(0, 0, 0, 165);
+                const ImU32 skelCore = IM_COL32(255, 255, 255, 250);
+
+                // Two-pass draw so joints connect smoothly without dark outline notches
                 for (const auto& pair : kSkelPairs) {
                     const auto& a = e.bones[pair[0]];
                     const auto& b = e.bones[pair[1]];
                     if (a.valid && b.valid) {
-                        drawList->AddLine(ImVec2(a.x, a.y), ImVec2(b.x, b.y), IM_COL32(0, 0, 0, 210), 3.6f);
-                        drawList->AddLine(ImVec2(a.x, a.y), ImVec2(b.x, b.y), IM_COL32(255, 255, 255, 255), 1.8f);
+                        drawList->AddLine(ImVec2(a.x, a.y), ImVec2(b.x, b.y), skelOut, outW);
                     }
                 }
                 if (e.bones[0].valid) {
-                    const float headR = std::clamp(boxH * 0.11f, 3.5f, 10.0f);
-                    const ImVec2 hp(e.bones[0].x, e.bones[0].y);
-                    drawList->AddCircle(hp, headR, IM_COL32(0, 0, 0, 220), 20, 3.8f);
-                    drawList->AddCircle(hp, headR, IM_COL32(255, 255, 255, 255), 20, 1.8f);
+                    const float headR = std::clamp(boxH * 0.085f, 2.2f, 7.5f);
+                    drawList->AddCircle(ImVec2(e.bones[0].x, e.bones[0].y), headR, skelOut, 24, outW);
+                }
+                for (const auto& pair : kSkelPairs) {
+                    const auto& a = e.bones[pair[0]];
+                    const auto& b = e.bones[pair[1]];
+                    if (a.valid && b.valid) {
+                        drawList->AddLine(ImVec2(a.x, a.y), ImVec2(b.x, b.y), skelCore, coreW);
+                    }
+                }
+                if (e.bones[0].valid) {
+                    const float headR = std::clamp(boxH * 0.085f, 2.2f, 7.5f);
+                    drawList->AddCircle(ImVec2(e.bones[0].x, e.bones[0].y), headR, skelCore, 24, coreW);
                 }
             }
 
@@ -186,54 +203,77 @@ void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
 
             if (cfg.espPlayerName || cfg.espDistance) {
                 const float meters = e.distance * 0.1f;
-                const char* displayName = e.isBot ? "AI" : (e.name.empty() ? "Enemy" : e.name.c_str());
+                std::string shortName = e.isBot ? "AI" : (e.name.empty() ? "Enemy" : e.name);
+                if (shortName.size() > 14) {
+                    size_t cut = 0;
+                    int chars = 0;
+                    while (cut < shortName.size() && chars < 12) {
+                        const unsigned char ch = static_cast<unsigned char>(shortName[cut]);
+                        cut += (ch >= 0xF0) ? 4 : (ch >= 0xE0) ? 3 : (ch >= 0xC0) ? 2 : 1;
+                        ++chars;
+                    }
+                    if (cut < shortName.size()) {
+                        shortName.resize(cut);
+                        shortName += "..";
+                    }
+                }
+                const char* displayName = shortName.c_str();
                 char distBuf[24];
                 std::snprintf(distBuf, sizeof(distBuf), "%.0fm", meters);
+
+                ImFont* espFont = ui::GetFonts().esp ? ui::GetFonts().esp : ImGui::GetFont();
+                ImGui::PushFont(espFont);
+                const float fontSize = ImGui::GetFontSize();
 
                 const ImU32 accent = TeamAccentColor(e.teamId, e.isBot, e.isKnocked);
                 const ImVec2 nameSz = cfg.espPlayerName ? ImGui::CalcTextSize(displayName) : ImVec2(0.0f, 0.0f);
                 const ImVec2 distSz = cfg.espDistance ? ImGui::CalcTextSize(distBuf) : ImVec2(0.0f, 0.0f);
                 const float textH = std::max(nameSz.y, distSz.y);
-                const float gap = (cfg.espPlayerName && cfg.espDistance) ? 7.0f : 0.0f;
-                const float barW = 3.0f;
-                const float barGap = 6.0f;
-                const float padX = 7.0f;
-                const float padY = 4.0f;
+                const float gap = (cfg.espPlayerName && cfg.espDistance) ? 4.5f : 0.0f;
+                const float barW = 2.0f;
+                const float barGap = 4.0f;
+                const float padX = 4.5f;
+                const float padY = 2.0f;
                 const float pillW = padX + barW + barGap + nameSz.x + gap + distSz.x + padX;
                 const float pillH = textH + padY * 2.0f;
                 const float px = centerX - pillW * 0.5f;
-                const float py = boxY - pillH - 6.0f;
+                const float py = boxY - pillH - 3.5f;
 
-                drawList->AddRectFilled(ImVec2(px, py), ImVec2(px + pillW, py + pillH), IM_COL32(14, 15, 20, 215), 7.0f);
-                drawList->AddRect(ImVec2(px, py), ImVec2(px + pillW, py + pillH), IM_COL32(255, 255, 255, 26), 7.0f, 0, 1.0f);
+                drawList->AddRectFilled(ImVec2(px, py), ImVec2(px + pillW, py + pillH), IM_COL32(14, 15, 20, 205), 4.5f);
+                drawList->AddRect(ImVec2(px, py), ImVec2(px + pillW, py + pillH), IM_COL32(255, 255, 255, 28), 4.5f, 0, 0.8f);
 
                 // Left team-colored accent bar
-                drawList->AddRectFilled(ImVec2(px + padX, py + padY + 1.0f),
-                                        ImVec2(px + padX + barW, py + pillH - padY - 1.0f),
-                                        accent, 1.5f);
+                drawList->AddRectFilled(ImVec2(px + padX, py + padY + 0.5f),
+                                        ImVec2(px + padX + barW, py + pillH - padY - 0.5f),
+                                        accent, 1.0f);
 
                 float tx = px + padX + barW + barGap;
                 const float ty = py + (pillH - textH) * 0.5f;
                 if (cfg.espPlayerName) {
-                    drawList->AddText(ImVec2(tx, ty), IM_COL32(244, 246, 250, 255), displayName);
+                    drawList->AddText(espFont, fontSize, ImVec2(tx, ty), IM_COL32(244, 246, 250, 255), displayName);
                     tx += nameSz.x + gap;
                 }
                 if (cfg.espDistance) {
-                    drawList->AddText(ImVec2(tx, ty), accent, distBuf);
+                    drawList->AddText(espFont, fontSize, ImVec2(tx, ty), accent, distBuf);
                 }
+                ImGui::PopFont();
             }
         }
 
         if (cfg.espMaster && cfg.espEnemyCount && (enemyCount > 0 || botCount > 0)) {
             char countBuf[64];
             std::snprintf(countBuf, sizeof(countBuf), "ENEMIES: %d  |  AI: %d", enemyCount, botCount);
+            ImFont* hudFont = ui::GetFonts().label ? ui::GetFonts().label : ImGui::GetFont();
+            ImGui::PushFont(hudFont);
+            const float hudSize = ImGui::GetFontSize();
             ImVec2 ts = ImGui::CalcTextSize(countBuf);
-            float padX = 12.0f, padY = 6.0f;
+            float padX = 10.0f, padY = 4.0f;
             float x0 = (screenW - ts.x) * 0.5f - padX;
             float y0 = 18.0f;
             drawList->AddRectFilled(ImVec2(x0, y0), ImVec2(x0 + ts.x + padX * 2, y0 + ts.y + padY * 2),
-                                    IM_COL32(15, 20, 30, 185), 8.0f);
-            drawList->AddText(ImVec2(x0 + padX, y0 + padY), IM_COL32(255, 95, 95, 255), countBuf);
+                                    IM_COL32(15, 20, 30, 185), 6.0f);
+            drawList->AddText(hudFont, hudSize, ImVec2(x0 + padX, y0 + padY), IM_COL32(255, 95, 95, 255), countBuf);
+            ImGui::PopFont();
         }
     }
 

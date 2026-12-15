@@ -10,11 +10,13 @@
 #include "RosPayloadData.h"
 
 #include <algorithm>
+#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
-#include <fstream>
+#include <memory>
 #include <mutex>
 #include <sstream>
 #include <sys/stat.h>
@@ -26,6 +28,54 @@ namespace Poseidon {
 namespace {
 
 std::mutex gBridgeMtx;
+std::atomic<bool> gMemScanBusy{false};
+
+dispatch_queue_t MemScanQueue() {
+    static dispatch_queue_t q = nil;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        dispatch_queue_attr_t attr = dispatch_queue_attr_make_with_qos_class(
+            DISPATCH_QUEUE_SERIAL, QOS_CLASS_UTILITY, 0);
+        q = dispatch_queue_create("com.0xposeidon.memscan", attr);
+    });
+    return q;
+}
+
+inline const char* SkipSpaces(const char* p, const char* end) {
+    while (p < end && (*p == ' ' || *p == '\t' || *p == '\r')) ++p;
+    return p;
+}
+
+inline bool ParseFloat(const char*& p, const char* end, float& out) {
+    p = SkipSpaces(p, end);
+    if (p >= end) return false;
+    char* next = nullptr;
+    out = std::strtof(p, &next);
+    if (next == p || next > end) return false;
+    p = next;
+    return true;
+}
+
+inline bool ParseInt(const char*& p, const char* end, int& out) {
+    p = SkipSpaces(p, end);
+    if (p >= end) return false;
+    char* next = nullptr;
+    long v = std::strtol(p, &next, 10);
+    if (next == p || next > end) return false;
+    out = static_cast<int>(v);
+    p = next;
+    return true;
+}
+
+inline bool ParseToken(const char*& p, const char* end, std::string& out) {
+    p = SkipSpaces(p, end);
+    if (p >= end) return false;
+    const char* start = p;
+    while (p < end && *p != ' ' && *p != '\t' && *p != '\r' && *p != '\n' && *p != '|') ++p;
+    if (p == start) return false;
+    out.assign(start, static_cast<size_t>(p - start));
+    return true;
+}
 
 double SteadySeconds() {
     using namespace std::chrono;
@@ -127,11 +177,10 @@ void PythonBridge::UpdateScreenMetrics(float width, float height, float scaleX, 
     scaleY_  = scaleY;
 }
 
-bool PythonBridge::GetLatestSnapshot(EspSnapshot& outSnap) const {
+std::shared_ptr<const EspSnapshot> PythonBridge::GetLatestSnapshot() const {
     std::lock_guard<std::mutex> lock(gBridgeMtx);
-    if (SteadySeconds() - latestSnap_.timestampSec > 0.35) return false;
-    outSnap = latestSnap_;
-    return true;
+    if (!latestSnap_ || SteadySeconds() - latestSnap_->timestampSec > 0.35) return nullptr;
+    return latestSnap_;
 }
 
 std::string PythonBridge::GetStatus() const {
@@ -266,24 +315,57 @@ bool PythonBridge::BootstrapSupportScript() {
 }
 
 void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float screenH, float scaleX, float scaleY) {
-    static std::string sLastStatic;
+    struct CfgSig {
+        bool aimMaster, aimLock, aimVisibleCheck, aimIgnoreKnocked;
+        bool aimSilent, aimSilent360, aimSilent360Target;
+        bool espMaster, espHideBots, espSkeleton, espXRay;
+        int aimTriggerMode, aimBoneMode;
+        float aimFovRadius, aimSmoothness, aimPower, aimDistance, aimSilentDistance;
+        float screenW, screenH, scaleX, scaleY;
+        bool operator==(const CfgSig& o) const { return std::memcmp(this, &o, sizeof(CfgSig)) == 0; }
+    };
+    static CfgSig sLastSig{};
+    static bool sHasSig = false;
     static double sLastWriteSec = 0.0;
 
+    CfgSig sig{};
+    sig.aimMaster = cfg.aimMaster;
+    sig.aimLock = cfg.aimLock;
+    sig.aimVisibleCheck = cfg.aimVisibleCheck;
+    sig.aimIgnoreKnocked = cfg.aimIgnoreKnocked;
+    sig.aimSilent = cfg.aimSilent;
+    sig.aimSilent360 = cfg.aimSilent360;
+    sig.aimSilent360Target = cfg.aimSilent360Target;
+    sig.espMaster = cfg.espMaster;
+    sig.espHideBots = cfg.espHideBots;
+    sig.espSkeleton = cfg.espSkeleton;
+    sig.espXRay = cfg.espXRay;
+    sig.aimTriggerMode = cfg.aimTriggerMode;
+    sig.aimBoneMode = cfg.aimBoneMode;
+    sig.aimFovRadius = cfg.aimFovRadius;
+    sig.aimSmoothness = cfg.aimSmoothness;
+    sig.aimPower = cfg.aimPower;
+    sig.aimDistance = cfg.aimDistance;
+    sig.aimSilentDistance = cfg.aimSilentDistance;
+    sig.screenW = screenW;
+    sig.screenH = screenH;
+    sig.scaleX = scaleX;
+    sig.scaleY = scaleY;
+
     const double nowSteady = SteadySeconds();
-    std::string probe = cfg.serializeAimCfg(screenW, screenH, scaleX, scaleY, 0.0);
-    if (probe == sLastStatic && (nowSteady - sLastWriteSec) < 0.25) {
+    if (sHasSig && sig == sLastSig && (nowSteady - sLastWriteSec) < 1.0) {
         return;
     }
-    sLastStatic = std::move(probe);
+    sLastSig = sig;
+    sHasSig = true;
     sLastWriteSec = nowSteady;
 
     std::string tmpPath = workDir_ + "/aim_cfg.txt.tmp";
     std::string dstPath = workDir_ + "/aim_cfg.txt";
     std::string content = cfg.serializeAimCfg(screenW, screenH, scaleX, scaleY, EpochSeconds());
-    std::ofstream ofs(tmpPath, std::ios::trunc);
-    if (ofs.is_open()) {
-        ofs << content;
-        ofs.close();
+    if (std::FILE* fp = std::fopen(tmpPath.c_str(), "wb")) {
+        std::fwrite(content.data(), 1, content.size(), fp);
+        std::fclose(fp);
         std::rename(tmpPath.c_str(), dstPath.c_str());
     }
 }
@@ -293,7 +375,7 @@ void PythonBridge::ReadSurfaceData(float screenW, float screenH, float scaleX, f
 
     std::string path = workDir_ + "/.surface_data.bin";
     struct stat st{};
-    if (stat(path.c_str(), &st) != 0) return;
+    if (stat(path.c_str(), &st) != 0 || st.st_size <= 0) return;
 
     static time_t sLastMtimeSec = 0;
     static long sLastMtimeNsec = 0;
@@ -307,11 +389,14 @@ void PythonBridge::ReadSurfaceData(float screenW, float screenH, float scaleX, f
     sLastMtimeNsec = st.st_mtimespec.tv_nsec;
     sLastSize = st.st_size;
 
-    std::ifstream ifs(path, std::ios::binary);
-    if (!ifs.is_open()) return;
-
-    std::string raw((std::istreambuf_iterator<char>(ifs)), std::istreambuf_iterator<char>());
-    if (raw.empty()) return;
+    static std::string raw;
+    raw.resize(static_cast<size_t>(st.st_size));
+    std::FILE* fp = std::fopen(path.c_str(), "rb");
+    if (!fp) return;
+    const size_t got = std::fread(&raw[0], 1, raw.size(), fp);
+    std::fclose(fp);
+    if (got == 0) return;
+    raw.resize(got);
 
     // _pb_publish() in 0xposeidon_hariki.py XOR-scrambles .surface_data.bin with 0x5A
     if (raw[0] != '0' && (raw[0] < '1' || raw[0] > '9')) {
@@ -320,52 +405,70 @@ void PythonBridge::ReadSurfaceData(float screenW, float screenH, float scaleX, f
         }
     }
 
-    std::istringstream iss(raw);
-    std::string header;
-    if (!std::getline(iss, header) || header.empty()) return;
+    const char* cur = raw.data();
+    const char* dataEnd = cur + raw.size();
+    const char* nl = static_cast<const char*>(std::memchr(cur, '\n', static_cast<size_t>(dataEnd - cur)));
+    const char* hdrEnd = nl ? nl : dataEnd;
+    if (hdrEnd == cur) return;
 
-    EspSnapshot snap;
-    snap.timestampSec = SteadySeconds();
+    auto snap = std::make_shared<EspSnapshot>();
+    snap->timestampSec = SteadySeconds();
 
-    if (header == "0") {
+    if ((hdrEnd - cur == 1 && cur[0] == '0') || (hdrEnd - cur == 2 && cur[0] == '0' && cur[1] == '\r')) {
         std::lock_guard<std::mutex> lock(gBridgeMtx);
         latestSnap_ = std::move(snap);
         return;
     }
 
     {
+        const char* hp = cur;
         int trigInt = 0;
-        std::istringstream hss(header);
-        hss >> snap.playerCount
-            >> snap.localPos[0] >> snap.localPos[1] >> snap.localPos[2]
-            >> snap.localPos[3] >> snap.localPos[4] >> snap.localPos[5]
-            >> snap.localPos[6] >> snap.localPos[7] >> snap.localPos[8]
-            >> snap.mode >> snap.battleState >> trigInt;
-        snap.aimTriggered = (trigInt != 0);
+        ParseInt(hp, hdrEnd, snap->playerCount);
+        for (int i = 0; i < 9; ++i) ParseFloat(hp, hdrEnd, snap->localPos[i]);
+        ParseInt(hp, hdrEnd, snap->mode);
+        ParseInt(hp, hdrEnd, snap->battleState);
+        ParseInt(hp, hdrEnd, trigInt);
+        snap->aimTriggered = (trigInt != 0);
     }
 
-    const float* view = snap.localPos;
+    const float* view = snap->localPos;
     const float dir2 = view[6] * view[6] + view[7] * view[7] + view[8] * view[8];
     const bool dirKnown = std::isfinite(dir2) && dir2 > 0.000001f;
     const float camYaw = std::atan2(view[6], view[8]);
+    snap->entities.reserve(32);
 
-    std::string line;
-    while (std::getline(iss, line)) {
-        if (line.empty()) continue;
-        const size_t pipe1 = line.find('|');
-        const size_t pipe2 = (pipe1 == std::string::npos) ? std::string::npos : line.find('|', pipe1 + 1);
-        const std::string mainPart = (pipe1 == std::string::npos) ? line : line.substr(0, pipe1);
+    cur = nl ? (nl + 1) : dataEnd;
+    while (cur < dataEnd) {
+        const char* lineEnd = static_cast<const char*>(std::memchr(cur, '\n', static_cast<size_t>(dataEnd - cur)));
+        const char* nextCur = lineEnd ? (lineEnd + 1) : dataEnd;
+        if (!lineEnd) lineEnd = dataEnd;
+        if (lineEnd > cur && *(lineEnd - 1) == '\r') --lineEnd;
+        if (lineEnd == cur) {
+            cur = nextCur;
+            continue;
+        }
+
+        const char* pipe1 = static_cast<const char*>(std::memchr(cur, '|', static_cast<size_t>(lineEnd - cur)));
+        const char* mainEnd = pipe1 ? pipe1 : lineEnd;
+        const char* pipe2 = pipe1 ? static_cast<const char*>(std::memchr(pipe1 + 1, '|', static_cast<size_t>(lineEnd - (pipe1 + 1)))) : nullptr;
 
         EspEntity e;
         float rawFootX = 0.0f, rawFootY = 0.0f, rawHeadX = 0.0f, rawHeadY = 0.0f;
         int on = 0, enemy = 0, vis = 0, kn = 0, bot = 0, inVeh = 0;
-        std::istringstream lss(mainPart);
-        if (!(lss >> rawFootX >> rawFootY >> rawHeadX >> rawHeadY >> on
-                  >> e.worldX >> e.worldY >> e.worldZ
-                  >> e.velX >> e.velY >> e.velZ
-                  >> e.hp >> e.maxHp >> enemy >> vis >> e.distance
-                  >> kn >> bot >> e.teamId >> e.shield >> e.maxShield
-                  >> inVeh >> e.entityId >> e.name)) {
+        const char* p = cur;
+        if (!(ParseFloat(p, mainEnd, rawFootX) && ParseFloat(p, mainEnd, rawFootY) &&
+              ParseFloat(p, mainEnd, rawHeadX) && ParseFloat(p, mainEnd, rawHeadY) &&
+              ParseInt(p, mainEnd, on) &&
+              ParseFloat(p, mainEnd, e.worldX) && ParseFloat(p, mainEnd, e.worldY) && ParseFloat(p, mainEnd, e.worldZ) &&
+              ParseFloat(p, mainEnd, e.velX) && ParseFloat(p, mainEnd, e.velY) && ParseFloat(p, mainEnd, e.velZ) &&
+              ParseInt(p, mainEnd, e.hp) && ParseInt(p, mainEnd, e.maxHp) &&
+              ParseInt(p, mainEnd, enemy) && ParseInt(p, mainEnd, vis) &&
+              ParseFloat(p, mainEnd, e.distance) &&
+              ParseInt(p, mainEnd, kn) && ParseInt(p, mainEnd, bot) &&
+              ParseInt(p, mainEnd, e.teamId) && ParseInt(p, mainEnd, e.shield) && ParseInt(p, mainEnd, e.maxShield) &&
+              ParseInt(p, mainEnd, inVeh) && ParseInt(p, mainEnd, e.entityId) &&
+              ParseToken(p, mainEnd, e.name))) {
+            cur = nextCur;
             continue;
         }
 
@@ -376,8 +479,8 @@ void PythonBridge::ReadSurfaceData(float screenW, float screenH, float scaleX, f
         const bool front = !dirKnown || (std::isfinite(depth) && depth > 0.0f);
         e.offscreenAngleRad = std::atan2(dx, dz) - camYaw;
 
-        const auto feet = MapProjectedPoint(rawFootX, rawFootY, screenW, screenH, scaleX, scaleY, snap.mode);
-        const auto head = MapProjectedPoint(rawHeadX, rawHeadY, screenW, screenH, scaleX, scaleY, snap.mode);
+        const auto feet = MapProjectedPoint(rawFootX, rawFootY, screenW, screenH, scaleX, scaleY, snap->mode);
+        const auto head = MapProjectedPoint(rawHeadX, rawHeadY, screenW, screenH, scaleX, scaleY, snap->mode);
         e.footX = feet.first;
         e.footY = feet.second;
         e.headX = head.first;
@@ -408,30 +511,34 @@ void PythonBridge::ReadSurfaceData(float screenW, float screenH, float scaleX, f
         e.isBot     = (bot != 0);
         e.inVehicle = (inVeh != 0);
 
-        if (pipe1 != std::string::npos) {
-            const std::string bonePart = (pipe2 == std::string::npos)
-                                             ? line.substr(pipe1 + 1)
-                                             : line.substr(pipe1 + 1, pipe2 - pipe1 - 1);
-            std::istringstream bss(bonePart);
-            std::string token;
-            while (std::getline(bss, token, ';')) {
-                int valid = 0;
-                float bx = 0.0f, by = 0.0f;
-                std::istringstream tss(token);
-                if (tss >> valid >> bx >> by) {
-                    BoneJoint j;
-                    if (valid != 0 && front) {
-                        auto mp = MapProjectedPoint(bx, by, screenW, screenH, scaleX, scaleY, snap.mode);
-                        j.valid = std::isfinite(mp.first) && std::isfinite(mp.second);
-                        j.x = mp.first;
-                        j.y = mp.second;
+        if (pipe1) {
+            const char* bp = pipe1 + 1;
+            const char* bEnd = pipe2 ? pipe2 : lineEnd;
+            if (bp < bEnd) {
+                e.bones.reserve(16);
+                while (bp < bEnd) {
+                    const char* semi = static_cast<const char*>(std::memchr(bp, ';', static_cast<size_t>(bEnd - bp)));
+                    const char* tokEnd = semi ? semi : bEnd;
+                    const char* tp = bp;
+                    int valid = 0;
+                    float bx = 0.0f, by = 0.0f;
+                    if (ParseInt(tp, tokEnd, valid) && ParseFloat(tp, tokEnd, bx) && ParseFloat(tp, tokEnd, by)) {
+                        BoneJoint j;
+                        if (valid != 0 && front) {
+                            auto mp = MapProjectedPoint(bx, by, screenW, screenH, scaleX, scaleY, snap->mode);
+                            j.valid = std::isfinite(mp.first) && std::isfinite(mp.second);
+                            j.x = mp.first;
+                            j.y = mp.second;
+                        }
+                        e.bones.push_back(j);
                     }
-                    e.bones.push_back(j);
+                    bp = semi ? (semi + 1) : bEnd;
                 }
             }
         }
 
-        snap.entities.push_back(std::move(e));
+        snap->entities.push_back(std::move(e));
+        cur = nextCur;
     }
 
     std::lock_guard<std::mutex> lock(gBridgeMtx);
@@ -469,7 +576,13 @@ void PythonBridge::WorkerLoop() {
 
         if (++memTick >= 15) {
             memTick = 0;
-            MemoryCheats::Instance().SyncFromConfig();
+            bool expected = false;
+            if (gMemScanBusy.compare_exchange_strong(expected, true)) {
+                dispatch_async(MemScanQueue(), ^{
+                    MemoryCheats::Instance().SyncFromConfig();
+                    gMemScanBusy.store(false);
+                });
+            }
         }
 
         std::this_thread::sleep_for(std::chrono::milliseconds(20));

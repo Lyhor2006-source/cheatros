@@ -50,6 +50,7 @@ struct Fonts {
     ImFont* bodyBold = nullptr;
     ImFont* label = nullptr;
     ImFont* caption = nullptr;
+    ImFont* esp = nullptr;
     bool custom = false;
 };
 
