@@ -131,7 +131,7 @@ std::string CheatConfig::serializeAimCfg(float screenW, float screenH, float sca
     c[46] = 600.0;
     c[47] = (aimSilent || aimSilent360 || aimSilent360Target) ? 1.0 : 0.0;
     c[54] = 1.0;
-    c[68] = espXRay ? 1.0 : 0.0;
+    c[68] = (espXRay && !settingsHideInRecordings) ? 1.0 : 0.0;
     c[99] = 0.0;
 
     std::ostringstream oss;
@@ -318,7 +318,7 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
     struct CfgSig {
         bool aimMaster, aimLock, aimVisibleCheck, aimIgnoreKnocked;
         bool aimSilent, aimSilent360, aimSilent360Target;
-        bool espMaster, espHideBots, espSkeleton, espXRay;
+        bool espMaster, espHideBots, espSkeleton, espXRay, settingsHideInRecordings;
         int aimTriggerMode, aimBoneMode;
         float aimFovRadius, aimSmoothness, aimPower, aimDistance, aimSilentDistance;
         float screenW, screenH, scaleX, scaleY;
@@ -340,6 +340,7 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
     sig.espHideBots = cfg.espHideBots;
     sig.espSkeleton = cfg.espSkeleton;
     sig.espXRay = cfg.espXRay;
+    sig.settingsHideInRecordings = cfg.settingsHideInRecordings;
     sig.aimTriggerMode = cfg.aimTriggerMode;
     sig.aimBoneMode = cfg.aimBoneMode;
     sig.aimFovRadius = cfg.aimFovRadius;

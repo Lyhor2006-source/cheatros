@@ -426,6 +426,18 @@ def _pb_rotate_camera(controller, ux, uy):
         error = '%s: %s' % (type(exc).__name__, str(exc)[:140])
     return False, error
 
+def _pb_nearest_bone(fx, fy, hx, hy, cx, cy):
+    best_bone = 1
+    best_d = 1e18
+    for b_idx, fr in ((0, 0.0), (1, 0.30), (2, 0.55)):
+        ax = hx + fr * (fx - hx)
+        ay = hy + fr * (fy - hy)
+        d = ((ax - cx) ** 2 + (ay - cy) ** 2) ** 0.5
+        if d < best_d:
+            best_d = d
+            best_bone = b_idx
+    return best_bone, best_d
+
 def _pb_aim(me, cands, allc=None):
     import math
     _PB_TRG['aim'] = 0; _PB_TRG['selected'] = 0; _PB_TRG['rotated'] = 0
@@ -469,8 +481,10 @@ def _pb_aim(me, cands, allc=None):
     locked_ent = prev_pair[1] if (aim_lock and isinstance(prev_pair, tuple) and len(prev_pair) == 2 and prev_pair[0] is me) else None
 
     cx = W * 0.5; cy = H * 0.5
-    bone = _pb_current_bone(bone)
-    fr = 0.0 if bone == 0 else (0.30 if bone == 1 else 0.55)
+    bone_mode = min(3, max(0, int(bone)))
+    dynamic_bone = (bone_mode == 3)
+    fixed_bone = _pb_current_bone(bone_mode)
+    fixed_fr = 0.0 if fixed_bone == 0 else (0.30 if fixed_bone == 1 else 0.55)
     best = None; bd = fov
     try:
         cam = _pb_cam_pos(me)
@@ -487,20 +501,26 @@ def _pb_aim(me, cands, allc=None):
             continue
         if dist / 10.0 > maxd:
             continue
-        if locked_ent is not None and e is locked_ent:
-            best = (e, p)
-            break
         fx, fy = _pb_aim_screen(fs, W, H, metrics)
         hx, hy = _pb_aim_screen(hs, W, H, metrics)
-        ax = hx; ay = hy + fr * (fy - hy)
-        d = ((ax - cx) ** 2 + (ay - cy) ** 2) ** 0.5
+        if dynamic_bone:
+            cbone, d = _pb_nearest_bone(fx, fy, hx, hy, cx, cy)
+        else:
+            cbone = fixed_bone
+            ax = hx + fixed_fr * (fx - hx)
+            ay = hy + fixed_fr * (fy - hy)
+            d = ((ax - cx) ** 2 + (ay - cy) ** 2) ** 0.5
+        if locked_ent is not None and e is locked_ent:
+            best = (e, p, cbone)
+            break
         if d < bd:
-            bd = d; best = (e, p)
+            bd = d; best = (e, p, cbone)
     if best is None:
         _PB_TRG['message'] = 'No eligible target inside FOV and distance'
         _pb_clear_aim()
         return
-    e, p = best
+    e, p, bone = best
+    fr = 0.0 if bone == 0 else (0.30 if bone == 1 else 0.55)
     previous = globals().get('_PB_AIM_TARGET')
     target_changed = (previous is None or previous[0] is not me or previous[1] is not e or
                       globals().get('_PB_AIM_BONE') != bone)
@@ -1390,10 +1410,13 @@ def _pb_silent(me, cands, allc, cache_frame=True, bone_override=None):
         # Keep a short, bounded frame for death-triggered selection at ray use.
         # This avoids another full ESP/bone scan and never extends the frame age.
         _PB_SIL_FRAME.update(local=me, cands=tuple(cands[:256]), allc=tuple(allc[:256]), ts=time.time())
-    fov, vischk, ignkn, bone, W, H, maxd = c[2], c[5], c[6], c[7], c[8], c[9], c[11]
-    bone = _pb_current_bone(bone) if bone_override is None else bone_override
+    fov, vischk, ignkn, bone_raw, W, H, maxd = c[2], c[5], c[6], c[7], c[8], c[9], c[11]
+    bone_mode = min(3, max(0, int(bone_raw)))
+    dynamic_bone = (bone_override is None and bone_mode == 3)
+    bone = _pb_current_bone(bone_mode) if bone_override is None else bone_override
     s360 = len(c) >= 15 and c[14] >= 0.5
-    best = None; bd = fov
+    metrics = c[16:22] if len(c) >= 22 else []
+    best = None; bd = fov; best_bone = bone
     projection = None
     if not s360:
         try:
@@ -1412,7 +1435,7 @@ def _pb_silent(me, cands, allc, cache_frame=True, bone_override=None):
             if dist2 / 10.0 > maxd:
                 continue
             if dist2 < bd2:
-                bd2 = dist2; best = (e2, p2, dist2)
+                bd2 = dist2; best = (e2, p2, dist2); best_bone = bone
     for (e, fs, hs, kn, vis, p, dist) in ([] if s360 else cands):
         if not _pb_silent_target_valid(me, e):
             continue
@@ -1422,10 +1445,16 @@ def _pb_silent(me, cands, allc, cache_frame=True, bone_override=None):
             continue
         if dist / 10.0 > maxd:
             continue
-        target = _pb_silent_point(e, e.position, bone)
+        if dynamic_bone:
+            fx, fy = _pb_aim_screen(fs, W, H, metrics)
+            hx, hy = _pb_aim_screen(hs, W, H, metrics)
+            cbone, _ = _pb_nearest_bone(fx, fy, hx, hy, W * 0.5, H * 0.5)
+        else:
+            cbone = bone
+        target = _pb_silent_point(e, e.position, cbone)
         d = _pb_silent_fov_distance(target, c, projection)
         if d < float('inf') and (d < bd or (best is None and d == bd)):
-            bd = d; best = (e, p, dist)
+            bd = d; best = (e, p, dist); best_bone = cbone
     if best is None:
         return
     e, p, edist = best
@@ -1433,7 +1462,7 @@ def _pb_silent(me, cands, allc, cache_frame=True, bone_override=None):
         _PB_SIL['tv'] = _pb_vis(me, e, me.getViewPos())
     except Exception:
         _PB_SIL['tv'] = 0
-    t = _pb_silent_point(e, p, bone)
+    t = _pb_silent_point(e, p, best_bone)
     try:
         v = me.getViewPos()
         _PB_SIL['cam'] = (v.x, v.y, v.z)

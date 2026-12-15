@@ -103,12 +103,31 @@ void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
 
             if (cfg.aimShowLine && e.onScreen && (cfg.aimMaster || cfg.aimSilent || cfg.aimSilent360)) {
                 if ((!cfg.aimIgnoreKnocked || !e.isKnocked) && (!cfg.aimVisibleCheck || e.isVisible)) {
-                    const float dx = e.headX - cx;
-                    const float dy = e.headY - cy;
-                    const float d = std::sqrt(dx * dx + dy * dy);
+                    auto evalBone = [&](float fr, ImVec2& pt) -> float {
+                        pt = ImVec2(e.headX + fr * (e.footX - e.headX),
+                                    e.headY + fr * (e.footY - e.headY));
+                        const float dx = pt.x - cx;
+                        const float dy = pt.y - cy;
+                        return std::sqrt(dx * dx + dy * dy);
+                    };
+                    ImVec2 candPt(e.headX, e.headY);
+                    float d = FLT_MAX;
+                    if (cfg.aimBoneMode == 3) {
+                        for (float fr : {0.0f, 0.30f, 0.55f}) {
+                            ImVec2 pt;
+                            const float bd = evalBone(fr, pt);
+                            if (bd < d) {
+                                d = bd;
+                                candPt = pt;
+                            }
+                        }
+                    } else {
+                        const float fr = (cfg.aimBoneMode == 0) ? 0.0f : (cfg.aimBoneMode == 1 ? 0.30f : 0.55f);
+                        d = evalBone(fr, candPt);
+                    }
                     if (d <= bestAimDist) {
                         bestAimDist = d;
-                        bestAimPt = ImVec2(e.headX, e.headY);
+                        bestAimPt = candPt;
                         hasAimTarget = true;
                     }
                 }
