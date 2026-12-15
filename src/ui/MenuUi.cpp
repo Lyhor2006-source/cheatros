@@ -6,6 +6,7 @@
 
 #include "CheatConfig.h"
 #include "KeyAuth.h"
+#include "PythonBridge.h"
 #include "imgui.h"
 #include "ui/Theme.h"
 #include "ui/Widgets.h"
@@ -360,7 +361,7 @@ float SectionWeapons(ImDrawList* dl, UiModel& m, float x, float y, float w) {
 }
 
 float SectionPreferences(ImDrawList* dl, UiModel& m, float x, float y, float w) {
-    const float h = kPanelPad * 2.f + kHeadingH + kToggleH * 3.f + 34.f;
+    const float h = kPanelPad * 2.f + kHeadingH + kToggleH * 3.f + 98.f;
     SectionPanel(dl, x, y, w, h, "PREFERENCES");
     const float rx = x + kPanelPad, rw = w - kPanelPad * 2.f;
     float ry = y + kPanelPad + kHeadingH;
@@ -376,6 +377,14 @@ float SectionPreferences(ImDrawList* dl, UiModel& m, float x, float y, float w) 
     char expLine[128];
     std::snprintf(expLine, sizeof expLine, "Key Expires: %s", KeyAuth::GetRemainingTimeText());
     TextFit(dl, GetFonts().caption, ImVec2(rx + 6.f, ry), col::TextDim, expLine, rw - 12.f);
+    ry += FontHeight(GetFonts().caption) + 5.f;
+    char engLine[160];
+    std::snprintf(engLine, sizeof engLine, "Engine: %s", Poseidon::PythonBridge::Instance().GetStatus().c_str());
+    TextFit(dl, GetFonts().caption, ImVec2(rx + 6.f, ry), col::TextFaint, engLine, rw - 12.f);
+    ry += FontHeight(GetFonts().caption) + 10.f;
+    if (ActionButton(dl, "##logout_key", rx, ry, rw, 36.f, "Change License Key", false)) {
+        KeyAuth::Logout();
+    }
     return y + h;
 }
 

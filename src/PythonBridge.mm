@@ -246,8 +246,16 @@ bool PythonBridge::BootstrapSupportScript() {
     std::string script = "_POSEIDON_DIR = '" + workDir_ + "'\n" + plaintext;
     zeroMem(&plaintext[0], plaintext.size());
 
-    std::string err;
-    const bool ok = IosPythonRuntime::Execute(script, &err);
+    __block bool ok = false;
+    __block std::string err;
+    const std::string* scriptPtr = &script;
+    if ([NSThread isMainThread]) {
+        ok = IosPythonRuntime::Execute(*scriptPtr, &err);
+    } else {
+        dispatch_sync(dispatch_get_main_queue(), ^{
+            ok = IosPythonRuntime::Execute(*scriptPtr, &err);
+        });
+    }
     zeroMem(&script[0], script.size());
 
     {
