@@ -82,7 +82,6 @@ void SaveUiPreferences(const UiModel& m) {
             @"espLineHeight": @(m.espLineHeight),
             @"espHideBots": @(m.espHideBots),
             @"espRange": @(m.espRange),
-            @"memFreezeMagazine": @(m.memFreezeMagazine),
             @"screenCrosshair": @(m.screenCrosshair),
             @"hideInRecordings": @(m.hideInRecordings),
         };
@@ -113,6 +112,15 @@ bool LoadUiPreferences(UiModel& m) {
         readBool(@"silentAim", m.silentAim);
         readBool(@"silent360", m.silent360);
         readBool(@"aimSilent360Target", m.aimSilent360Target);
+        // Older preferences allowed several selection modes at once.
+        if (m.silentAim) {
+            m.silent360 = false;
+            m.aimSilent360Target = false;
+            m.aimSilentTargetId = 0;
+        } else if (m.silent360) {
+            m.aimSilent360Target = false;
+            m.aimSilentTargetId = 0;
+        }
         readFloat(@"silentDistance", m.silentDistance);
         readFloat(@"fov", m.fov);
         readFloat(@"aimRange", m.aimRange);
@@ -138,7 +146,6 @@ bool LoadUiPreferences(UiModel& m) {
         readFloat(@"espLineHeight", m.espLineHeight);
         readBool(@"espHideBots", m.espHideBots);
         readFloat(@"espRange", m.espRange);
-        readBool(@"memFreezeMagazine", m.memFreezeMagazine);
         readBool(@"screenCrosshair", m.screenCrosshair);
         readBool(@"hideInRecordings", m.hideInRecordings);
         return true;
@@ -201,7 +208,8 @@ static void SetCaptureProtection(MTKSurfaceCompositorView* overlay, BOOL enabled
     if (!overlay) return;
     CaptureContainerView* existing = FindCaptureContainer(overlay);
     if (enabled && existing) {
-        Poseidon::GetConfig().captureProtectionActive = true;
+        [existing attachContent:overlay];
+        Poseidon::GetConfig().captureProtectionActive = existing.hasSecureContentCanvas;
         return;
     }
     if (!enabled && !existing) {
@@ -218,7 +226,7 @@ static void SetCaptureProtection(MTKSurfaceCompositorView* overlay, BOOL enabled
         container.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
         [hostWin addSubview:container];
         [container attachContent:overlay];
-        Poseidon::GetConfig().captureProtectionActive = true;
+        Poseidon::GetConfig().captureProtectionActive = container.hasSecureContentCanvas;
     } else {
         [overlay removeFromSuperview];
         [existing removeFromSuperview];
@@ -448,8 +456,11 @@ static void InstallTouchHook(void) {
         } else {
             cfg.screenRecordingActive = false;
         }
-        const bool protectedNow = (FindCaptureContainer(self) != nil);
-        if (cfg.settingsHideInRecordings != protectedNow) {
+        CaptureContainerView* captureContainer = FindCaptureContainer(self);
+        const bool wrappedNow = (captureContainer != nil);
+        cfg.captureProtectionActive = captureContainer.hasSecureContentCanvas;
+        if (cfg.settingsHideInRecordings != wrappedNow ||
+            (cfg.settingsHideInRecordings && !cfg.captureProtectionActive)) {
             SetCaptureProtection(self, cfg.settingsHideInRecordings ? YES : NO);
         }
 

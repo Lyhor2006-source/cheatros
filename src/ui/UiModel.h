@@ -3,7 +3,7 @@
 
 namespace ui {
 
-enum class Tab { Esp, Aimbot, Memory, Settings };
+enum class Tab { Esp, Aimbot, Settings };
 
 // Unified Dev@0xposeidon_c2 UI state — synced every frame into Poseidon::CheatConfig.
 struct UiModel {
@@ -49,9 +49,6 @@ struct UiModel {
     bool aimLine = false;
     int targetBone = 0;               // 0 = Dynamic Crosshair
 
-    // --- Memory tab ---
-    bool memFreezeMagazine = false;
-
     // --- Settings tab ---
     bool screenCrosshair = false;
     bool hideInRecordings = false;
@@ -77,7 +74,6 @@ struct UiModel {
         "Line: Top",
         "Line: Crosshair",
         "Line: Bottom",
-        "Line: Floating Bar",
     };
 
     static constexpr int kFrameHistory = 120;

@@ -4,8 +4,8 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-// Non-focusable UITextField subclass used solely to host iOS's secure layer canvas
-// so content placed inside `secureCanvas` is omitted from screen recordings/captures.
+// Non-focusable UITextField subclass used to host iOS's secure text canvas.
+// Capture exclusion for this custom view hierarchy must be verified on device.
 @interface CaptureTextField : UITextField
 @end
 
@@ -14,6 +14,8 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, strong) CaptureTextField* secureField;
 @property (nonatomic, weak, nullable) UIView* secureCanvas;
 @property (nonatomic, strong, nullable) UIView* contentView;
+// Reports attachment to the secure canvas, not verified capture exclusion.
+@property (nonatomic, readonly) BOOL hasSecureContentCanvas;
 
 - (void)attachContent:(UIView*)content;
 

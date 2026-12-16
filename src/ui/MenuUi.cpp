@@ -47,7 +47,6 @@ struct NavEntry {
 constexpr NavEntry kNav[] = {
     {"nav_esp",      "ESP",      Icon::Eye},
     {"nav_aimbot",   "Aimbot",   Icon::Target},
-    {"nav_memory",   "Memory",   Icon::Trident},
     {"nav_settings", "Settings", Icon::Gear},
 };
 constexpr int kNavCount = static_cast<int>(sizeof kNav / sizeof kNav[0]);
@@ -163,13 +162,13 @@ constexpr int kBoxStyleCount    = static_cast<int>(sizeof UiModel::kBoxStyles / 
 constexpr int kLineOriginCount  = static_cast<int>(sizeof UiModel::kLineOrigins / sizeof UiModel::kLineOrigins[0]);
 
 float SectionPlayerEsp(ImDrawList* dl, UiModel& m, float x, float y, float w) {
-    const bool showHeight = (m.espLines && m.espLineOrigin == 3);
-    const float h = kPanelPad * 2.f + kHeadingH + kToggleH * 10.f + kDropdownH + (showHeight ? kSliderH : 0.f);
+    m.espLineOrigin = std::clamp(m.espLineOrigin, 0, kLineOriginCount - 1);
+    const float h = kPanelPad * 2.f + kHeadingH + kToggleH * 10.f + kDropdownH;
     SectionPanel(dl, x, y, w, h, "PLAYER ESP");
     const float rx = x + kPanelPad, rw = w - kPanelPad * 2.f;
     float ry = y + kPanelPad + kHeadingH;
 
-    ToggleLine(dl, "esp_master", rx, ry, rw, kToggleH, "Master ESP", &m.espMaster);
+    ToggleLine(dl, "esp_master", rx, ry, rw, kToggleH, "ESP", &m.espMaster);
     ry += kToggleH; RowDivider(dl, rx, ry, rw);
     ToggleLine(dl, "esp_box", rx, ry, rw, kToggleH, "Boxes", &m.espShowBox);
     ry += kToggleH;
@@ -181,21 +180,15 @@ float SectionPlayerEsp(ImDrawList* dl, UiModel& m, float x, float y, float w) {
     ry += kToggleH;
     ToggleLine(dl, "esp_dist", rx, ry, rw, kToggleH, "Distance", &m.espDistance);
     ry += kToggleH;
-    ToggleLine(dl, "esp_arrows", rx, ry, rw, kToggleH, "Edge Arrows", &m.espEdgeArrows);
+    ToggleLine(dl, "esp_arrows", rx, ry, rw, kToggleH, "Arrow", &m.espEdgeArrows);
     ry += kToggleH;
-    ToggleLine(dl, "esp_lines", rx, ry, rw, kToggleH, "Snaplines", &m.espLines);
+    ToggleLine(dl, "esp_lines", rx, ry, rw, kToggleH, "Lines", &m.espLines);
     ry += kToggleH;
-    DropdownField(dl, "line_origin", rx, ry, rw, kDropdownH, "Snapline Origin", UiModel::kLineOrigins, kLineOriginCount, &m.espLineOrigin);
+    DropdownField(dl, "line_origin", rx, ry, rw, kDropdownH, "Line Config", UiModel::kLineOrigins, kLineOriginCount, &m.espLineOrigin);
     ry += kDropdownH;
-    if (showHeight) {
-        char v[24];
-        std::snprintf(v, sizeof v, "%d px", static_cast<int>(m.espLineHeight));
-        SliderLine(dl, "line_height", rx, ry, rw, kSliderH, "Line Height", v, &m.espLineHeight, 20.f, 500.f, 5.f);
-        ry += kSliderH;
-    }
     ToggleLine(dl, "esp_hide_bots", rx, ry, rw, kToggleH, "Hide Bots", &m.espHideBots);
     ry += kToggleH;
-    ToggleLine(dl, "esp_count", rx, ry, rw, kToggleH, "Player Count Hub", &m.espEnemyCount);
+    ToggleLine(dl, "esp_count", rx, ry, rw, kToggleH, "Player Count", &m.espEnemyCount);
     return y + h;
 }
 
@@ -233,7 +226,7 @@ float SectionAimAssist(ImDrawList* dl, UiModel& m, float x, float y, float w) {
     SectionPanel(dl, x, y, w, h, "AIM ASSIST");
     const float rx = x + kPanelPad, rw = w - kPanelPad * 2.f;
     float ry = y + kPanelPad + kHeadingH;
-    ToggleLine(dl, "master_aim", rx, ry, rw, kToggleH, "Master Aim", &m.masterAim);
+    ToggleLine(dl, "master_aim", rx, ry, rw, kToggleH, "Aim", &m.masterAim);
     ry += kToggleH;
     if (ToggleLine(dl, "aim_lock", rx, ry, rw, kToggleH, "Aim Lock", &m.aimLock) && m.aimLock) {
         m.masterAim = true;
@@ -250,12 +243,24 @@ float SectionSilentAim(ImDrawList* dl, UiModel& m, float x, float y, float w) {
     float ry = y + kPanelPad + kHeadingH;
     if (ToggleLine(dl, "silent_aim", rx, ry, rw, kToggleH, "Silent Aim", &m.silentAim) && m.silentAim) {
         m.fovCircle = true;
+        m.silent360 = false;
+        m.aimSilent360Target = false;
+        m.aimSilentTargetId = 0;
     }
     ry += kToggleH;
-    ToggleLine(dl, "silent_360", rx, ry, rw, kToggleH, "360 Silent Aim", &m.silent360);
-    ry += kToggleH;
-    if (ToggleLine(dl, "silent_360_target", rx, ry, rw, kToggleH, "Aim Silent 360 Target", &m.aimSilent360Target) && !m.aimSilent360Target) {
+    if (ToggleLine(dl, "silent_360", rx, ry, rw, kToggleH, "360 Silent Aim", &m.silent360) && m.silent360) {
+        m.silentAim = false;
+        m.aimSilent360Target = false;
         m.aimSilentTargetId = 0;
+    }
+    ry += kToggleH;
+    if (ToggleLine(dl, "silent_360_target", rx, ry, rw, kToggleH, "Aim Silent 360 Target", &m.aimSilent360Target)) {
+        if (m.aimSilent360Target) {
+            m.silentAim = false;
+            m.silent360 = false;
+        } else {
+            m.aimSilentTargetId = 0;
+        }
     }
     ry += kToggleH;
     if (m.aimSilent360Target) {
@@ -355,22 +360,6 @@ float DrawAimbotPage(ImDrawList* dl, UiModel& m, float ox, float oy, float cw) {
     yr = SectionAimConfig(dl, m, two ? xr : ox, yr, colW) + kGap;
     yr = SectionTargeting(dl, m, two ? xr : ox, yr, colW) + kGap;
     return std::max(yl, yr);
-}
-
-// ------------------------------------------------------------------------------------------
-// Memory page
-
-float SectionWeapons(ImDrawList* dl, UiModel& m, float x, float y, float w) {
-    const float h = kPanelPad * 2.f + kHeadingH + kToggleH;
-    SectionPanel(dl, x, y, w, h, "WEAPON CONTROL");
-    const float rx = x + kPanelPad, rw = w - kPanelPad * 2.f;
-    const float ry = y + kPanelPad + kHeadingH;
-    ToggleLine(dl, "mem_freeze_mag", rx, ry, rw, kToggleH, "Freeze Magazine", &m.memFreezeMagazine);
-    return y + h;
-}
-
-float DrawMemoryPage(ImDrawList* dl, UiModel& m, float ox, float oy, float cw) {
-    return SectionWeapons(dl, m, ox, oy, cw) + kGap;
 }
 
 // ------------------------------------------------------------------------------------------
@@ -499,7 +488,6 @@ void SyncModelToCheatConfig(const UiModel& m) {
     cfg.espRange      = m.espRange;
     cfg.espHideBots   = m.espHideBots || !m.targetBots;
 
-    cfg.memFreezeMagazine        = m.memFreezeMagazine;
     cfg.settingsCrosshair        = false;
     cfg.settingsHideInRecordings = m.hideInRecordings;
 }
@@ -642,7 +630,6 @@ void Draw(UiModel& model, LogBuffer& /*log*/) {
         switch (model.tab) {
             case Tab::Esp:      endY = DrawEspPage(cdl, model, ox, origin.y, cw); break;
             case Tab::Aimbot:   endY = DrawAimbotPage(cdl, model, ox, origin.y, cw); break;
-            case Tab::Memory:   endY = DrawMemoryPage(cdl, model, ox, origin.y, cw); break;
             case Tab::Settings: endY = DrawSettingsPage(cdl, model, ox, origin.y, cw); break;
         }
     }

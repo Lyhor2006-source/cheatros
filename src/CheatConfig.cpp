@@ -43,7 +43,6 @@ std::string CheatConfig::serializeAimCfg(float screenW, float screenH, float sca
     c[47] = (aimSilent || aimSilent360 || aimSilent360Target) ? 1.0 : 0.0;
     c[48] = static_cast<double>(aimSilentTargetId);
     c[54] = 1.0;
-    c[61] = memFreezeMagazine ? 1.0 : 0.0;
     c[68] = (espXRay && !(settingsHideInRecordings && screenRecordingActive)) ? 1.0 : 0.0;
     c[99] = 0.0;
 

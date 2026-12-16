@@ -97,6 +97,12 @@ static UIView* _Nullable FindSecureCanvasInView(UIView* _Nullable root) {
     }
 }
 
+- (BOOL)hasSecureContentCanvas {
+    return self.secureField.secureTextEntry && self.secureCanvas != nil &&
+           self.contentView != nil && self.contentView.superview == self.secureCanvas &&
+           [self.secureCanvas isDescendantOfView:self.secureField];
+}
+
 - (BOOL)pointInside:(CGPoint)point withEvent:(nullable UIEvent*)event {
     if (!self.contentView) return NO;
     CGPoint converted = [self.contentView convertPoint:point fromView:self];

@@ -69,6 +69,31 @@ no conclusions depend on that incomplete analysis.
    active. The picker now displays `Unavailable (ID ...)`, preserving the
    deliberate lock until the user selects Auto or another player.
 
+## FOV, trigger, and target-bone follow-up
+
+Normal Silent Aim now keeps its FOV restriction even if legacy preferences
+contain conflicting 360/Target flags. Choosing a silent mode switches off the
+other two, and loading conflicting preferences prioritizes normal Silent Aim.
+Off-screen points are rejected in normal mode. 360 and Target retain their
+all-direction selection.
+
+All silent modes now obey slot 1: Always, Scoped, Firing, or Scoped or Firing.
+This is checked during selection and again through retargeting when a ray is
+consumed. The v155 scope check uses `Globals.operateMode` and
+`const.OperateModeType.SCOPE_SHOOT`; firing includes the current local rail's
+`_isFiring`. Recovered entry 841 (`weapon\DtsRail.py`) references setting this
+flag in `onFire` and clearing it in `onFireEnd`.
+
+The UI mapping is Dynamic Crosshair -> 3, Head -> 0, Chest -> 1, Pelvis -> 2.
+Fixed choices use the same joint at selection and ray consumption. Dynamic
+previously became a fixed Head override during retargeting. It now compares
+the projected head/chest/pelvis points again at ray use. For an off-screen 360
+target without a usable projected bone, Dynamic chooses Chest.
+
+The expanded suite has 26 passing tests, including trigger truth tables,
+release between selection and ray use in every mode, conflicting FOV flags,
+off-screen rejection, fixed-joint mapping, and Dynamic joint changes.
+
 ## Verification and remaining gate
 
 Run from the repository root with Python 3 and a C++17 compiler (`CXX`, `c++`,
@@ -79,7 +104,7 @@ python -m unittest discover -s tests -p test_silent_runtime.py -v
 python -m py_compile python/0xposeidon_hariki.py
 ```
 
-All 18 tests passed locally. The tests compile the production
+All 26 tests passed locally. The tests compile the production
 `src/CheatConfig.cpp`, parse its actual output in Python, and exercise all
 three modes through the owner-enabled wrapper with an advancing real clock.
 They also verify foreign-rail rejection, expired/future config rejection,

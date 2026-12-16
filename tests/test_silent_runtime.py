@@ -29,7 +29,7 @@ class SilentRuntimeTests(unittest.TestCase):
         exec(compile(ast.Module(body=functions, type_ignores=[]), str(SOURCE), 'exec'), self.ns)
         self.cfg = [0.] * 100
         self.cfg[2], self.cfg[8], self.cfg[9], self.cfg[11] = 50., 200., 200., 100.
-        self.cfg[13], self.cfg[14], self.cfg[47] = 1., 1., 1.
+        self.cfg[13], self.cfg[14], self.cfg[47] = 0., 1., 1.
         self.cfg[42], self.cfg[54] = time.time(), 1.
         self.me = self.entity(1, Vec(0., 0., 0.))
         self.a = self.entity(2, Vec(0., 0., -100.))
@@ -79,6 +79,7 @@ class SilentRuntimeTests(unittest.TestCase):
         self.assertIs(self.ns['_PB_SIL']['entity'], self.a)
 
     def test_regular_mode_enforces_fov(self):
+        self.cfg[13] = 1.
         self.cfg[14] = 0.
         self.a.position = Vec(51., 0., -100.)
         self.b.position = Vec(50., 0., -200.)
@@ -86,6 +87,92 @@ class SilentRuntimeTests(unittest.TestCase):
         self.assertIs(self.ns['_PB_SIL']['entity'], self.b)
         self.b.position = Vec(51., 0., -200.)
         self.assertFalse(self.retarget())
+
+    def test_regular_mode_keeps_fov_with_conflicting_360_and_target_flags(self):
+        self.cfg[13] = self.cfg[14] = 1.
+        self.cfg[48] = self.a.id
+        self.a.position = Vec(51., 0., -100.)
+        self.b.position = Vec(52., 0., -200.)
+        self.select()
+        self.assertIsNone(self.ns['_PB_SIL']['t'])
+
+    def test_offscreen_point_is_rejected_even_with_large_fov(self):
+        self.cfg[13], self.cfg[14], self.cfg[2] = 1., 0., 500.
+        self.a.position = self.b.position = Vec(101., 0., -100.)
+        self.select()
+        self.assertIsNone(self.ns['_PB_SIL']['t'])
+
+    def test_trigger_truth_table(self):
+        self.me.camCtrlComp = types.SimpleNamespace(isScoped=False)
+        for mode in range(4):
+            self.cfg[1] = mode
+            for scoped in (False, True):
+                for firing in (False, True):
+                    with self.subTest(mode=mode, scoped=scoped, firing=firing):
+                        self.me.camCtrlComp.isScoped = scoped
+                        self.rail._isFiring = firing
+                        expected = (True, scoped, firing, scoped or firing)[mode]
+                        self.assertEqual(self.ns['_pb_silent_trigger_allowed'](self.me, self.cfg), expected)
+
+    def test_v155_scope_mode_is_recognized(self):
+        self.cfg[1] = 1.
+        constants = types.SimpleNamespace(OperateModeType=types.SimpleNamespace(SCOPE_SHOOT=7))
+        sys.modules['Globals'].operateMode = 7
+        with patch.dict(sys.modules, {'const': constants}):
+            self.assertTrue(self.ns['_pb_silent_trigger_allowed'](self.me, self.cfg))
+            sys.modules['Globals'].operateMode = 8
+            self.assertFalse(self.ns['_pb_silent_trigger_allowed'](self.me, self.cfg))
+
+    def test_trigger_release_stops_all_silent_modes_at_ray_use(self):
+        original = (Vec(0., 0., 0.), Vec(1., 0., 0.))
+        wrapped = self.ns['_pb_wray'](lambda owner, count, rail: iter((original,)))
+        for normal, wide, selected in ((1., 0., 0.), (0., 1., 0.), (0., 1., self.a.id)):
+            with self.subTest(normal=normal, selected=selected):
+                self.cfg[13], self.cfg[14], self.cfg[48] = normal, wide, selected
+                self.cfg[1] = 2.
+                self.rail._isFiring = True
+                self.select()
+                before = self.ns['_PB_SIL']['n']
+                self.rail._isFiring = False
+                self.assertEqual(list(wrapped(None, 1, self.rail)), [original])
+                self.assertIsNone(self.ns['_PB_SIL']['t'])
+                self.assertEqual(self.ns['_PB_SIL']['n'], before)
+
+    def test_fixed_bones_use_the_requested_joint_at_selection_and_ray_use(self):
+        tree = ast.parse(SOURCE.read_text(encoding='utf-8'))
+        actual_point = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == '_pb_silent_point')
+        exec(compile(ast.Module(body=[actual_point], type_ignores=[]), str(SOURCE), 'exec'), self.ns)
+        joints = (Vec(10., 1., -100.), Vec(20., 2., -100.), Vec(30., 3., -100.))
+        self.ns['_pb_head_pos'] = lambda entity, scale: joints[0]
+        self.ns['_pb_boneworld'] = lambda entity, key: joints[{'chest': 1, 'pelvis': 2}[key]]
+        for mode in range(3):
+            with self.subTest(bone=mode):
+                self.cfg[7] = mode
+                self.select()
+                self.assertEqual(self.ns['_PB_SIL']['bone'], mode)
+                self.assertEqual(self.ns['_PB_SIL']['t'], tuple(joints[mode]))
+                self.assertTrue(self.retarget())
+                self.assertEqual(self.ns['_PB_SIL']['t'], tuple(joints[mode]))
+
+    def test_dynamic_bone_uses_actual_joints_and_reselects_at_ray_use(self):
+        self.cfg[13], self.cfg[14], self.cfg[7] = 1., 0., 3.
+        self.b.alive = False
+        joints = [Vec(40., 0., -100.), Vec(5., 0., -100.), Vec(20., 0., -100.)]
+        self.ns['_pb_silent_point'] = lambda entity, pos, bone: tuple(joints[bone])
+        self.select()
+        self.assertEqual(self.ns['_PB_SIL']['bone'], 1)
+        joints[:] = [Vec(1., 0., -100.), Vec(35., 0., -100.), Vec(45., 0., -100.)]
+        self.assertTrue(self.retarget())
+        self.assertEqual(self.ns['_PB_SIL']['bone'], 0)
+        self.assertEqual(self.ns['_PB_SIL']['t'], tuple(joints[0]))
+
+    def test_dynamic_360_uses_chest_when_projection_is_unavailable(self):
+        self.cfg[7] = 3.
+        self.ns['_pb_w2s_get'] = lambda: (0, None)
+        self.select()
+        self.assertEqual(self.ns['_PB_SIL']['bone'], 1)
+        self.assertTrue(self.retarget())
+        self.assertEqual(self.ns['_PB_SIL']['bone'], 1)
 
     def test_selected_player_change_applies_at_next_ray(self):
         self.select()
@@ -224,6 +311,7 @@ class NativeConfigIntegrationTests(unittest.TestCase):
                     now = time.time()
                     runtime.cfg = self.config(mode, now, runtime.b.id)
                     runtime.ns['_PB_NRS']['config'] = runtime.cfg
+                    runtime.rail._isFiring = True
                     runtime.select()
                     original = (Vec(0., 0., 0.), Vec(1., 0., 0.))
                     wrapped = runtime.ns['_pb_wray'](lambda owner, count, rail: iter((original,)))

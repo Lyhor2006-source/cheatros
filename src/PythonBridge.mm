@@ -258,7 +258,7 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
     struct CfgSig {
         bool aimMaster, aimLock, aimVisibleCheck, aimIgnoreKnocked;
         bool aimSilent, aimSilent360, aimSilent360Target;
-        bool espMaster, espHideBots, espSkeleton, espXRay, settingsHideInRecordings, screenRecordingActive, memFreezeMagazine;
+        bool espMaster, espHideBots, espSkeleton, espXRay, settingsHideInRecordings, screenRecordingActive;
         int aimTriggerMode, aimBoneMode, aimSilentTargetId;
         float aimFovRadius, aimSmoothness, aimPower, aimDistance, aimSilentDistance;
         float screenW, screenH, scaleX, scaleY;
@@ -282,7 +282,6 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
     sig.espXRay = cfg.espXRay;
     sig.settingsHideInRecordings = cfg.settingsHideInRecordings;
     sig.screenRecordingActive = cfg.screenRecordingActive;
-    sig.memFreezeMagazine = cfg.memFreezeMagazine;
     sig.aimTriggerMode = cfg.aimTriggerMode;
     sig.aimBoneMode = cfg.aimBoneMode;
     sig.aimSilentTargetId = cfg.aimSilentTargetId;

@@ -196,7 +196,6 @@ def _pb_retarget_silent(bone_override=None):
     if not _pb_silent_enabled(config):
         _pb_clear_silent()
         return False
-    bone = _pb_current_bone(config[7]) if bone_override is None else bone_override
     _pb_clear_silent()
     try:
         frame = _PB_SIL_FRAME
@@ -228,7 +227,7 @@ def _pb_retarget_silent(bone_override=None):
         cands = [refresh(row, True) for row in frame.get('cands', ())]
         allc = [refresh(row, False) for row in frame.get('allc', ())]
         _pb_silent(me, [row for row in cands if row is not None],
-                   [row for row in allc if row is not None], cache_frame=False, bone_override=bone)
+                   [row for row in allc if row is not None], cache_frame=False, bone_override=bone_override)
         return _PB_SIL['t'] is not None
     except Exception:
         _pb_clear_silent()
@@ -1278,6 +1277,39 @@ def _pb_silent_enabled(config):
                  (len(config) >= 48 and config[47] >= .5)))
 
 
+def _pb_silent_trigger_allowed(me, config):
+    import math
+    import sys
+    try:
+        mode = config[1]
+        if math.isnan(mode) or math.isinf(mode) or mode not in (0, 1, 2, 3):
+            return False
+        if mode == 0:
+            return True
+        controller = getattr(me, 'camCtrlComp', None)
+        controller = controller() if callable(controller) else controller
+        scoped = _pb_flag((controller, me),
+                          ('_gunSightOpened', 'isGunSightOpened', 'gunSightOpened', 'isScoped'))
+        # v155's scope mode is also used by DtsWeaponManagerV2.Update.
+        game = sys.modules.get('Globals')
+        constants = sys.modules.get('const')
+        scope_mode = getattr(getattr(constants, 'OperateModeType', None), 'SCOPE_SHOOT', None)
+        if scope_mode is not None and getattr(game, 'operateMode', None) == scope_mode:
+            scoped = True
+        objects = [me, controller]
+        try:
+            unused, entity, weapon, rail = _pb_local_attack()
+            if entity is me:
+                objects.extend((weapon, rail))
+        except Exception:
+            pass
+        # DtsRail.onFire sets _isFiring before dispatching the shot; onFireEnd clears it.
+        firing = _pb_flag(objects, ('isShooting', 'fireBtnPressed', 'isFiring', 'isAttacking', '_isFiring'))
+        return scoped if mode == 1 else (firing if mode == 2 else scoped or firing)
+    except Exception:
+        return False
+
+
 def _pb_current_bone(mode):
     mode = min(3, max(0, int(mode)))
     if mode != 3:
@@ -1527,6 +1559,8 @@ def _pb_silent_fov_distance(target, config, projection):
         x, y = _pb_aim_screen(screen, width, height, metrics)
         if math.isnan(x) or math.isinf(x) or math.isnan(y) or math.isinf(y):
             return invalid
+        if not (0.0 <= x <= width and 0.0 <= y <= height):
+            return invalid
         return math.hypot(x - width * .5, y - height * .5)
     except Exception:
         return invalid
@@ -1546,22 +1580,37 @@ def _pb_silent(me, cands, allc, cache_frame=True, bone_override=None):
         # Keep a short, bounded frame for death-triggered selection at ray use.
         # This avoids another full ESP/bone scan and never extends the frame age.
         _PB_SIL_FRAME.update(local=me, cands=tuple(cands[:256]), allc=tuple(allc[:256]), ts=time.time())
+    if not _pb_silent_trigger_allowed(me, c):
+        return
     fov, vischk, ignkn, bone_raw, W, H, maxd = c[2], c[5], c[6], c[7], c[8], c[9], c[11]
     bone_mode = min(3, max(0, int(bone_raw)))
     dynamic_bone = (bone_override is None and bone_mode == 3)
     bone = _pb_current_bone(bone_mode) if bone_override is None else bone_override
-    s360 = len(c) >= 15 and c[14] >= 0.5
-    selected_id = int(c[48]) if (len(c) >= 49 and c[47] >= 0.5) else 0
-    if selected_id > 0:
-        s360 = True
-    metrics = c[16:22] if len(c) >= 22 else []
+    # Regular Silent Aim keeps its FOV even with conflicting legacy settings.
+    s360 = c[13] < 0.5 and len(c) >= 15 and c[14] >= 0.5
+    selected_id = int(c[48]) if (s360 and len(c) >= 49 and c[47] >= 0.5) else 0
     best = None; bd = fov; best_bone = bone
     projection = None
-    if not s360:
+    if not s360 or dynamic_bone:
         try:
             unused, projection = _pb_w2s_get()
         except Exception:
-            return
+            if not s360:
+                return
+
+    def choose_point(entity):
+        if not dynamic_bone:
+            target = _pb_silent_point(entity, entity.position, bone)
+            return bone, target, _pb_silent_fov_distance(target, c, projection)
+        # Dynamic Crosshair compares the actual bone points, including at ray use.
+        # An off-screen 360 target has no crosshair distance; use its chest.
+        chosen = (1, _pb_silent_point(entity, entity.position, 1), float('inf'))
+        for index in range(3):
+            point = _pb_silent_point(entity, entity.position, index)
+            distance = _pb_silent_fov_distance(point, c, projection)
+            if distance < chosen[2]:
+                chosen = index, point, distance
+        return chosen
     if s360:
         bd2 = 1e18
         for (e2, kn2, vis2, p2, dist2) in allc:
@@ -1576,7 +1625,7 @@ def _pb_silent(me, cands, allc, cache_frame=True, bone_override=None):
             if dist2 / 10.0 > maxd:
                 continue
             if dist2 < bd2:
-                bd2 = dist2; best = (e2, p2, dist2); best_bone = bone
+                bd2 = dist2; best = (e2, p2, dist2); best_bone = choose_point(e2)[0]
     for (e, fs, hs, kn, vis, p, dist) in ([] if s360 else cands):
         if not _pb_silent_target_valid(me, e):
             continue
@@ -1586,14 +1635,7 @@ def _pb_silent(me, cands, allc, cache_frame=True, bone_override=None):
             continue
         if dist / 10.0 > maxd:
             continue
-        if dynamic_bone:
-            fx, fy = _pb_aim_screen(fs, W, H, metrics)
-            hx, hy = _pb_aim_screen(hs, W, H, metrics)
-            cbone, _ = _pb_nearest_bone(fx, fy, hx, hy, W * 0.5, H * 0.5)
-        else:
-            cbone = bone
-        target = _pb_silent_point(e, e.position, cbone)
-        d = _pb_silent_fov_distance(target, c, projection)
+        cbone, target, d = choose_point(e)
         if d < float('inf') and (d < bd or (best is None and d == bd)):
             bd = d; best = (e, p, dist); best_bone = cbone
     if best is None:
@@ -1952,127 +1994,6 @@ def _pb_esp_detail(fs, hs, config, distance):
     return True
 
 
-_PB_FMAG = {}
-
-def _pb_freeze_mag_restore():
-    rec = _PB_FMAG.pop('rec', None)
-    if not rec:
-        return
-    mag = rec.get('mag')
-    if mag is None:
-        return
-    try:
-        ns = vars(mag)
-        if ns.get('addBulletToMagazine') is rec.get('applied'):
-            if rec.get('had_own'):
-                setattr(mag, 'addBulletToMagazine', rec.get('prev'))
-            else:
-                delattr(mag, 'addBulletToMagazine')
-    except Exception:
-        pass
-
-def _pb_active_magazine(me):
-    weapon = None
-    try:
-        import sys
-        gp = getattr(sys.modules.get('Globals'), 'player', None)
-        if gp is not None and callable(getattr(gp, 'GetComponent', None)):
-            wm = gp.GetComponent('WeaponManager')
-            weapon = getattr(wm, '_weapon', None)
-    except Exception:
-        weapon = None
-    if weapon is None:
-        for attr in ('weapon_mgr', 'weaponManager', 'weapon_bag'):
-            mgr = getattr(me, attr, None)
-            w = getattr(mgr, '_weapon', None) if mgr is not None else None
-            if w is not None:
-                weapon = w
-                break
-    if weapon is None:
-        return None, None
-    rail = getattr(weapon, '_curRail', None)
-    mag = getattr(rail, '_magazine', None) if rail is not None else None
-    if mag is None:
-        return None, None
-    slot = getattr(me, 'dtsCurWeapon', None)
-    return mag, slot
-
-def _pb_freeze_mag_tick(me, cfg):
-    enabled = bool(cfg and len(cfg) > 61 and cfg[61] >= 0.5)
-    if not enabled:
-        _pb_freeze_mag_restore()
-        return
-    mag, slot = _pb_active_magazine(me)
-    if mag is None:
-        _pb_freeze_mag_restore()
-        return
-    rec = _PB_FMAG.get('rec')
-    if rec is not None:
-        try:
-            if (rec['player'] is me and rec['mag'] is mag and
-                    vars(mag).get('addBulletToMagazine') is rec['applied']):
-                rec['slot'] = slot
-                return
-        except Exception:
-            pass
-        _pb_freeze_mag_restore()
-    orig_transfer = getattr(mag, 'addBulletToMagazine', None)
-    if not callable(orig_transfer):
-        return
-    if not all(hasattr(mag, a) for a in ('bullet_count', 'magazine_capacity', 'ammo_box_bullet_count')):
-        return
-    try:
-        ns = vars(mag)
-    except Exception:
-        return
-    rec = dict(player=me, mag=mag, slot=slot, had_own=('addBulletToMagazine' in ns),
-               prev=ns.get('addBulletToMagazine'), applied=None)
-
-    def frozen_transfer(this, count=None):
-        try:
-            cur_cfg = _pb_aimcfg()
-            if not (cur_cfg and len(cur_cfg) > 61 and cur_cfg[61] >= 0.5 and
-                    BigWorld.player() is me and _PB_FMAG.get('rec') is rec):
-                return orig_transfer(count) if count is not None else orig_transfer()
-            reserve = max(0, int(this.ammo_box_bullet_count))
-            cap = max(0, int(this.magazine_capacity))
-            cur = max(0, int(this.bullet_count))
-            missing = max(0, cap - cur)
-            amount = min(reserve, missing)
-            if count is not None:
-                amount = min(amount, max(0, int(count)))
-            if amount > 0:
-                this.bullet_count = min(cap, cur + amount)
-                s_idx = rec.get('slot')
-                if s_idx is not None:
-                    try:
-                        bullets = getattr(me, 'dtsWeaponMagazineBullets', None)
-                        if bullets is not None and 0 <= int(s_idx) < len(bullets):
-                            bullets[int(s_idx)] = this.bullet_count
-                    except Exception:
-                        pass
-                notify = getattr(getattr(this, '_bag', None), '_notifyUIChange', None)
-                if callable(notify):
-                    try:
-                        notify()
-                    except Exception:
-                        pass
-                sync = getattr(this, 'syncBullet', None)
-                if callable(sync):
-                    sync()
-            return this.bullet_count
-        except Exception:
-            _pb_freeze_mag_restore()
-            return orig_transfer(count) if count is not None else orig_transfer()
-
-    try:
-        applied = frozen_transfer.__get__(mag, type(mag))
-        rec['applied'] = applied
-        _PB_FMAG['rec'] = rec
-        setattr(mag, 'addBulletToMagazine', applied)
-    except Exception:
-        _pb_freeze_mag_restore()
-
 def _pb_esp(g):
     import time
     if g != _PB_GEN:
@@ -2254,10 +2175,6 @@ def _pb_esp(g):
                 _PB_BMAP.pop(cached_id, None)
         _pb_actions(me, cands, allc)
         try:
-            _pb_freeze_mag_tick(me, frame_cfg)
-        except Exception:
-            _pb_freeze_mag_restore()
-        try:
             _pb_xray_sync(frame_cfg, me, enemy_entities)
         except Exception as exc:
             _PB_XRAY.last_error = str(exc)[:120]
@@ -2269,10 +2186,6 @@ def _pb_esp(g):
         global _PB_EMPTY
         _PB_EMPTY = False
     except _PBNotBattle:
-        try:
-            _pb_freeze_mag_restore()
-        except Exception:
-            pass
         try:
             _pb_xray_clear()
         except Exception:
@@ -2286,10 +2199,6 @@ def _pb_esp(g):
     except Exception as exc:
         # An incomplete tick must not replace a complete snapshot with an empty one.
         # Native code expires the last complete frame after 100 ms without an update.
-        try:
-            _pb_freeze_mag_restore()
-        except Exception:
-            pass
         try:
             _pb_xray_clear()
         except Exception:

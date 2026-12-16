@@ -65,9 +65,6 @@ struct CheatConfig {
     bool aimShowFovCircle = true;
     bool aimShowLine = false;
 
-    // Memory & Weapons
-    bool memFreezeMagazine = false;
-
     // Preferences
     bool settingsCrosshair = false;
     bool settingsHideInRecordings = false;
