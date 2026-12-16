@@ -9,7 +9,6 @@
 
 #include "CheatConfig.h"
 #include "ESPRenderer.h"
-#include "MemoryCheats.h"
 #include "PythonBridge.h"
 #include "imgui.h"
 #include "imgui_impl_metal.h"
@@ -83,9 +82,7 @@ void SaveUiPreferences(const UiModel& m) {
             @"espLineHeight": @(m.espLineHeight),
             @"espHideBots": @(m.espHideBots),
             @"espRange": @(m.espRange),
-            @"memSpeedValue": @(m.memSpeedValue),
             @"memFreezeMagazine": @(m.memFreezeMagazine),
-            @"memAutoScopeMode": @(m.memAutoScopeMode),
             @"screenCrosshair": @(m.screenCrosshair),
             @"hideInRecordings": @(m.hideInRecordings),
         };
@@ -141,9 +138,7 @@ bool LoadUiPreferences(UiModel& m) {
         readFloat(@"espLineHeight", m.espLineHeight);
         readBool(@"espHideBots", m.espHideBots);
         readFloat(@"espRange", m.espRange);
-        readFloat(@"memSpeedValue", m.memSpeedValue);
         readBool(@"memFreezeMagazine", m.memFreezeMagazine);
-        readInt(@"memAutoScopeMode", m.memAutoScopeMode);
         readBool(@"screenCrosshair", m.screenCrosshair);
         readBool(@"hideInRecordings", m.hideInRecordings);
         return true;
@@ -554,9 +549,6 @@ static void InstallTouchHook(void) {
         if (gPoseidonModel.menuOpen) {
             ui::Draw(gPoseidonModel, gPoseidonLog);
             if (gPoseidonModel.resetRequested) {
-                dispatch_async(dispatch_get_global_queue(QOS_CLASS_UTILITY, 0), ^{
-                    Poseidon::MemoryCheats::Instance().RestoreAll();
-                });
                 gPoseidonModel = ui::UiModel{};
                 gPoseidonModel.menuOpen = true;
                 ui::SyncConfig(gPoseidonModel);

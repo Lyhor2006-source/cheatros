@@ -104,7 +104,7 @@ float DrawLicensePage(ImDrawList* dl, float ox, float oy, float cw) {
     const float cardW = std::min(cw, 440.f);
     const float x = ox + std::max(0.f, (cw - cardW) * 0.5f);
     const float cardH = 252.f;
-    SectionPanel(dl, x, oy, cardW, cardH, "LYHORAUTH LICENSE");
+    SectionPanel(dl, x, oy, cardW, cardH, "0xposeidon LICENSE");
 
     const Fonts& f = GetFonts();
     const float rx = x + kPanelPad + 4.f;
@@ -161,7 +161,6 @@ constexpr int kTriggerModeCount = static_cast<int>(sizeof UiModel::kTriggerModes
 constexpr int kTargetBoneCount  = static_cast<int>(sizeof UiModel::kTargetBones / sizeof UiModel::kTargetBones[0]);
 constexpr int kBoxStyleCount    = static_cast<int>(sizeof UiModel::kBoxStyles / sizeof UiModel::kBoxStyles[0]);
 constexpr int kLineOriginCount  = static_cast<int>(sizeof UiModel::kLineOrigins / sizeof UiModel::kLineOrigins[0]);
-constexpr int kScopeModeCount   = static_cast<int>(sizeof UiModel::kAutoScopeModes / sizeof UiModel::kAutoScopeModes[0]);
 
 float SectionPlayerEsp(ImDrawList* dl, UiModel& m, float x, float y, float w) {
     const bool showHeight = (m.espLines && m.espLineOrigin == 3);
@@ -352,45 +351,17 @@ float DrawAimbotPage(ImDrawList* dl, UiModel& m, float ox, float oy, float cw) {
 // ------------------------------------------------------------------------------------------
 // Memory page
 
-float SectionMovement(ImDrawList* dl, UiModel& m, float x, float y, float w) {
-    const float h = kPanelPad * 2.f + kHeadingH + kToggleH * 2.f + kSliderH;
-    SectionPanel(dl, x, y, w, h, "MOVEMENT");
-    const float rx = x + kPanelPad, rw = w - kPanelPad * 2.f;
-    float ry = y + kPanelPad + kHeadingH;
-    ToggleLine(dl, "mem_speed", rx, ry, rw, kToggleH, "Speed Hack", &m.memSpeed);
-    ry += kToggleH;
-    char v[24];
-    std::snprintf(v, sizeof v, "%.1fx", m.memSpeedValue);
-    SliderLine(dl, "mem_speed_val", rx, ry, rw, kSliderH, "Speed Multiplier", v, &m.memSpeedValue, 1.4f, 3.0f, 0.1f);
-    ry += kSliderH;
-    ToggleLine(dl, "mem_para", rx, ry, rw, kToggleH, "Fast Parachute (60)", &m.memFastParachute);
-    return y + h;
-}
-
 float SectionWeapons(ImDrawList* dl, UiModel& m, float x, float y, float w) {
-    const float h = kPanelPad * 2.f + kHeadingH + kToggleH * 3.f + kDropdownH;
+    const float h = kPanelPad * 2.f + kHeadingH + kToggleH;
     SectionPanel(dl, x, y, w, h, "WEAPON CONTROL");
     const float rx = x + kPanelPad, rw = w - kPanelPad * 2.f;
-    float ry = y + kPanelPad + kHeadingH;
-    ToggleLine(dl, "mem_norecoil", rx, ry, rw, kToggleH, "No Recoil", &m.memNoRecoil);
-    ry += kToggleH;
+    const float ry = y + kPanelPad + kHeadingH;
     ToggleLine(dl, "mem_freeze_mag", rx, ry, rw, kToggleH, "Freeze Magazine", &m.memFreezeMagazine);
-    ry += kToggleH;
-    ToggleLine(dl, "mem_autoscope", rx, ry, rw, kToggleH, "Auto Scope", &m.memAutoScope);
-    ry += kToggleH;
-    DropdownField(dl, "scope_mode", rx, ry, rw, kDropdownH, "Scope Mode", UiModel::kAutoScopeModes, kScopeModeCount, &m.memAutoScopeMode);
     return y + h;
 }
 
 float DrawMemoryPage(ImDrawList* dl, UiModel& m, float ox, float oy, float cw) {
-    const bool two = cw >= kTwoColumnFrom;
-    const float colW = two ? (cw - kGap) * 0.5f : cw;
-    const float xr = ox + colW + kGap;
-
-    float yl = SectionMovement(dl, m, ox, oy, colW) + kGap;
-    float yr = two ? oy : yl;
-    yr = SectionWeapons(dl, m, two ? xr : ox, yr, colW) + kGap;
-    return std::max(yl, yr);
+    return SectionWeapons(dl, m, ox, oy, cw) + kGap;
 }
 
 // ------------------------------------------------------------------------------------------
@@ -519,13 +490,7 @@ void SyncModelToCheatConfig(const UiModel& m) {
     cfg.espRange      = m.espRange;
     cfg.espHideBots   = m.espHideBots || !m.targetBots;
 
-    cfg.memSpeed                 = m.memSpeed;
-    cfg.memSpeedValue            = m.memSpeedValue;
-    cfg.memFastParachute         = m.memFastParachute;
-    cfg.memNoRecoil              = m.memNoRecoil;
     cfg.memFreezeMagazine        = m.memFreezeMagazine;
-    cfg.memAutoScope             = m.memAutoScope;
-    cfg.memAutoScopeMode         = m.memAutoScopeMode;
     cfg.settingsCrosshair        = false;
     cfg.settingsHideInRecordings = m.hideInRecordings;
 }
@@ -566,15 +531,52 @@ void Draw(UiModel& model, LogBuffer& /*log*/) {
     // Subtle dim behind floating window
     ImGui::GetBackgroundDrawList()->AddRectFilled(ImVec2(0.f, 0.f), display, IM_COL32(0, 0, 0, 80));
 
+    const ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
+                                   ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus |
+                                   ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoScrollWithMouse |
+                                   ImGuiWindowFlags_NoBackground;
+
+    if (!authorized) {
+        const float cardW = std::min(availW, 420.f);
+        const float cardH = 252.f;
+        const float lx = sa.left + (display.x - sa.left - sa.right - cardW) * 0.5f;
+        const float ly = sa.top  + (display.y - sa.top - sa.bottom - cardH) * 0.5f;
+
+        ImGui::SetNextWindowPos(ImVec2(lx, ly));
+        ImGui::SetNextWindowSize(ImVec2(cardW, cardH));
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.f, 0.f));
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, kWinRounding);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.f);
+        ImGui::Begin("##poseidon_lic", nullptr, flags);
+        ImGui::PopStyleVar(3);
+
+        ImDrawList* dl = ImGui::GetWindowDrawList();
+        DrawLicensePage(dl, lx, ly, cardW);
+
+        // Compact top-right close button on the license frame
+        {
+            const float r = 11.f;
+            const ImVec2 c(lx + cardW - 20.f, ly + 20.f);
+            ImGui::SetCursorScreenPos(ImVec2(c.x - r - 4.f, c.y - r - 4.f));
+            if (ImGui::InvisibleButton("##close_lic", ImVec2((r + 4.f) * 2.f, (r + 4.f) * 2.f))) {
+                model.menuOpen = false;
+            }
+            const bool held = ImGui::IsItemActive();
+            dl->AddCircleFilled(c, r, held ? col::RowHeld : col::Row, 20);
+            dl->AddLine(ImVec2(c.x - 4.f, c.y - 4.f), ImVec2(c.x + 4.f, c.y + 4.f), col::TextDim, 1.4f);
+            dl->AddLine(ImVec2(c.x + 4.f, c.y - 4.f), ImVec2(c.x - 4.f, c.y + 4.f), col::TextDim, 1.4f);
+        }
+
+        ImGui::End();
+        SyncModelToCheatConfig(model);
+        return;
+    }
+
     ImGui::SetNextWindowPos(ImVec2(wx, wy));
     ImGui::SetNextWindowSize(ImVec2(winW, winH));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.f, 0.f));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, kWinRounding);
     ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.f);
-    const ImGuiWindowFlags flags = ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove |
-                                   ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus |
-                                   ImGuiWindowFlags_NoNav | ImGuiWindowFlags_NoScrollWithMouse |
-                                   ImGuiWindowFlags_NoBackground;
     ImGui::Begin("##poseidon_win", nullptr, flags);
     ImGui::PopStyleVar(3);
 

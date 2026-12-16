@@ -50,13 +50,7 @@ struct UiModel {
     int targetBone = 0;               // 0 = Dynamic Crosshair
 
     // --- Memory tab ---
-    bool memSpeed = false;
-    float memSpeedValue = 1.4f;       // 1.4..3.0x
-    bool memFastParachute = false;
-    bool memNoRecoil = false;
     bool memFreezeMagazine = false;
-    bool memAutoScope = false;
-    int memAutoScopeMode = 0;         // 0=Red Dot, 1=X4
 
     // --- Settings tab ---
     bool screenCrosshair = false;
@@ -84,10 +78,6 @@ struct UiModel {
         "Line: Crosshair",
         "Line: Bottom",
         "Line: Floating Bar",
-    };
-    static constexpr const char* kAutoScopeModes[] = {
-        "Red Dot",
-        "X4 Scope",
     };
 
     static constexpr int kFrameHistory = 120;

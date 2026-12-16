@@ -8,7 +8,6 @@ Extracted from `Payload/client.app/Frameworks/0xposeidon.dylib` (ROS Hariki iOS 
   - BigWorld entity loop, W2S projection, bone/skeleton mapping
   - Camera Aimbot (`_pb_aim`, `_pb_rotate_camera`)
   - Silent Aim & bullet ray redirection (`_pb_silent`, `_pb_wray`, `_pb_silgen`)
-  - No Recoil / No Spread (`_pb_nrs_install`, `_pb_nrs_tick`)
   - X-Ray / Chams (`_PbXRayController`, `_pb_xray_sync`)
   - Visibility, team/squad, knocked, bot, and weapon detection
   - IPC output to `Caches/0xposeidon/.surface_data.bin` & `.surface_stat.bin`, config input from `aim_cfg.txt`
@@ -16,7 +15,6 @@ Extracted from `Payload/client.app/Frameworks/0xposeidon.dylib` (ROS Hariki iOS 
 - `src/` — Clean, license-free Objective-C++ / C++ reconstruction of the native dylib & Dear ImGui/Metal UI:
   - `CheatConfig.h` — All 4 tabs' settings + `aim_cfg.txt` 100-float serializer + `EspSnapshot` structs
   - `PythonBridge.h/.mm` — Python 2.7 C-API resolver (exact v155 `client` offsets + `dlsym` fallback), `poseidon_runtime_mod` bootstrap, `aim_cfg.txt` writer, `.surface_data.bin` reader
-  - `MemoryCheats.h/.mm` — Mach VM (`vm_read_overwrite` / `vm_protect` / `vm_write`) patcher/restorer for Speed (`1.4x`), Fast Parachute (`60`), and Auto Scope (`Red Dot` / `X4`)
   - `ESPRenderer.h/.mm` — ImGui DrawList renderer (2D/Corner Box, ESP Lines with 4 origins + Floating Bar height, Health Bar, Player Name, Distance, Edge Arrows, Enemy Count, Crosshair, FOV Circle)
   - `MenuUI.h/.mm` — `ROS HARIKI | 0xposeidon PRO` 4-tab ImGui UI (`ESP`, `Aim`, `Memory`, `Settings`) with glass card layout, pill toggles, dropdowns, and sliders
   - `MetalOverlay.h/.mm` — `MTKSurfaceCompositorView` (`MTKView` + `UIVisualEffectView` blur + capture protection + touch passthrough + 3-finger tap toggle + `__attribute__((constructor))` bootstrap)
@@ -27,4 +25,17 @@ Extracted from `Payload/client.app/Frameworks/0xposeidon.dylib` (ROS Hariki iOS 
 
 1. Download Dear ImGui (v1.90+) into `third_party/imgui/`.
 2. Run `make` on macOS (Xcode iPhoneOS SDK) or with Theos to produce `0xposeidon.dylib`.
-3. Copy `python/0xposeidon_hariki.py` into `Payload/client.app/0xposeidon_hariki.py` (or `Caches/0xposeidon/0xposeidon_hariki.py`), inject `0xposeidon.dylib`, and re-sign the IPA.
+3. The current `PythonBridge` executes the encrypted embedded payload. After changing Python, regenerate it with `python tools/embed_payload.py` using the existing `RYOMENX_PAYLOAD_KEY` environment variable, then rebuild the dylib. Copying a loose Python file does not update this runtime. The macOS workflow in `.github/workflows/build.yml` performs payload generation and the CMake iOS build.
+
+## Silent Aim checks (iOS v155)
+
+Run the host regressions from the repository root:
+
+```sh
+python -m unittest discover -s tests -p test_silent_runtime.py -v
+python -m py_compile python/0xposeidon_hariki.py
+```
+
+These exercise class discovery, tuple/generator ray results, normal FOV and 360 selection, changed filters/player selection, camera movement, expired frames, and entity replacement with mocked game objects. They do not verify the v155 engine's runtime ray API or hits on a device.
+
+After installing a rebuilt dylib, enable one silent mode and fire at an eligible target. Inspect `Caches/0xposeidon/feature-runtime-state.json`: `silent_hook_classes` should be positive, `silent_target_id` should identify the target, and `silent_ray_calls` and `silent_redirects` should increase while firing. Zero hook classes means the loaded classes do not expose the expected `getRayTrajectory` API; hooks with no ray calls mean the active weapon does not use those methods. `silent_error` records selection exceptions or missing hook classes. Verify normal mode respects its FOV and 360 mode can select a target behind the camera. Observe actual hits separately; redirect counters alone do not establish hit registration.

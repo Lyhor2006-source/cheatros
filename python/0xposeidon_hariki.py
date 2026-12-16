@@ -193,31 +193,16 @@ def _pb_retarget_silent(bone_override=None):
         _PB_SIL_FRAME.clear()
         return False
     config = _pb_aimcfg()
-    if not config or len(config) < 15:
+    if not _pb_silent_enabled(config):
         _pb_clear_silent()
         return False
-    bone = _PB_SIL.get('bone', _pb_current_bone(config[7])) if bone_override is None else bone_override
-    if (_PB_SIL['t'] is not None and 0.0 <= now - _PB_SIL['ts'] <= .35 and
-            _pb_silent_target_valid(_PB_SIL.get('local'), _PB_SIL.get('entity'))):
-        if config[14] >= .5:
-            entity = _PB_SIL['entity']
-            _PB_SIL['t'] = _pb_silent_point(entity, entity.position, bone)
-            return True
-        try:
-            unused, projection = _pb_w2s_get()
-            entity = _PB_SIL['entity']
-            target = _pb_silent_point(entity, entity.position, bone)
-            distance = _pb_silent_fov_distance(target, config, projection)
-            if distance < float('inf') and distance <= config[2]:
-                _PB_SIL['t'] = target
-                return True
-        except Exception:
-            pass
+    bone = _pb_current_bone(config[7]) if bone_override is None else bone_override
     _pb_clear_silent()
     try:
         frame = _PB_SIL_FRAME
         me = frame.get('local')
-        if me is None or not 0.0 <= now - frame.get('ts', 0.0) <= .20:
+        if (me is None or BigWorld.player() is not me or not _pb_target_alive(me) or
+                not 0.0 <= now - frame.get('ts', 0.0) <= .20):
             return False
         origin = me.position
 
@@ -1281,10 +1266,16 @@ def _pb_joint_screen(e, key, w2s):
         return sx, sy
     except Exception:
         return None
-_PB_NRS = {'cls': None, 'try': 0, 'nr': False, 'ns': False, 'sil': False, 'idq': None}
+_PB_NRS = {'cls': None, 'try': 0, 'sil': False}
 _PB_SIL = {'t': None, 'ts': 0.0, 'cam': None, 'n': 0, 'tv': 0, 'dist': 0.0, 'entity': None, 'local': None, 'owner_id': None}
 _PB_SIL_FRAME = {}
 _PB_SHOT_BONE = {'bone': 0, 'sequence': 0}
+
+
+def _pb_silent_enabled(config):
+    return bool(config and len(config) >= 14 and
+                (config[13] >= .5 or (len(config) >= 15 and config[14] >= .5) or
+                 (len(config) >= 48 and config[47] >= .5)))
 
 
 def _pb_current_bone(mode):
@@ -1372,38 +1363,6 @@ def _pb_owner_ray_valid(rail, bone_override=None):
 
 
 
-def _pb_idq(q):
-    c = _PB_NRS['idq']
-    if c is not None:
-        return c
-    Q = type(q)
-    for mk in (lambda: Q.identity, lambda: Q(0.0, 0.0, 0.0, 1.0), lambda: Q()):
-        try:
-            v = mk()
-            if abs(v.x) < 1e-6 and abs(v.y) < 1e-6 and abs(v.z) < 1e-6:
-                _PB_NRS['idq'] = v
-                return v
-        except Exception:
-            pass
-    return None
-def _pb_wq(orig, flag):
-    def w(self, *a, **k):
-        r = orig(self, *a, **k)
-        if _PB_NRS[flag]:
-            try:
-                i = _pb_idq(r)
-                if i is not None:
-                    return i
-            except Exception:
-                pass
-        return r
-    return w
-def _pb_wv(orig, flag, val):
-    def w(self, *a, **k):
-        if _PB_NRS[flag]:
-            return val
-        return orig(self, *a, **k)
-    return w
 def _pb_isvec(v):
     return hasattr(v, 'x') and hasattr(v, 'y') and hasattr(v, 'z') and not hasattr(v, 'w')
 
@@ -1456,6 +1415,8 @@ def _pb_origin(it, cam):
 def _pb_ray_result(value, target, camera):
     if camera is None:
         return value
+    if _pb_isvec(value):
+        return _pb_redir(value, target, camera)
     if isinstance(value, (tuple, list)):
         if any(_pb_isvec(item) for item in value):
             org = _pb_origin(value, camera)
@@ -1470,8 +1431,6 @@ def _pb_ray_result(value, target, camera):
                     out.append(_pb_redir(item, target, org))
             return _pb_ray_pack(value, out)
         return _pb_ray_pack(value, [_pb_ray_result(item, target, camera) for item in value])
-    if _pb_isvec(value):
-        return _pb_redir(value, target, camera)
     return value
 
 def _pb_silgen(g, t, cam, entity, me, selected_at, rail=None):
@@ -1509,6 +1468,7 @@ def _pb_wray(orig):
         try:
             if not _PB_NRS['sil']:
                 return g
+            _PB_NRS['ray_calls'] = _PB_NRS.get('ray_calls', 0) + 1
             rail = k.get('rail', None)
             if rail is None:
                 for arg in a:
@@ -1575,7 +1535,7 @@ def _pb_silent(me, cands, allc, cache_frame=True, bone_override=None):
         return
     c = _pb_aimcfg()
     _PB_NRS['config'] = c
-    if not c or len(c) < 14:
+    if not _pb_silent_enabled(c):
         _PB_SIL_FRAME.clear()
         return
     if cache_frame:
@@ -1654,18 +1614,14 @@ def _pb_silent(me, cands, allc, cache_frame=True, bone_override=None):
     _PB_SIL['local'] = me
 def _pb_nrs_install():
     import sys
+    import inspect
     installed = []
     seen = set()
     for module in list(sys.modules.values()):
         try:
-            candidates = [getattr(module, 'MechanicalEvaluator', None)]
-            name = getattr(module, '__name__', '').lower()
-            if 'weapon' in name or 'shoot' in name or 'evaluat' in name:
-                candidates.extend(
-                    value for key, value in list(vars(module).items())
-                    if ('evaluat' in key.lower() or
-                        (isinstance(value, type) and callable(getattr(value, 'getRayTrajectory', None))))
-                )
+            # Python 2 old-style classes are not instances of type. Discover by
+            # the actual method rather than module/class naming conventions.
+            candidates = [value for value in list(vars(module).values()) if inspect.isclass(value)]
             for cls in candidates:
                 if cls is None or id(cls) in seen:
                     continue
@@ -1674,10 +1630,12 @@ def _pb_nrs_install():
                     ray = getattr(cls, 'getRayTrajectory', None)
                     if not callable(ray):
                         continue
-                    if getattr(ray, '_pb_silent_version', 0) != 2:
+                    if getattr(ray, '_pb_silent_version', 0) != 3:
+                        ray = getattr(ray, '_pb_silent_original', ray)
                         wrapped = _pb_wray(ray)
                         wrapped._pb_silent_wrapped = True
-                        wrapped._pb_silent_version = 2
+                        wrapped._pb_silent_version = 3
+                        wrapped._pb_silent_original = ray
                         setattr(cls, 'getRayTrajectory', wrapped)
                     installed.append(cls)
                 except Exception:
@@ -1687,6 +1645,7 @@ def _pb_nrs_install():
     if installed:
         _PB_NRS['cls'] = installed[0]
     _PB_NRS['classes'] = installed
+    _PB_NRS['silent_error'] = '' if installed else 'No loaded class exposes getRayTrajectory'
 def _pb_nrs_tick():
     import time
     c = _pb_aimcfg()
@@ -1694,15 +1653,11 @@ def _pb_nrs_tick():
     if c and len(c) >= 55:
         _PB_NRS['owner_mode'] = c[54] >= .5
     if not c or len(c) < 14:
-        _PB_NRS['nr'] = False
-        _PB_NRS['ns'] = False
         _PB_NRS['sil'] = False
         _PB_SIL['t'] = None
         _PB_SIL['tv'] = 0
         return
-    _PB_NRS['nr'] = False
-    _PB_NRS['ns'] = False
-    _PB_NRS['sil'] = (len(c) >= 14 and c[13] >= 0.5) or (len(c) >= 15 and c[14] >= 0.5) or (len(c) >= 48 and c[47] >= 0.5)
+    _PB_NRS['sil'] = _pb_silent_enabled(c)
     if _PB_NRS['sil'] and time.time() >= _PB_NRS.get('next_install', 0):
         _PB_NRS['next_install'] = time.time() + 1.0
         _pb_nrs_install()  # Re-check bindings after weapon/class initialization or replacement.
@@ -1938,8 +1893,9 @@ def _pb_actions(me, cands, allc):
     try:
         _pb_nrs_tick()
         _pb_silent(me, cands, allc)
-    except Exception:
-        pass
+    except Exception as exc:
+        _pb_clear_silent()
+        _PB_NRS['silent_error'] = '%s: %s' % (type(exc).__name__, str(exc)[:140])
     try:
         _pb_aim(me, cands, allc)
     except Exception as exc:
@@ -1955,6 +1911,12 @@ def _pb_publish_aim_status():
     state = {'updated': now, 'aim_message': _PB_TRG.get('message', 'Waiting for battle'),
              'aim_selected': bool(_PB_TRG.get('selected')),
              'aim_input_accepted': bool(_PB_TRG.get('rotated')),
+             'silent_enabled': bool(_PB_NRS['sil']),
+             'silent_hook_classes': len(_PB_NRS.get('classes', ())),
+             'silent_ray_calls': _PB_NRS.get('ray_calls', 0),
+             'silent_redirects': _PB_SIL['n'],
+             'silent_target_id': getattr(_PB_SIL.get('entity'), 'id', None),
+             'silent_error': _PB_NRS.get('silent_error', ''),
              'xray_message': _pb_xray_message(),
              'xray_style': _PB_XRAY.style,
              'xray_effects': ['pink'] if _PB_XRAY.style == 1 else ['through_walls', 'body_highlight'],

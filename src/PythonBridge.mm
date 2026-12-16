@@ -6,11 +6,9 @@
 #include "PythonBridge.h"
 #include "IosPythonRuntime.h"
 #include "KeyAuth.h"
-#include "MemoryCheats.h"
 #include "RosPayloadData.h"
 
 #include <algorithm>
-#include <atomic>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -28,19 +26,6 @@ namespace Poseidon {
 namespace {
 
 std::mutex gBridgeMtx;
-std::atomic<bool> gMemScanBusy{false};
-
-dispatch_queue_t MemScanQueue() {
-    static dispatch_queue_t q = nil;
-    static dispatch_once_t once;
-    dispatch_once(&once, ^{
-        dispatch_queue_attr_t attr = dispatch_queue_attr_make_with_qos_class(
-            DISPATCH_QUEUE_SERIAL, QOS_CLASS_UTILITY, 0);
-        q = dispatch_queue_create("com.0xposeidon.memscan", attr);
-    });
-    return q;
-}
-
 inline const char* SkipSpaces(const char* p, const char* end) {
     while (p < end && (*p == ' ' || *p == '\t' || *p == '\r')) ++p;
     return p;
@@ -553,7 +538,6 @@ void PythonBridge::ReadSurfaceData(float screenW, float screenH, float scaleX, f
 }
 
 void PythonBridge::WorkerLoop() {
-    int memTick = 0;
     while (true) {
         float w = 0.0f, h = 0.0f, sx = 1.0f, sy = 1.0f;
         {
@@ -580,17 +564,6 @@ void PythonBridge::WorkerLoop() {
 
         WriteAimConfig(GetConfig(), w, h, sx, sy);
         ReadSurfaceData(w, h, sx, sy);
-
-        if (++memTick >= 15) {
-            memTick = 0;
-            bool expected = false;
-            if (gMemScanBusy.compare_exchange_strong(expected, true)) {
-                dispatch_async(MemScanQueue(), ^{
-                    MemoryCheats::Instance().SyncFromConfig();
-                    gMemScanBusy.store(false);
-                });
-            }
-        }
 
         std::this_thread::sleep_for(std::chrono::milliseconds(20));
     }

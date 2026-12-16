@@ -25,11 +25,6 @@ enum class TriggerMode : int {
     ScopedOrFiring = 3,
 };
 
-enum class AutoScopeMode : int {
-    RedDot = 0,
-    X4 = 1,
-};
-
 struct CheatConfig {
     bool menuOpen = false;
     int activeTab = 0;
@@ -71,13 +66,7 @@ struct CheatConfig {
     bool aimShowLine = false;
 
     // Memory & Weapons
-    bool memSpeed = false;
-    float memSpeedValue = 1.4f;
-    bool memFastParachute = false;
-    bool memNoRecoil = false;
     bool memFreezeMagazine = false;
-    bool memAutoScope = false;
-    int memAutoScopeMode = static_cast<int>(AutoScopeMode::RedDot);
 
     // Preferences
     bool settingsCrosshair = false;
