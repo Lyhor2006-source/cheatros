@@ -42,6 +42,7 @@ SRCS := $(SRC_DIR)/ui/Theme.cpp \
         $(SRC_DIR)/ui/MenuUi.cpp \
         $(SRC_DIR)/ESPRenderer.mm \
         $(SRC_DIR)/PythonBridge.mm \
+        $(SRC_DIR)/CheatConfig.cpp \
         $(SRC_DIR)/MetalOverlay.mm \
         $(IMGUI_DIR)/imgui.cpp \
         $(IMGUI_DIR)/imgui_draw.cpp \

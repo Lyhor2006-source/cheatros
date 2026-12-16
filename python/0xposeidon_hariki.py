@@ -1345,7 +1345,11 @@ def _pb_owner_ray_valid(rail, bone_override=None):
     now = time.time()
     if not (c[47] >= .5 and 0 <= now - c[42] <= 5.0 and _PB_NRS['sil']):
         return False
-    if not (_pb_retarget_silent(bone_override) and
+    refreshed = _pb_retarget_silent(bone_override)
+    # Retargeting stamps a newly selected point. Sample its age afterwards;
+    # using the earlier `now` makes every fresh point appear to be in the future.
+    now = time.time()
+    if not (refreshed and
             _pb_silent_target_valid(_PB_SIL.get('local'), _PB_SIL.get('entity')) and
             _PB_SIL['t'] is not None and 0 <= now - _PB_SIL['ts'] <= .35):
         return False

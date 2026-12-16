@@ -31,11 +31,15 @@ Extracted from `Payload/client.app/Frameworks/0xposeidon.dylib` (ROS Hariki iOS 
 
 Run the host regressions from the repository root:
 
+The native config integration tests require a C++17 compiler (`CXX`, `c++`, or `g++`).
+
 ```sh
 python -m unittest discover -s tests -p test_silent_runtime.py -v
 python -m py_compile python/0xposeidon_hariki.py
 ```
 
 These exercise class discovery, tuple/generator ray results, normal FOV and 360 selection, changed filters/player selection, camera movement, expired frames, and entity replacement with mocked game objects. They do not verify the v155 engine's runtime ray API or hits on a device.
+
+The tests also compile the production serializer and pass its output through Python's owner-enabled shot validation. See [the v155 investigation](docs/silent-aim-v155.md) for the reproduced timestamp rejection bugs, package hashes, static firing-path observations, and remaining device check.
 
 After installing a rebuilt dylib, enable one silent mode and fire at an eligible target. Inspect `Caches/0xposeidon/feature-runtime-state.json`: `silent_hook_classes` should be positive, `silent_target_id` should identify the target, and `silent_ray_calls` and `silent_redirects` should increase while firing. Zero hook classes means the loaded classes do not expose the expected `getRayTrajectory` API; hooks with no ray calls mean the active weapon does not use those methods. `silent_error` records selection exceptions or missing hook classes. Verify normal mode respects its FOV and 360 mode can select a target behind the camera. Observe actual hits separately; redirect counters alone do not establish hit registration.

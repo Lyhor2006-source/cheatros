@@ -5,8 +5,12 @@ These are host regressions, not a substitute for a v155 device check.
 """
 import ast
 from collections import namedtuple
+import os
 from pathlib import Path
+import shutil
+import subprocess
 import sys
+import tempfile
 import time
 import types
 import unittest
@@ -26,11 +30,17 @@ class SilentRuntimeTests(unittest.TestCase):
         self.cfg = [0.] * 100
         self.cfg[2], self.cfg[8], self.cfg[9], self.cfg[11] = 50., 200., 200., 100.
         self.cfg[13], self.cfg[14], self.cfg[47] = 1., 1., 1.
+        self.cfg[42], self.cfg[54] = time.time(), 1.
         self.me = self.entity(1, Vec(0., 0., 0.))
         self.a = self.entity(2, Vec(0., 0., -100.))
         self.b = self.entity(3, Vec(0., 0., -200.))
         self.world = types.SimpleNamespace(
             entities={e.id: e for e in (self.me, self.a, self.b)}, player=lambda: self.me)
+        self.rail = types.SimpleNamespace(weaponID=1)
+        self.player = types.SimpleNamespace(entity=self.me)
+        self.weapon = types.SimpleNamespace(_curRail=self.rail, holder=self.player)
+        self.manager = types.SimpleNamespace(_weapon=self.weapon)
+        self.player.GetComponent = lambda name: self.manager if name == 'WeaponManager' else None
         self.ns.update(BigWorld=self.world,
                        _PB_NRS={'sil': True, 'config': self.cfg},
                        _PB_SIL={'n': 0}, _PB_SIL_FRAME={},
@@ -43,14 +53,15 @@ class SilentRuntimeTests(unittest.TestCase):
                        _pb_w2s_get=lambda: (1, lambda p: (100. + p.x, 100. + p.y)),
                        _pb_aim_screen=lambda p, w, h, metrics: p)
         self.math3d = types.SimpleNamespace(vector=Vec)
-        self.module_patch = patch.dict(sys.modules, {'math3d': self.math3d})
+        self.module_patch = patch.dict(sys.modules, {
+            'math3d': self.math3d, 'Globals': types.SimpleNamespace(player=self.player)})
         self.module_patch.start()
         self.addCleanup(self.module_patch.stop)
 
     @staticmethod
     def entity(eid, position):
         e = types.SimpleNamespace(id=eid, position=position, alive=True,
-                                  visible=True, knocked=False, spaceID=1)
+                                  visible=True, knocked=False, spaceID=1, hp=100)
         e.getViewPos = lambda: e.position
         return e
 
@@ -154,6 +165,75 @@ class SilentRuntimeTests(unittest.TestCase):
         self.ns['_PB_NRS']['sil'] = False
         wrapped = self.ns['_pb_wray'](lambda owner: original)
         self.assertIs(wrapped(None), original)
+
+    def test_owner_check_accepts_current_local_rail(self):
+        self.select()
+        self.assertTrue(self.ns['_pb_owner_ray_valid'](self.rail))
+
+    def test_owner_check_rejects_other_rail(self):
+        self.select()
+        self.assertFalse(self.ns['_pb_owner_ray_valid'](types.SimpleNamespace(weaponID=2)))
+
+    def test_owner_check_rejects_expired_or_future_config(self):
+        self.select()
+        now = time.time()
+        for timestamp in (now - 6., now + 6.):
+            self.cfg[42] = timestamp
+            self.assertFalse(self.ns['_pb_owner_ray_valid'](self.rail))
+
+
+class NativeConfigIntegrationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        compiler = os.environ.get('CXX') or shutil.which('c++') or shutil.which('g++')
+        if not compiler:
+            raise unittest.SkipTest('C++17 compiler required for native config integration')
+        cls.build = tempfile.TemporaryDirectory(prefix='poseidon-config-')
+        cls.addClassCleanup(cls.build.cleanup)
+        cls.fixture = Path(cls.build.name) / ('emit-config.exe' if os.name == 'nt' else 'emit-config')
+        root = SOURCE.parents[1]
+        subprocess.run([compiler, '-std=c++17', '-I' + str(root / 'src'),
+                        str(root / 'tests' / 'emit_aim_config.cpp'),
+                        str(root / 'src' / 'CheatConfig.cpp'), '-o', str(cls.fixture)], check=True)
+
+    def config(self, mode, now, target_id=0):
+        text = subprocess.check_output([str(self.fixture), str(mode), repr(now), str(target_id)], text=True)
+        values = [float(value) for value in text.split()]
+        self.assertEqual(len(values), 100)
+        return values
+
+    def test_epoch_and_large_target_ids_round_trip_exactly(self):
+        for now in (1797372000.125, 1797379999.875, 1797380000.25):
+            values = self.config(3, now, 123456789)
+            self.assertEqual(values[42], now)
+            self.assertEqual(int(values[48]), 123456789)
+            self.assertEqual(values[54], 1.)
+
+    def test_target_only_uses_silent_distance(self):
+        values = self.config(3, time.time(), 3)
+        self.assertEqual(values[13], 0.)
+        self.assertEqual(values[14], 1.)
+        self.assertEqual(values[11], 100.)
+
+    def test_each_native_mode_redirects_with_production_owner_validation(self):
+        for mode in (1, 2, 3):
+            with self.subTest(mode=mode):
+                runtime = SilentRuntimeTests()
+                runtime.setUp()
+                try:
+                    now = time.time()
+                    runtime.cfg = self.config(mode, now, runtime.b.id)
+                    runtime.ns['_PB_NRS']['config'] = runtime.cfg
+                    runtime.select()
+                    original = (Vec(0., 0., 0.), Vec(1., 0., 0.))
+                    wrapped = runtime.ns['_pb_wray'](lambda owner, count, rail: iter((original,)))
+                    result = list(wrapped(None, 1, runtime.rail))
+                    self.assertEqual(result, [(Vec(0., 0., 0.), Vec(0., 0., -1.))])
+                    self.assertEqual(runtime.ns['_PB_SIL']['n'], 1)
+                    expected = runtime.b if mode == 3 else runtime.a
+                    self.assertIs(runtime.ns['_PB_SIL']['entity'], expected)
+                finally:
+                    runtime.doCleanups()
 
 
 if __name__ == '__main__':

@@ -279,6 +279,15 @@ float SectionSilentAim(ImDrawList* dl, UiModel& m, float x, float y, float w) {
             }
         }
         int selIdx = 0;
+        // Preserve a deliberate player lock when its entity leaves the snapshot.
+        // Displaying Auto here used to conceal an active, unavailable target ID.
+        if (m.aimSilentTargetId != 0 &&
+            std::find(sEntityIds.begin(), sEntityIds.end(), m.aimSilentTargetId) == sEntityIds.end()) {
+            char missing[64];
+            std::snprintf(missing, sizeof missing, "Unavailable (ID %d)", m.aimSilentTargetId);
+            sLabels.emplace_back(missing);
+            sEntityIds.push_back(m.aimSilentTargetId);
+        }
         for (size_t i = 0; i < sEntityIds.size(); ++i) {
             sLabelPtrs.push_back(sLabels[i].c_str());
             if (sEntityIds[i] == m.aimSilentTargetId) selIdx = static_cast<int>(i);
