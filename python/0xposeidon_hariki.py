@@ -935,7 +935,8 @@ class _PbXRayController(object):
 
     def sync(self, cfg, local, enemy_entities):
         import sys
-        enabled = bool(cfg and len(cfg) > 68 and cfg[68] >= 0.5)
+        overlay_body = bool(cfg and len(cfg) > 69 and cfg[69] >= 0.5)
+        enabled = bool(cfg and len(cfg) > 68 and cfg[68] >= 0.5 and not overlay_body)
         if not enabled or local is None or bool(getattr(local, 'deadInGame', False)):
             if self.owned or self.hooks or self.active:
                 self.stop()
@@ -1994,13 +1995,14 @@ def _pb_publish_aim_status():
 
 def _pb_esp_detail(fs, hs, config, distance):
     import math
+    protected_body = bool(config and len(config) > 69 and config[69] >= .5)
     if fs is None or hs is None:
         return False
     if config and len(config) > 26 and config[26] < 0.5:
         return False
     if config and len(config) > 46:
-        limits = [limit for limit in config[45:47] if limit > 0]
-        if config[44] < 0.5 or (limits and distance / 10.0 > min(limits)):
+        limits = [limit for limit in (config[46:47] if protected_body else config[45:47]) if limit > 0]
+        if (not protected_body and config[44] < 0.5) or (limits and distance / 10.0 > min(limits)):
             return False
     if config and len(config) >= 22:
         width, height = config[8], config[9]
@@ -2008,7 +2010,7 @@ def _pb_esp_detail(fs, hs, config, distance):
         head = _pb_aim_screen(hs, width, height, config[16:22])
         if not all(not math.isnan(v) and not math.isinf(v) for v in feet + head):
             return False
-        return (abs(feet[1] - head[1]) >= 18.0 and
+        return (abs(feet[1] - head[1]) >= (4.0 if protected_body else 18.0) and
                 max(feet[0], head[0]) >= 0 and min(feet[0], head[0]) <= width and
                 max(feet[1], head[1]) >= 0 and min(feet[1], head[1]) <= height)
     return True
@@ -2052,10 +2054,10 @@ def _pb_esp(g):
         bcand = []
         live_bone_ids = set()
         mode, w2s = _pb_w2s_get()
-        delay = 0.025
+        delay = 0.014
         frame_cfg = _pb_aimcfg()
         if frame_cfg and len(frame_cfg) >= 4 and frame_cfg[0] >= 0.5 and frame_cfg[3] <= 0.5 and _PB_TRG.get('selected'):
-            delay = 0.012
+            delay = 0.010
         hide_bots = bool(frame_cfg and len(frame_cfg) >= 26 and frame_cfg[25] >= 0.5)
         draw_skeleton = not frame_cfg or len(frame_cfg) < 27 or frame_cfg[26] >= 0.5
         try:

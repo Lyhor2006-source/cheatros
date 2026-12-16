@@ -71,6 +71,10 @@ struct CheatConfig {
     bool captureProtectionActive = false;
     bool screenRecordingActive = false;
 
+    bool wantsProtectedXRay() const {
+        return espXRay && settingsHideInRecordings;
+    }
+
     void resetDefaults() {
         *this = CheatConfig{};
     }

@@ -328,7 +328,8 @@ static void InstallTouchHook(void) {
         self.opaque = NO;
         self.layer.opaque = NO;
         self.framebufferOnly = YES;
-        self.preferredFramesPerSecond = 60;
+        const NSInteger maxFps = std::clamp<NSInteger>(UIScreen.mainScreen.maximumFramesPerSecond, 60, 120);
+        self.preferredFramesPerSecond = maxFps;
         self.multipleTouchEnabled = NO;
         self.commandQueue = [device newCommandQueue];
 
@@ -496,7 +497,8 @@ static void InstallTouchHook(void) {
         static const Poseidon::EspSnapshot kEmptySnap{};
         auto snapPtr = authorized ? Poseidon::PythonBridge::Instance().GetLatestSnapshot() : nullptr;
         const bool hasSnap = (snapPtr != nullptr);
-        const bool hasDrawableEsp = hasSnap && (cfg.espMaster || cfg.aimShowLine) && !snapPtr->entities.empty();
+        const bool hasDrawableEsp = hasSnap && (cfg.espMaster || cfg.aimShowLine ||
+            (cfg.wantsProtectedXRay() && cfg.captureProtectionActive)) && !snapPtr->entities.empty();
         const bool wantFov = cfg.aimShowFovCircle && (cfg.aimMaster || cfg.aimSilent || cfg.aimSilent360 || cfg.aimSilent360Target);
         const bool wantOverlayDraw = gPoseidonModel.menuOpen || (authorized && (hasDrawableEsp || wantFov));
         static bool sClearedIdle = false;

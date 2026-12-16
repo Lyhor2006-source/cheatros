@@ -518,7 +518,7 @@ void PythonBridge::WorkerLoop() {
         ReadSurfaceData(w, h, sx, sy);
 
         const bool inMatch = (GetLatestSnapshot() != nullptr);
-        std::this_thread::sleep_for(std::chrono::milliseconds(inMatch ? 24 : 100));
+        std::this_thread::sleep_for(std::chrono::milliseconds(inMatch ? 8 : 100));
     }
 }
 
