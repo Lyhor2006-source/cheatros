@@ -935,8 +935,7 @@ class _PbXRayController(object):
 
     def sync(self, cfg, local, enemy_entities):
         import sys
-        overlay_body = bool(cfg and len(cfg) > 69 and cfg[69] >= 0.5)
-        enabled = bool(cfg and len(cfg) > 68 and cfg[68] >= 0.5 and not overlay_body)
+        enabled = bool(cfg and len(cfg) > 68 and cfg[68] >= 0.5)
         if not enabled or local is None or bool(getattr(local, 'deadInGame', False)):
             if self.owned or self.hooks or self.active:
                 self.stop()
@@ -1040,55 +1039,7 @@ def _pb_xray_clear():
         controller.stop()
 
 
-_PB_XRAY_PAUSE_UNTIL = 0.0
-_PB_SHOT_GUARD_INSTALLED = False
-
-
-def _pb_install_screenshot_guard():
-    global _PB_SHOT_GUARD_INSTALLED
-    if _PB_SHOT_GUARD_INSTALLED:
-        return
-    import sys
-    targets = ('save_screen_to_file', 'save_screen_to_file_ex', 'save_screen_to_array',
-               'save_screen_to_texture', 'screenshot')
-    wrapped_any = False
-    for mod_name in ('render', 'game3d', 'BigWorld'):
-        mod = sys.modules.get(mod_name)
-        if mod is None:
-            try:
-                mod = __import__(mod_name)
-            except Exception:
-                continue
-        for fn_name in targets:
-            orig = getattr(mod, fn_name, None)
-            if not callable(orig) or getattr(orig, '_pb_shot_guarded', False):
-                continue
-            def _make_wrapper(orig_fn):
-                def _guarded_shot(*args, **kwargs):
-                    import time as _t
-                    globals()['_PB_XRAY_PAUSE_UNTIL'] = _t.time() + 1.5
-                    try:
-                        _pb_xray_clear()
-                    except Exception:
-                        pass
-                    return orig_fn(*args, **kwargs)
-                _guarded_shot._pb_shot_guarded = True
-                return _guarded_shot
-            try:
-                setattr(mod, fn_name, _make_wrapper(orig))
-                wrapped_any = True
-            except Exception:
-                pass
-    if wrapped_any:
-        _PB_SHOT_GUARD_INSTALLED = True
-
-
 def _pb_xray_sync(cfg, local, enemy_entities):
-    import time as _t
-    _pb_install_screenshot_guard()
-    if _t.time() < globals().get('_PB_XRAY_PAUSE_UNTIL', 0.0):
-        _pb_xray_clear()
-        return
     controller = globals().get('_PB_XRAY')
     if controller is None:
         controller = _PbXRayController()
@@ -1995,14 +1946,13 @@ def _pb_publish_aim_status():
 
 def _pb_esp_detail(fs, hs, config, distance):
     import math
-    protected_body = bool(config and len(config) > 69 and config[69] >= .5)
     if fs is None or hs is None:
         return False
     if config and len(config) > 26 and config[26] < 0.5:
         return False
     if config and len(config) > 46:
-        limits = [limit for limit in (config[46:47] if protected_body else config[45:47]) if limit > 0]
-        if (not protected_body and config[44] < 0.5) or (limits and distance / 10.0 > min(limits)):
+        limits = [limit for limit in config[45:47] if limit > 0]
+        if config[44] < 0.5 or (limits and distance / 10.0 > min(limits)):
             return False
     if config and len(config) >= 22:
         width, height = config[8], config[9]
@@ -2010,7 +1960,7 @@ def _pb_esp_detail(fs, hs, config, distance):
         head = _pb_aim_screen(hs, width, height, config[16:22])
         if not all(not math.isnan(v) and not math.isinf(v) for v in feet + head):
             return False
-        return (abs(feet[1] - head[1]) >= (4.0 if protected_body else 18.0) and
+        return (abs(feet[1] - head[1]) >= 18.0 and
                 max(feet[0], head[0]) >= 0 and min(feet[0], head[0]) <= width and
                 max(feet[1], head[1]) >= 0 and min(feet[1], head[1]) <= height)
     return True

@@ -35,18 +35,16 @@ std::string CheatConfig::serializeAimCfg(float screenW, float screenH, float sca
     c[20] = static_cast<double>(fbW);
     c[21] = static_cast<double>(fbH);
     c[25] = espHideBots ? 1.0 : 0.0;
-    c[26] = (espSkeleton || wantsProtectedXRay()) ? 1.0 : 0.0;
+    c[26] = espSkeleton ? 1.0 : 0.0;
     c[42] = nowEpochSec;
     c[44] = espMaster ? 1.0 : 0.0;
     c[45] = static_cast<double>(aimDistance);
-    c[46] = wantsProtectedXRay() ? static_cast<double>(espRange) : 600.0;
+    c[46] = 600.0;
     c[47] = (aimSilent || aimSilent360 || aimSilent360Target) ? 1.0 : 0.0;
     c[48] = static_cast<double>(aimSilentTargetId);
     c[54] = 1.0;
-    // Native shaders share the captured game surface. Hide mode always uses
-    // the overlay, including before a screenshot or recording starts.
-    c[68] = (espXRay && !settingsHideInRecordings) ? 1.0 : 0.0;
-    c[69] = wantsProtectedXRay() ? 1.0 : 0.0;
+    // Native X-Ray stays enabled during recording; overlay hiding is separate.
+    c[68] = espXRay ? 1.0 : 0.0;
     c[99] = 0.0;
 
     std::ostringstream oss;

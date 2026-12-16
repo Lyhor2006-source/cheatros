@@ -45,46 +45,6 @@ static constexpr int kSkelPairs[][2] = {
     {3, 13}, {13, 14}, {14, 15},    // pelvis -> R hip -> R knee -> R foot
 };
 
-static void DrawProtectedBody(ImDrawList* dl, const EspEntity& e, float screenW, float screenH) {
-    if (!e.onScreen || e.bones.size() < 16) return;
-    const float height = std::fabs(e.footY - e.headY);
-    const float maxSpan = std::hypot(screenW, screenH) * 2.0f;
-    if (!std::isfinite(height) || height < 4.0f || height > maxSpan) return;
-    auto valid = [&](int index) {
-        const auto& p = e.bones[index];
-        return p.valid && std::isfinite(p.x) && std::isfinite(p.y) &&
-               std::fabs(p.x) < maxSpan && std::fabs(p.y) < maxSpan &&
-               std::hypot(p.x - e.headX, p.y - e.headY) <= height * 2.0f;
-    };
-    auto point = [&](int index) { return ImVec2(e.bones[index].x, e.bones[index].y); };
-    const ImU32 fill = IM_COL32(255, 72, 180, 185);
-    const float limbWidth = std::clamp(height * 0.045f, 1.5f, 24.0f);
-    auto segment = [&](int a, int b, float width) {
-        if (!valid(a) || !valid(b)) return;
-        const ImVec2 p = point(a), q = point(b);
-        // Do not connect corrupt or mixed-lifetime joints across the screen.
-        if (std::hypot(p.x - q.x, p.y - q.y) > height * 1.25f) return;
-        dl->AddLine(p, q, fill, width);
-        dl->AddCircleFilled(p, width * 0.5f, fill, 12);
-        dl->AddCircleFilled(q, width * 0.5f, fill, 12);
-    };
-    // Only measured joints are used: no guessed limbs when bones are missing.
-    if (valid(4) && valid(7) && valid(3))
-        dl->AddTriangleFilled(point(4), point(7), point(3), fill);
-    if (valid(10) && valid(13) && valid(2))
-        dl->AddTriangleFilled(point(10), point(13), point(2), fill);
-    segment(1, 2, limbWidth * 1.8f);
-    segment(2, 3, limbWidth * 3.0f);
-    for (const auto& pair : kSkelPairs) {
-        if (pair[0] == 0 || (pair[0] == 1 && pair[1] == 2) || pair[0] == 2) continue;
-        segment(pair[0], pair[1], limbWidth);
-    }
-    if (valid(0)) {
-        const float radius = std::clamp(height * 0.055f, 2.0f, 26.0f);
-        dl->AddCircleFilled(point(0), radius, fill, 20);
-    }
-}
-
 static void DrawCornerBox(ImDrawList* dl, float x, float y, float w, float h, ImU32 col, float thickness) {
     const float cx = w * 0.25f;
     const float cy = h * 0.25f;
@@ -122,11 +82,7 @@ void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
     ImVec2 bestAimPt(0.0f, 0.0f);
     bool hasAimTarget = false;
 
-    // Capture exclusion belongs to the overlay hierarchy, not a recording-time
-    // toggle. Keep drawing locally during recording; never draw in a fallback
-    // non-secure container.
-    const bool drawProtectedBody = cfg.wantsProtectedXRay() && cfg.captureProtectionActive;
-    if (cfg.espMaster || cfg.aimShowLine || drawProtectedBody) {
+    if (cfg.espMaster || cfg.aimShowLine) {
         int enemyCount = 0;
         int botCount = 0;
 
@@ -145,8 +101,6 @@ void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
 
             if (e.isBot) botCount++;
             else enemyCount++;
-
-            if (drawProtectedBody) DrawProtectedBody(drawList, e, screenW, screenH);
 
             if (cfg.aimShowLine && e.onScreen && (cfg.aimMaster || cfg.aimSilent || cfg.aimSilent360)) {
                 if ((!cfg.aimIgnoreKnocked || !e.isKnocked) && (!cfg.aimVisibleCheck || e.isVisible)) {

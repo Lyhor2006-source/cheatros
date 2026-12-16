@@ -51,8 +51,8 @@ jobs:
         run: |
           git clone --depth 1 --branch v1.90.9 https://github.com/ocornut/imgui.git third_party/imgui
 
-      - name: Check X-Ray capture render routing
-        run: IMGUI="${PWD}/third_party/imgui" python3 -m unittest discover -s tests -p test_xray_capture.py -v
+      - name: Check X-Ray recording behavior
+        run: python3 -m unittest discover -s tests -p test_xray_capture.py -v
 
       - name: Configure CMake (iOS arm64)
         run: |

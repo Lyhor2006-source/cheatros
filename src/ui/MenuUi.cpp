@@ -377,7 +377,7 @@ float SectionPreferences(ImDrawList* dl, UiModel& m, float x, float y, float w) 
     SectionPanel(dl, x, y, w, h, "PREFERENCES");
     const float rx = x + kPanelPad, rw = w - kPanelPad * 2.f;
     float ry = y + kPanelPad + kHeadingH;
-    ToggleLine(dl, "pref_hide_rec", rx, ry, rw, kToggleH, "Hide in Recordings", &m.hideInRecordings);
+    ToggleLine(dl, "pref_hide_rec", rx, ry, rw, kToggleH, "Hide Overlay in Recordings", &m.hideInRecordings);
     ry += kToggleH;
     RowDivider(dl, rx, ry, rw);
     ry += 10.f;
