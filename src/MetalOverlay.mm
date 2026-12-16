@@ -459,13 +459,15 @@ static void InstallTouchHook(void) {
             } else {
                 cfg.screenRecordingActive = false;
             }
-            CaptureContainerView* captureContainer = FindCaptureContainer(self);
-            const bool wrappedNow = (captureContainer != nil);
-            cfg.captureProtectionActive = captureContainer.hasSecureContentCanvas;
-            if (cfg.settingsHideInRecordings != wrappedNow ||
-                (cfg.settingsHideInRecordings && !cfg.captureProtectionActive)) {
-                SetCaptureProtection(self, cfg.settingsHideInRecordings ? YES : NO);
-            }
+        }
+        // Check the actual hierarchy every frame; a detached secure canvas must
+        // not leave a body highlight drawing into a plain view until the poll.
+        CaptureContainerView* captureContainer = FindCaptureContainer(self);
+        const bool wrappedNow = (captureContainer != nil);
+        cfg.captureProtectionActive = captureContainer.hasSecureContentCanvas;
+        if (cfg.settingsHideInRecordings != wrappedNow ||
+            (cfg.settingsHideInRecordings && !cfg.captureProtectionActive)) {
+            SetCaptureProtection(self, cfg.settingsHideInRecordings ? YES : NO);
         }
 
         if (view.bounds.size.width <= 0 || view.bounds.size.height <= 0) return;

@@ -53,7 +53,8 @@ static void DrawProtectedBody(ImDrawList* dl, const EspEntity& e, float screenW,
     auto valid = [&](int index) {
         const auto& p = e.bones[index];
         return p.valid && std::isfinite(p.x) && std::isfinite(p.y) &&
-               std::fabs(p.x) < maxSpan && std::fabs(p.y) < maxSpan;
+               std::fabs(p.x) < maxSpan && std::fabs(p.y) < maxSpan &&
+               std::hypot(p.x - e.headX, p.y - e.headY) <= height * 2.0f;
     };
     auto point = [&](int index) { return ImVec2(e.bones[index].x, e.bones[index].y); };
     const ImU32 fill = IM_COL32(255, 72, 180, 185);

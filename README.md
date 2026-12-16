@@ -29,6 +29,9 @@ Extracted from `Payload/client.app/Frameworks/0xposeidon.dylib` (ROS Hariki iOS 
 
 ## Silent Aim checks (iOS v155)
 
+For X-Ray and Hide in Recordings behavior and device validation, see
+[X-Ray capture routing](docs/xray-capture.md).
+
 Run the host regressions from the repository root:
 
 The native config integration tests require a C++17 compiler (`CXX`, `c++`, or `g++`).
