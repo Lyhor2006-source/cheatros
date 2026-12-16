@@ -1663,6 +1663,25 @@ def _pb_nrs_install():
     import inspect
     installed = []
     seen = set()
+    # Fast path: if already installed and no new modules loaded, just verify existing classes.
+    prev_classes = _PB_NRS.get('classes') or []
+    mod_count = len(sys.modules)
+    if prev_classes and _PB_NRS.get('mod_count') == mod_count:
+        all_ok = True
+        for cls in prev_classes:
+            try:
+                ray = getattr(cls, 'getRayTrajectory', None)
+                if callable(ray) and getattr(ray, '_pb_silent_version', 0) == 3:
+                    installed.append(cls)
+                else:
+                    all_ok = False
+                    break
+            except Exception:
+                all_ok = False
+                break
+        if all_ok and installed:
+            return
+        installed = []
     for module in list(sys.modules.values()):
         try:
             # Python 2 old-style classes are not instances of type. Discover by
@@ -1691,6 +1710,7 @@ def _pb_nrs_install():
     if installed:
         _PB_NRS['cls'] = installed[0]
     _PB_NRS['classes'] = installed
+    _PB_NRS['mod_count'] = mod_count
     _PB_NRS['silent_error'] = '' if installed else 'No loaded class exposes getRayTrajectory'
 def _pb_nrs_tick():
     import time
@@ -1705,7 +1725,7 @@ def _pb_nrs_tick():
         return
     _PB_NRS['sil'] = _pb_silent_enabled(c)
     if _PB_NRS['sil'] and time.time() >= _PB_NRS.get('next_install', 0):
-        _PB_NRS['next_install'] = time.time() + 1.0
+        _PB_NRS['next_install'] = time.time() + (5.0 if _PB_NRS.get('classes') else 1.5)
         _pb_nrs_install()  # Re-check bindings after weapon/class initialization or replacement.
 _PB_VIS = {}
 def _pb_cam_pos(me):
@@ -2032,9 +2052,10 @@ def _pb_esp(g):
         bcand = []
         live_bone_ids = set()
         mode, w2s = _pb_w2s_get()
+        delay = 0.025
         frame_cfg = _pb_aimcfg()
-        if frame_cfg and len(frame_cfg) >= 4 and frame_cfg[0] >= 0.5 and frame_cfg[3] <= 0.5:
-            delay = 0.008
+        if frame_cfg and len(frame_cfg) >= 4 and frame_cfg[0] >= 0.5 and frame_cfg[3] <= 0.5 and _PB_TRG.get('selected'):
+            delay = 0.012
         hide_bots = bool(frame_cfg and len(frame_cfg) >= 26 and frame_cfg[25] >= 0.5)
         draw_skeleton = not frame_cfg or len(frame_cfg) < 27 or frame_cfg[26] >= 0.5
         try:

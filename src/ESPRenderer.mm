@@ -6,6 +6,7 @@
 #include <cfloat>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
 #include <string>
 
 namespace Poseidon {
@@ -222,21 +223,26 @@ void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
 
             if (cfg.espPlayerName || cfg.espDistance) {
                 const float meters = e.distance * 0.1f;
-                std::string shortName = e.isBot ? "AI" : (e.name.empty() ? "Enemy" : e.name);
-                if (shortName.size() > 14) {
+                const char* rawName = e.isBot ? "AI" : (e.name.empty() ? "Enemy" : e.name.c_str());
+                const size_t rawLen = e.isBot ? 2 : (e.name.empty() ? 5 : e.name.size());
+                char shortName[24];
+                const char* displayName = rawName;
+                if (rawLen > 14) {
                     size_t cut = 0;
                     int chars = 0;
-                    while (cut < shortName.size() && chars < 12) {
-                        const unsigned char ch = static_cast<unsigned char>(shortName[cut]);
-                        cut += (ch >= 0xF0) ? 4 : (ch >= 0xE0) ? 3 : (ch >= 0xC0) ? 2 : 1;
+                    while (cut < rawLen && chars < 12) {
+                        const unsigned char ch = static_cast<unsigned char>(rawName[cut]);
+                        const size_t step = (ch >= 0xF0) ? 4 : (ch >= 0xE0) ? 3 : (ch >= 0xC0) ? 2 : 1;
+                        if (cut + step > sizeof(shortName) - 3) break;
+                        cut += step;
                         ++chars;
                     }
-                    if (cut < shortName.size()) {
-                        shortName.resize(cut);
-                        shortName += "..";
-                    }
+                    std::memcpy(shortName, rawName, cut);
+                    shortName[cut] = '.';
+                    shortName[cut + 1] = '.';
+                    shortName[cut + 2] = '\0';
+                    displayName = shortName;
                 }
-                const char* displayName = shortName.c_str();
                 char distBuf[24];
                 std::snprintf(distBuf, sizeof(distBuf), "%.0fm", meters);
 

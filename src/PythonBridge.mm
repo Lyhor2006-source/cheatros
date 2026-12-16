@@ -517,7 +517,8 @@ void PythonBridge::WorkerLoop() {
         WriteAimConfig(GetConfig(), w, h, sx, sy);
         ReadSurfaceData(w, h, sx, sy);
 
-        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+        const bool inMatch = (GetLatestSnapshot() != nullptr);
+        std::this_thread::sleep_for(std::chrono::milliseconds(inMatch ? 24 : 100));
     }
 }
 

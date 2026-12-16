@@ -334,7 +334,7 @@ static void InstallTouchHook(void) {
 
         _lowTier = NSProcessInfo.processInfo.physicalMemory < 3758096384ULL;
         const CGFloat nativeScale = std::max<CGFloat>(UIScreen.mainScreen.nativeScale, 1.0);
-        self.contentScaleFactor = std::min<CGFloat>(nativeScale, 2.0);
+        self.contentScaleFactor = std::min<CGFloat>(nativeScale, _lowTier ? 1.5 : 2.0);
 
         IMGUI_CHECKVERSION();
         ImGui::CreateContext();
@@ -448,33 +448,69 @@ static void InstallTouchHook(void) {
     @autoreleasepool {
         if ([UIApplication sharedApplication].applicationState != UIApplicationStateActive) return;
 
-        KeyAuth::Init();
-
         auto& cfg = Poseidon::GetConfig();
-        if (@available(iOS 11.0, *)) {
-            cfg.screenRecordingActive = (UIScreen.mainScreen.isCaptured == YES);
-        } else {
-            cfg.screenRecordingActive = false;
-        }
-        CaptureContainerView* captureContainer = FindCaptureContainer(self);
-        const bool wrappedNow = (captureContainer != nil);
-        cfg.captureProtectionActive = captureContainer.hasSecureContentCanvas;
-        if (cfg.settingsHideInRecordings != wrappedNow ||
-            (cfg.settingsHideInRecordings && !cfg.captureProtectionActive)) {
-            SetCaptureProtection(self, cfg.settingsHideInRecordings ? YES : NO);
+        CFTimeInterval now = CACurrentMediaTime();
+        static CFTimeInterval sLastCapCheck = 0.0;
+        if (now - sLastCapCheck >= 0.25) {
+            sLastCapCheck = now;
+            if (@available(iOS 11.0, *)) {
+                cfg.screenRecordingActive = (UIScreen.mainScreen.isCaptured == YES);
+            } else {
+                cfg.screenRecordingActive = false;
+            }
+            CaptureContainerView* captureContainer = FindCaptureContainer(self);
+            const bool wrappedNow = (captureContainer != nil);
+            cfg.captureProtectionActive = captureContainer.hasSecureContentCanvas;
+            if (cfg.settingsHideInRecordings != wrappedNow ||
+                (cfg.settingsHideInRecordings && !cfg.captureProtectionActive)) {
+                SetCaptureProtection(self, cfg.settingsHideInRecordings ? YES : NO);
+            }
         }
 
         if (view.bounds.size.width <= 0 || view.bounds.size.height <= 0) return;
 
-        ImGuiIO& io = ImGui::GetIO();
         const float w  = (float)view.bounds.size.width;
         const float h  = (float)view.bounds.size.height;
+        const float gameScale = (float)std::max<CGFloat>(UIScreen.mainScreen.nativeScale, 1.0);
+        static float sLastW = 0.f, sLastH = 0.f, sLastScale = 0.f;
+        if (w != sLastW || h != sLastH || gameScale != sLastScale) {
+            sLastW = w;
+            sLastH = h;
+            sLastScale = gameScale;
+            Poseidon::PythonBridge::Instance().UpdateScreenMetrics(w, h, gameScale, gameScale);
+        }
+
+        const bool authorized = KeyAuth::IsAuthorized();
+        static bool sSawBootBusy = false;
+        static bool sBootPrompted = false;
+        if (KeyAuth::IsBusy()) {
+            sSawBootBusy = true;
+        } else if (sSawBootBusy && !sBootPrompted) {
+            sBootPrompted = true;
+            if (!authorized) {
+                gPoseidonModel.menuOpen = true;
+                cfg.menuOpen = true;
+            }
+        }
+
+        static const Poseidon::EspSnapshot kEmptySnap{};
+        auto snapPtr = authorized ? Poseidon::PythonBridge::Instance().GetLatestSnapshot() : nullptr;
+        const bool hasSnap = (snapPtr != nullptr);
+        const bool hasDrawableEsp = hasSnap && (cfg.espMaster || cfg.aimShowLine) && !snapPtr->entities.empty();
+        const bool wantFov = cfg.aimShowFovCircle && (cfg.aimMaster || cfg.aimSilent || cfg.aimSilent360 || cfg.aimSilent360Target);
+        const bool wantOverlayDraw = gPoseidonModel.menuOpen || (authorized && (hasDrawableEsp || wantFov));
+        static bool sClearedIdle = false;
+        if (!wantOverlayDraw && sClearedIdle) {
+            return;
+        }
+        sClearedIdle = !wantOverlayDraw;
+
+        ImGuiIO& io = ImGui::GetIO();
         const float sx = (float)(view.drawableSize.width  / view.bounds.size.width);
         const float sy = (float)(view.drawableSize.height / view.bounds.size.height);
         io.DisplaySize = ImVec2(w, h);
         io.DisplayFramebufferScale = ImVec2(sx, sy);
 
-        CFTimeInterval now = CACurrentMediaTime();
         float dt = (self.lastFrame > 0.0) ? (float)std::clamp(now - self.lastFrame, 0.001, 0.1) : (1.0f / 60.0f);
         io.DeltaTime = dt;
         self.lastFrame = now;
@@ -497,33 +533,6 @@ static void InstallTouchHook(void) {
         fin.safeArea     = {(float)sa.top, (float)sa.left, (float)sa.bottom, (float)sa.right};
         fin.scrollDeltaY = scrollDelta;
         fin.lowQuality   = _lowTier;
-
-        const float gameScale = (float)std::max<CGFloat>(UIScreen.mainScreen.nativeScale, 1.0);
-        Poseidon::PythonBridge::Instance().UpdateScreenMetrics(w, h, gameScale, gameScale);
-
-        const bool authorized = KeyAuth::IsAuthorized();
-        static bool sSawBootBusy = false;
-        static bool sBootPrompted = false;
-        if (KeyAuth::IsBusy()) {
-            sSawBootBusy = true;
-        } else if (sSawBootBusy && !sBootPrompted) {
-            sBootPrompted = true;
-            if (!authorized) {
-                gPoseidonModel.menuOpen = true;
-                cfg.menuOpen = true;
-            }
-        }
-        static const Poseidon::EspSnapshot kEmptySnap{};
-        auto snapPtr = authorized ? Poseidon::PythonBridge::Instance().GetLatestSnapshot() : nullptr;
-        const bool hasSnap = (snapPtr != nullptr);
-        const bool wantOverlayDraw = gPoseidonModel.menuOpen ||
-                                     (authorized && (hasSnap || cfg.settingsCrosshair ||
-                                                     (cfg.aimShowFovCircle && (cfg.aimMaster || cfg.aimSilent || cfg.aimSilent360))));
-        static bool sClearedIdle = false;
-        if (!wantOverlayDraw && sClearedIdle) {
-            return;
-        }
-        sClearedIdle = !wantOverlayDraw;
 
         MTLRenderPassDescriptor* rpd = view.currentRenderPassDescriptor;
         id<CAMetalDrawable> drawable = view.currentDrawable;
