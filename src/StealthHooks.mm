@@ -84,27 +84,29 @@ static std::vector<uint32_t> gLegitImageIndices;
 static uint32_t gRealImageCount = 0;
 static bool gInitialized = false;
 
-// Initialize legitimate image cache
+// Initialize legitimate image cache (thread-safe via dispatch_once)
 void InitializeLegitImages() {
-    if (gInitialized) return;
-    
-    auto countFn = original__dyld_image_count ? original__dyld_image_count : _dyld_image_count;
-    auto nameFn = original__dyld_get_image_name ? original__dyld_get_image_name : _dyld_get_image_name;
-    gRealImageCount = countFn();
-    gLegitImageIndices.clear();
-    
-    for (uint32_t i = 0; i < gRealImageCount; i++) {
-        const char* name = nameFn(i);
-        if (!IsSuspiciousPath(name)) {
-            gLegitImageIndices.push_back(i);
-        } else {
-            NSLog(@"[Stealth] Hiding dylib from enumeration: %s", name);
+    static dispatch_once_t initOnce;
+    dispatch_once(&initOnce, ^{
+        auto countFn = original__dyld_image_count ? original__dyld_image_count : _dyld_image_count;
+        auto nameFn = original__dyld_get_image_name ? original__dyld_get_image_name : _dyld_get_image_name;
+        gRealImageCount = countFn();
+        gLegitImageIndices.clear();
+        gLegitImageIndices.reserve(gRealImageCount);
+        
+        for (uint32_t i = 0; i < gRealImageCount; i++) {
+            const char* name = nameFn(i);
+            if (!IsSuspiciousPath(name)) {
+                gLegitImageIndices.push_back(i);
+            } else {
+                NSLog(@"[Stealth] Hiding dylib from enumeration: %s", name);
+            }
         }
-    }
-    
-    gInitialized = true;
-    NSLog(@"[Stealth] Initialized: %u total images, %lu legitimate", 
-          gRealImageCount, (unsigned long)gLegitImageIndices.size());
+        
+        gInitialized = true;
+        NSLog(@"[Stealth] Initialized: %u total images, %lu legitimate", 
+              gRealImageCount, (unsigned long)gLegitImageIndices.size());
+    });
 }
 
 // Hooked _dyld_image_count - return only legitimate images
@@ -379,6 +381,8 @@ void InstallStealthHooks() {
                 NSLog(@"[Stealth] ✅ Installed C function hooks via Substrate");
             }
         } else {
+            // Populate cache BEFORE rebinding so concurrent threads never race on initialization
+            InitializeLegitImages();
             // Non-jailbroken / sideloaded: only rebind the 4 dyld enumeration functions via fishhook.
             // Avoid hooking POSIX/dl/mach/exit functions on jailed iOS to prevent background-thread
             // (e.g. hariki.voice) autorelease pool or runtime instability.
