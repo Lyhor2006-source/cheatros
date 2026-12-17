@@ -1,9 +1,12 @@
 #include "fishhook.h"
 
 #include <dlfcn.h>
+#include <mach/mach.h>
+#include <mach/vm_map.h>
 #include <mach-o/dyld.h>
 #include <mach-o/loader.h>
 #include <mach-o/nlist.h>
+#include <stdbool.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
@@ -55,9 +58,11 @@ static void perform_rebinding_with_section(struct rebindings_entry *rebindings,
                                            intptr_t slide,
                                            nlist_t *symtab,
                                            char *strtab,
-                                           uint32_t *indirect_symtab) {
+                                           uint32_t *indirect_symtab,
+                                           bool is_data_const) {
     uint32_t *indirect_symbol_indices = indirect_symtab + section->reserved1;
     void **indirect_symbol_bindings = (void **)((uintptr_t)slide + section->addr);
+    bool made_writable = false;
 
     for (uint i = 0; i < section->size / sizeof(void *); i++) {
         uint32_t symtab_index = indirect_symbol_indices[i];
@@ -73,6 +78,17 @@ static void perform_rebinding_with_section(struct rebindings_entry *rebindings,
             for (size_t j = 0; j < cur->rebindings_nel; j++) {
                 if (symbol_name_longer_than_1 &&
                     strcmp(&symbol_name[1], cur->rebindings[j].name) == 0) {
+                    if (is_data_const && !made_writable) {
+                        kern_return_t kr = vm_protect(mach_task_self(),
+                                                      (vm_address_t)indirect_symbol_bindings,
+                                                      (vm_size_t)section->size,
+                                                      FALSE,
+                                                      VM_PROT_READ | VM_PROT_WRITE | VM_PROT_COPY);
+                        if (kr != KERN_SUCCESS) {
+                            return;
+                        }
+                        made_writable = true;
+                    }
                     if (cur->rebindings[j].replaced != NULL &&
                         indirect_symbol_bindings[i] != cur->rebindings[j].replacement) {
                         *(cur->rebindings[j].replaced) = indirect_symbol_bindings[i];
@@ -91,7 +107,13 @@ static void rebind_symbols_for_image(struct rebindings_entry *rebindings,
                                      const struct mach_header *header,
                                      intptr_t slide) {
     Dl_info info;
-    if (dladdr(header, &info) == 0) {
+    if (dladdr(header, &info) == 0 || !info.dli_fname) {
+        return;
+    }
+    // Only rebind app bundle images (client, HK, rosauthhook.dylib, etc.);
+    // never touch dyld shared-cache system libraries or our own dylib.
+    if (strstr(info.dli_fname, ".app/") == NULL ||
+        strstr(info.dli_fname, "0xposeidon") != NULL) {
         return;
     }
 
@@ -131,11 +153,12 @@ static void rebind_symbols_for_image(struct rebindings_entry *rebindings,
                 strcmp(cur_seg_cmd->segname, "__DATA_CONST") != 0) {
                 continue;
             }
+            bool is_data_const = (strcmp(cur_seg_cmd->segname, "__DATA_CONST") == 0);
             for (uint j = 0; j < cur_seg_cmd->nsects; j++) {
                 section_t *sect = (section_t *)(cur + sizeof(segment_command_t)) + j;
                 if ((sect->flags & SECTION_TYPE) == S_LAZY_SYMBOL_POINTERS ||
                     (sect->flags & SECTION_TYPE) == S_NON_LAZY_SYMBOL_POINTERS) {
-                    perform_rebinding_with_section(rebindings, sect, slide, symtab, strtab, indirect_symtab);
+                    perform_rebinding_with_section(rebindings, sect, slide, symtab, strtab, indirect_symtab, is_data_const);
                 }
             }
         }
