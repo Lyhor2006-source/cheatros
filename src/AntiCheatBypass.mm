@@ -32,51 +32,55 @@ std::atomic<int> gBlockedTerminateAttempts{0};
 // which triggers EXC_BAD_ACCESS / CODESIGNING Invalid Page on non-jailbroken devices, and
 // avoids swizzling any selector inspected by HK FUN_0000d314).
 
+static bool IsAntiCheatAlertText(NSString* title, NSString* message) {
+    NSString* t = (title ?: @"").lowercaseString;
+    NSString* m = (message ?: @"").lowercaseString;
+    if ([t containsString:@"reminder"] ||
+        [t containsString:@"unauthorized"] ||
+        [t containsString:@"modification"] ||
+        [t containsString:@"detected"] ||
+        [t containsString:@"illegal"]) {
+        return true;
+    }
+    if ([m containsString:@"unauthorized"] ||
+        [m containsString:@"modification"] ||
+        [m containsString:@"without tweaks"] ||
+        [m containsString:@"clean official"] ||
+        [m containsString:@"account ban"] ||
+        [m containsString:@"reinstall"] ||
+        [m containsString:@"official"] ||
+        [m containsString:@"ros hariki"] ||
+        [m containsString:@"hariki.pro"] ||
+        [m containsString:@"illegal operation"] ||
+        [m containsString:@"quitting the game"]) {
+        return true;
+    }
+    return false;
+}
+
+static UIAlertController* (*sOrigAlertWithTitle)(id, SEL, NSString*, NSString*, UIAlertControllerStyle) = nullptr;
+static UIAlertController* HookedAlertWithTitle(id self, SEL _cmd, NSString* title, NSString* message, UIAlertControllerStyle style) {
+    if (IsAntiCheatAlertText(title, message)) {
+        NSLog(@"[AntiCheat] Blocked UIAlertController creation - Title='%@'", title);
+        return nil;
+    }
+    return sOrigAlertWithTitle ? sOrigAlertWithTitle(self, _cmd, title, message, style) : nil;
+}
+
 static void (*sOrigPresentVC)(id, SEL, UIViewController*, BOOL, void (^)(void)) = nullptr;
 static void HookedPresentVC(id self, SEL _cmd, UIViewController* vc, BOOL animated, void (^completion)(void)) {
-    // ALWAYS log what's being presented
-    NSLog(@"[AntiCheat] presentViewController called with: %@", [vc class]);
-    
+    if (!vc) {
+        if (completion) completion();
+        return;
+    }
     if ([vc isKindOfClass:[UIAlertController class]]) {
         UIAlertController* alert = static_cast<UIAlertController*>(vc);
-        NSString* title = alert.title ?: @"";
-        NSString* message = alert.message ?: @"";
-        
-        NSLog(@"[AntiCheat] Alert detected - Title: '%@', Message: '%@'", title, message);
-        
-        // Block all anti-cheat related alerts - MORE AGGRESSIVE MATCHING
-        BOOL shouldBlock = NO;
-        
-        // Check title
-        if ([title.lowercaseString containsString:@"reminder"] ||
-            [title.lowercaseString containsString:@"unauthorized"] ||
-            [title.lowercaseString containsString:@"modification"] ||
-            [title.lowercaseString containsString:@"detected"] ||
-            [title.lowercaseString containsString:@"illegal"]) {
-            shouldBlock = YES;
-        }
-        
-        // Check message
-        if ([message.lowercaseString containsString:@"unauthorized"] ||
-            [message.lowercaseString containsString:@"modification"] ||
-            [message.lowercaseString containsString:@"reinstall"] ||
-            [message.lowercaseString containsString:@"official"] ||
-            [message.lowercaseString containsString:@"ros hariki"] ||
-            [message.lowercaseString containsString:@"hariki.pro"] ||
-            [message.lowercaseString containsString:@"illegal operation"] ||
-            [message.lowercaseString containsString:@"quitting the game"]) {
-            shouldBlock = YES;
-        }
-        
-        if (shouldBlock) {
-            NSLog(@"[AntiCheat] ⛔⛔⛔ BLOCKING ALERT - Title='%@', Message='%@'", title, message);
-            
-            // Call completion without showing the alert
+        if (IsAntiCheatAlertText(alert.title, alert.message)) {
+            NSLog(@"[AntiCheat] Blocked alert presentation - Title='%@'", alert.title);
             if (completion) {
                 completion();
             }
-            
-            return; // DON'T show the alert
+            return;
         }
     }
     
@@ -224,10 +228,13 @@ void InstallSafeObjCHardening() {
         NSLog(@"[AntiCheat] ❌ FAILED to hook presentViewController");
     }
     
-    // ALSO hook UIAlertController's show method directly
-    Method mShow = class_getInstanceMethod([UIAlertController class], @selector(presentViewController:animated:completion:));
-    if (mShow) {
-        NSLog(@"[AntiCheat] ✅ Hooked UIAlertController presentViewController");
+    // Hook UIAlertController creation directly so anti-cheat alerts can never be constructed
+    Method mAlert = class_getClassMethod([UIAlertController class],
+                                         @selector(alertControllerWithTitle:message:preferredStyle:));
+    if (mAlert) {
+        sOrigAlertWithTitle = reinterpret_cast<decltype(sOrigAlertWithTitle)>(
+            method_setImplementation(mAlert, reinterpret_cast<IMP>(HookedAlertWithTitle)));
+        NSLog(@"[AntiCheat] Hooked UIAlertController +alertControllerWithTitle:message:preferredStyle:");
     }
 
     // Hook HTTP headers to spoof device ID
