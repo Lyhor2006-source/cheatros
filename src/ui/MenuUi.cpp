@@ -5,6 +5,7 @@
 #include <cstring>
 
 #include "CheatConfig.h"
+#include "DeviceIdSpoofer.h"
 #include "KeyAuth.h"
 #include "PythonBridge.h"
 #include "imgui.h"
@@ -431,12 +432,72 @@ float SectionStatusLicense(ImDrawList* dl, float x, float y, float w) {
     return y + h;
 }
 
+float SectionDeviceSpoofer(ImDrawList* dl, float x, float y, float w) {
+    static const char* sSpoofMsg = nullptr;
+    static double sSpoofMsgUntil = 0.0;
+    const double now = ImGui::GetTime();
+    const bool showMsg = (sSpoofMsg != nullptr && now < sSpoofMsgUntil);
+
+    const Fonts& f = GetFonts();
+    const float btnH = 36.f;
+    const float capH = FontHeight(f.caption);
+    const float msgH = showMsg ? (capH + 6.f) : 0.f;
+    const float h = kPanelPad * 2.f + kHeadingH + kToggleH + 10.f + (capH + 6.f) * 2.f + 6.f + btnH + 4.f + msgH;
+    SectionPanel(dl, x, y, w, h, "DEVICE SPOOFER (HWID)");
+
+    const float rx = x + kPanelPad, rw = w - kPanelPad * 2.f;
+    float ry = y + kPanelPad + kHeadingH;
+
+    bool spoofOn = DeviceIdSpoofer::enabled_for_next_launch();
+    if (ToggleLine(dl, "pref_hwid_spoof", rx, ry, rw, kToggleH, "HWID Spoofer", &spoofOn)) {
+        DeviceIdSpoofer::set_enabled_for_next_launch(spoofOn);
+        if (spoofOn) {
+            DeviceIdSpoofer::activate_now();
+            sSpoofMsg = "Spoofer active";
+        } else {
+            sSpoofMsg = "Spoofer disabled (restart app)";
+        }
+        sSpoofMsgUntil = now + 3.0;
+    }
+    ry += kToggleH;
+    RowDivider(dl, rx, ry, rw);
+    ry += 10.f;
+
+    char statusLine[160];
+    std::snprintf(statusLine, sizeof statusLine, "Status: %s", DeviceIdSpoofer::status_message());
+    TextFit(dl, f.caption, ImVec2(rx + 4.f, ry), col::Text, statusLine, rw - 8.f);
+    ry += capH + 6.f;
+
+    char uuidLine[160];
+    const char* activeUuid = DeviceIdSpoofer::active_uuid_cstr();
+    std::snprintf(uuidLine, sizeof uuidLine, "ID: %s", (activeUuid && activeUuid[0]) ? activeUuid : "(original)");
+    TextFit(dl, f.caption, ImVec2(rx + 4.f, ry), col::TextDim, uuidLine, rw - 8.f);
+    ry += capH + 12.f;
+
+    if (ActionButton(dl, "##rotate_hwid", rx, ry, rw, btnH, "Rotate HWID (Unban Device)", true)) {
+        DeviceIdSpoofer::set_enabled_for_next_launch(true);
+        DeviceIdSpoofer::rotate_for_next_launch();
+        DeviceIdSpoofer::clear_hariki_session();
+        DeviceIdSpoofer::activate_now();
+        sSpoofMsg = "New HWID generated - restart app";
+        sSpoofMsgUntil = now + 4.0;
+    }
+    ry += btnH + 4.f;
+
+    if (showMsg) {
+        TextFit(dl, f.caption, ImVec2(rx + 4.f, ry), col::TextDim, sSpoofMsg, rw - 8.f);
+    }
+
+    return y + h;
+}
+
 float DrawSettingsPage(ImDrawList* dl, UiModel& m, float ox, float oy, float cw) {
     const bool two = cw >= kTwoColumnFrom;
     const float colW = two ? (cw - kGap) * 0.5f : cw;
     const float xr = ox + colW + kGap;
 
     float yl = SectionPreferences(dl, m, ox, oy, colW) + kGap;
+    yl = SectionDeviceSpoofer(dl, ox, yl, colW) + kGap;
     float yr = two ? oy : yl;
     yr = SectionStatusLicense(dl, two ? xr : ox, yr, colW) + kGap;
     return std::max(yl, yr);
