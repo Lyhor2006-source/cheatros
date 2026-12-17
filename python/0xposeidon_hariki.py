@@ -2048,21 +2048,8 @@ def _pb_esp(g):
                 dist = (dx * dx + dy * dy + dz * dz) ** 0.5
                 vis = _pb_vis(me, e, cam, dist)
                 kn = _pb_knocked(e, frame_cfg)
-                bot = 0
                 nick = getattr(e, 'nickname', '') or getattr(e, 'playerName', '') or ''
-                if '[BOT]' in nick or 'bot' in nick.lower():
-                    bot = 1
-                else:
-                    try:
-                        if hasattr(me, 'robotInAoI') and me.robotInAoI and e.id in me.robotInAoI:
-                            bot = 1
-                    except Exception:
-                        pass
-                    try:
-                        if getattr(e, 'isRobot', False):
-                            bot = 1
-                    except Exception:
-                        pass
+                bot = _pb_is_bot(me, e, nick)
                 try:
                     team = _pb_team_id(e) or 0
                 except Exception:
@@ -2270,6 +2257,42 @@ def _pb_ac_false(*args, **kwargs):
 
 def _pb_ac_empty_dict(*args, **kwargs):
     return {}
+
+
+def _pb_is_bot(me, e, nick):
+    nl = (nick or '').lower()
+    if '[bot]' in nl or 'bot' in nl:
+        return 1
+    try:
+        cname = type(e).__name__.lower()
+        if any(w in cname for w in ('robot', 'dummy', 'npc', 'puppet', 'bot')):
+            return 1
+    except Exception:
+        pass
+    try:
+        if hasattr(me, 'robotInAoI') and me.robotInAoI and e.id in me.robotInAoI:
+            return 1
+    except Exception:
+        pass
+    for attr in ('isRobot', 'is_robot', 'isBot', 'is_bot', 'isAI', 'is_ai',
+                 'isDummy', 'is_dummy', 'isNpc', 'is_npc', 'isFake', 'is_fake',
+                 'isServerBot'):
+        try:
+            v = getattr(e, attr, None)
+            if callable(v):
+                v = v()
+            if v:
+                return 1
+        except Exception:
+            pass
+    for attr in ('robotId', 'aiType', 'ai_type'):
+        try:
+            v = getattr(e, attr, 0)
+            if v and v != 0:
+                return 1
+        except Exception:
+            pass
+    return 0
 
 
 def _pb_ac_install():
