@@ -301,9 +301,9 @@ void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
             ImGui::PopFont();
         }
 
-        if (cfg.espSpectatorCount && snap->spectatorCount > 0) {
+        if (cfg.espSpectatorCount && snap.spectatorCount > 0) {
             char specBuf[64];
-            std::snprintf(specBuf, sizeof(specBuf), "SPECTATORS: %d", snap->spectatorCount);
+            std::snprintf(specBuf, sizeof(specBuf), "SPECTATORS: %d", snap.spectatorCount);
             ImFont* hudFont = ui::GetFonts().label ? ui::GetFonts().label : ImGui::GetFont();
             ImGui::PushFont(hudFont);
             const float hudSize = ImGui::GetFontSize();
