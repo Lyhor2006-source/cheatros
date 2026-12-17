@@ -300,6 +300,22 @@ void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
             drawList->AddText(hudFont, hudSize, ImVec2(x0 + padX, y0 + padY), IM_COL32(255, 95, 95, 255), countBuf);
             ImGui::PopFont();
         }
+
+        if (cfg.espSpectatorCount && snap->spectatorCount > 0) {
+            char specBuf[64];
+            std::snprintf(specBuf, sizeof(specBuf), "SPECTATORS: %d", snap->spectatorCount);
+            ImFont* hudFont = ui::GetFonts().label ? ui::GetFonts().label : ImGui::GetFont();
+            ImGui::PushFont(hudFont);
+            const float hudSize = ImGui::GetFontSize();
+            ImVec2 ts = ImGui::CalcTextSize(specBuf);
+            float padX = 10.0f, padY = 4.0f;
+            float x0 = (screenW - ts.x) * 0.5f - padX;
+            float y0 = (cfg.espMaster && cfg.espEnemyCount && (enemyCount > 0 || botCount > 0)) ? 48.0f : 18.0f;
+            drawList->AddRectFilled(ImVec2(x0, y0), ImVec2(x0 + ts.x + padX * 2, y0 + ts.y + padY * 2),
+                                    IM_COL32(30, 18, 12, 200), 6.0f);
+            drawList->AddText(hudFont, hudSize, ImVec2(x0 + padX, y0 + padY), IM_COL32(255, 195, 65, 255), specBuf);
+            ImGui::PopFont();
+        }
     }
 
     if (cfg.aimShowLine && hasAimTarget) {

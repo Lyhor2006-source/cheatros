@@ -24,6 +24,7 @@ struct UiModel {
     float espLineHeight = 120.f;      // px, 20..500
     bool espHideBots = false;
     bool espEnemyCount = false;
+    bool espSpectatorCount = true;
     float espRange = 600.f;           // m, 50..1200
     bool espXRay = false;
 

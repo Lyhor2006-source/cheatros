@@ -76,6 +76,7 @@ void SaveUiPreferences(const UiModel& m) {
             @"espDistance": @(m.espDistance),
             @"espEdgeArrows": @(m.espEdgeArrows),
             @"espEnemyCount": @(m.espEnemyCount),
+            @"espSpectatorCount": @(m.espSpectatorCount),
             @"espXRay": @(m.espXRay),
             @"espBoxStyle": @(m.espBoxStyle),
             @"espLineOrigin": @(m.espLineOrigin),
@@ -140,6 +141,7 @@ bool LoadUiPreferences(UiModel& m) {
         readBool(@"espDistance", m.espDistance);
         readBool(@"espEdgeArrows", m.espEdgeArrows);
         readBool(@"espEnemyCount", m.espEnemyCount);
+        readBool(@"espSpectatorCount", m.espSpectatorCount);
         readBool(@"espXRay", m.espXRay);
         readInt(@"espBoxStyle", m.espBoxStyle);
         readInt(@"espLineOrigin", m.espLineOrigin);

@@ -189,6 +189,8 @@ float SectionPlayerEsp(ImDrawList* dl, UiModel& m, float x, float y, float w) {
     ToggleLine(dl, "esp_hide_bots", rx, ry, rw, kToggleH, "Hide Bots", &m.espHideBots);
     ry += kToggleH;
     ToggleLine(dl, "esp_count", rx, ry, rw, kToggleH, "Player Count", &m.espEnemyCount);
+    ry += kToggleH;
+    ToggleLine(dl, "esp_spec", rx, ry, rw, kToggleH, "Spectator Alert", &m.espSpectatorCount);
     return y + h;
 }
 
@@ -481,6 +483,7 @@ void SyncModelToCheatConfig(const UiModel& m) {
     cfg.espDistance   = m.espDistance;
     cfg.espEdgeArrows = m.espEdgeArrows;
     cfg.espEnemyCount = m.espEnemyCount;
+    cfg.espSpectatorCount = m.espSpectatorCount;
     cfg.espXRay       = m.espXRay;
     cfg.espBoxStyle   = m.espBoxStyle;
     cfg.espLineOrigin = m.espLineOrigin;

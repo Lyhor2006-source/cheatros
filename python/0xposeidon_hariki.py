@@ -2140,7 +2140,8 @@ def _pb_esp(g):
             _PB_XRAY.last_error = str(exc)[:120]
         bs = _PB_BS['s'] if _PB_BS['s'] is not None else -2
         trig = 1 if ((_PB_SIL['t'] is not None and _PB_SIL.get('tv') and _PB_SIL.get('dist', 9999) / 10.0 <= 200.0) or _PB_TRG['aim']) else 0
-        hdr = '%d %s %d %d %d' % (len(lines) - nb, ' '.join(['%.3f' % x for x in me6]), mode, bs, trig)
+        spec_cnt = _pb_spectator_count(me)
+        hdr = '%d %s %d %d %d %d' % (len(lines) - nb, ' '.join(['%.3f' % x for x in me6]), mode, bs, trig, spec_cnt)
         globals()['_PB_T'] = globals().get('_PB_T', 0) + 1
         _pb_publish(_PB_PATH, hdr + '\n' + '\n'.join(lines))
         global _PB_EMPTY
@@ -2257,6 +2258,47 @@ def _pb_ac_false(*args, **kwargs):
 
 def _pb_ac_empty_dict(*args, **kwargs):
     return {}
+
+
+_PB_SPEC_CNT = 0
+_PB_SPEC_HOOKED = False
+
+
+def _pb_spectator_count(me):
+    global _PB_SPEC_CNT, _PB_SPEC_HOOKED
+    # Hook UIBattlegroundsInGame.onObserversCntChanged once to capture server pushes
+    if not _PB_SPEC_HOOKED:
+        try:
+            ui_mod = sys.modules.get('ui.UIBattlegroundsInGame')
+            ui_cls = getattr(ui_mod, 'UIBattlegroundsInGame', None) if ui_mod else None
+            orig = getattr(ui_cls, 'onObserversCntChanged', None) if ui_cls else None
+            if orig is not None:
+                def _wrapped_obs_cnt(self, *args, **kwargs):
+                    global _PB_SPEC_CNT
+                    try:
+                        if args and isinstance(args[0], (int, long)):
+                            _PB_SPEC_CNT = max(0, int(args[0]))
+                    except Exception:
+                        pass
+                    return orig(self, *args, **kwargs)
+                setattr(ui_cls, 'onObserversCntChanged', _wrapped_obs_cnt)
+                _PB_SPEC_HOOKED = True
+        except Exception:
+            pass
+    # Direct read from player entity (entities.iCustomGameObserver.observersCnt)
+    for attr in ('observersCnt', 'observerCnt', 'spectatorCount', 'obCount'):
+        try:
+            v = getattr(me, attr, None)
+            if callable(v):
+                v = v()
+            if v is not None:
+                iv = int(v)
+                if iv >= 0:
+                    _PB_SPEC_CNT = iv
+                    return iv
+        except Exception:
+            pass
+    return _PB_SPEC_CNT
 
 
 def _pb_is_bot(me, e, nick):

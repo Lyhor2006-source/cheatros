@@ -373,6 +373,10 @@ void PythonBridge::ReadSurfaceData(float screenW, float screenH, float scaleX, f
         ParseInt(hp, hdrEnd, snap->battleState);
         ParseInt(hp, hdrEnd, trigInt);
         snap->aimTriggered = (trigInt != 0);
+        int specInt = 0;
+        if (ParseInt(hp, hdrEnd, specInt) && specInt >= 0) {
+            snap->spectatorCount = specInt;
+        }
     }
 
     const float* view = snap->localPos;

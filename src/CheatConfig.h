@@ -39,6 +39,7 @@ struct CheatConfig {
     bool espDistance = true;
     bool espEdgeArrows = false;
     bool espEnemyCount = true;
+    bool espSpectatorCount = true;
     bool espXRay = false;
     int espBoxStyle = static_cast<int>(BoxStyle::CornerBox);
     int espLineOrigin = static_cast<int>(LineOrigin::Top);
@@ -113,6 +114,7 @@ struct EspSnapshot {
     int mode = 0;
     int battleState = -2;
     bool aimTriggered = false;
+    int spectatorCount = 0;
     double timestampSec = 0.0;
     std::vector<EspEntity> entities;
 };
