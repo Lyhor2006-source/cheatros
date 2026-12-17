@@ -3,40 +3,49 @@
 #import <Foundation/Foundation.h>
 #import <mach-o/dyld.h>
 #import <objc/runtime.h>
+#include "fishhook.h"
 #include <dlfcn.h>
+#include <stdlib.h>
 #include <string>
 #include <vector>
 #include <cstring>
 #include <algorithm>
 #include <sys/stat.h>
 #include <dirent.h>
+#include <errno.h>
 
 namespace StealthHooks {
 
 namespace {
 
-// Suspicious strings to hide
+// Suspicious strings to hide (all lowercase for case-insensitive matching)
 const std::vector<std::string> kSuspiciousNames = {
     "roshariki",
-    "hariki",
+    "hariki_cheat",
     "0xposeidon",
     "poseidon",
     "cheat",
     "hack",
-    "mod",
     "bypass",
     "frida",
     "cycript",
     "substrate",
+    "ellekit",
+    "substitute",
     "reveal",
     "inject",
     "ryomenx",
-    "KeyAuth",
-    "AntiCheat",
-    "DeviceSpoof",
-    "MemoryCheat",
-    "ESP",
-    "Aimbot"
+    "keyauth",
+    "anticheat",
+    "devicespoof",
+    "memorycheat",
+    "esp",
+    "aimbot",
+    "cydia",
+    "sileo",
+    "zebra",
+    "filza",
+    "shadow"
 };
 
 // Check if a path contains suspicious strings
@@ -63,9 +72,12 @@ static void* (*original_dlopen)(const char*, int) = nullptr;
 static int (*original_dladdr)(const void*, Dl_info*) = nullptr;
 static void* (*original_dlsym)(void*, const char*) = nullptr;
 static int (*original_stat)(const char*, struct stat*) = nullptr;
+static int (*original_lstat)(const char*, struct stat*) = nullptr;
 static int (*original_access)(const char*, int) = nullptr;
 static DIR* (*original_opendir)(const char*) = nullptr;
 static struct dirent* (*original_readdir)(DIR*) = nullptr;
+static char* (*original_getenv)(const char*) = nullptr;
+static const char* _Nonnull * (*original_objc_copyClassNamesForImage)(const char*, unsigned int*) = nullptr;
 
 // Cache legitimate image indices
 static std::vector<uint32_t> gLegitImageIndices;
@@ -76,11 +88,13 @@ static bool gInitialized = false;
 void InitializeLegitImages() {
     if (gInitialized) return;
     
-    gRealImageCount = _dyld_image_count();
+    auto countFn = original__dyld_image_count ? original__dyld_image_count : _dyld_image_count;
+    auto nameFn = original__dyld_get_image_name ? original__dyld_get_image_name : _dyld_get_image_name;
+    gRealImageCount = countFn();
     gLegitImageIndices.clear();
     
     for (uint32_t i = 0; i < gRealImageCount; i++) {
-        const char* name = _dyld_get_image_name(i);
+        const char* name = nameFn(i);
         if (!IsSuspiciousPath(name)) {
             gLegitImageIndices.push_back(i);
         } else {
@@ -186,6 +200,35 @@ static int hooked_stat(const char* path, struct stat* buf) {
     return original_stat ? original_stat(path, buf) : -1;
 }
 
+// Hooked lstat - hide our files from symlink/filesystem checks
+static int hooked_lstat(const char* path, struct stat* buf) {
+    if (IsSuspiciousPath(path)) {
+        NSLog(@"[Stealth] Blocked lstat check: %s", path);
+        errno = ENOENT;
+        return -1;
+    }
+    return original_lstat ? original_lstat(path, buf) : -1;
+}
+
+// Hooked getenv - hide DYLD_INSERT_LIBRARIES
+static char* hooked_getenv(const char* name) {
+    if (name && std::strcmp(name, "DYLD_INSERT_LIBRARIES") == 0) {
+        return nullptr;
+    }
+    return original_getenv ? original_getenv(name) : nullptr;
+}
+
+// Hooked objc_copyClassNamesForImage - hide classes in our dylib
+static const char* _Nonnull * hooked_objc_copyClassNamesForImage(const char* image, unsigned int* outCount) {
+    if (IsSuspiciousPath(image)) {
+        if (outCount) *outCount = 0;
+        return nullptr;
+    }
+    return original_objc_copyClassNamesForImage
+               ? original_objc_copyClassNamesForImage(image, outCount)
+               : nullptr;
+}
+
 // Hooked access - hide our files from existence checks
 static int hooked_access(const char* path, int mode) {
     if (IsSuspiciousPath(path)) {
@@ -221,7 +264,7 @@ static struct dirent* hooked_readdir(DIR* dirp) {
     return nullptr; // End of directory or all filtered
 }
 
-// Hook NSBundle to hide our framework bundles
+// Hook NSBundle +allBundles / +allFrameworks to hide our framework bundles
 static NSArray* (*original_allBundles)(id, SEL) = nullptr;
 static NSArray* hooked_allBundles(id self, SEL _cmd) {
     NSArray* bundles = original_allBundles ? original_allBundles(self, _cmd) : @[];
@@ -233,6 +276,23 @@ static NSArray* hooked_allBundles(id self, SEL _cmd) {
             [filtered addObject:bundle];
         } else {
             NSLog(@"[Stealth] Filtered NSBundle: %@", path);
+        }
+    }
+    
+    return filtered;
+}
+
+static NSArray* (*original_allFrameworks)(id, SEL) = nullptr;
+static NSArray* hooked_allFrameworks(id self, SEL _cmd) {
+    NSArray* bundles = original_allFrameworks ? original_allFrameworks(self, _cmd) : @[];
+    NSMutableArray* filtered = [NSMutableArray array];
+    
+    for (NSBundle* bundle in bundles) {
+        NSString* path = bundle.bundlePath;
+        if (!IsSuspiciousPath([path UTF8String])) {
+            [filtered addObject:bundle];
+        } else {
+            NSLog(@"[Stealth] Filtered NSBundle framework: %@", path);
         }
     }
     
@@ -319,13 +379,25 @@ void InstallStealthHooks() {
                 NSLog(@"[Stealth] ✅ Installed C function hooks via Substrate");
             }
         } else {
-            // Non-jailbroken - store originals for manual checks
-            original__dyld_image_count = &_dyld_image_count;
-            original__dyld_get_image_name = &_dyld_get_image_name;
-            original__dyld_get_image_header = &_dyld_get_image_header;
-            original__dyld_get_image_vmaddr_slide = &_dyld_get_image_vmaddr_slide;
-            
-            NSLog(@"[Stealth] ⚠️ Running without Substrate - limited C hooks");
+            // Non-jailbroken / sideloaded: use fishhook to rebind symbols across all loaded images
+            struct rebinding rebindings[] = {
+                {"_dyld_image_count", (void*)hooked__dyld_image_count, (void**)&original__dyld_image_count},
+                {"_dyld_get_image_name", (void*)hooked__dyld_get_image_name, (void**)&original__dyld_get_image_name},
+                {"_dyld_get_image_header", (void*)hooked__dyld_get_image_header, (void**)&original__dyld_get_image_header},
+                {"_dyld_get_image_vmaddr_slide", (void*)hooked__dyld_get_image_vmaddr_slide, (void**)&original__dyld_get_image_vmaddr_slide},
+                {"dlopen", (void*)hooked_dlopen, (void**)&original_dlopen},
+                {"dladdr", (void*)hooked_dladdr, (void**)&original_dladdr},
+                {"dlsym", (void*)hooked_dlsym, (void**)&original_dlsym},
+                {"stat", (void*)hooked_stat, (void**)&original_stat},
+                {"lstat", (void*)hooked_lstat, (void**)&original_lstat},
+                {"access", (void*)hooked_access, (void**)&original_access},
+                {"opendir", (void*)hooked_opendir, (void**)&original_opendir},
+                {"readdir", (void*)hooked_readdir, (void**)&original_readdir},
+                {"getenv", (void*)hooked_getenv, (void**)&original_getenv},
+                {"objc_copyClassNamesForImage", (void*)hooked_objc_copyClassNamesForImage, (void**)&original_objc_copyClassNamesForImage},
+            };
+            rebind_symbols(rebindings, sizeof(rebindings) / sizeof(rebindings[0]));
+            NSLog(@"[Stealth] Installed C/dyld/objc hooks via fishhook");
         }
         
         // Hook Objective-C methods (works on jailbroken and non-jailbroken)
@@ -333,7 +405,14 @@ void InstallStealthHooks() {
         if (allBundlesMethod) {
             original_allBundles = (decltype(original_allBundles))method_setImplementation(
                 allBundlesMethod, (IMP)hooked_allBundles);
-            NSLog(@"[Stealth] ✅ Hooked NSBundle +allBundles");
+            NSLog(@"[Stealth] Hooked NSBundle +allBundles");
+        }
+
+        Method allFrameworksMethod = class_getClassMethod([NSBundle class], @selector(allFrameworks));
+        if (allFrameworksMethod) {
+            original_allFrameworks = (decltype(original_allFrameworks))method_setImplementation(
+                allFrameworksMethod, (IMP)hooked_allFrameworks);
+            NSLog(@"[Stealth] Hooked NSBundle +allFrameworks");
         }
         
         Method callStackMethod = class_getClassMethod([NSThread class], @selector(callStackSymbols));

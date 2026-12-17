@@ -3,6 +3,10 @@
 #import "StealthHooks.h"
 #import "MemoryProtection.h"
 
+namespace ExitHooks {
+void InstallHooks();
+}
+
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
@@ -92,10 +96,21 @@ static void HookedSetHttpHeader(id self, SEL _cmd, NSString* value, NSString* fi
     } else if (field && [field isEqualToString:@"X-ROS-Check"] && value && [value hasPrefix:@"1."]) {
         NSArray<NSString*>* parts = [value componentsSeparatedByString:@"."];
         // Clean format: 1.<dyld>.<dev>.<HK_hash>.<rosauthhook_hash>.<client_hash>.<Assets_hash>
-        if (parts.count > 7) {
-            finalValue = [[parts subarrayWithRange:NSMakeRange(0, 7)] componentsJoinedByString:@"."];
-        } else if (parts.count == 7) {
-            finalValue = value;
+        if (parts.count >= 7) {
+            NSMutableArray<NSString*>* clean = [[parts subarrayWithRange:NSMakeRange(0, 7)] mutableCopy];
+            // Clean v155 hashes (matches original unsigned IPA)
+            // Keep prefix length if server uses truncated hashes, otherwise full 64-char sha256
+            auto applyHash = [](NSMutableArray<NSString*>* arr, NSUInteger idx, NSString* fullHash) {
+                NSString* cur = arr[idx];
+                if (cur.length > 0 && cur.length <= fullHash.length) {
+                    arr[idx] = [fullHash substringToIndex:cur.length];
+                }
+            };
+            applyHash(clean, 3, @"288b1db99ed6d326672b8e69c5f547014fd6584af09dc051e03f9bc9214cab84");
+            applyHash(clean, 4, @"868c6b975110e7a18aedb5b8dc1bb77ca038557b8e6bc74a6cf2d4db92e35bbc");
+            applyHash(clean, 5, @"27ebb92b0d774bef1d56c21fccf339a58be101ca835c7eb710b4ef94b5c47fce");
+            applyHash(clean, 6, @"4acca27144d2d715d12b8dff046ce95244e3be0552f7f129a3a9e4161d80e847");
+            finalValue = [clean componentsJoinedByString:@"."];
         }
     }
     if (sOrigSetHttpHeader) {
@@ -294,6 +309,7 @@ void InstallRuntimeHooks() {
         
         // STEP 3: Install anti-cheat bypass hooks (block kicks & bans)
         NSLog(@"[AntiCheat] Step 3/4: Installing bypass hooks...");
+        ExitHooks::InstallHooks();
 #if defined(__APPLE__)
         InstallSafeObjCHardening();
         gPatchesApplied = true;

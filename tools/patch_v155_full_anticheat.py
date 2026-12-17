@@ -47,8 +47,7 @@ HK_TEXT_SHA256 = bytes.fromhex("846743124fdd5b3e4ddd1a63967ee67756eee5757070b3ae
 
 HK_MEMBER = "Payload/client.app/Frameworks/HK.framework/HK"
 CLIENT_MEMBER = "Payload/client.app/client"
-DYLIB_MEMBER = "Payload/client.app/Frameworks/0xposeidon.dylib"
-LOAD_NAME = b"@executable_path/Frameworks/0xposeidon.dylib\0"
+DEFAULT_DYLIB_NAME = "0xposeidon.dylib"
 
 LC_LOAD_DYLIB = 0xC
 MH_MAGIC_64 = 0xFEEDFACF
@@ -283,20 +282,21 @@ def patch_hk(data: bytes) -> bytes:
     return bytes(hk)
 
 
-def inject_load_dylib(client: bytearray) -> None:
+def inject_load_dylib(client: bytearray, dylib_name: str = DEFAULT_DYLIB_NAME) -> None:
     if struct.unpack_from("<I", client, 0)[0] != MH_MAGIC_64 or struct.unpack_from("<I", client, 4)[0] != CPU_TYPE_ARM64:
         raise ValueError("client is not arm64 Mach-O")
+    load_name = f"@executable_path/Frameworks/{dylib_name}\0".encode("utf-8")
     ncmds, sizeofcmds = struct.unpack_from("<II", client, 16)
     insert_at = 32 + sizeofcmds
-    size = (24 + len(LOAD_NAME) + 7) & ~7
+    size = (24 + len(load_name) + 7) & ~7
     if insert_at + size > 0x4000 or any(client[insert_at : insert_at + size]):
         raise ValueError("no zero padding for LC_LOAD_DYLIB")
-    cmd = struct.pack("<IIIIII", LC_LOAD_DYLIB, size, 24, 0, 0, 0) + LOAD_NAME
+    cmd = struct.pack("<IIIIII", LC_LOAD_DYLIB, size, 24, 0, 0, 0) + load_name
     client[insert_at : insert_at + size] = cmd.ljust(size, b"\x00")
     struct.pack_into("<II", client, 16, ncmds + 1, sizeofcmds + size)
 
 
-def patch_client(data: bytes, dylib: bytes | None = None) -> bytes:
+def patch_client(data: bytes, dylib: bytes | None = None, dylib_name: str = DEFAULT_DYLIB_NAME) -> bytes:
     if sha256(data) != CLIENT_SHA256:
         raise ValueError("client binary SHA-256 differs from v155")
     out = bytearray(data)
@@ -305,7 +305,7 @@ def patch_client(data: bytes, dylib: bytes | None = None) -> bytes:
             raise ValueError(f"client bytes mismatch at 0x{off:x}")
         out[off : off + len(rep)] = rep
     if dylib is not None:
-        inject_load_dylib(out)
+        inject_load_dylib(out, dylib_name)
     return bytes(out)
 
 
@@ -313,10 +313,12 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="Path to original v155 IPA")
     parser.add_argument("output", type=Path, help="Path to destination patched IPA")
-    parser.add_argument("--dylib", type=Path, default=None, help="Optional .dylib to embed as 0xposeidon.dylib")
+    parser.add_argument("--dylib", type=Path, default=None, help="Optional .dylib to embed into Frameworks/")
+    parser.add_argument("--dylib-name", default=DEFAULT_DYLIB_NAME, help="Embedded framework filename (default: 0xposeidon.dylib)")
     args = parser.parse_args()
 
     dylib_data = args.dylib.read_bytes() if args.dylib else None
+    dylib_member = f"Payload/client.app/Frameworks/{args.dylib_name}"
     with zipfile.ZipFile(args.source, "r") as src, zipfile.ZipFile(args.output, "w", zipfile.ZIP_DEFLATED) as dst:
         dst.comment = src.comment
         for info in src.infolist():
@@ -324,10 +326,10 @@ def main() -> None:
             if info.filename == HK_MEMBER:
                 data = patch_hk(data)
             elif info.filename == CLIENT_MEMBER:
-                data = patch_client(data, dylib_data)
+                data = patch_client(data, dylib_data, args.dylib_name)
             dst.writestr(info, data)
         if dylib_data is not None:
-            zi = zipfile.ZipInfo(DYLIB_MEMBER)
+            zi = zipfile.ZipInfo(dylib_member)
             zi.compress_type = zipfile.ZIP_DEFLATED
             zi.external_attr = 0o100755 << 16
             dst.writestr(zi, dylib_data)

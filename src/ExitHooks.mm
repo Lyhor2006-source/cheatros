@@ -1,6 +1,7 @@
 // Robust exit/terminate hooks to prevent anti-cheat forced disconnects
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
+#include "fishhook.h"
 #include <dlfcn.h>
 #include <atomic>
 
@@ -83,16 +84,14 @@ void InstallHooks() {
                 }
             }
         } else {
-            // Non-jailbroken - use method swizzling for ObjC methods only
-            NSLog(@"[RosHariki] ⚠️ Running on non-jailbroken device - limited exit hooks");
-            
-            // We can still hook UIApplication terminate via method swizzling
-            // The exit() hooks won't work without jailbreak/substrate
-            
-            // Store function pointers for direct calls if needed
-            original_exit = (decltype(original_exit))dlsym(RTLD_DEFAULT, "exit");
-            original__exit = (decltype(original__exit))dlsym(RTLD_DEFAULT, "_exit");
-            original_abort = (decltype(original_abort))dlsym(RTLD_DEFAULT, "abort");
+            // Non-jailbroken / sideloaded: rebind exit/_exit/abort via fishhook
+            struct rebinding rebindings[] = {
+                {"exit", (void*)hooked_exit, (void**)&original_exit},
+                {"_exit", (void*)hooked__exit, (void**)&original__exit},
+                {"abort", (void*)hooked_abort, (void**)&original_abort},
+            };
+            rebind_symbols(rebindings, sizeof(rebindings) / sizeof(rebindings[0]));
+            NSLog(@"[RosHariki] Hooked exit/_exit/abort via fishhook");
         }
     });
 }

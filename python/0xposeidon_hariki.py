@@ -2253,7 +2253,133 @@ def _poseidon_schedule(delay, generation):
     return True
 
 
+_PB_AC_PATCHED_MODS = set()
+
+
+def _pb_ac_noop(*args, **kwargs):
+    return None
+
+
+def _pb_ac_true(*args, **kwargs):
+    return True
+
+
+def _pb_ac_false(*args, **kwargs):
+    return False
+
+
+def _pb_ac_empty_dict(*args, **kwargs):
+    return {}
+
+
+def _pb_ac_install():
+    # Idempotently patch v155 Python anticheat modules once loaded in sys.modules.
+    specs = (
+        ('entities.iAntiCheating', 'iAntiCheating', (
+            ('startImportantValueCheck', _pb_ac_noop),
+            ('excuteAnticheatTask', _pb_ac_noop),
+            ('checkImportantValue', _pb_ac_noop),
+            ('checkWeaponImportantValue', _pb_ac_noop),
+            ('checkClientTimeSpeed', _pb_ac_noop),
+            ('checkRC2ImportantValue', _pb_ac_noop),
+            ('checkRC4ImportantValue', _pb_ac_noop),
+            ('checkCurrentWeapaonProperty', _pb_ac_noop),
+            ('_checkPhysicsValue', _pb_ac_noop),
+            ('_checkWeaponValue', _pb_ac_noop),
+            ('_checkSceneValue', _pb_ac_noop),
+            ('kickOutToHall', _pb_ac_noop),
+            ('startImportantValueFix', _pb_ac_noop),
+            ('fixImportantValue', _pb_ac_noop),
+            ('checkConstantValue', _pb_ac_noop),
+            ('_checkConstantValueCoro', _pb_ac_noop),
+            ('checkRandomSceneCollision', _pb_ac_noop),
+            ('sweepTestCheck', _pb_ac_noop),
+            ('checkGameFrame', _pb_ac_noop),
+            ('checkClientAllProcess', _pb_ac_noop),
+            ('checkRawInputMessage', _pb_ac_noop),
+            ('checkMemSegment', _pb_ac_noop),
+            ('checkMemDigest', _pb_ac_noop),
+            ('checkACSDK', _pb_ac_noop),
+            ('asyncCheckACSDK', _pb_ac_noop),
+            ('coroCheckACSDK', _pb_ac_noop),
+            ('_needReport', _pb_ac_false),
+            ('checkFireSpeed', _pb_ac_noop),
+            ('checkScreenCapture', _pb_ac_noop),
+            ('constUpload', _pb_ac_noop),
+        )),
+        ('entities.iAntiCheatingWatcher', 'iAntiCheatingWatcher', (
+            ('onRequestFileList', _pb_ac_noop),
+            ('onRequestBLFileList', _pb_ac_noop),
+            ('forceKillGame', _pb_ac_noop),
+            ('uploadGameClientInfo', _pb_ac_noop),
+            ('uploadGameClientProcess', _pb_ac_noop),
+            ('uploadGameConfigFile', _pb_ac_noop),
+            ('uploadGameNpkVersionInfo', _pb_ac_noop),
+            ('doMLighting', _pb_ac_noop),
+            ('presentMLighting', _pb_ac_noop),
+            ('mlightingGame', _pb_ac_noop),
+            ('setMLightingTimer', _pb_ac_noop),
+            ('_onMLighting', _pb_ac_noop),
+            ('uploadHTProtectInfo', _pb_ac_noop),
+            ('onSyncMachineFingerprint', _pb_ac_noop),
+            ('uploadAntiCheatingData', _pb_ac_noop),
+            ('onSyncBanRelatedInfo', _pb_ac_noop),
+        )),
+        ('entities.iCheatSupervisor', 'iCheatSupervisor', (
+            ('judgeCheat', _pb_ac_noop),
+        )),
+        ('anticheat_record.record_mgr', 'RecordMgr', (
+            ('setSuspicious', _pb_ac_noop),
+            ('pushBack', _pb_ac_noop),
+            ('pushBackCameraRotate', _pb_ac_noop),
+            ('pushBackShootAssist', _pb_ac_noop),
+            ('pushBackVehicleShootAssist', _pb_ac_noop),
+            ('pushBackHeight', _pb_ac_noop),
+            ('triggerHurt', _pb_ac_noop),
+            ('uploadBuffer', _pb_ac_noop),
+        )),
+        ('common.anticheat_utils', None, (
+            ('checkNumberPoolAsync', _pb_ac_noop),
+            ('checkNumberPoolSync', _pb_ac_noop),
+            ('checkConstantFloatAsync', _pb_ac_noop),
+            ('checkConstantFloatSync', _pb_ac_noop),
+            ('checkPropertyValuesAsync', _pb_ac_noop),
+            ('checkPropertyValuesSync', _pb_ac_noop),
+            ('checkDataAsync', _pb_ac_noop),
+            ('checkDataSync', _pb_ac_noop),
+            ('checkDataSyncServerSide', _pb_ac_noop),
+            ('checkCurrentWeaponProperty', _pb_ac_noop),
+            ('checkCurrentWeaponPropertyServerSide', _pb_ac_noop),
+            ('calcMemSegments', _pb_ac_empty_dict),
+            ('checkMemSegmentValid', _pb_ac_true),
+            ('checkMemRandomValue', _pb_ac_true),
+            ('calcMemDigest', _pb_ac_empty_dict),
+            ('acsdk_check', _pb_ac_noop),
+            ('acsdk_upload_info', _pb_ac_noop),
+            ('htprotect_upload_info', _pb_ac_noop),
+            ('checkIpaFiles', _pb_ac_true),
+        )),
+    )
+    for mod_name, cls_name, hooks in specs:
+        if mod_name in _PB_AC_PATCHED_MODS:
+            continue
+        mod = sys.modules.get(mod_name)
+        if mod is None:
+            continue
+        target = getattr(mod, cls_name, None) if cls_name else mod
+        if target is None:
+            continue
+        for attr, fn in hooks:
+            if hasattr(target, attr):
+                try:
+                    setattr(target, attr, fn)
+                except Exception:
+                    pass
+        _PB_AC_PATCHED_MODS.add(mod_name)
+
+
 def _poseidon_heartbeat():
+    _pb_ac_install()
     _poseidon_schedule(0.250, _PB_GEN)
     state = {'updated': time.time(), 'build': _POSEIDON_SUPPORT_BUILD,
              'mode': 'hariki-esp-aim-single', 'ready': True,

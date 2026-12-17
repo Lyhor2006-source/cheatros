@@ -1,5 +1,6 @@
 // Memory protection to hide modifications from anti-cheat memory scanning
 #import <Foundation/Foundation.h>
+#include "fishhook.h"
 #include <dlfcn.h>
 #include <mach/mach.h>
 #include <mach/vm_map.h>
@@ -78,6 +79,57 @@ static kern_return_t hooked_vm_region(
     }
 }
 
+// Hook vm_region_64 (used by HK and rosauthhook.dylib on arm64)
+static kern_return_t (*original_vm_region_64)(
+    vm_map_t target_task,
+    vm_address_t *address,
+    vm_size_t *size,
+    vm_region_flavor_t flavor,
+    vm_region_info_t info,
+    mach_msg_type_number_t *infoCnt,
+    mach_port_t *object_name) = nullptr;
+
+static kern_return_t hooked_vm_region_64(
+    vm_map_t target_task,
+    vm_address_t *address,
+    vm_size_t *size,
+    vm_region_flavor_t flavor,
+    vm_region_info_t info,
+    mach_msg_type_number_t *infoCnt,
+    mach_port_t *object_name) {
+
+    if (!original_vm_region_64) {
+        return KERN_FAILURE;
+    }
+
+    kern_return_t result;
+    vm_address_t current_addr = *address;
+
+    while (true) {
+        result = original_vm_region_64(target_task, &current_addr, size,
+                                       flavor, info, infoCnt, object_name);
+        if (result != KERN_SUCCESS) {
+            return result;
+        }
+
+        bool isProtected = false;
+        for (const auto& region : gProtectedRegions) {
+            if (current_addr >= region.start &&
+                current_addr < region.start + region.size) {
+                isProtected = true;
+                break;
+            }
+        }
+
+        if (!isProtected) {
+            *address = current_addr;
+            return result;
+        }
+
+        current_addr += *size;
+    }
+}
+
 // Hook task_info to hide our memory footprint
 static kern_return_t (*original_task_info)(
     task_name_t target_task,
@@ -133,14 +185,12 @@ void RegisterOurMemoryRegions() {
         std::transform(nameStr.begin(), nameStr.end(), nameStr.begin(), ::tolower);
         
         // Check if this is our dylib
-        if (nameStr.find("hariki") != std::string::npos ||
+        if (nameStr.find("0xposeidon") != std::string::npos ||
             nameStr.find("poseidon") != std::string::npos ||
             nameStr.find("cheat") != std::string::npos) {
             
             const struct mach_header* header = _dyld_get_image_header(i);
             if (!header) continue;
-            
-            intptr_t slide = _dyld_get_image_vmaddr_slide(i);
             
             // Calculate size by walking load commands
             vm_size_t size = 0;
@@ -161,7 +211,7 @@ void RegisterOurMemoryRegions() {
             }
             
             ProtectedRegion region;
-            region.start = (vm_address_t)header + slide;
+            region.start = (vm_address_t)header;
             region.size = size;
             region.name = name;
             
@@ -201,16 +251,30 @@ void InstallMemoryProtection() {
                     NSLog(@"[Memory] ✅ Hooked vm_region");
                 }
                 
+                // Hook vm_region_64
+                void* vm_region_64_ptr = dlsym(RTLD_DEFAULT, "vm_region_64");
+                if (vm_region_64_ptr) {
+                    MSHookFunction(vm_region_64_ptr, (void*)hooked_vm_region_64,
+                                  (void**)&original_vm_region_64);
+                    NSLog(@"[Memory] Hooked vm_region_64");
+                }
+
                 // Hook task_info
                 void* task_info_ptr = dlsym(RTLD_DEFAULT, "task_info");
                 if (task_info_ptr) {
                     MSHookFunction(task_info_ptr, (void*)hooked_task_info, 
                                   (void**)&original_task_info);
-                    NSLog(@"[Memory] ✅ Hooked task_info");
+                    NSLog(@"[Memory] Hooked task_info");
                 }
             }
         } else {
-            NSLog(@"[Memory] ⚠️  Running without Substrate - limited protection");
+            struct rebinding rebindings[] = {
+                {"vm_region", (void*)hooked_vm_region, (void**)&original_vm_region},
+                {"vm_region_64", (void*)hooked_vm_region_64, (void**)&original_vm_region_64},
+                {"task_info", (void*)hooked_task_info, (void**)&original_task_info},
+            };
+            rebind_symbols(rebindings, sizeof(rebindings) / sizeof(rebindings[0]));
+            NSLog(@"[Memory] Installed vm_region/vm_region_64/task_info hooks via fishhook");
         }
         
         NSLog(@"[Memory] 🛡️ Memory protection installed for %zu regions", 
