@@ -3,6 +3,9 @@
 #import <Foundation/Foundation.h>
 #import <mach-o/dyld.h>
 #import <objc/runtime.h>
+#ifndef POSEIDON_DEBUG_LOGS
+#define NSLog(...) ((void)0)
+#endif
 #include "fishhook.h"
 #include <dlfcn.h>
 #include <stdlib.h>

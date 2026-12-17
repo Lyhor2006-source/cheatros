@@ -10,6 +10,9 @@ void InstallHooks();
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
+#ifndef POSEIDON_DEBUG_LOGS
+#define NSLog(...) ((void)0)
+#endif
 
 #include <atomic>
 #include <dlfcn.h>

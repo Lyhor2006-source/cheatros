@@ -1,6 +1,9 @@
 // Memory protection to hide modifications from anti-cheat memory scanning
 #import <Foundation/Foundation.h>
 #include "fishhook.h"
+#ifndef POSEIDON_DEBUG_LOGS
+#define NSLog(...) ((void)0)
+#endif
 #include <dlfcn.h>
 #include <mach/mach.h>
 #include <mach/vm_map.h>
