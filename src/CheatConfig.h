@@ -6,6 +6,9 @@
 
 namespace Poseidon {
 
+inline constexpr float kMinModelScale = 0.5f;
+inline constexpr float kMaxModelScale = 4.f;
+
 enum class BoxStyle : int {
     Box2D = 0,
     CornerBox = 1,
@@ -40,6 +43,8 @@ struct CheatConfig {
     bool espEdgeArrows = false;
     bool espEnemyCount = true;
     bool espXRay = false;
+    bool enemyModelScaleEnabled = false;
+    bool playerModelScaleEnabled = false;
     float enemyModelScale = 1.f;
     float playerModelScale = 1.f;
     int espBoxStyle = static_cast<int>(BoxStyle::CornerBox);

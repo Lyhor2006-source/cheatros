@@ -46,8 +46,10 @@ std::string CheatConfig::serializeAimCfg(float screenW, float screenH, float sca
     c[54] = 1.0;
     // Native X-Ray stays enabled during recording; overlay hiding is separate.
     c[68] = espXRay ? 1.0 : 0.0;
-    c[70] = std::isfinite(enemyModelScale) ? std::clamp(enemyModelScale, 0.5f, 2.f) : 1.f;
-    c[71] = std::isfinite(playerModelScale) ? std::clamp(playerModelScale, 0.5f, 2.f) : 1.f;
+    c[70] = enemyModelScaleEnabled && std::isfinite(enemyModelScale)
+        ? std::clamp(enemyModelScale, kMinModelScale, kMaxModelScale) : 1.f;
+    c[71] = playerModelScaleEnabled && std::isfinite(playerModelScale)
+        ? std::clamp(playerModelScale, kMinModelScale, kMaxModelScale) : 1.f;
     c[99] = 0.0;
 
     std::ostringstream oss;

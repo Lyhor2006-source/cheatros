@@ -80,6 +80,8 @@ void SaveUiPreferences(const UiModel& m) {
             @"spectatorX": @(m.spectatorX),
             @"spectatorY": @(m.spectatorY),
             @"espXRay": @(m.espXRay),
+            @"enemyModelScaleEnabled": @(m.enemyModelScaleEnabled),
+            @"playerModelScaleEnabled": @(m.playerModelScaleEnabled),
             @"enemyModelScale": @(m.enemyModelScale),
             @"playerModelScale": @(m.playerModelScale),
             @"espBoxStyle": @(m.espBoxStyle),
@@ -151,6 +153,15 @@ bool LoadUiPreferences(UiModel& m) {
         readBool(@"espXRay", m.espXRay);
         readFloat(@"enemyModelScale", m.enemyModelScale);
         readFloat(@"playerModelScale", m.playerModelScale);
+        // Preserve active multipliers from preferences saved before the toggles.
+        if (!dict[@"enemyModelScaleEnabled"]) {
+            m.enemyModelScaleEnabled = dict[@"enemyModelScale"] && std::isfinite(m.enemyModelScale) && m.enemyModelScale != 1.f;
+        }
+        if (!dict[@"playerModelScaleEnabled"]) {
+            m.playerModelScaleEnabled = dict[@"playerModelScale"] && std::isfinite(m.playerModelScale) && m.playerModelScale != 1.f;
+        }
+        readBool(@"enemyModelScaleEnabled", m.enemyModelScaleEnabled);
+        readBool(@"playerModelScaleEnabled", m.playerModelScaleEnabled);
         readInt(@"espBoxStyle", m.espBoxStyle);
         readInt(@"espLineOrigin", m.espLineOrigin);
         readFloat(@"espLineHeight", m.espLineHeight);

@@ -195,7 +195,7 @@ float SectionPlayerEsp(ImDrawList* dl, UiModel& m, float x, float y, float w) {
 }
 
 float SectionDisplay(ImDrawList* dl, UiModel& m, float x, float y, float w) {
-    const float h = kPanelPad * 2.f + kHeadingH + 3.f * kSliderH + kDropdownH + kToggleH;
+    const float h = kPanelPad * 2.f + kHeadingH + 3.f * kSliderH + kDropdownH + 3.f * kToggleH;
     SectionPanel(dl, x, y, w, h, "DISPLAY");
     const float rx = x + kPanelPad, rw = w - kPanelPad * 2.f;
     float ry = y + kPanelPad + kHeadingH;
@@ -209,13 +209,19 @@ float SectionDisplay(ImDrawList* dl, UiModel& m, float x, float y, float w) {
     ry += kToggleH;
     if (!std::isfinite(m.enemyModelScale)) m.enemyModelScale = 1.f;
     if (!std::isfinite(m.playerModelScale)) m.playerModelScale = 1.f;
-    m.enemyModelScale = std::clamp(m.enemyModelScale, 0.5f, 2.f);
-    m.playerModelScale = std::clamp(m.playerModelScale, 0.5f, 2.f);
+    const float minScale = Poseidon::kMinModelScale;
+    const float maxScale = Poseidon::kMaxModelScale;
+    m.enemyModelScale = std::clamp(m.enemyModelScale, minScale, maxScale);
+    m.playerModelScale = std::clamp(m.playerModelScale, minScale, maxScale);
+    ToggleLine(dl, "enemy_model_scale_enabled", rx, ry, rw, kToggleH, "Enemy Scale", &m.enemyModelScaleEnabled);
+    ry += kToggleH;
     std::snprintf(v, sizeof v, "%.2fx", m.enemyModelScale);
-    SliderLine(dl, "enemy_model_scale", rx, ry, rw, kSliderH, "Enemy Scale", v, &m.enemyModelScale, 0.5f, 2.f, 0.05f);
+    SliderLine(dl, "enemy_model_scale", rx, ry, rw, kSliderH, "Enemy Size", v, &m.enemyModelScale, minScale, maxScale, 0.05f);
     ry += kSliderH;
+    ToggleLine(dl, "player_model_scale_enabled", rx, ry, rw, kToggleH, "Player Scale", &m.playerModelScaleEnabled);
+    ry += kToggleH;
     std::snprintf(v, sizeof v, "%.2fx", m.playerModelScale);
-    SliderLine(dl, "player_model_scale", rx, ry, rw, kSliderH, "Player Scale", v, &m.playerModelScale, 0.5f, 2.f, 0.05f);
+    SliderLine(dl, "player_model_scale", rx, ry, rw, kSliderH, "Player Size", v, &m.playerModelScale, minScale, maxScale, 0.05f);
     return y + h;
 }
 
@@ -558,6 +564,8 @@ void SyncModelToCheatConfig(const UiModel& m) {
     cfg.espXRay       = m.espXRay;
     cfg.enemyModelScale = m.enemyModelScale;
     cfg.playerModelScale = m.playerModelScale;
+    cfg.enemyModelScaleEnabled = m.enemyModelScaleEnabled;
+    cfg.playerModelScaleEnabled = m.playerModelScaleEnabled;
     cfg.espBoxStyle   = m.espBoxStyle;
     cfg.espLineOrigin = m.espLineOrigin;
     cfg.espLineHeight = m.espLineHeight;

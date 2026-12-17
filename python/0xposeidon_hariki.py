@@ -1979,6 +1979,23 @@ def _pb_same_scale(first, second):
     return all(abs(a - b) <= 1e-5 * max(1.0, abs(b)) for a, b in zip(first, second))
 
 
+def _pb_try_model_scale(transform, current, applied):
+    try:
+        transform.localScale = type(current)(*applied)
+        actual = _pb_scale_components(transform.localScale)
+        if _pb_same_scale(actual, applied):
+            return actual
+    except Exception:
+        pass
+    # A setter can partially apply a change before failing. Restore the value
+    # from this tick, which may already include a previous valid multiplier.
+    try:
+        transform.localScale = current
+    except Exception:
+        pass
+    return None
+
+
 def _pb_restore_model_scale(key):
     appearance, transform, baseline, applied = _PB_MODEL_SCALES.pop(key)
     try:
@@ -2002,7 +2019,7 @@ def _pb_sync_model_scales(config, local, enemies, now):
 
     def factor(slot):
         value = config[slot]
-        return value if 0.5 <= value <= 2.0 and abs(value - 1.0) > 1e-5 else 1.0
+        return value if 0.5 <= value <= 4.0 and abs(value - 1.0) > 1e-5 else 1.0
 
     if not config or len(config) <= 71 or not 0 <= now - config[42] <= 5.0:
         _pb_clear_model_scales()
@@ -2061,8 +2078,13 @@ def _pb_sync_model_scales(config, local, enemies, now):
             # Preserve an engine-side scale change instead of compounding ours.
             baseline = previous[2] if previous and _pb_same_scale(current, previous[3]) else current
             applied = tuple(axis * multiplier for axis in baseline)
+            if not all(abs(axis) <= 3.402823466e38 for axis in applied):
+                continue
             if not _pb_same_scale(current, applied):
-                transform.localScale = type(value)(*applied)
+                # Rebuild the rollback vector in case the getter returned a live view.
+                applied = _pb_try_model_scale(transform, type(value)(*current), applied)
+                if applied is None:
+                    continue
             _PB_MODEL_SCALES[key] = (appearance, transform, baseline, applied)
         except Exception:
             pass

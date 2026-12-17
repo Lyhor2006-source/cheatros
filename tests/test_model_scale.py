@@ -13,7 +13,7 @@ class ModelScaleTests(unittest.TestCase):
         functions = [node for node in ast.parse(source.read_text(encoding='utf-8')).body
                      if isinstance(node, ast.FunctionDef) and
                      node.name in {'_pb_scale_components', '_pb_same_scale', '_pb_restore_model_scale',
-                                   '_pb_clear_model_scales', '_pb_sync_model_scales'}]
+                                   '_pb_clear_model_scales', '_pb_sync_model_scales', '_pb_try_model_scale'}]
         state = {'_PB_MODEL_SCALES': {}, '_PB_MODEL_SCALE_LAST_TICK': None,
                  '_pb_target_alive': lambda entity: True}
         exec(compile(ast.Module(body=functions, type_ignores=[]), str(source), 'exec'), state)
@@ -51,11 +51,15 @@ class ModelScaleTests(unittest.TestCase):
             sync(config, local, {1: enemy}, 10.5)
             self.assertEqual(enemy_tp.localScale, (1.5, 3., 1.5))
 
+            config[70] = 4.
+            sync(config, local, {1: enemy}, 10.75)
+            self.assertEqual(enemy_tp.localScale, (4., 8., 4.))
+
             # A replaced appearance releases the previous transform.
             enemy.appear, replacement = attach(enemy, PlayerTPAppear, (2, 2, 2))
             sync(config, local, {1: enemy}, 11.)
             self.assertEqual(enemy_tp.localScale, (1., 2., 1.))
-            self.assertEqual(replacement.localScale, (3., 3., 3.))
+            self.assertEqual(replacement.localScale, (8., 8., 8.))
 
             config[70] = 1.
             sync(config, local, {1: enemy}, 11.5)
@@ -65,3 +69,30 @@ class ModelScaleTests(unittest.TestCase):
             self.assertEqual(player_tp.localScale, (1., 1., 1.))
             self.assertEqual(player_fp.localScale, (4., 4., 4.))
             self.assertFalse(state['_PB_MODEL_SCALES'])
+
+            class PartialWriteTransform:
+                def __init__(self, raise_on_write):
+                    self.value = Vector(1, 2, 1)
+                    self.raise_on_write = raise_on_write
+
+                @property
+                def localScale(self):
+                    return self.value
+
+                @localScale.setter
+                def localScale(self, value):
+                    if value.x > 1:
+                        self.value = Vector(value.x, self.value.y, self.value.z)
+                        if self.raise_on_write:
+                            raise ValueError('partial write')
+                    else:
+                        self.value = value
+
+            config[42], config[70], config[71] = 17., 2., 1.
+            for raise_on_write, now in ((True, 17.), (False, 17.5)):
+                with self.subTest(raise_on_write=raise_on_write):
+                    transform = PartialWriteTransform(raise_on_write)
+                    enemy.appear.gameObject.transform = transform
+                    sync(config, local, {1: enemy}, now)
+                    self.assertEqual(transform.localScale, (1, 2, 1))
+                    self.assertFalse(state['_PB_MODEL_SCALES'])

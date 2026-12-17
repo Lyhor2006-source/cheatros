@@ -259,6 +259,7 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
         bool aimMaster, aimLock, aimVisibleCheck, aimIgnoreKnocked;
         bool aimSilent, aimSilent360, aimSilent360Target;
         bool espMaster, espHideBots, espSkeleton, espXRay, settingsHideInRecordings, screenRecordingActive;
+        bool enemyModelScaleEnabled, playerModelScaleEnabled;
         int aimTriggerMode, aimBoneMode, aimSilentTargetId;
         float aimFovRadius, aimSmoothness, aimPower, aimDistance, aimSilentDistance;
         float enemyModelScale, playerModelScale;
@@ -293,6 +294,8 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
     sig.aimSilentDistance = cfg.aimSilentDistance;
     sig.enemyModelScale = cfg.enemyModelScale;
     sig.playerModelScale = cfg.playerModelScale;
+    sig.enemyModelScaleEnabled = cfg.enemyModelScaleEnabled;
+    sig.playerModelScaleEnabled = cfg.playerModelScaleEnabled;
     sig.screenW = screenW;
     sig.screenH = screenH;
     sig.scaleX = scaleX;
