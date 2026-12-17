@@ -40,6 +40,8 @@ struct CheatConfig {
     bool espEdgeArrows = false;
     bool espEnemyCount = true;
     bool espXRay = false;
+    float enemyModelScale = 1.f;
+    float playerModelScale = 1.f;
     int espBoxStyle = static_cast<int>(BoxStyle::CornerBox);
     int espLineOrigin = static_cast<int>(LineOrigin::Top);
     float espLineHeight = 120.0f;

@@ -261,6 +261,7 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
         bool espMaster, espHideBots, espSkeleton, espXRay, settingsHideInRecordings, screenRecordingActive;
         int aimTriggerMode, aimBoneMode, aimSilentTargetId;
         float aimFovRadius, aimSmoothness, aimPower, aimDistance, aimSilentDistance;
+        float enemyModelScale, playerModelScale;
         float screenW, screenH, scaleX, scaleY;
         bool operator==(const CfgSig& o) const { return std::memcmp(this, &o, sizeof(CfgSig)) == 0; }
     };
@@ -290,6 +291,8 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
     sig.aimPower = cfg.aimPower;
     sig.aimDistance = cfg.aimDistance;
     sig.aimSilentDistance = cfg.aimSilentDistance;
+    sig.enemyModelScale = cfg.enemyModelScale;
+    sig.playerModelScale = cfg.playerModelScale;
     sig.screenW = screenW;
     sig.screenH = screenH;
     sig.scaleX = scaleX;

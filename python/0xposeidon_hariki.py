@@ -1967,6 +1967,107 @@ def _pb_esp_detail(fs, hs, config, distance):
     return True
 
 
+_PB_MODEL_SCALES = globals().get('_PB_MODEL_SCALES', {})
+_PB_MODEL_SCALE_LAST_TICK = None
+
+
+def _pb_scale_components(value):
+    return float(value.x), float(value.y), float(value.z)
+
+
+def _pb_same_scale(first, second):
+    return all(abs(a - b) <= 1e-5 * max(1.0, abs(b)) for a, b in zip(first, second))
+
+
+def _pb_restore_model_scale(key):
+    appearance, transform, baseline, applied = _PB_MODEL_SCALES.pop(key)
+    try:
+        current = transform.localScale
+        if _pb_same_scale(_pb_scale_components(current), applied):
+            transform.localScale = type(current)(*baseline)
+    except Exception:
+        # Appearance teardown can invalidate the native transform before cleanup.
+        pass
+
+
+def _pb_clear_model_scales():
+    for key in list(_PB_MODEL_SCALES):
+        _pb_restore_model_scale(key)
+
+
+def _pb_sync_model_scales(config, local, enemies, now):
+    import math
+    import sys
+    global _PB_MODEL_SCALE_LAST_TICK
+
+    def factor(slot):
+        value = config[slot]
+        return value if 0.5 <= value <= 2.0 and abs(value - 1.0) > 1e-5 else 1.0
+
+    if not config or len(config) <= 71 or not 0 <= now - config[42] <= 5.0:
+        _pb_clear_model_scales()
+        return
+    enemy_factor, player_factor = factor(70), factor(71)
+    if enemy_factor == player_factor == 1.0:
+        _pb_clear_model_scales()
+        return
+    if _PB_MODEL_SCALE_LAST_TICK is not None and 0 <= now - _PB_MODEL_SCALE_LAST_TICK < 0.25:
+        return
+    _PB_MODEL_SCALE_LAST_TICK = now
+
+    # v155 appearance Awake methods use gameObject.transform.localScale.
+    # Resolve the appearance components directly so no guessed memory is written.
+    third_person = getattr(sys.modules.get('player.appearance.PlayerTPAppear'), 'PlayerTPAppear', None)
+    first_person = getattr(sys.modules.get('player.appearance.PlayerFPAppear'), 'PlayerFPAppear', None)
+    wanted = {}
+    claimed = set()
+
+    def add(entity, appearance, cls, multiplier):
+        try:
+            if cls is None or not isinstance(appearance, cls):
+                return
+            game_object = appearance.gameObject
+            if game_object.entity is not entity or id(game_object) in claimed:
+                return
+            transform = game_object.transform
+            if transform is not None:
+                claimed.add(id(game_object))
+                wanted[id(appearance)] = (appearance, transform, multiplier)
+        except Exception:
+            pass
+
+    if enemy_factor != 1.0:
+        for entity in enemies.values():
+            add(entity, getattr(entity, 'appear', None), third_person, enemy_factor)
+    if player_factor != 1.0 and _pb_target_alive(local):
+        add(local, getattr(local, 'appear', None), third_person, player_factor)
+        player = getattr(sys.modules.get('Globals'), 'player', None)
+        try:
+            add(local, player.GetComponent('PlayerFPAppear'), first_person, player_factor)
+        except Exception:
+            pass
+
+    for key in list(_PB_MODEL_SCALES):
+        if key not in wanted:
+            _pb_restore_model_scale(key)
+
+    for key, (appearance, transform, multiplier) in wanted.items():
+        try:
+            value = transform.localScale
+            current = _pb_scale_components(value)
+            if not all(not math.isnan(axis) and not math.isinf(axis) and abs(axis) > 1e-6 for axis in current):
+                continue
+            previous = _PB_MODEL_SCALES.get(key)
+            # Preserve an engine-side scale change instead of compounding ours.
+            baseline = previous[2] if previous and _pb_same_scale(current, previous[3]) else current
+            applied = tuple(axis * multiplier for axis in baseline)
+            if not _pb_same_scale(current, applied):
+                transform.localScale = type(value)(*applied)
+            _PB_MODEL_SCALES[key] = (appearance, transform, baseline, applied)
+        except Exception:
+            pass
+
+
 def _pb_esp(g):
     import time
     if g != _PB_GEN:
@@ -2136,6 +2237,7 @@ def _pb_esp(g):
             if cached_id not in live_bone_ids:
                 _PB_BMAP.pop(cached_id, None)
         _pb_actions(me, cands, allc)
+        _pb_sync_model_scales(frame_cfg, me, enemy_entities, _PB_LAST_CALLBACK)
         try:
             _pb_xray_sync(frame_cfg, me, enemy_entities)
         except Exception as exc:
@@ -2149,6 +2251,7 @@ def _pb_esp(g):
         global _PB_EMPTY
         _PB_EMPTY = False
     except _PBNotBattle:
+        _pb_clear_model_scales()
         try:
             _pb_xray_clear()
         except Exception:
@@ -2162,6 +2265,7 @@ def _pb_esp(g):
     except Exception as exc:
         # An incomplete tick must not replace a complete snapshot with an empty one.
         # Native code expires the last complete frame after 100 ms without an update.
+        _pb_clear_model_scales()
         try:
             _pb_xray_clear()
         except Exception:

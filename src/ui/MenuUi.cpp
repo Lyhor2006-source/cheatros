@@ -1,6 +1,7 @@
 #include "ui/MenuUi.h"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 
@@ -194,7 +195,7 @@ float SectionPlayerEsp(ImDrawList* dl, UiModel& m, float x, float y, float w) {
 }
 
 float SectionDisplay(ImDrawList* dl, UiModel& m, float x, float y, float w) {
-    const float h = kPanelPad * 2.f + kHeadingH + kSliderH + kDropdownH + kToggleH;
+    const float h = kPanelPad * 2.f + kHeadingH + 3.f * kSliderH + kDropdownH + kToggleH;
     SectionPanel(dl, x, y, w, h, "DISPLAY");
     const float rx = x + kPanelPad, rw = w - kPanelPad * 2.f;
     float ry = y + kPanelPad + kHeadingH;
@@ -205,6 +206,16 @@ float SectionDisplay(ImDrawList* dl, UiModel& m, float x, float y, float w) {
     DropdownField(dl, "box_style", rx, ry, rw, kDropdownH, "Box Style", UiModel::kBoxStyles, kBoxStyleCount, &m.espBoxStyle);
     ry += kDropdownH;
     ToggleLine(dl, "esp_xray", rx, ry, rw, kToggleH, "X-Ray Body", &m.espXRay);
+    ry += kToggleH;
+    if (!std::isfinite(m.enemyModelScale)) m.enemyModelScale = 1.f;
+    if (!std::isfinite(m.playerModelScale)) m.playerModelScale = 1.f;
+    m.enemyModelScale = std::clamp(m.enemyModelScale, 0.5f, 2.f);
+    m.playerModelScale = std::clamp(m.playerModelScale, 0.5f, 2.f);
+    std::snprintf(v, sizeof v, "%.2fx", m.enemyModelScale);
+    SliderLine(dl, "enemy_model_scale", rx, ry, rw, kSliderH, "Enemy Scale", v, &m.enemyModelScale, 0.5f, 2.f, 0.05f);
+    ry += kSliderH;
+    std::snprintf(v, sizeof v, "%.2fx", m.playerModelScale);
+    SliderLine(dl, "player_model_scale", rx, ry, rw, kSliderH, "Player Scale", v, &m.playerModelScale, 0.5f, 2.f, 0.05f);
     return y + h;
 }
 
@@ -545,6 +556,8 @@ void SyncModelToCheatConfig(const UiModel& m) {
     cfg.espEdgeArrows = m.espEdgeArrows;
     cfg.espEnemyCount = m.espEnemyCount;
     cfg.espXRay       = m.espXRay;
+    cfg.enemyModelScale = m.enemyModelScale;
+    cfg.playerModelScale = m.playerModelScale;
     cfg.espBoxStyle   = m.espBoxStyle;
     cfg.espLineOrigin = m.espLineOrigin;
     cfg.espLineHeight = m.espLineHeight;

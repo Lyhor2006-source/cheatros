@@ -26,6 +26,8 @@ struct UiModel {
     bool espEnemyCount = false;
     float espRange = 600.f;           // m, 50..1200
     bool espXRay = false;
+    float enemyModelScale = 1.f;
+    float playerModelScale = 1.f;
 
     // --- Aimbot tab ---
     bool masterAim = false;
