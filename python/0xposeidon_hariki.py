@@ -256,6 +256,7 @@ def _pb_publish(path, text):
 
 def _pb_empty():
     global _PB_EMPTY
+    _PB_SPEC_REPORT[0] = None
     if not _PB_EMPTY:
         _pb_publish(_PB_PATH, '0')
         _PB_EMPTY = True
@@ -1976,6 +1977,7 @@ def _pb_esp(g):
     mo = 0; ne = 0; na = 0
     me6 = [0.0] * 9
     try:
+        _pb_install_spectator_hook(_PB_LAST_CALLBACK)
         me = BigWorld.player()
         if not _pb_gameplay_player(me):
             raise _PBNotBattle('not battle')
@@ -2260,45 +2262,51 @@ def _pb_ac_empty_dict(*args, **kwargs):
     return {}
 
 
-_PB_SPEC_CNT = 0
-_PB_SPEC_HOOKED = False
+_PB_SPEC_REPORT = [None]
+_PB_SPEC_LAST_HOOK_CHECK = None
+
+
+def _pb_install_spectator_hook(now):
+    global _PB_SPEC_LAST_HOOK_CHECK
+    if _PB_SPEC_LAST_HOOK_CHECK is not None and 0 <= now - _PB_SPEC_LAST_HOOK_CHECK < 1.0:
+        return
+    _PB_SPEC_LAST_HOOK_CHECK = now
+    import functools
+    import sys
+    # v155 forwards the watched player's count to this UI method. The observer
+    # camera has a separate UI and can report counts for a different player.
+    cls = getattr(sys.modules.get('ui.UIBattlegroundsInGame'), 'UIPanelMain', None)
+    original = getattr(cls, 'onObserversCntChanged', None)
+    if not callable(original) or getattr(original, '_pb_spectator_hook', False):
+        return
+
+    @functools.wraps(original)
+    def on_count(self, count):
+        try:
+            player = BigWorld.player()
+            if player is not None and _pb_gameplay_player(player):
+                value = int(count)
+                if not isinstance(count, bool) and value == count and 0 <= value <= 2147483647:
+                    _PB_SPEC_REPORT[0] = (player, getattr(player, 'spaceID', None), value)
+        except Exception:
+            pass
+        return original(self, count)
+
+    on_count._pb_spectator_hook = True
+    try:
+        setattr(cls, 'onObserversCntChanged', on_count)
+    except Exception:
+        pass
 
 
 def _pb_spectator_count(me):
-    global _PB_SPEC_CNT, _PB_SPEC_HOOKED
-    # Hook UIBattlegroundsInGame.onObserversCntChanged once to capture server pushes
-    if not _PB_SPEC_HOOKED:
-        try:
-            ui_mod = sys.modules.get('ui.UIBattlegroundsInGame')
-            ui_cls = getattr(ui_mod, 'UIBattlegroundsInGame', None) if ui_mod else None
-            orig = getattr(ui_cls, 'onObserversCntChanged', None) if ui_cls else None
-            if orig is not None:
-                def _wrapped_obs_cnt(self, *args, **kwargs):
-                    global _PB_SPEC_CNT
-                    try:
-                        if args and isinstance(args[0], (int, long)):
-                            _PB_SPEC_CNT = max(0, int(args[0]))
-                    except Exception:
-                        pass
-                    return orig(self, *args, **kwargs)
-                setattr(ui_cls, 'onObserversCntChanged', _wrapped_obs_cnt)
-                _PB_SPEC_HOOKED = True
-        except Exception:
-            pass
-    # Direct read from player entity (entities.iCustomGameObserver.observersCnt)
-    for attr in ('observersCnt', 'observerCnt', 'spectatorCount', 'obCount'):
-        try:
-            v = getattr(me, attr, None)
-            if callable(v):
-                v = v()
-            if v is not None:
-                iv = int(v)
-                if iv >= 0:
-                    _PB_SPEC_CNT = iv
-                    return iv
-        except Exception:
-            pass
-    return _PB_SPEC_CNT
+    report = _PB_SPEC_REPORT[0]
+    if report is None:
+        return 0
+    if report[0] is not me or report[1] != getattr(me, 'spaceID', None):
+        _PB_SPEC_REPORT[0] = None
+        return 0
+    return report[2]
 
 
 def _pb_is_bot(me, e, nick):

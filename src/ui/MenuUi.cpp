@@ -189,8 +189,6 @@ float SectionPlayerEsp(ImDrawList* dl, UiModel& m, float x, float y, float w) {
     ToggleLine(dl, "esp_hide_bots", rx, ry, rw, kToggleH, "Hide Bots", &m.espHideBots);
     ry += kToggleH;
     ToggleLine(dl, "esp_count", rx, ry, rw, kToggleH, "Player Count", &m.espEnemyCount);
-    ry += kToggleH;
-    ToggleLine(dl, "esp_spec", rx, ry, rw, kToggleH, "Spectator Alert", &m.espSpectatorCount);
     return y + h;
 }
 
@@ -375,11 +373,13 @@ float SectionPreferences(ImDrawList* dl, UiModel& m, float x, float y, float w) 
 
     const float btnH = 36.f;
     const float msgH = showMsg ? (FontHeight(GetFonts().caption) + 6.f) : 0.f;
-    const float h = kPanelPad * 2.f + kHeadingH + kToggleH + 10.f + btnH + 4.f + msgH;
+    const float h = kPanelPad * 2.f + kHeadingH + 2.f * kToggleH + 10.f + btnH + 4.f + msgH;
     SectionPanel(dl, x, y, w, h, "PREFERENCES");
     const float rx = x + kPanelPad, rw = w - kPanelPad * 2.f;
     float ry = y + kPanelPad + kHeadingH;
     ToggleLine(dl, "pref_hide_rec", rx, ry, rw, kToggleH, "Hide Overlay in Recordings", &m.hideInRecordings);
+    ry += kToggleH;
+    ToggleLine(dl, "pref_spectator_count", rx, ry, rw, kToggleH, "Spectator Counter", &m.espSpectatorCount);
     ry += kToggleH;
     RowDivider(dl, rx, ry, rw);
     ry += 10.f;
@@ -483,7 +483,6 @@ void SyncModelToCheatConfig(const UiModel& m) {
     cfg.espDistance   = m.espDistance;
     cfg.espEdgeArrows = m.espEdgeArrows;
     cfg.espEnemyCount = m.espEnemyCount;
-    cfg.espSpectatorCount = m.espSpectatorCount;
     cfg.espXRay       = m.espXRay;
     cfg.espBoxStyle   = m.espBoxStyle;
     cfg.espLineOrigin = m.espLineOrigin;

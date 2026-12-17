@@ -77,6 +77,8 @@ void SaveUiPreferences(const UiModel& m) {
             @"espEdgeArrows": @(m.espEdgeArrows),
             @"espEnemyCount": @(m.espEnemyCount),
             @"espSpectatorCount": @(m.espSpectatorCount),
+            @"spectatorX": @(m.spectatorX),
+            @"spectatorY": @(m.spectatorY),
             @"espXRay": @(m.espXRay),
             @"espBoxStyle": @(m.espBoxStyle),
             @"espLineOrigin": @(m.espLineOrigin),
@@ -142,6 +144,8 @@ bool LoadUiPreferences(UiModel& m) {
         readBool(@"espEdgeArrows", m.espEdgeArrows);
         readBool(@"espEnemyCount", m.espEnemyCount);
         readBool(@"espSpectatorCount", m.espSpectatorCount);
+        readFloat(@"spectatorX", m.spectatorX);
+        readFloat(@"spectatorY", m.spectatorY);
         readBool(@"espXRay", m.espXRay);
         readInt(@"espBoxStyle", m.espBoxStyle);
         readInt(@"espLineOrigin", m.espLineOrigin);
@@ -311,6 +315,12 @@ static void InstallTouchHook(void) {
 @implementation MTKSurfaceCompositorView {
     BOOL _imguiReady;
     UITouch* _activeTouch;
+    BOOL _draggingSpectator;
+    CGRect _spectatorRect;
+    CGPoint _spectatorDragOrigin;
+    UILabel* _spectatorLabel;
+    CGSize _spectatorLabelSize;
+    int _displayedSpectatorCount;
     CGPoint _touchStart;
     CGPoint _touchLast;
     NSTimeInterval _touchLastTime;
@@ -318,6 +328,7 @@ static void InstallTouchHook(void) {
     float _velocity;
     float _pendingScroll;
     BOOL _lowTier;
+    BOOL _clearedIdle;
 }
 
 - (instancetype)initWithFrame:(CGRect)frame device:(id<MTLDevice>)device {
@@ -364,6 +375,7 @@ static void InstallTouchHook(void) {
 
 - (void)resetInput {
     _activeTouch = nil;
+    _draggingSpectator = NO;
     _scrolling = NO;
     _velocity = 0.f;
     _pendingScroll = 0.f;
@@ -376,19 +388,28 @@ static void InstallTouchHook(void) {
 #pragma mark - Touch Passthrough & Smooth Scrolling
 
 - (UIView*)hitTest:(CGPoint)point withEvent:(UIEvent*)event {
-    return gPoseidonModel.menuOpen ? self : nil;
+    const bool onCounter = gPoseidonModel.espSpectatorCount && CGRectContainsPoint(_spectatorRect, point);
+    return (gPoseidonModel.menuOpen || onCounter) ? self : nil;
 }
 
 - (void)touchesBegan:(NSSet<UITouch*>*)touches withEvent:(UIEvent*)event {
-    if (!_imguiReady || !gPoseidonModel.menuOpen) return;
+    if (!_imguiReady || _activeTouch) return;
     UITouch* t = touches.anyObject;
     if (!t) return;
+    CGPoint point = [t locationInView:self];
+    _draggingSpectator = gPoseidonModel.espSpectatorCount && CGRectContainsPoint(_spectatorRect, point);
+    if (!_draggingSpectator && !gPoseidonModel.menuOpen) return;
     _activeTouch = t;
-    _touchStart = [t locationInView:self];
+    _touchStart = point;
     _touchLast = _touchStart;
     _touchLastTime = t.timestamp;
     _scrolling = NO;
     _velocity = 0.f;
+
+    if (_draggingSpectator) {
+        _spectatorDragOrigin = _spectatorRect.origin;
+        return;
+    }
 
     ImGuiIO& io = ImGui::GetIO();
     io.AddMousePosEvent((float)_touchStart.x, (float)_touchStart.y);
@@ -400,6 +421,11 @@ static void InstallTouchHook(void) {
     CGPoint pt = [_activeTouch locationInView:self];
     const float dx = (float)(pt.x - _touchStart.x);
     const float dy = (float)(pt.y - _touchStart.y);
+    if (_draggingSpectator) {
+        gPoseidonModel.spectatorX = (float)(_spectatorDragOrigin.x + dx);
+        gPoseidonModel.spectatorY = (float)(_spectatorDragOrigin.y + dy);
+        return;
+    }
     const float stepY = (float)(pt.y - _touchLast.y);
     const double dt = _activeTouch.timestamp - _touchLastTime;
 
@@ -427,6 +453,11 @@ static void InstallTouchHook(void) {
 
 - (void)touchesEnded:(NSSet<UITouch*>*)touches withEvent:(UIEvent*)event {
     if (!_imguiReady || !_activeTouch || ![touches containsObject:_activeTouch]) return;
+    if (_draggingSpectator) {
+        _activeTouch = nil;
+        _draggingSpectator = NO;
+        return;
+    }
     if (_scrolling) {
         if (_activeTouch.timestamp - _touchLastTime > kStaleVelocitySec) _velocity = 0.f;
     } else {
@@ -444,6 +475,51 @@ static void InstallTouchHook(void) {
 }
 
 #pragma mark - MTKViewDelegate
+
+- (void)updateSpectatorCounter:(BOOL)visible count:(int)count {
+    if (!visible) {
+        if (_spectatorLabel && !_spectatorLabel.hidden) _spectatorLabel.hidden = YES;
+        _spectatorRect = CGRectNull;
+        return;
+    }
+    if (!_spectatorLabel) {
+        _spectatorLabel = [[UILabel alloc] initWithFrame:CGRectZero];
+        _spectatorLabel.userInteractionEnabled = NO;
+        _spectatorLabel.textAlignment = NSTextAlignmentCenter;
+        _spectatorLabel.font = [UIFont monospacedDigitSystemFontOfSize:14.f weight:UIFontWeightSemibold];
+        _spectatorLabel.backgroundColor = [UIColor colorWithRed:0.086 green:0.078 blue:0.098 alpha:0.90];
+        _spectatorLabel.layer.cornerRadius = 8.f;
+        _spectatorLabel.clipsToBounds = YES;
+        [self addSubview:_spectatorLabel];
+        _displayedSpectatorCount = -1;
+    }
+    if (count != _displayedSpectatorCount) {
+        _displayedSpectatorCount = count;
+        _spectatorLabel.text = [NSString stringWithFormat:@"Spectators: %d", count];
+        _spectatorLabel.textColor = count > 0 ? [UIColor colorWithRed:1.f green:0.765 blue:0.255 alpha:1.f]
+                                             : [UIColor colorWithWhite:0.94 alpha:1.f];
+        const CGSize text = [_spectatorLabel sizeThatFits:CGSizeMake(CGFLOAT_MAX, CGFLOAT_MAX)];
+        _spectatorLabelSize = CGSizeMake(text.width + 24.f, std::max<CGFloat>(40.f, text.height + 12.f));
+    }
+
+    auto& model = gPoseidonModel;
+    const UIEdgeInsets sa = self.safeAreaInsets;
+    const CGFloat w = self.bounds.size.width;
+    const CGFloat h = self.bounds.size.height;
+    const CGFloat cardW = _spectatorLabelSize.width;
+    const CGFloat cardH = _spectatorLabelSize.height;
+    const CGFloat maxX = std::max(sa.left, w - sa.right - cardW);
+    const CGFloat maxY = std::max(sa.top, h - sa.bottom - cardH);
+    const CGFloat x = (std::isfinite(model.spectatorX) && (model.spectatorX != -1.f || _draggingSpectator))
+        ? model.spectatorX : (w - cardW) * 0.5f;
+    const CGFloat y = (std::isfinite(model.spectatorY) && (model.spectatorY != -1.f || _draggingSpectator))
+        ? model.spectatorY : sa.top + 48.f;
+    model.spectatorX = (float)std::clamp(x, sa.left, maxX);
+    model.spectatorY = (float)std::clamp(y, sa.top, maxY);
+    _spectatorRect = CGRectMake(model.spectatorX, model.spectatorY, cardW, cardH);
+    if (!CGRectEqualToRect(_spectatorLabel.frame, _spectatorRect)) _spectatorLabel.frame = _spectatorRect;
+    if (_spectatorLabel.hidden) _spectatorLabel.hidden = NO;
+}
 
 - (void)mtkView:(MTKView*)view drawableSizeWillChange:(CGSize)size {}
 
@@ -503,12 +579,13 @@ static void InstallTouchHook(void) {
         const bool hasSnap = (snapPtr != nullptr);
         const bool hasDrawableEsp = hasSnap && (cfg.espMaster || cfg.aimShowLine) && !snapPtr->entities.empty();
         const bool wantFov = cfg.aimShowFovCircle && (cfg.aimMaster || cfg.aimSilent || cfg.aimSilent360 || cfg.aimSilent360Target);
+        const bool wantCounter = authorized && gPoseidonModel.espSpectatorCount;
+        [self updateSpectatorCounter:wantCounter count:(hasSnap ? snapPtr->spectatorCount : 0)];
         const bool wantOverlayDraw = gPoseidonModel.menuOpen || (authorized && (hasDrawableEsp || wantFov));
-        static bool sClearedIdle = false;
-        if (!wantOverlayDraw && sClearedIdle) {
+        if (!wantOverlayDraw && _clearedIdle) {
             return;
         }
-        sClearedIdle = !wantOverlayDraw;
+        if (wantOverlayDraw) _clearedIdle = NO;
 
         ImGuiIO& io = ImGui::GetIO();
         const float sx = (float)(view.drawableSize.width  / view.bounds.size.width);
@@ -555,6 +632,7 @@ static void InstallTouchHook(void) {
             [enc endEncoding];
             [cmdBuf presentDrawable:drawable];
             [cmdBuf commit];
+            _clearedIdle = YES;
             return;
         }
 

@@ -24,7 +24,6 @@ struct UiModel {
     float espLineHeight = 120.f;      // px, 20..500
     bool espHideBots = false;
     bool espEnemyCount = false;
-    bool espSpectatorCount = true;
     float espRange = 600.f;           // m, 50..1200
     bool espXRay = false;
 
@@ -51,6 +50,9 @@ struct UiModel {
     int targetBone = 0;               // 0 = Dynamic Crosshair
 
     // --- Settings tab ---
+    bool espSpectatorCount = true;
+    float spectatorX = -1.f;
+    float spectatorY = -1.f;
     bool screenCrosshair = false;
     bool hideInRecordings = false;
     bool resetRequested = false;
