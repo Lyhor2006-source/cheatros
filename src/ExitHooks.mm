@@ -84,14 +84,9 @@ void InstallHooks() {
                 }
             }
         } else {
-            // Non-jailbroken / sideloaded: rebind exit/_exit/abort via fishhook
-            struct rebinding rebindings[] = {
-                {"exit", (void*)hooked_exit, (void**)&original_exit},
-                {"_exit", (void*)hooked__exit, (void**)&original__exit},
-                {"abort", (void*)hooked_abort, (void**)&original_abort},
-            };
-            rebind_symbols(rebindings, sizeof(rebindings) / sizeof(rebindings[0]));
-            NSLog(@"[RosHariki] Hooked exit/_exit/abort via fishhook");
+            // Non-jailbroken / sideloaded: avoid fishhook on exit/_exit/abort
+            // (HK kick/exit handlers are patched statically in the IPA).
+            NSLog(@"[RosHariki] Running without Substrate - static IPA exit patches active");
         }
     });
 }

@@ -379,25 +379,17 @@ void InstallStealthHooks() {
                 NSLog(@"[Stealth] ✅ Installed C function hooks via Substrate");
             }
         } else {
-            // Non-jailbroken / sideloaded: use fishhook to rebind symbols across all loaded images
+            // Non-jailbroken / sideloaded: only rebind the 4 dyld enumeration functions via fishhook.
+            // Avoid hooking POSIX/dl/mach/exit functions on jailed iOS to prevent background-thread
+            // (e.g. hariki.voice) autorelease pool or runtime instability.
             struct rebinding rebindings[] = {
                 {"_dyld_image_count", (void*)hooked__dyld_image_count, (void**)&original__dyld_image_count},
                 {"_dyld_get_image_name", (void*)hooked__dyld_get_image_name, (void**)&original__dyld_get_image_name},
                 {"_dyld_get_image_header", (void*)hooked__dyld_get_image_header, (void**)&original__dyld_get_image_header},
                 {"_dyld_get_image_vmaddr_slide", (void*)hooked__dyld_get_image_vmaddr_slide, (void**)&original__dyld_get_image_vmaddr_slide},
-                {"dlopen", (void*)hooked_dlopen, (void**)&original_dlopen},
-                {"dladdr", (void*)hooked_dladdr, (void**)&original_dladdr},
-                {"dlsym", (void*)hooked_dlsym, (void**)&original_dlsym},
-                {"stat", (void*)hooked_stat, (void**)&original_stat},
-                {"lstat", (void*)hooked_lstat, (void**)&original_lstat},
-                {"access", (void*)hooked_access, (void**)&original_access},
-                {"opendir", (void*)hooked_opendir, (void**)&original_opendir},
-                {"readdir", (void*)hooked_readdir, (void**)&original_readdir},
-                {"getenv", (void*)hooked_getenv, (void**)&original_getenv},
-                {"objc_copyClassNamesForImage", (void*)hooked_objc_copyClassNamesForImage, (void**)&original_objc_copyClassNamesForImage},
             };
             rebind_symbols(rebindings, sizeof(rebindings) / sizeof(rebindings[0]));
-            NSLog(@"[Stealth] Installed C/dyld/objc hooks via fishhook");
+            NSLog(@"[Stealth] Installed dyld enumeration hooks via fishhook");
         }
         
         // Hook Objective-C methods (works on jailbroken and non-jailbroken)

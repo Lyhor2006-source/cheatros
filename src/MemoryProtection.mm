@@ -268,13 +268,9 @@ void InstallMemoryProtection() {
                 }
             }
         } else {
-            struct rebinding rebindings[] = {
-                {"vm_region", (void*)hooked_vm_region, (void**)&original_vm_region},
-                {"vm_region_64", (void*)hooked_vm_region_64, (void**)&original_vm_region_64},
-                {"task_info", (void*)hooked_task_info, (void**)&original_task_info},
-            };
-            rebind_symbols(rebindings, sizeof(rebindings) / sizeof(rebindings[0]));
-            NSLog(@"[Memory] Installed vm_region/vm_region_64/task_info hooks via fishhook");
+            // Non-jailbroken / sideloaded: skip fishhook on vm_region/task_info
+            // (HK/client integrity checks are patched statically in the IPA).
+            NSLog(@"[Memory] Running without Substrate - static IPA patches active");
         }
         
         NSLog(@"[Memory] 🛡️ Memory protection installed for %zu regions", 
