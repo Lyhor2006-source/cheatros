@@ -49,6 +49,7 @@ struct NavEntry {
 constexpr NavEntry kNav[] = {
     {"nav_esp",      "ESP",      Icon::Eye},
     {"nav_aimbot",   "Aimbot",   Icon::Target},
+    {"nav_memory",   "Memory",   Icon::Trident},
     {"nav_settings", "Settings", Icon::Gear},
 };
 constexpr int kNavCount = static_cast<int>(sizeof kNav / sizeof kNav[0]);
@@ -195,7 +196,7 @@ float SectionPlayerEsp(ImDrawList* dl, UiModel& m, float x, float y, float w) {
 }
 
 float SectionDisplay(ImDrawList* dl, UiModel& m, float x, float y, float w) {
-    const float h = kPanelPad * 2.f + kHeadingH + 3.f * kSliderH + kDropdownH + 3.f * kToggleH;
+    const float h = kPanelPad * 2.f + kHeadingH + kSliderH + kDropdownH + kToggleH;
     SectionPanel(dl, x, y, w, h, "DISPLAY");
     const float rx = x + kPanelPad, rw = w - kPanelPad * 2.f;
     float ry = y + kPanelPad + kHeadingH;
@@ -206,7 +207,18 @@ float SectionDisplay(ImDrawList* dl, UiModel& m, float x, float y, float w) {
     DropdownField(dl, "box_style", rx, ry, rw, kDropdownH, "Box Style", UiModel::kBoxStyles, kBoxStyleCount, &m.espBoxStyle);
     ry += kDropdownH;
     ToggleLine(dl, "esp_xray", rx, ry, rw, kToggleH, "X-Ray Body", &m.espXRay);
-    ry += kToggleH;
+    return y + h;
+}
+
+float DrawMemoryPage(ImDrawList* dl, UiModel& m, float x, float y, float w) {
+    const bool showEnemySize = m.enemyModelScaleEnabled;
+    const bool showPlayerSize = m.playerModelScaleEnabled;
+    const float h = kPanelPad * 2.f + kHeadingH + 2.f * kToggleH +
+                    (showEnemySize ? kSliderH : 0.f) + (showPlayerSize ? kSliderH : 0.f);
+    SectionPanel(dl, x, y, w, h, "MODEL SCALE");
+    const float rx = x + kPanelPad, rw = w - kPanelPad * 2.f;
+    float ry = y + kPanelPad + kHeadingH;
+    char v[24];
     if (!std::isfinite(m.enemyModelScale)) m.enemyModelScale = 1.f;
     if (!std::isfinite(m.playerModelScale)) m.playerModelScale = 1.f;
     const float minScale = Poseidon::kMinModelScale;
@@ -215,13 +227,19 @@ float SectionDisplay(ImDrawList* dl, UiModel& m, float x, float y, float w) {
     m.playerModelScale = std::clamp(m.playerModelScale, minScale, maxScale);
     ToggleLine(dl, "enemy_model_scale_enabled", rx, ry, rw, kToggleH, "Enemy Scale", &m.enemyModelScaleEnabled);
     ry += kToggleH;
-    std::snprintf(v, sizeof v, "%.2fx", m.enemyModelScale);
-    SliderLine(dl, "enemy_model_scale", rx, ry, rw, kSliderH, "Enemy Size", v, &m.enemyModelScale, minScale, maxScale, 0.05f);
-    ry += kSliderH;
+    if (showEnemySize) {
+        if (m.enemyModelScaleEnabled) {
+            std::snprintf(v, sizeof v, "%.2fx", m.enemyModelScale);
+            SliderLine(dl, "enemy_model_scale", rx, ry, rw, kSliderH, "Enemy Size", v, &m.enemyModelScale, minScale, maxScale, 0.05f);
+        }
+        ry += kSliderH;
+    }
     ToggleLine(dl, "player_model_scale_enabled", rx, ry, rw, kToggleH, "Player Scale", &m.playerModelScaleEnabled);
     ry += kToggleH;
-    std::snprintf(v, sizeof v, "%.2fx", m.playerModelScale);
-    SliderLine(dl, "player_model_scale", rx, ry, rw, kSliderH, "Player Size", v, &m.playerModelScale, minScale, maxScale, 0.05f);
+    if (showPlayerSize && m.playerModelScaleEnabled) {
+        std::snprintf(v, sizeof v, "%.2fx", m.playerModelScale);
+        SliderLine(dl, "player_model_scale", rx, ry, rw, kSliderH, "Player Size", v, &m.playerModelScale, minScale, maxScale, 0.05f);
+    }
     return y + h;
 }
 
@@ -459,20 +477,20 @@ float SectionDeviceSpoofer(ImDrawList* dl, float x, float y, float w) {
     const float btnH = 36.f;
     const float capH = FontHeight(f.caption);
     const float msgH = showMsg ? (capH + 6.f) : 0.f;
-    const float h = kPanelPad * 2.f + kHeadingH + kToggleH + 10.f + (capH + 6.f) * 2.f + 6.f + btnH + 4.f + msgH;
-    SectionPanel(dl, x, y, w, h, "DEVICE SPOOFER (HWID)");
+    const float h = kPanelPad * 2.f + kHeadingH + kToggleH + 10.f + btnH + 4.f + msgH;
+    SectionPanel(dl, x, y, w, h, "DEVICE SPOOFER");
 
     const float rx = x + kPanelPad, rw = w - kPanelPad * 2.f;
     float ry = y + kPanelPad + kHeadingH;
 
     bool spoofOn = DeviceIdSpoofer::enabled_for_next_launch();
-    if (ToggleLine(dl, "pref_hwid_spoof", rx, ry, rw, kToggleH, "HWID Spoofer", &spoofOn)) {
+    if (ToggleLine(dl, "pref_hwid_spoof", rx, ry, rw, kToggleH, "Device Spoofer", &spoofOn)) {
         DeviceIdSpoofer::set_enabled_for_next_launch(spoofOn);
         if (spoofOn) {
             DeviceIdSpoofer::activate_now();
-            sSpoofMsg = "Spoofer active";
+            sSpoofMsg = "Enabled";
         } else {
-            sSpoofMsg = "Spoofer disabled (restart app)";
+            sSpoofMsg = "Disabled (restart app)";
         }
         sSpoofMsgUntil = now + 3.0;
     }
@@ -480,23 +498,12 @@ float SectionDeviceSpoofer(ImDrawList* dl, float x, float y, float w) {
     RowDivider(dl, rx, ry, rw);
     ry += 10.f;
 
-    char statusLine[160];
-    std::snprintf(statusLine, sizeof statusLine, "Status: %s", DeviceIdSpoofer::status_message());
-    TextFit(dl, f.caption, ImVec2(rx + 4.f, ry), col::Text, statusLine, rw - 8.f);
-    ry += capH + 6.f;
-
-    char uuidLine[160];
-    const char* activeUuid = DeviceIdSpoofer::active_uuid_cstr();
-    std::snprintf(uuidLine, sizeof uuidLine, "ID: %s", (activeUuid && activeUuid[0]) ? activeUuid : "(original)");
-    TextFit(dl, f.caption, ImVec2(rx + 4.f, ry), col::TextDim, uuidLine, rw - 8.f);
-    ry += capH + 12.f;
-
-    if (ActionButton(dl, "##rotate_hwid", rx, ry, rw, btnH, "Rotate HWID (Unban Device)", true)) {
+    if (ActionButton(dl, "##rotate_hwid", rx, ry, rw, btnH, "Reset Device ID", true)) {
         DeviceIdSpoofer::set_enabled_for_next_launch(true);
         DeviceIdSpoofer::rotate_for_next_launch();
         DeviceIdSpoofer::clear_hariki_session();
         DeviceIdSpoofer::activate_now();
-        sSpoofMsg = "New HWID generated - restart app";
+        sSpoofMsg = "Reset done - restart app";
         sSpoofMsgUntil = now + 4.0;
     }
     ry += btnH + 4.f;
@@ -714,6 +721,7 @@ void Draw(UiModel& model, LogBuffer& /*log*/) {
         switch (model.tab) {
             case Tab::Esp:      endY = DrawEspPage(cdl, model, ox, origin.y, cw); break;
             case Tab::Aimbot:   endY = DrawAimbotPage(cdl, model, ox, origin.y, cw); break;
+            case Tab::Memory:   endY = DrawMemoryPage(cdl, model, ox, origin.y, cw); break;
             case Tab::Settings: endY = DrawSettingsPage(cdl, model, ox, origin.y, cw); break;
         }
     }
