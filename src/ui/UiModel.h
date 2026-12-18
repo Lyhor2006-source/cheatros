@@ -3,7 +3,7 @@
 
 namespace ui {
 
-enum class Tab { Esp, Aimbot, Settings };
+enum class Tab { Esp, Aimbot, Memory, Settings };
 
 // Unified Dev@0xposeidon_c2 UI state — synced every frame into Poseidon::CheatConfig.
 struct UiModel {
@@ -26,10 +26,6 @@ struct UiModel {
     bool espEnemyCount = false;
     float espRange = 600.f;           // m, 50..1200
     bool espXRay = false;
-    bool enemyModelScaleEnabled = false;
-    bool playerModelScaleEnabled = false;
-    float enemyModelScale = 1.f;
-    float playerModelScale = 1.f;
 
     // --- Aimbot tab ---
     bool masterAim = false;
@@ -52,6 +48,12 @@ struct UiModel {
     bool fovCircle = false;
     bool aimLine = false;
     int targetBone = 0;               // 0 = Dynamic Crosshair
+
+    // --- Memory tab (session only) ---
+    bool enemyModelScaleEnabled = false;
+    bool playerModelScaleEnabled = false;
+    float enemyModelScale = 1.f;
+    float playerModelScale = 1.f;
 
     // --- Settings tab ---
     bool espSpectatorCount = true;

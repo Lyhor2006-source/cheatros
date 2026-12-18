@@ -1969,6 +1969,7 @@ def _pb_esp_detail(fs, hs, config, distance):
 
 _PB_MODEL_SCALES = globals().get('_PB_MODEL_SCALES', {})
 _PB_MODEL_SCALE_LAST_TICK = None
+_PB_MODEL_SCALE_SESSION_STARTED = globals().get('_PB_MODEL_SCALE_SESSION_STARTED', time.time())
 
 
 def _pb_scale_components(value):
@@ -2021,7 +2022,8 @@ def _pb_sync_model_scales(config, local, enemies, now):
         value = config[slot]
         return value if 0.5 <= value <= 4.0 and abs(value - 1.0) > 1e-5 else 1.0
 
-    if not config or len(config) <= 71 or not 0 <= now - config[42] <= 5.0:
+    if (not config or len(config) <= 71 or config[42] < _PB_MODEL_SCALE_SESSION_STARTED or
+            not 0 <= now - config[42] <= 5.0):
         _pb_clear_model_scales()
         return
     enemy_factor, player_factor = factor(70), factor(71)

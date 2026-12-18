@@ -15,6 +15,7 @@ class ModelScaleTests(unittest.TestCase):
                      node.name in {'_pb_scale_components', '_pb_same_scale', '_pb_restore_model_scale',
                                    '_pb_clear_model_scales', '_pb_sync_model_scales', '_pb_try_model_scale'}]
         state = {'_PB_MODEL_SCALES': {}, '_PB_MODEL_SCALE_LAST_TICK': None,
+                 '_PB_MODEL_SCALE_SESSION_STARTED': 10.,
                  '_pb_target_alive': lambda entity: True}
         exec(compile(ast.Module(body=functions, type_ignores=[]), str(source), 'exec'), state)
 
@@ -44,6 +45,11 @@ class ModelScaleTests(unittest.TestCase):
         config[42], config[70], config[71] = 10., 1.5, .5
         sync = state['_pb_sync_model_scales']
         with patch.dict(sys.modules, modules):
+            config[42] = 9.9
+            sync(config, local, {1: enemy}, 10.)
+            self.assertEqual(enemy_tp.localScale, (1, 2, 1))
+            self.assertEqual(player_tp.localScale, (1, 1, 1))
+            config[42] = 10.
             sync(config, local, {1: enemy}, 10.)
             self.assertEqual(enemy_tp.localScale, (1.5, 3., 1.5))
             self.assertEqual(player_tp.localScale, (.5, .5, .5))
