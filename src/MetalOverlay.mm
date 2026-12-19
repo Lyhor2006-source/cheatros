@@ -603,8 +603,10 @@ static void InstallTouchHook(void) {
         const bool hasSnap = (snapPtr != nullptr);
         const bool hasDrawableEsp = hasSnap && (cfg.espMaster || cfg.aimShowLine) && !snapPtr->entities.empty();
         const bool wantFov = cfg.aimShowFovCircle && (cfg.aimMaster || cfg.aimSilent || cfg.aimSilent360 || cfg.aimSilent360Target);
-        const bool wantCounter = authorized && gPoseidonModel.espSpectatorCount;
-        [self updateSpectatorCounter:wantCounter count:(hasSnap ? snapPtr->spectatorCount : 0)];
+        const int specCount = hasSnap ? snapPtr->spectatorCount : 0;
+        const bool wantCounter = authorized && gPoseidonModel.espSpectatorCount &&
+                                 (specCount > 0 || gPoseidonModel.menuOpen);
+        [self updateSpectatorCounter:wantCounter count:specCount];
         const bool wantOverlayDraw = gPoseidonModel.menuOpen || (authorized && (hasDrawableEsp || wantFov));
         if (!wantOverlayDraw && _clearedIdle) {
             return;
