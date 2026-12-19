@@ -10,6 +10,9 @@
 #import <Security/Security.h>
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
+#ifndef POSEIDON_DEBUG_LOGS
+#define NSLog(...) ((void)0)
+#endif
 #include <pthread.h>
 #include <string>
 

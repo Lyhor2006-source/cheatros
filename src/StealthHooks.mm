@@ -394,6 +394,8 @@ void InstallStealthHooks() {
                 {"_dyld_get_image_name", (void*)hooked__dyld_get_image_name, (void**)&original__dyld_get_image_name},
                 {"_dyld_get_image_header", (void*)hooked__dyld_get_image_header, (void**)&original__dyld_get_image_header},
                 {"_dyld_get_image_vmaddr_slide", (void*)hooked__dyld_get_image_vmaddr_slide, (void**)&original__dyld_get_image_vmaddr_slide},
+                {"getenv", (void*)hooked_getenv, (void**)&original_getenv},
+                {"objc_copyClassNamesForImage", (void*)hooked_objc_copyClassNamesForImage, (void**)&original_objc_copyClassNamesForImage},
             };
             rebind_symbols(rebindings, sizeof(rebindings) / sizeof(rebindings[0]));
             NSLog(@"[Stealth] Installed dyld enumeration hooks via fishhook");

@@ -10,6 +10,9 @@
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 #import <objc/runtime.h>
+#ifndef POSEIDON_DEBUG_LOGS
+#define NSLog(...) ((void)0)
+#endif
 #import "../third_party/fishhook/fishhook.h"
 
 static BOOL g_forceIdleTimerDisabled = YES;
