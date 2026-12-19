@@ -486,20 +486,44 @@ static void InstallTouchHook(void) {
         _spectatorLabel = [[UILabel alloc] initWithFrame:CGRectZero];
         _spectatorLabel.userInteractionEnabled = NO;
         _spectatorLabel.textAlignment = NSTextAlignmentCenter;
-        _spectatorLabel.font = [UIFont monospacedDigitSystemFontOfSize:14.f weight:UIFontWeightSemibold];
-        _spectatorLabel.backgroundColor = [UIColor colorWithRed:0.086 green:0.078 blue:0.098 alpha:0.90];
-        _spectatorLabel.layer.cornerRadius = 8.f;
+        _spectatorLabel.backgroundColor = [UIColor colorWithRed:0.086 green:0.102 blue:0.125 alpha:0.86];
         _spectatorLabel.clipsToBounds = YES;
         [self addSubview:_spectatorLabel];
         _displayedSpectatorCount = -1;
     }
     if (count != _displayedSpectatorCount) {
         _displayedSpectatorCount = count;
-        _spectatorLabel.text = [NSString stringWithFormat:@"Spectators: %d", count];
-        _spectatorLabel.textColor = count > 0 ? [UIColor colorWithRed:1.f green:0.765 blue:0.255 alpha:1.f]
-                                             : [UIColor colorWithWhite:0.94 alpha:1.f];
+        UIFont* font = [UIFont monospacedDigitSystemFontOfSize:13.5f weight:UIFontWeightMedium];
+        UIColor* numColor = count > 0 ? [UIColor colorWithRed:0.93 green:0.78 blue:0.25 alpha:1.f]
+                                      : [UIColor colorWithWhite:0.92 alpha:1.f];
+        UIColor* labelColor = [UIColor colorWithRed:0.92 green:0.93 blue:0.95 alpha:1.f];
+
+        NSMutableAttributedString* attr = [[NSMutableAttributedString alloc] init];
+        if (@available(iOS 13.0, *)) {
+            UIImageSymbolConfiguration* cfg = [UIImageSymbolConfiguration configurationWithPointSize:13.f weight:UIImageSymbolWeightMedium];
+            UIImage* eye = [[UIImage systemImageNamed:@"eye.fill" withConfiguration:cfg]
+                imageWithTintColor:[UIColor whiteColor] renderingMode:UIImageRenderingModeAlwaysOriginal];
+            if (eye) {
+                NSTextAttachment* att = [[NSTextAttachment alloc] init];
+                att.image = eye;
+                const CGFloat yOff = (font.capHeight - eye.size.height) * 0.5f;
+                att.bounds = CGRectMake(0.f, yOff, eye.size.width, eye.size.height);
+                [attr appendAttributedString:[NSAttributedString attributedStringWithAttachment:att]];
+                [attr appendAttributedString:[[NSAttributedString alloc] initWithString:@"  " attributes:@{NSFontAttributeName: font}]];
+            }
+        }
+        NSString* numStr = [NSString stringWithFormat:@"%d ", count];
+        [attr appendAttributedString:[[NSAttributedString alloc] initWithString:numStr
+            attributes:@{NSFontAttributeName: font, NSForegroundColorAttributeName: numColor}]];
+        NSString* word = (count == 1) ? @"Spectator" : @"Spectators";
+        [attr appendAttributedString:[[NSAttributedString alloc] initWithString:word
+            attributes:@{NSFontAttributeName: font, NSForegroundColorAttributeName: labelColor}]];
+
+        _spectatorLabel.attributedText = attr;
         const CGSize text = [_spectatorLabel sizeThatFits:CGSizeMake(CGFLOAT_MAX, CGFLOAT_MAX)];
-        _spectatorLabelSize = CGSizeMake(text.width + 24.f, std::max<CGFloat>(40.f, text.height + 12.f));
+        const CGFloat pillH = std::max<CGFloat>(30.f, text.height + 10.f);
+        _spectatorLabelSize = CGSizeMake(text.width + 26.f, pillH);
+        _spectatorLabel.layer.cornerRadius = pillH * 0.5f;
     }
 
     auto& model = gPoseidonModel;
