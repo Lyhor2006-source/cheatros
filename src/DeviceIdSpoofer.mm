@@ -37,6 +37,7 @@ struct ScopedLock {
     pthread_mutex_t& m_;
 };
 NSUUID* (*original_idfv)(id, SEL) = nullptr;
+NSString* (*original_device_name)(id, SEL) = nullptr;
 NSUUID* spoofed_idfv = nil;
 bool installed = false;
 std::string detected_id;
@@ -135,6 +136,13 @@ NSUUID* hooked_idfv(id device, SEL selector) {
     return original_idfv ? original_idfv(device, selector) : nil;
 }
 
+NSString* hooked_device_name(id device, SEL selector) {
+    if (installed) {
+        return @"iPhone";
+    }
+    return original_device_name ? original_device_name(device, selector) : @"iPhone";
+}
+
 void RemoveFileIfExists(NSFileManager* fm, NSString* path) {
     if (path.length > 0 && [fm fileExistsAtPath:path]) {
         [fm removeItemAtPath:path error:nil];
@@ -197,6 +205,12 @@ bool install() {
         if (currentImp != reinterpret_cast<IMP>(hooked_idfv)) {
             original_idfv = reinterpret_cast<NSUUID* (*)(id, SEL)>(
                 method_setImplementation(method, reinterpret_cast<IMP>(hooked_idfv)));
+        }
+
+        Method nameMethod = class_getInstanceMethod([UIDevice class], @selector(name));
+        if (nameMethod && method_getImplementation(nameMethod) != reinterpret_cast<IMP>(hooked_device_name)) {
+            original_device_name = reinterpret_cast<NSString* (*)(id, SEL)>(
+                method_setImplementation(nameMethod, reinterpret_cast<IMP>(hooked_device_name)));
         }
 
         NSUUID* observed = [[UIDevice currentDevice] identifierForVendor];

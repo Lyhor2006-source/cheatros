@@ -213,7 +213,7 @@ float SectionDisplay(ImDrawList* dl, UiModel& m, float x, float y, float w) {
 float DrawMemoryPage(ImDrawList* dl, UiModel& m, float x, float y, float w) {
     const bool showEnemySize = m.enemyModelScaleEnabled;
     const bool showPlayerSize = m.playerModelScaleEnabled;
-    const float h = kPanelPad * 2.f + kHeadingH + 2.f * kToggleH +
+    const float h = kPanelPad * 2.f + kHeadingH + 3.f * kToggleH + 10.f +
                     (showEnemySize ? kSliderH : 0.f) + (showPlayerSize ? kSliderH : 0.f);
     SectionPanel(dl, x, y, w, h, "MODEL SCALE");
     const float rx = x + kPanelPad, rw = w - kPanelPad * 2.f;
@@ -240,6 +240,9 @@ float DrawMemoryPage(ImDrawList* dl, UiModel& m, float x, float y, float w) {
         std::snprintf(v, sizeof v, "%.2fx", m.playerModelScale);
         SliderLine(dl, "player_model_scale", rx, ry, rw, kSliderH, "Player Size", v, &m.playerModelScale, minScale, maxScale, 0.05f);
     }
+    ry += (showPlayerSize ? kSliderH : kToggleH) + 10.f;
+    RowDivider(dl, rx, ry - 5.f, rw);
+    ToggleLine(dl, "freeze_thrown_bombs", rx, ry, rw, kToggleH, "Freeze Thrown Bombs", &m.freezeThrownBombs);
     return y + h;
 }
 
@@ -478,13 +481,13 @@ float SectionDeviceSpoofer(ImDrawList* dl, float x, float y, float w) {
     const float capH = FontHeight(f.caption);
     const float msgH = showMsg ? (capH + 6.f) : 0.f;
     const float h = kPanelPad * 2.f + kHeadingH + kToggleH + 10.f + btnH + 4.f + msgH;
-    SectionPanel(dl, x, y, w, h, "DEVICE SPOOFER");
+    SectionPanel(dl, x, y, w, h, "FAKE DEVICE");
 
     const float rx = x + kPanelPad, rw = w - kPanelPad * 2.f;
     float ry = y + kPanelPad + kHeadingH;
 
     bool spoofOn = DeviceIdSpoofer::enabled_for_next_launch();
-    if (ToggleLine(dl, "pref_hwid_spoof", rx, ry, rw, kToggleH, "Device Spoofer", &spoofOn)) {
+    if (ToggleLine(dl, "pref_hwid_spoof", rx, ry, rw, kToggleH, "Fake Device", &spoofOn)) {
         DeviceIdSpoofer::set_enabled_for_next_launch(spoofOn);
         if (spoofOn) {
             DeviceIdSpoofer::activate_now();
@@ -498,7 +501,7 @@ float SectionDeviceSpoofer(ImDrawList* dl, float x, float y, float w) {
     RowDivider(dl, rx, ry, rw);
     ry += 10.f;
 
-    if (ActionButton(dl, "##rotate_hwid", rx, ry, rw, btnH, "Reset Device ID", true)) {
+    if (ActionButton(dl, "##rotate_hwid", rx, ry, rw, btnH, "Generate New Device", true)) {
         DeviceIdSpoofer::set_enabled_for_next_launch(true);
         DeviceIdSpoofer::rotate_for_next_launch();
         DeviceIdSpoofer::clear_hariki_session();
@@ -573,6 +576,7 @@ void SyncModelToCheatConfig(const UiModel& m) {
     cfg.playerModelScale = m.playerModelScale;
     cfg.enemyModelScaleEnabled = m.enemyModelScaleEnabled;
     cfg.playerModelScaleEnabled = m.playerModelScaleEnabled;
+    cfg.freezeThrownBombs = m.freezeThrownBombs;
     cfg.espBoxStyle   = m.espBoxStyle;
     cfg.espLineOrigin = m.espLineOrigin;
     cfg.espLineHeight = m.espLineHeight;
