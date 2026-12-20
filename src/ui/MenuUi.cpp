@@ -273,11 +273,13 @@ float DrawEspPage(ImDrawList* dl, UiModel& m, float ox, float oy, float cw) {
 }
 
 float DrawLootPage(ImDrawList* dl, UiModel& m, float x, float y, float w) {
-    const float controlH = kPanelPad * 2.f + kHeadingH + kToggleH + kSliderH + 42.f;
+    const float controlH = kPanelPad * 2.f + kHeadingH + kToggleH * 2.f + kSliderH + 42.f;
     SectionPanel(dl, x, y, w, controlH, "LOOT ESP");
     const float rx = x + kPanelPad, rw = w - 2.f * kPanelPad;
     float ry = y + kPanelPad + kHeadingH;
     ToggleLine(dl, "loot_esp", rx, ry, rw, kToggleH, "Show Selected Loot", &m.lootEsp);
+    ry += kToggleH;
+    ToggleLine(dl, "loot_teleport", rx, ry, rw, kToggleH, "Teleport Loot to Me", &m.lootTeleport);
     ry += kToggleH;
     if (!std::isfinite(m.espRange)) m.espRange = 600.f;
     m.espRange = std::clamp(m.espRange, 50.f, 1200.f);
@@ -651,6 +653,7 @@ void SyncModelToCheatConfig(const UiModel& m) {
     cfg.espEnemyCount = m.espEnemyCount;
     cfg.espXRay       = m.espXRay;
     cfg.lootEsp       = m.lootEsp;
+    cfg.lootTeleport  = m.lootTeleport;
     cfg.selectedLootPropIds = m.selectedLootPropIds;
     Poseidon::PythonBridge::Instance().SetLootSelection(m.selectedLootPropIds);
     cfg.enemyModelScale = m.enemyModelScale;

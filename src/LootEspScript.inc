@@ -7,7 +7,7 @@ import os
 import time
 
 _PB_LOOT_STATE = globals().setdefault('_PB_LOOT_STATE', {
-    'error': '', 'scanned': 0, 'matched': 0, 'published': 0,
+    'error': '', 'scanned': 0, 'matched': 0, 'published': 0, 'teleported': 0,
     'scan_ms': 0.0, 'max_scan_ms': 0.0, 'last_diag': 0.0})
 _PB_LOOT_TYPES = {
     'PropTypeGun': 1, 'PropTypeWildModeGun': 1,
@@ -15,6 +15,10 @@ _PB_LOOT_TYPES = {
 _PB_LOOT_PATH = os.path.join(_POSEIDON_DIR, '.loot_data.txt')
 _PB_LOOT_CATALOG_PATH = os.path.join(_POSEIDON_DIR, '.loot_catalog.txt')
 _PB_LOOT_CATALOG = globals().setdefault('_PB_LOOT_CATALOG', {})
+_PB_LOOT_ORIG_POS = globals().setdefault('_PB_LOOT_ORIG_POS', {})
+_PB_LOOT_TP_LAST = [0.0]
+_PB_LOOT_TP_INTERVAL = 0.25
+_PB_LOOT_TP_BATCH = 6
 
 
 def _pb_loot_load_catalog():
@@ -85,14 +89,127 @@ def _pb_loot_config():
         with open(os.path.join(_POSEIDON_DIR, 'aim_cfg.txt')) as stream:
             cfg = stream.read().split()
         if len(cfg) < 76 or not 0.0 <= time.time() - float(cfg[42]) <= 5.0:
-            return False, 600.0
+            return False, 600.0, False
         distance = float(cfg[75])
         if math.isnan(distance) or math.isinf(distance):
             distance = 600.0
-        return float(cfg[74]) >= 0.5, min(1200.0, max(50.0, distance))
+        teleport = len(cfg) >= 77 and float(cfg[76]) >= 0.5
+        return float(cfg[74]) >= 0.5, min(1200.0, max(50.0, distance)), teleport
     except Exception as exc:
         _PB_LOOT_STATE['error'] = 'Config: %s' % str(exc)[:100]
-        return False, 600.0
+        return False, 600.0, False
+
+
+def _pb_loot_make_vec(template, x, y, z):
+    if template is not None:
+        try:
+            return type(template)(x, y, z)
+        except Exception:
+            pass
+    try:
+        from libclaudia import Vector3
+        return Vector3(x, y, z)
+    except Exception:
+        return (x, y, z)
+
+
+def _pb_loot_set_pos(entity, tx, ty, tz):
+    moved = False
+    try:
+        entity.position = _pb_loot_make_vec(getattr(entity, 'position', None), tx, ty, tz)
+        moved = True
+    except Exception:
+        pass
+    try:
+        game_obj = getattr(entity, 'gameObject', None)
+        transform = getattr(game_obj, 'transform', None) if game_obj is not None else None
+        if transform is not None:
+            transform.position = _pb_loot_make_vec(getattr(transform, 'position', None), tx, ty, tz)
+            moved = True
+    except Exception:
+        pass
+    try:
+        model = getattr(entity, 'model', None)
+        if model is not None and hasattr(model, 'position'):
+            model.position = _pb_loot_make_vec(getattr(model, 'position', None), tx, ty, tz)
+            moved = True
+    except Exception:
+        pass
+    return moved
+
+
+def _pb_loot_restore_all():
+    if not _PB_LOOT_ORIG_POS:
+        return
+    for entity, (ox, oy, oz) in list(_PB_LOOT_ORIG_POS.values()):
+        try:
+            _pb_loot_set_pos(entity, ox, oy, oz)
+        except Exception:
+            pass
+    _PB_LOOT_ORIG_POS.clear()
+    _PB_LOOT_STATE['teleported'] = 0
+
+
+def _pb_loot_teleport_entity(entity, origin):
+    key = id(entity)
+    if key not in _PB_LOOT_ORIG_POS:
+        pos = entity.position
+        _PB_LOOT_ORIG_POS[key] = (entity, (float(pos.x), float(pos.y), float(pos.z)))
+    # Spread items slightly around player feet instead of stacking at one exact coordinate.
+    angle = (key % 360) * (math.pi / 180.0)
+    radius = 3.5 + (key % 5) * 0.8  # 0.35m..0.67m in BigWorld units (10 units = 1m)
+    tx = float(origin.x) + math.cos(angle) * radius
+    ty = float(origin.y)
+    tz = float(origin.z) + math.sin(angle) * radius
+    return _pb_loot_set_pos(entity, tx, ty, tz)
+
+
+def _pb_loot_teleport_scan(max_distance, selected):
+    local = BigWorld.player()
+    if local is None:
+        _PB_LOOT_STATE['teleported'] = 0
+        return 0
+    origin = local.position
+    limit_sq = (max_distance * 10.0) ** 2
+    near_sq = 12.0 ** 2  # Skip items already within 1.2m of player
+    scanned = 0
+    candidates = []
+    entities = BigWorld.entities
+    iterator = entities.itervalues() if hasattr(entities, 'itervalues') else iter(entities.values())
+    for entity in iterator:
+        if scanned >= 512:
+            break
+        scanned += 1
+        try:
+            kind = _pb_loot_kind(entity)
+            if not kind:
+                continue
+            prop_id = int(entity.propID)
+            if prop_id <= 0:
+                continue
+            _pb_loot_register(prop_id, kind)
+            if selected and prop_id not in selected:
+                continue
+            position = entity.position
+            dx = position.x - origin.x
+            dy = position.y - origin.y
+            dz = position.z - origin.z
+            distance_sq = dx * dx + dy * dy + dz * dz
+            if distance_sq <= near_sq or distance_sq > limit_sq:
+                continue
+            candidates.append((distance_sq, entity))
+        except Exception:
+            continue
+    candidates.sort(key=lambda row: row[0])
+    teleported = 0
+    for _, entity in candidates[:_PB_LOOT_TP_BATCH]:
+        try:
+            if _pb_loot_teleport_entity(entity, origin):
+                teleported += 1
+        except Exception:
+            continue
+    _PB_LOOT_STATE['teleported'] = teleported
+    return teleported
 
 
 def _pb_loot_publish(lines):
@@ -241,10 +358,19 @@ def _pb_loot_diagnostics(now):
 def _pb_loot_tick():
     delay = 1.0
     try:
-        enabled, max_distance = _pb_loot_config()
+        enabled, max_distance, teleport = _pb_loot_config()
+        started = time.time()
+        selected = _pb_loot_selection() if (enabled or teleport) else set()
+        if teleport:
+            if started - _PB_LOOT_TP_LAST[0] >= _PB_LOOT_TP_INTERVAL:
+                _PB_LOOT_TP_LAST[0] = started
+                _pb_loot_teleport_scan(max_distance, selected)
+                if _PB_LOOT_STATE.get('catalog_dirty'):
+                    _pb_loot_write_catalog()
+        else:
+            _PB_LOOT_TP_LAST[0] = 0.0
+            _pb_loot_restore_all()
         if enabled:
-            started = time.time()
-            selected = _pb_loot_selection()
             need_rescan = (
                 started - _PB_LOOT_CACHE_META[0] >= 0.40 or
                 _PB_LOOT_CACHE_META[1] != max_distance or
@@ -273,7 +399,7 @@ def _pb_loot_tick():
             _PB_LOOT_STATE['scanned'] = 0
             _PB_LOOT_STATE['matched'] = 0
             _PB_LOOT_STATE['scan_ms'] = 0.0
-            delay = 0.5
+            delay = 0.15 if teleport else 0.5
             if _PB_LOOT_STATE['published']:
                 _pb_loot_publish(['0'])
         _pb_loot_diagnostics(time.time())

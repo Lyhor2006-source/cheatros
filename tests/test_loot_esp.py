@@ -111,6 +111,65 @@ class LootEspTests(unittest.TestCase):
             self.assertLessEqual(len(projections), 80)
             self.assertEqual(len((Path(directory) / '.loot_data.txt').read_text().splitlines()), 49)
 
+    def test_teleport_selected_and_all_loot(self):
+        source = SCRIPT.read_text(encoding='utf-8')
+        source = source.split('R"POSEIDON_LOOT(\n', 1)[1].rsplit('\n)POSEIDON_LOOT"', 1)[0]
+        callbacks = []
+        bigworld = types.ModuleType('BigWorld')
+        bigworld.player = lambda: types.SimpleNamespace(position=Position(50, 5, 10))
+        gun = DtsProp(101, 'PropTypeGun', 100)
+        ammo = DtsProp(102, 'PropTypeBullet', 120)
+        scope_item = DtsProp(103, 'PropTypeGunComponentAim', 140)
+        far_gun = DtsProp(105, 'PropTypeGun', 12500)  # 1245m away -> beyond 1200m range
+        mid_gun = DtsProp(106, 'PropTypeGun', 8000)   # 795m away -> within 1200m range
+        other = OtherEntity()
+        bigworld.entities = {1: gun, 2: ammo, 3: scope_item, 4: far_gun, 5: mid_gun, 6: other}
+        bigworld.callback = lambda delay, fn: callbacks.append((delay, fn))
+        with tempfile.TemporaryDirectory() as directory, patch.dict(sys.modules, {'BigWorld': bigworld}):
+            cfg = Path(directory) / 'aim_cfg.txt'
+            selection = Path(directory) / '.loot_select.txt'
+            selection.write_text('101\n103\n106\n', encoding='ascii')
+
+            def write_cfg(tp_enabled):
+                values = ['0'] * 100
+                values[42] = str(time.time())
+                values[74] = '0'
+                values[75] = '1200'
+                values[76] = '1' if tp_enabled else '0'
+                cfg.write_text(' '.join(values), encoding='ascii')
+
+            write_cfg(True)
+            scope = {'_POSEIDON_DIR': directory}
+            exec(compile(source, str(SCRIPT), 'exec'), scope)
+            self.assertEqual(callbacks[0][0], 0.15)
+            self.assertEqual(scope['_PB_LOOT_STATE']['teleported'], 3)
+            # Placed near player (within 1m) with natural offset, not stacked identically.
+            for item in (gun, scope_item, mid_gun):
+                dist = ((item.position.x - 50.0) ** 2 + (item.position.z - 10.0) ** 2) ** 0.5
+                self.assertGreater(dist, 3.0)
+                self.assertLess(dist, 8.0)
+                self.assertEqual(item.position.y, 5.0)
+            self.assertEqual(ammo.position.x, 120)
+            self.assertEqual(far_gun.position.x, 12500)
+            self.assertEqual(other.position.x, 0)
+
+            # Empty selection pulls remaining in-range loot (ammo) after interval elapses.
+            selection.write_text('', encoding='ascii')
+            scope['_PB_LOOT_TP_LAST'][0] = 0.0
+            callbacks.pop(0)[1]()
+            self.assertEqual(scope['_PB_LOOT_STATE']['teleported'], 1)
+            ammo_dist = ((ammo.position.x - 50.0) ** 2 + (ammo.position.z - 10.0) ** 2) ** 0.5
+            self.assertLess(ammo_dist, 8.0)
+            self.assertEqual(far_gun.position.x, 12500)
+
+            # Disabling teleport restores all modified items to their original coordinates.
+            write_cfg(False)
+            callbacks.pop(0)[1]()
+            self.assertEqual(scope['_PB_LOOT_STATE']['teleported'], 0)
+            self.assertEqual((gun.position.x, gun.position.y, gun.position.z), (100.0, 0.0, 0.0))
+            self.assertEqual((ammo.position.x, ammo.position.y, ammo.position.z), (120.0, 0.0, 0.0))
+            self.assertEqual((scope_item.position.x, scope_item.position.y, scope_item.position.z), (140.0, 0.0, 0.0))
+
 
 if __name__ == '__main__':
     unittest.main()

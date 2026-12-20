@@ -28,6 +28,7 @@ struct UiModel {
     float espRange = 600.f;           // m, 50..1200
     bool espXRay = false;
     bool lootEsp = false;
+    bool lootTeleport = false;
     std::vector<int> selectedLootPropIds;
 
     // --- Aimbot tab ---
