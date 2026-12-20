@@ -735,10 +735,7 @@ void PythonBridge::WorkerLoop() {
         WriteLootSelection();
         ReadSurfaceData(w, h, sx, sy);
         const double now = SteadySeconds();
-        if (now - lastLootReadSec >= 0.1) {
-            lastLootReadSec = now;
-            ReadLootData(w, h, sx, sy);
-        }
+        ReadLootData(w, h, sx, sy);
         if (now - lastCatalogReadSec >= 0.5) {
             lastCatalogReadSec = now;
             ReadLootCatalog();
