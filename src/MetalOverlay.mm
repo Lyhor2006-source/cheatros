@@ -602,7 +602,7 @@ static void InstallTouchHook(void) {
         auto snapPtr = authorized ? Poseidon::PythonBridge::Instance().GetLatestSnapshot() : nullptr;
         auto lootPtr = authorized && cfg.lootEsp ? Poseidon::PythonBridge::Instance().GetLatestLoot() : nullptr;
         const bool hasSnap = (snapPtr != nullptr);
-        const bool hasLoot = lootPtr && !lootPtr->items.empty();
+        const bool hasLoot = lootPtr && !lootPtr->items.empty() && !cfg.selectedLootPropIds.empty();
         const bool hasDrawableEsp = hasSnap && (cfg.espMaster || cfg.aimShowLine) && !snapPtr->entities.empty();
         const bool wantFov = cfg.aimShowFovCircle && (cfg.aimMaster || cfg.aimSilent || cfg.aimSilent360 || cfg.aimSilent360Target);
         const int specCount = hasSnap ? snapPtr->spectatorCount : 0;

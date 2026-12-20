@@ -44,6 +44,7 @@ struct CheatConfig {
     bool espEnemyCount = true;
     bool espXRay = false;
     bool lootEsp = false;
+    std::vector<int> selectedLootPropIds;
     bool enemyModelScaleEnabled = false;
     bool playerModelScaleEnabled = false;
     float enemyModelScale = 1.f;
@@ -134,11 +135,22 @@ struct LootItem {
     float distance = 0.0f; // meters
     int propId = 0;
     int kind = 0; // 1 gun, 2 ammo, 3 scope
+    std::string name;
 };
 
 struct LootSnapshot {
     double timestampSec = 0.0;
     std::vector<LootItem> items;
+};
+
+struct LootCatalogItem {
+    int kind = 0;
+    int propId = 0;
+    std::string name;
+};
+
+struct LootCatalog {
+    std::vector<LootCatalogItem> items;
 };
 
 CheatConfig& GetConfig();

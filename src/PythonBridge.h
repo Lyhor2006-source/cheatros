@@ -3,6 +3,7 @@
 #include "CheatConfig.h"
 #include <memory>
 #include <string>
+#include <vector>
 
 namespace Poseidon {
 
@@ -14,9 +15,11 @@ public:
     void Stop();
 
     void UpdateScreenMetrics(float width, float height, float scaleX, float scaleY);
+    void SetLootSelection(const std::vector<int>& ids);
 
     std::shared_ptr<const EspSnapshot> GetLatestSnapshot() const;
     std::shared_ptr<const LootSnapshot> GetLatestLoot() const;
+    std::shared_ptr<const LootCatalog> GetLootCatalog() const;
 
     std::string GetStatus() const;
 
@@ -27,6 +30,8 @@ private:
     void WriteAimConfig(const CheatConfig& cfg, float screenW, float screenH, float scaleX, float scaleY);
     void ReadSurfaceData(float screenW, float screenH, float scaleX, float scaleY);
     void ReadLootData(float screenW, float screenH, float scaleX, float scaleY);
+    void ReadLootCatalog();
+    void WriteLootSelection();
 
     std::string workDir_;
     bool running_ = false;
@@ -37,6 +42,10 @@ private:
     float scaleY_ = 1.0f;
     std::shared_ptr<const EspSnapshot> latestSnap_;
     std::shared_ptr<const LootSnapshot> latestLoot_;
+    std::shared_ptr<const LootCatalog> lootCatalog_;
+    std::vector<int> lootSelection_;
+    std::vector<int> lootSelectionWritten_;
+    bool lootSelectionFileReady_ = false;
     std::string status_ = "Idle";
 };
 

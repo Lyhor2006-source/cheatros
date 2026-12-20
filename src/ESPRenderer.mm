@@ -25,18 +25,40 @@ static constexpr ImU32 kColLootScope    = IM_COL32(184, 143, 255, 235);
 
 void RenderLootOverlay(ImDrawList* drawList, const LootSnapshot& snap,
                        const CheatConfig& cfg) {
-    if (!drawList || !cfg.lootEsp) return;
+    if (!drawList || !cfg.lootEsp || cfg.selectedLootPropIds.empty()) return;
     const size_t count = std::min<size_t>(snap.items.size(), 48);
     for (size_t i = 0; i < count; ++i) {
         const LootItem& item = snap.items[i];
+        if (!std::binary_search(cfg.selectedLootPropIds.begin(),
+                                cfg.selectedLootPropIds.end(), item.propId)) continue;
         if (item.distance > cfg.espRange) continue;
         const char* kind = item.kind == 1 ? "Gun" : item.kind == 2 ? "Ammo" : "Scope";
         const ImU32 color = item.kind == 1 ? kColLootGun :
                             item.kind == 2 ? kColLootAmmo : kColLootScope;
-        char label[64];
-        std::snprintf(label, sizeof label, "%s #%d  %.0fm", kind, item.propId, item.distance);
-        drawList->AddCircleFilled(ImVec2(item.x, item.y), 2.5f, color, 8);
-        drawList->AddText(ImVec2(item.x + 5.0f, item.y - 7.0f), color, label);
+        char fallback[40], distance[24];
+        std::snprintf(fallback, sizeof fallback, "%s #%d", kind, item.propId);
+        std::snprintf(distance, sizeof distance, "%.0fm", item.distance);
+        const char* name = item.name.empty() ? fallback : item.name.c_str();
+        ImFont* font = ui::GetFonts().esp ? ui::GetFonts().esp : ImGui::GetFont();
+        ImGui::PushFont(font);
+        const float size = ImGui::GetFontSize();
+        const ImVec2 nameSize = ImGui::CalcTextSize(name);
+        const ImVec2 distanceSize = ImGui::CalcTextSize(distance);
+        const float height = std::max(nameSize.y, distanceSize.y) + 5.0f;
+        const float width = nameSize.x + distanceSize.x + 18.0f;
+        const float left = item.x - width * 0.5f;
+        const float top = item.y - height - 5.0f;
+        drawList->AddRectFilled(ImVec2(left, top), ImVec2(left + width, top + height),
+                                IM_COL32(14, 15, 20, 205), 4.5f);
+        drawList->AddRect(ImVec2(left, top), ImVec2(left + width, top + height),
+                          IM_COL32(255, 255, 255, 28), 4.5f, 0, 0.8f);
+        drawList->AddRectFilled(ImVec2(left + 4.0f, top + 2.0f),
+                                ImVec2(left + 6.0f, top + height - 2.0f), color, 1.0f);
+        drawList->AddText(font, size, ImVec2(left + 9.0f, top + 2.5f),
+                          IM_COL32(244, 246, 250, 255), name);
+        drawList->AddText(font, size, ImVec2(left + 12.0f + nameSize.x, top + 2.5f),
+                          color, distance);
+        ImGui::PopFont();
     }
 }
 

@@ -13,6 +13,71 @@ _PB_LOOT_TYPES = {
     'PropTypeGun': 1, 'PropTypeWildModeGun': 1,
     'PropTypeBullet': 2, 'PropTypeGunComponentAim': 3}
 _PB_LOOT_PATH = os.path.join(_POSEIDON_DIR, '.loot_data.txt')
+_PB_LOOT_CATALOG_PATH = os.path.join(_POSEIDON_DIR, '.loot_catalog.txt')
+_PB_LOOT_CATALOG = globals().setdefault('_PB_LOOT_CATALOG', {})
+
+
+def _pb_loot_load_catalog():
+    if _PB_LOOT_CATALOG:
+        return
+    try:
+        with open(_PB_LOOT_CATALOG_PATH) as stream:
+            for line in stream:
+                if len(_PB_LOOT_CATALOG) >= 512:
+                    break
+                fields = line.strip().split('|', 1)
+                if len(fields) != 2:
+                    continue
+                kind, prop_id = [int(value) for value in fields[0].split()]
+                if kind in (1, 2, 3) and prop_id > 0:
+                    _PB_LOOT_CATALOG[prop_id] = (kind, fields[1][:40])
+    except (IOError, OSError):
+        pass
+
+
+def _pb_loot_name(prop_id, kind):
+    fallback = ('Gun', 'Ammo', 'Scope')[kind - 1] + ' #' + str(prop_id)
+    try:
+        import dts_appearance_utils
+        name = dts_appearance_utils.getDtsPropName(prop_id)
+        if hasattr(name, 'encode'):
+            name = name.encode('ascii', 'ignore')
+        if not isinstance(name, str):
+            name = name.decode('ascii', 'ignore')
+        name = ''.join(ch for ch in name if 32 <= ord(ch) < 127 and ch != '|')[:40].strip()
+        return name or fallback
+    except Exception:
+        return fallback
+
+
+def _pb_loot_register(prop_id, kind):
+    if prop_id in _PB_LOOT_CATALOG or len(_PB_LOOT_CATALOG) >= 512:
+        return
+    _PB_LOOT_CATALOG[prop_id] = (kind, _pb_loot_name(prop_id, kind))
+    _PB_LOOT_STATE['catalog_dirty'] = True
+
+
+def _pb_loot_write_catalog():
+    path = _PB_LOOT_CATALOG_PATH + '.new'
+    with open(path, 'w') as stream:
+        for prop_id, (kind, name) in sorted(_PB_LOOT_CATALOG.items(),
+                                            key=lambda row: (row[1][0], row[1][1], row[0])):
+            stream.write('%d %d|%s\n' % (kind, prop_id, name))
+    try:
+        os.rename(path, _PB_LOOT_CATALOG_PATH)
+    except OSError:
+        os.remove(_PB_LOOT_CATALOG_PATH)
+        os.rename(path, _PB_LOOT_CATALOG_PATH)
+    _PB_LOOT_STATE['catalog_dirty'] = False
+
+
+def _pb_loot_selection():
+    try:
+        with open(os.path.join(_POSEIDON_DIR, '.loot_select.txt')) as stream:
+            return set(int(value) for value in stream.read().split()[:512]
+                       if int(value) > 0)
+    except Exception:
+        return set()
 
 
 def _pb_loot_config():
@@ -52,7 +117,7 @@ def _pb_loot_kind(entity):
     return _PB_LOOT_TYPES.get(data.PROP_TYPE.__class__.__name__, 0)
 
 
-def _pb_loot_scan(max_distance):
+def _pb_loot_scan(max_distance, selected):
     local = BigWorld.player()
     if local is None:
         return ['0']
@@ -77,6 +142,12 @@ def _pb_loot_scan(max_distance):
         try:
             kind = _pb_loot_kind(entity)
             if not kind:
+                continue
+            prop_id = int(entity.propID)
+            if prop_id <= 0:
+                continue
+            _pb_loot_register(prop_id, kind)
+            if prop_id not in selected:
                 continue
             position = entity.position
             dx = position.x - origin.x
@@ -107,8 +178,9 @@ def _pb_loot_scan(max_distance):
                 continue
             prop_id = int(entity.propID)
             distance = distance_sq ** 0.5 * 0.1
-            rows.append('%d %.4f %.4f %.2f %d' %
-                        (kind, x, y, distance, prop_id))
+            name = _PB_LOOT_CATALOG[prop_id][1]
+            rows.append('%d %.4f %.4f %.2f %d|%s' %
+                        (kind, x, y, distance, prop_id, name))
         except Exception:
             continue
     return [str(int(mode))] + rows
@@ -134,7 +206,12 @@ def _pb_loot_tick():
         enabled, max_distance = _pb_loot_config()
         if enabled:
             started = time.time()
-            rows = _pb_loot_scan(max_distance)
+            selected = _pb_loot_selection()
+            rows = _pb_loot_scan(max_distance, selected)
+            if _PB_LOOT_STATE.get('catalog_dirty'):
+                _pb_loot_write_catalog()
+            _PB_LOOT_STATE['catalog_count'] = len(_PB_LOOT_CATALOG)
+            _PB_LOOT_STATE['selected_count'] = len(selected)
             elapsed_ms = (time.time() - started) * 1000.0
             _PB_LOOT_STATE['scan_ms'] = round(elapsed_ms, 3)
             _PB_LOOT_STATE['max_scan_ms'] = max(_PB_LOOT_STATE['max_scan_ms'], elapsed_ms)
@@ -157,6 +234,7 @@ def _pb_loot_tick():
 
 
 if not globals().get('_PB_LOOT_LOOP', False):
+    _pb_loot_load_catalog()
     globals()['_PB_LOOT_LOOP'] = True
     _pb_loot_tick()
 )POSEIDON_LOOT"

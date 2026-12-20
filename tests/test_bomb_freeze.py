@@ -23,7 +23,27 @@ class BombFreezeTests(unittest.TestCase):
 
         calls = []
 
-        class DtsBombSummonEntity:
+        class iDtsExplode:
+            def doExplode(self):
+                calls.append('base-doExplode')
+
+            def onExploded(self):
+                calls.append('base-onExploded')
+
+            def damageCheck(self):
+                calls.append('base-damageCheck')
+
+            def stopEffect(self):
+                calls.append('base-stopEffect')
+
+        class iDtsMultipleExplode:
+            def doExplode(self):
+                calls.append('multiple-doExplode')
+
+            def stopEffect(self):
+                calls.append('multiple-stopEffect')
+
+        class DtsBombSummonEntity(iDtsExplode):
             def __init__(self):
                 self.throwPos = Vector3(3, 4, 5)
                 self.gameObject = types.SimpleNamespace(
@@ -56,6 +76,10 @@ class BombFreezeTests(unittest.TestCase):
         bomb_module.DtsBombSummonEntity = DtsBombSummonEntity
         carrier_module = types.ModuleType('entities.DtsBombCarrierSummonEntity')
         carrier_module.DtsBombCarrierSummonEntity = DtsBombCarrierSummonEntity
+        explode_module = types.ModuleType('entities.iDtsExplode')
+        explode_module.iDtsExplode = iDtsExplode
+        multiple_module = types.ModuleType('entities.iDtsMultipleExplode')
+        multiple_module.iDtsMultipleExplode = iDtsMultipleExplode
 
         with tempfile.TemporaryDirectory() as directory:
             config = Path(directory) / 'aim_cfg.txt'
@@ -69,7 +93,9 @@ class BombFreezeTests(unittest.TestCase):
             write_config(False)
             modules = {'BigWorld': bigworld, 'libclaudia': libclaudia,
                        bomb_module.__name__: bomb_module,
-                       carrier_module.__name__: carrier_module}
+                       carrier_module.__name__: carrier_module,
+                       explode_module.__name__: explode_module,
+                       multiple_module.__name__: multiple_module}
             namespace = {'_POSEIDON_DIR': directory}
             with patch.dict(sys.modules, modules):
                 exec(compile(source, str(SCRIPT), 'exec'), namespace)
@@ -77,9 +103,22 @@ class BombFreezeTests(unittest.TestCase):
                 bomb.initMotor()
                 self.assertEqual(calls, ['initMotor'])
 
+                explosion = iDtsExplode()
+                explosion.explodeSfx = types.SimpleNamespace(Stop=lambda: calls.append('sfx-stop'))
+                explosion.explodeSubSfx = []
+                bigworld.entities[2] = explosion
+
                 write_config(True)
                 callbacks.pop(0)()
                 self.assertEqual(namespace['_PB_BOMB_STATE']['enabled'], True)
+                self.assertIn('sfx-stop', calls)
+                self.assertIn('base-stopEffect', calls)
+                self.assertEqual(len(namespace['_PB_BOMB_STATE']['classes']), 4)
+                self.assertEqual(namespace['_PB_BOMB_STATE']['visible_effects'], 1)
+                calls[:] = ['initMotor']
+                explosion.doExplode()
+                iDtsMultipleExplode().doExplode()
+                self.assertEqual(calls, ['initMotor'])
                 bomb.initMotor()
                 self.assertEqual((bomb.gameObject.transform.position.x,
                                   bomb.gameObject.transform.position.y,
@@ -112,7 +151,9 @@ class BombFreezeTests(unittest.TestCase):
                 callbacks.pop(0)()
                 bomb.onMotorHit()
                 carrier.initMotor()
-                self.assertEqual(calls, ['initMotor', 'onMotorHit', 'carrier-initMotor'])
+                explosion.doExplode()
+                self.assertEqual(calls, ['initMotor', 'onMotorHit', 'carrier-initMotor',
+                                         'base-doExplode'])
 
                 write_config(True, time.time() - 10)
                 callbacks.pop(0)()

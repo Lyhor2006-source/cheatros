@@ -111,6 +111,8 @@ void PythonBridge::Start() {
         workDir_ = dir.UTF8String ? dir.UTF8String : "/tmp";
         std::remove((workDir_ + "/.surface_data.bin").c_str());
         std::remove((workDir_ + "/.loot_data.txt").c_str());
+        std::remove((workDir_ + "/.loot_select.txt").c_str());
+        lootSelectionFileReady_ = false;
     }
 
     running_ = true;
@@ -130,6 +132,11 @@ void PythonBridge::UpdateScreenMetrics(float width, float height, float scaleX, 
     scaleY_  = scaleY;
 }
 
+void PythonBridge::SetLootSelection(const std::vector<int>& ids) {
+    std::lock_guard<std::mutex> lock(gBridgeMtx);
+    if (lootSelection_ != ids) lootSelection_ = ids;
+}
+
 std::shared_ptr<const EspSnapshot> PythonBridge::GetLatestSnapshot() const {
     std::lock_guard<std::mutex> lock(gBridgeMtx);
     if (!latestSnap_ || SteadySeconds() - latestSnap_->timestampSec > 0.35) return nullptr;
@@ -140,6 +147,11 @@ std::shared_ptr<const LootSnapshot> PythonBridge::GetLatestLoot() const {
     std::lock_guard<std::mutex> lock(gBridgeMtx);
     if (!latestLoot_ || SteadySeconds() - latestLoot_->timestampSec > 1.0) return nullptr;
     return latestLoot_;
+}
+
+std::shared_ptr<const LootCatalog> PythonBridge::GetLootCatalog() const {
+    std::lock_guard<std::mutex> lock(gBridgeMtx);
+    return lootCatalog_;
 }
 
 std::string PythonBridge::GetStatus() const {
@@ -601,6 +613,7 @@ void PythonBridge::ReadLootData(float screenW, float screenH, float scaleX, floa
     while (cursor < end && snap->items.size() < 80) {
         const char* lineEnd = static_cast<const char*>(std::memchr(cursor, '\n', end - cursor));
         if (!lineEnd) lineEnd = end;
+        const char* divider = static_cast<const char*>(std::memchr(cursor, '|', lineEnd - cursor));
         const char* p = cursor;
         LootItem item;
         float rawX = 0.0f, rawY = 0.0f;
@@ -609,6 +622,9 @@ void PythonBridge::ReadLootData(float screenW, float screenH, float scaleX, floa
             ParseInt(p, lineEnd, item.propId) && item.kind >= 1 && item.kind <= 3 &&
             std::isfinite(rawX) && std::isfinite(rawY) && std::isfinite(item.distance) &&
             item.distance >= 0.0f && item.distance <= 1200.0f) {
+            if (divider && lineEnd > divider + 1) {
+                item.name.assign(divider + 1, std::min<size_t>(lineEnd - divider - 1, 48));
+            }
             const auto pt = MapProjectedPoint(rawX, rawY, screenW, screenH, scaleX, scaleY, mode);
             item.x = pt.first;
             item.y = pt.second;
@@ -623,8 +639,74 @@ void PythonBridge::ReadLootData(float screenW, float screenH, float scaleX, floa
     latestLoot_ = std::move(snap);
 }
 
+void PythonBridge::WriteLootSelection() {
+    std::vector<int> selected;
+    {
+        std::lock_guard<std::mutex> lock(gBridgeMtx);
+        if (lootSelectionFileReady_ && lootSelection_ == lootSelectionWritten_) return;
+        selected = lootSelection_;
+    }
+    const std::string path = workDir_ + "/.loot_select.txt";
+    const std::string temporary = path + ".new";
+    std::FILE* file = std::fopen(temporary.c_str(), "wb");
+    if (!file) return;
+    size_t count = 0;
+    for (int id : selected) {
+        if (id <= 0 || count >= 512) continue;
+        std::fprintf(file, "%d\n", id);
+        ++count;
+    }
+    const bool written = std::ferror(file) == 0;
+    std::fclose(file);
+    if (!written || std::rename(temporary.c_str(), path.c_str()) != 0) return;
+    std::lock_guard<std::mutex> lock(gBridgeMtx);
+    lootSelectionWritten_ = std::move(selected);
+    lootSelectionFileReady_ = (lootSelection_ == lootSelectionWritten_);
+}
+
+void PythonBridge::ReadLootCatalog() {
+    const std::string path = workDir_ + "/.loot_catalog.txt";
+    struct stat st{};
+    if (stat(path.c_str(), &st) != 0 || st.st_size <= 0 || st.st_size > 65536) return;
+    static time_t lastSec = 0;
+    static long lastNsec = 0;
+    static off_t lastSize = -1;
+    if (st.st_mtimespec.tv_sec == lastSec && st.st_mtimespec.tv_nsec == lastNsec &&
+        st.st_size == lastSize) return;
+    lastSec = st.st_mtimespec.tv_sec;
+    lastNsec = st.st_mtimespec.tv_nsec;
+    lastSize = st.st_size;
+    std::string raw(static_cast<size_t>(st.st_size), '\0');
+    std::FILE* file = std::fopen(path.c_str(), "rb");
+    if (!file) return;
+    const size_t got = std::fread(&raw[0], 1, raw.size(), file);
+    std::fclose(file);
+    if (got == 0) return;
+    raw.resize(got);
+    auto catalog = std::make_shared<LootCatalog>();
+    const char* cursor = raw.data();
+    const char* end = cursor + raw.size();
+    while (cursor < end && catalog->items.size() < 512) {
+        const char* lineEnd = static_cast<const char*>(std::memchr(cursor, '\n', end - cursor));
+        if (!lineEnd) lineEnd = end;
+        const char* divider = static_cast<const char*>(std::memchr(cursor, '|', lineEnd - cursor));
+        const char* p = cursor;
+        LootCatalogItem item;
+        if (divider && ParseInt(p, divider, item.kind) && ParseInt(p, divider, item.propId) &&
+            item.kind >= 1 && item.kind <= 3 && item.propId > 0 &&
+            lineEnd > divider + 1) {
+            item.name.assign(divider + 1, std::min<size_t>(lineEnd - divider - 1, 48));
+            catalog->items.push_back(std::move(item));
+        }
+        cursor = lineEnd < end ? lineEnd + 1 : end;
+    }
+    std::lock_guard<std::mutex> lock(gBridgeMtx);
+    lootCatalog_ = std::move(catalog);
+}
+
 void PythonBridge::WorkerLoop() {
     double lastLootReadSec = 0.0;
+    double lastCatalogReadSec = 0.0;
     while (true) {
         float w = 0.0f, h = 0.0f, sx = 1.0f, sy = 1.0f;
         {
@@ -650,11 +732,16 @@ void PythonBridge::WorkerLoop() {
         }
 
         WriteAimConfig(GetConfig(), w, h, sx, sy);
+        WriteLootSelection();
         ReadSurfaceData(w, h, sx, sy);
         const double now = SteadySeconds();
         if (now - lastLootReadSec >= 0.1) {
             lastLootReadSec = now;
             ReadLootData(w, h, sx, sy);
+        }
+        if (now - lastCatalogReadSec >= 0.5) {
+            lastCatalogReadSec = now;
+            ReadLootCatalog();
         }
 
         const bool inMatch = (GetLatestSnapshot() != nullptr);

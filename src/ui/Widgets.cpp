@@ -144,6 +144,17 @@ void DrawIcon(ImDrawList* dl, Icon icon, ImVec2 c, float s, ImU32 color) {
             dl->PathStroke(color, 0, t);
             break;
         }
+        case Icon::Loot: {
+            dl->AddRect(ImVec2(c.x - s * 0.4f, c.y - s * 0.2f),
+                        ImVec2(c.x + s * 0.4f, c.y + s * 0.37f), color, 2.f, 0, t);
+            dl->AddLine(ImVec2(c.x - s * 0.43f, c.y - s * 0.2f),
+                        ImVec2(c.x, c.y - s * 0.43f), color, t);
+            dl->AddLine(ImVec2(c.x, c.y - s * 0.43f),
+                        ImVec2(c.x + s * 0.43f, c.y - s * 0.2f), color, t);
+            dl->AddLine(ImVec2(c.x, c.y - s * 0.18f),
+                        ImVec2(c.x, c.y + s * 0.35f), color, t);
+            break;
+        }
     }
 }
 

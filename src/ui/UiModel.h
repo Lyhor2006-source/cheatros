@@ -1,9 +1,10 @@
 #pragma once
 #include <cstddef>
+#include <vector>
 
 namespace ui {
 
-enum class Tab { Esp, Aimbot, Memory, Settings };
+enum class Tab { Esp, Aimbot, Memory, Loot, Settings };
 
 // Unified Dev@0xposeidon_c2 UI state — synced every frame into Poseidon::CheatConfig.
 struct UiModel {
@@ -27,6 +28,7 @@ struct UiModel {
     float espRange = 600.f;           // m, 50..1200
     bool espXRay = false;
     bool lootEsp = false;
+    std::vector<int> selectedLootPropIds;
 
     // --- Aimbot tab ---
     bool masterAim = false;

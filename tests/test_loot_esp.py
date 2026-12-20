@@ -45,8 +45,14 @@ class LootEspTests(unittest.TestCase):
             6: OtherEntity(),
         }
         bigworld.callback = lambda delay, fn: callbacks.append((delay, fn))
-        with tempfile.TemporaryDirectory() as directory, patch.dict(sys.modules, {'BigWorld': bigworld}):
+        names = types.ModuleType('dts_appearance_utils')
+        names.getDtsPropName = lambda prop_id: {101: 'AK-47', 102: 'Rifle ammo',
+                                                103: '4x Scope'}.get(prop_id, '')
+        with tempfile.TemporaryDirectory() as directory, patch.dict(
+                sys.modules, {'BigWorld': bigworld, 'dts_appearance_utils': names}):
             cfg = Path(directory) / 'aim_cfg.txt'
+            selection = Path(directory) / '.loot_select.txt'
+            selection.write_text('101\n103\n', encoding='ascii')
 
             def config(enabled):
                 values = ['0'] * 100
@@ -62,8 +68,16 @@ class LootEspTests(unittest.TestCase):
             self.assertEqual(callbacks[0][0], 0.35)
             rows = (Path(directory) / '.loot_data.txt').read_text().splitlines()
             self.assertEqual(rows[0], '1')
-            self.assertEqual([int(row.split()[0]) for row in rows[1:]], [1, 2, 3])
-            self.assertEqual([int(row.split()[-1]) for row in rows[1:]], [101, 102, 103])
+            self.assertEqual([int(row.split()[0]) for row in rows[1:]], [1, 3])
+            self.assertEqual([int(row.split('|')[0].split()[-1]) for row in rows[1:]], [101, 103])
+            self.assertEqual([row.split('|')[1] for row in rows[1:]], ['AK-47', '4x Scope'])
+            catalog = (Path(directory) / '.loot_catalog.txt').read_text()
+            self.assertIn('2 102|Rifle ammo', catalog)
+            selection.write_text('102\n', encoding='ascii')
+            callbacks.pop(0)[1]()
+            rows = (Path(directory) / '.loot_data.txt').read_text().splitlines()
+            self.assertEqual(len(rows), 2)
+            self.assertIn('102|Rifle ammo', rows[1])
             config(False)
             callbacks.pop(0)[1]()
             self.assertEqual((Path(directory) / '.loot_data.txt').read_text().strip(), '0')
@@ -84,6 +98,8 @@ class LootEspTests(unittest.TestCase):
             values[74] = '1'
             values[75] = '1200'
             (Path(directory) / 'aim_cfg.txt').write_text(' '.join(values), encoding='ascii')
+            (Path(directory) / '.loot_select.txt').write_text(
+                '\n'.join(str(i) for i in range(1, 513)), encoding='ascii')
             projections = []
             def project(position):
                 projections.append(position)

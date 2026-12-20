@@ -1,6 +1,6 @@
 R"POSEIDON_BOMB(
 # -*- coding: utf-8 -*-
-# ROS Hariki iOS v155: local visual freeze for DtsBombSummonEntity instances.
+# ROS Hariki iOS v155: freeze thrown bombs and suppress explosion visuals.
 import BigWorld
 import json
 import os
@@ -10,7 +10,14 @@ import time
 _PB_BOMB_STATE = globals().setdefault('_PB_BOMB_STATE', {
     'enabled': False, 'error': '', 'intercepts': {}, 'last_diag': 0.0,
     'last_import': 0.0,
-    'hooked': {}, 'classes': [], 'stopped': set(), 'visible': 0})
+    'hooked': {}, 'classes': [], 'bomb_classes': [], 'effect_classes': [],
+    'stopped': set(), 'effect_stopped': set(), 'visible': 0, 'visible_effects': 0})
+for _key, _empty in (('bomb_classes', []), ('effect_classes', []),
+                     ('effect_stopped', set()), ('visible_effects', 0)):
+    _PB_BOMB_STATE.setdefault(_key, _empty)
+
+_PB_BOMB_NAMES = ('DtsBombSummonEntity', 'DtsBombCarrierSummonEntity')
+_PB_EXPLOSION_NAMES = ('iDtsExplode', 'iDtsMultipleExplode')
 
 
 def _pb_bomb_config():
@@ -58,12 +65,12 @@ def _pb_bomb_wrapper(original, method):
 def _pb_bomb_patch_class(cls, class_name):
     if cls is None or cls in _PB_BOMB_STATE['classes']:
         return
-    methods = (
-        'initMotor', 'onMotorHit', 'onMotorTimeOut', 'onMotorTouchGround',
-        'onMotorTouchBreakElement', '_delayExplode',
-        'doExploedAndNotifyServer', 'doExplode', 'onExploded',
-        'damageFlowControl', 'damageCheck',
-        'loadSfx', 'loadFlashSfx', 'bindBombEffect')
+    methods = ('doExploedAndNotifyServer', 'doExplode', 'onExploded',
+               'damageFlowControl', 'damageCheck')
+    if class_name in _PB_BOMB_NAMES:
+        methods += ('initMotor', 'onMotorHit', 'onMotorTimeOut',
+                    'onMotorTouchGround', 'onMotorTouchBreakElement',
+                    '_delayExplode', 'loadSfx', 'loadFlashSfx', 'bindBombEffect')
     installed = 0
     for method in methods:
         original = getattr(cls, method, None)
@@ -80,12 +87,16 @@ def _pb_bomb_patch_class(cls, class_name):
                 class_name, method, str(exc)[:80])
     if installed:
         _PB_BOMB_STATE['classes'].append(cls)
+        if class_name in _PB_BOMB_NAMES:
+            _PB_BOMB_STATE['bomb_classes'].append(cls)
+        else:
+            _PB_BOMB_STATE['effect_classes'].append(cls)
 
 
 def _pb_bomb_install():
-    if len(_PB_BOMB_STATE['classes']) >= 2:
+    if len(_PB_BOMB_STATE['classes']) >= 4:
         return
-    target_names = ('DtsBombSummonEntity', 'DtsBombCarrierSummonEntity')
+    target_names = _PB_BOMB_NAMES + _PB_EXPLOSION_NAMES
     now = time.time()
     if (_PB_BOMB_STATE['enabled'] and
             now - _PB_BOMB_STATE['last_import'] >= 1.0):
@@ -115,29 +126,67 @@ def _pb_bomb_install():
 
 def _pb_bomb_stop_existing():
     seen = set()
+    effect_seen = set()
     visible = 0
-    classes = tuple(_PB_BOMB_STATE['classes'])
-    if not classes:
+    visible_effects = 0
+    bomb_classes = tuple(_PB_BOMB_STATE['bomb_classes'])
+    effect_classes = tuple(_PB_BOMB_STATE['effect_classes'])
+    if not bomb_classes and not effect_classes:
         _PB_BOMB_STATE['visible'] = 0
         return
     for entity in list(BigWorld.entities.values()):
-        if not isinstance(entity, classes):
-            continue
-        visible += 1
         key = id(entity)
-        seen.add(key)
-        if key in _PB_BOMB_STATE['stopped']:
-            continue
-        motor = getattr(entity, '_motor', None)
-        if motor is None:
-            continue
-        try:
-            motor.Stop()
-            _PB_BOMB_STATE['stopped'].add(key)
-        except Exception as exc:
-            _PB_BOMB_STATE['error'] = 'Motor.Stop: %s' % str(exc)[:100]
+        if bomb_classes and isinstance(entity, bomb_classes):
+            visible += 1
+            seen.add(key)
+            if key not in _PB_BOMB_STATE['stopped']:
+                motor = getattr(entity, '_motor', None)
+                if motor is not None:
+                    try:
+                        motor.Stop()
+                        _PB_BOMB_STATE['stopped'].add(key)
+                    except Exception as exc:
+                        _PB_BOMB_STATE['error'] = 'Motor.Stop: %s' % str(exc)[:100]
+        if effect_classes and isinstance(entity, effect_classes):
+            visible_effects += 1
+            effect_seen.add(key)
+            if key not in _PB_BOMB_STATE['effect_stopped']:
+                if _pb_bomb_stop_effect(entity):
+                    _PB_BOMB_STATE['effect_stopped'].add(key)
     _PB_BOMB_STATE['stopped'].intersection_update(seen)
+    _PB_BOMB_STATE['effect_stopped'].intersection_update(effect_seen)
     _PB_BOMB_STATE['visible'] = visible
+    _PB_BOMB_STATE['visible_effects'] = visible_effects
+
+
+def _pb_bomb_stop_effect(entity):
+    stopped = False
+    present = False
+    for name in ('explodeSfx', 'explodeSubSfx'):
+        try:
+            effects = getattr(entity, name, None)
+            if isinstance(effects, dict):
+                effects = effects.values()
+            elif not isinstance(effects, (tuple, list, set)):
+                effects = (effects,)
+            for effect in effects:
+                if effect is None:
+                    continue
+                present = True
+                stop = getattr(effect, 'Stop', None)
+                if callable(stop):
+                    stop()
+                    stopped = True
+        except Exception as exc:
+            _PB_BOMB_STATE['error'] = 'Effect.Stop: %s' % str(exc)[:100]
+    try:
+        cleanup = getattr(entity, 'stopEffect', None)
+        if present and callable(cleanup):
+            cleanup()
+            stopped = True
+    except Exception as exc:
+        _PB_BOMB_STATE['error'] = 'stopEffect: %s' % str(exc)[:100]
+    return stopped
 
 
 def _pb_bomb_diagnostics(now):
@@ -149,13 +198,19 @@ def _pb_bomb_diagnostics(now):
         'hooked_methods': len(_PB_BOMB_STATE['hooked']),
         'hooked_classes': [cls.__name__ for cls in _PB_BOMB_STATE['classes']],
         'visible_bombs': _PB_BOMB_STATE['visible'],
+        'visible_explosion_entities': _PB_BOMB_STATE['visible_effects'],
+        'stopped_explosion_entities': len(_PB_BOMB_STATE['effect_stopped']),
         'intercepts': dict(_PB_BOMB_STATE['intercepts']),
         'error': _PB_BOMB_STATE['error']}
     path = os.path.join(_POSEIDON_DIR, 'bomb-freeze-state.json')
     try:
         with open(path + '.new', 'w') as stream:
             json.dump(data, stream, allow_nan=False)
-        os.rename(path + '.new', path)
+        try:
+            os.rename(path + '.new', path)
+        except OSError:
+            os.remove(path)
+            os.rename(path + '.new', path)
     except Exception:
         pass
 
@@ -168,7 +223,9 @@ def _pb_bomb_tick():
             _pb_bomb_stop_existing()
         else:
             _PB_BOMB_STATE['stopped'].clear()
+            _PB_BOMB_STATE['effect_stopped'].clear()
             _PB_BOMB_STATE['visible'] = 0
+            _PB_BOMB_STATE['visible_effects'] = 0
         _pb_bomb_diagnostics(time.time())
     except Exception as exc:
         _PB_BOMB_STATE['error'] = 'Tick: %s' % str(exc)[:100]

@@ -4,6 +4,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <unordered_set>
 
 #include "CheatConfig.h"
 #include "DeviceIdSpoofer.h"
@@ -50,6 +51,7 @@ constexpr NavEntry kNav[] = {
     {"nav_esp",      "ESP",      Icon::Eye},
     {"nav_aimbot",   "Aimbot",   Icon::Target},
     {"nav_memory",   "Memory",   Icon::Trident},
+    {"nav_loot",     "Loot",     Icon::Loot},
     {"nav_settings", "Settings", Icon::Gear},
 };
 constexpr int kNavCount = static_cast<int>(sizeof kNav / sizeof kNav[0]);
@@ -265,14 +267,72 @@ float DrawEspPage(ImDrawList* dl, UiModel& m, float ox, float oy, float cw) {
     const float xr = ox + colW + kGap;
 
     float yl = SectionPlayerEsp(dl, m, ox, oy, colW) + kGap;
-    const float lootH = kPanelPad * 2.f + kHeadingH + kToggleH;
-    SectionPanel(dl, ox, yl, colW, lootH, "LOOT ESP");
-    ToggleLine(dl, "loot_esp", ox + kPanelPad, yl + kPanelPad + kHeadingH,
-               colW - kPanelPad * 2.f, kToggleH, "Guns, Ammo, Scopes", &m.lootEsp);
-    yl += lootH + kGap;
     float yr = two ? oy : yl;
     yr = SectionDisplay(dl, m, two ? xr : ox, yr, colW) + kGap;
     return std::max(yl, yr);
+}
+
+float DrawLootPage(ImDrawList* dl, UiModel& m, float x, float y, float w) {
+    const float controlH = kPanelPad * 2.f + kHeadingH + kToggleH + kSliderH + 42.f;
+    SectionPanel(dl, x, y, w, controlH, "LOOT ESP");
+    const float rx = x + kPanelPad, rw = w - 2.f * kPanelPad;
+    float ry = y + kPanelPad + kHeadingH;
+    ToggleLine(dl, "loot_esp", rx, ry, rw, kToggleH, "Show Selected Loot", &m.lootEsp);
+    ry += kToggleH;
+    if (!std::isfinite(m.espRange)) m.espRange = 600.f;
+    m.espRange = std::clamp(m.espRange, 50.f, 1200.f);
+    char rangeText[24];
+    std::snprintf(rangeText, sizeof rangeText, "%dm", static_cast<int>(m.espRange));
+    SliderLine(dl, "loot_range", rx, ry, rw, kSliderH, "Loot Range", rangeText,
+               &m.espRange, 50.f, 1200.f, 10.f);
+    ry += kSliderH;
+    const auto catalog = Poseidon::PythonBridge::Instance().GetLootCatalog();
+    const size_t discovered = catalog ? catalog->items.size() : 0;
+    char summary[96];
+    std::snprintf(summary, sizeof summary, "%zu selected / %zu discovered", m.selectedLootPropIds.size(), discovered);
+    TextFit(dl, GetFonts().caption, ImVec2(rx + 5.f, ry + 9.f), col::TextDim,
+            summary, rw - 92.f);
+    if (ActionButton(dl, "##loot_clear", rx + rw - 78.f, ry + 2.f, 76.f, 32.f, "Clear", false)) {
+        m.selectedLootPropIds.clear();
+    }
+    y += controlH + kGap;
+
+    std::unordered_set<int> selected(m.selectedLootPropIds.begin(), m.selectedLootPropIds.end());
+    const char* headings[] = {"GUNS", "AMMO", "SCOPES"};
+    for (int kind = 1; kind <= 3; ++kind) {
+        size_t count = 0;
+        if (catalog) for (const auto& item : catalog->items) if (item.kind == kind) ++count;
+        const float panelH = kPanelPad * 2.f + kHeadingH +
+                             (count ? static_cast<float>(count) * kToggleH : kToggleH);
+        SectionPanel(dl, x, y, w, panelH, headings[kind - 1]);
+        float rowY = y + kPanelPad + kHeadingH;
+        if (!count) {
+            TextFit(dl, GetFonts().caption, ImVec2(rx + 6.f, rowY + 10.f),
+                    col::TextFaint, "Items appear here as you encounter them", rw - 12.f);
+        } else {
+            for (const auto& item : catalog->items) {
+                if (item.kind != kind) continue;
+                bool checked = selected.find(item.propId) != selected.end();
+                char id[40], label[96];
+                std::snprintf(id, sizeof id, "loot_item_%d", item.propId);
+                std::snprintf(label, sizeof label, "%s  #%d", item.name.c_str(), item.propId);
+                if (ToggleLine(dl, id, rx, rowY, rw, kToggleH, label, &checked)) {
+                    if (checked) {
+                        selected.insert(item.propId);
+                        m.selectedLootPropIds.push_back(item.propId);
+                        std::sort(m.selectedLootPropIds.begin(), m.selectedLootPropIds.end());
+                    } else {
+                        selected.erase(item.propId);
+                        auto& ids = m.selectedLootPropIds;
+                        ids.erase(std::remove(ids.begin(), ids.end(), item.propId), ids.end());
+                    }
+                }
+                rowY += kToggleH;
+            }
+        }
+        y += panelH + kGap;
+    }
+    return y;
 }
 
 // ------------------------------------------------------------------------------------------
@@ -591,6 +651,8 @@ void SyncModelToCheatConfig(const UiModel& m) {
     cfg.espEnemyCount = m.espEnemyCount;
     cfg.espXRay       = m.espXRay;
     cfg.lootEsp       = m.lootEsp;
+    cfg.selectedLootPropIds = m.selectedLootPropIds;
+    Poseidon::PythonBridge::Instance().SetLootSelection(m.selectedLootPropIds);
     cfg.enemyModelScale = m.enemyModelScale;
     cfg.playerModelScale = m.playerModelScale;
     cfg.enemyModelScaleEnabled = m.enemyModelScaleEnabled;
@@ -747,6 +809,7 @@ void Draw(UiModel& model, LogBuffer& /*log*/) {
             case Tab::Esp:      endY = DrawEspPage(cdl, model, ox, origin.y, cw); break;
             case Tab::Aimbot:   endY = DrawAimbotPage(cdl, model, ox, origin.y, cw); break;
             case Tab::Memory:   endY = DrawMemoryPage(cdl, model, ox, origin.y, cw); break;
+            case Tab::Loot:     endY = DrawLootPage(cdl, model, ox, origin.y, cw); break;
             case Tab::Settings: endY = DrawSettingsPage(cdl, model, ox, origin.y, cw); break;
         }
     }
