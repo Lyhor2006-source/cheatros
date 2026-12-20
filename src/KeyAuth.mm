@@ -2,6 +2,7 @@
 #import "KeyAuth.h"
 #import "LegacyBypass.h"
 #include "ObfStr.h"
+#import <CFNetwork/CFNetwork.h>
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 
@@ -101,11 +102,24 @@ bool CheckInjectedDylibs() {
         if (std::strstr(name, OBF_STR("FridaGadget")) ||
             std::strstr(name, OBF_STR("frida-agent")) ||
             std::strstr(name, OBF_STR("cycript")) ||
-            std::strstr(name, OBF_STR("RevealServer"))) {
+            std::strstr(name, OBF_STR("RevealServer")) ||
+            std::strstr(name, OBF_STR("SSLKillSwitch")) ||
+            std::strstr(name, OBF_STR("TrustMe")) ||
+            std::strstr(name, OBF_STR("FLEX"))) {
             return true;
         }
     }
     return false;
+}
+
+bool CheckSystemProxy() {
+    CFDictionaryRef proxySettings = CFNetworkCopySystemProxySettings();
+    if (!proxySettings) return false;
+    NSDictionary* dict = CFBridgingRelease(proxySettings);
+    BOOL httpOn = [dict[@"HTTPEnable"] boolValue];
+    BOOL httpsOn = [dict[@"HTTPSEnable"] boolValue];
+    BOOL socksOn = [dict[@"SOCKSEnable"] boolValue];
+    return (httpOn || httpsOn || socksOn);
 }
 
 void ApplyAntiDebug() {
@@ -140,6 +154,14 @@ void PerformActivation(NSString* keyStr) {
         return;
     }
 
+    if (CheckSystemProxy()) {
+        std::lock_guard<std::mutex> lock(gMutex);
+        ClearPayloadKeyLocked();
+        gStatus = "Disable proxy/MITM to activate";
+        gAuthorized.store(false);
+        return;
+    }
+
     gBusy.store(true);
     {
         std::lock_guard<std::mutex> lock(gMutex);
@@ -171,9 +193,14 @@ void PerformActivation(NSString* keyStr) {
     [req setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
     req.HTTPBody = bodyData;
 
-    NSURLSessionDataTask* task = [[NSURLSession sharedSession]
+    NSURLSessionConfiguration* sessionCfg = [NSURLSessionConfiguration ephemeralSessionConfiguration];
+    sessionCfg.connectionProxyDictionary = @{};
+    sessionCfg.requestCachePolicy = NSURLRequestReloadIgnoringLocalCacheData;
+    NSURLSession* authSession = [NSURLSession sessionWithConfiguration:sessionCfg];
+    NSURLSessionDataTask* task = [authSession
         dataTaskWithRequest:req
           completionHandler:^(NSData* data, NSURLResponse* response, NSError* error) {
+              [authSession finishTasksAndInvalidate];
               if (error || !data) {
                   std::lock_guard<std::mutex> lock(gMutex);
                   gStatus = "Server unreachable";

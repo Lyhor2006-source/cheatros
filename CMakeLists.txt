@@ -99,4 +99,5 @@ target_link_libraries(0xposeidon PRIVATE
     "-framework QuartzCore"
     "-framework CoreGraphics"
     "-framework Security"
+    "-framework CFNetwork"
 )
