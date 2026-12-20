@@ -258,7 +258,12 @@ float DrawMemoryPage(ImDrawList* dl, UiModel& m, float x, float y, float w) {
     SectionPanel(dl, x, bombY, w, bombH, "THROWN BOMBS");
     ToggleLine(dl, "freeze_thrown_bombs", rx, bombY + kPanelPad + kHeadingH,
                rw, kToggleH, "Freeze Thrown Bombs", &m.freezeThrownBombs);
-    return bombY + bombH;
+    const float envY = bombY + bombH + kGap;
+    const float envH = kPanelPad * 2.f + kHeadingH + kToggleH;
+    SectionPanel(dl, x, envY, w, envH, "ENVIRONMENT");
+    ToggleLine(dl, "no_grass", rx, envY + kPanelPad + kHeadingH,
+               rw, kToggleH, "No Grass", &m.noGrass);
+    return envY + envH;
 }
 
 float DrawEspPage(ImDrawList* dl, UiModel& m, float ox, float oy, float cw) {
@@ -663,6 +668,7 @@ void SyncModelToCheatConfig(const UiModel& m) {
     cfg.gunScale = m.gunScale;
     cfg.gunScaleEnabled = m.gunScaleEnabled;
     cfg.freezeThrownBombs = m.freezeThrownBombs;
+    cfg.noGrass = m.noGrass;
     cfg.espBoxStyle   = m.espBoxStyle;
     cfg.espLineOrigin = m.espLineOrigin;
     cfg.espLineHeight = m.espLineHeight;

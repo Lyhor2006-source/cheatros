@@ -61,6 +61,7 @@ struct UiModel {
     bool gunScaleEnabled = false;
     float gunScale = 1.f;
     bool freezeThrownBombs = false;
+    bool noGrass = false;
 
     // --- Settings tab ---
     bool espSpectatorCount = true;

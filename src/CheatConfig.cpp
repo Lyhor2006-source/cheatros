@@ -56,6 +56,7 @@ std::string CheatConfig::serializeAimCfg(float screenW, float screenH, float sca
     c[74] = lootEsp ? 1.0 : 0.0;
     c[75] = std::isfinite(espRange) ? std::clamp(espRange, 50.f, 1200.f) : 600.f;
     c[76] = lootTeleport ? 1.0 : 0.0;
+    c[77] = noGrass ? 1.0 : 0.0;
     c[99] = 0.0;
 
     std::ostringstream oss;

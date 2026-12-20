@@ -20,6 +20,10 @@ static const char kLootEspScript[] =
 #include "LootEspScript.inc"
 ;
 
+static const char kNoGrassScript[] =
+#include "NoGrassScript.inc"
+;
+
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -314,12 +318,25 @@ bool PythonBridge::BootstrapSupportScript() {
         }
     }
 
+    __block bool noGrassScriptOk = true;
+    __block std::string noGrassScriptError;
+    if (ok) {
+        if ([NSThread isMainThread]) {
+            noGrassScriptOk = IosPythonRuntime::Execute(kNoGrassScript, &noGrassScriptError);
+        } else {
+            dispatch_sync(dispatch_get_main_queue(), ^{
+                noGrassScriptOk = IosPythonRuntime::Execute(kNoGrassScript, &noGrassScriptError);
+            });
+        }
+    }
+
     {
         std::lock_guard<std::mutex> lock(gBridgeMtx);
         status_ = !ok ? ("Payload error: " + err) :
                   !bombScriptOk ? ("Bomb freeze setup failed: " + bombScriptError) :
                   !gunScriptOk ? ("Gun scale setup failed: " + gunScriptError) :
                   !lootScriptOk ? ("Loot ESP setup failed: " + lootScriptError) :
+                  !noGrassScriptOk ? ("No grass setup failed: " + noGrassScriptError) :
                   "Python support active";
     }
     return ok;
@@ -332,8 +349,10 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
         bool espMaster, espHideBots, espSkeleton, espXRay, settingsHideInRecordings, screenRecordingActive;
         bool enemyModelScaleEnabled, playerModelScaleEnabled;
         bool freezeThrownBombs;
+        bool noGrass;
         bool gunScaleEnabled;
         bool lootEsp;
+        bool lootTeleport;
         int aimTriggerMode, aimBoneMode, aimSilentTargetId;
         float aimFovRadius, aimSmoothness, aimPower, aimDistance, aimSilentDistance;
         float enemyModelScale, playerModelScale;
@@ -373,9 +392,11 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
     sig.enemyModelScaleEnabled = cfg.enemyModelScaleEnabled;
     sig.playerModelScaleEnabled = cfg.playerModelScaleEnabled;
     sig.freezeThrownBombs = cfg.freezeThrownBombs;
+    sig.noGrass = cfg.noGrass;
     sig.gunScaleEnabled = cfg.gunScaleEnabled;
     sig.gunScale = cfg.gunScale;
     sig.lootEsp = cfg.lootEsp;
+    sig.lootTeleport = cfg.lootTeleport;
     sig.espRange = cfg.espRange;
     sig.screenW = screenW;
     sig.screenH = screenH;

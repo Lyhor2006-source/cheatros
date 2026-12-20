@@ -53,6 +53,7 @@ struct CheatConfig {
     bool gunScaleEnabled = false;
     float gunScale = 1.f;
     bool freezeThrownBombs = false;
+    bool noGrass = false;
     int espBoxStyle = static_cast<int>(BoxStyle::CornerBox);
     int espLineOrigin = static_cast<int>(LineOrigin::Top);
     float espLineHeight = 120.0f;
