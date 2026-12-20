@@ -17,8 +17,10 @@ for _key, _empty in (('bomb_classes', []), ('effect_classes', []),
     _PB_BOMB_STATE.setdefault(_key, _empty)
 
 _PB_BOMB_NAMES = ('DtsBombSummonEntity', 'DtsBombCarrierSummonEntity',
-                  'DtsFlowerSummonEntity', 'DtsFlowerCarrierSummonEntity')
-_PB_EXPLOSION_NAMES = ('iDtsExplode', 'iDtsMultipleExplode', 'AutoRoyaleSmoke')
+                  'DtsFlowerSummonEntity', 'DtsFlowerCarrierSummonEntity',
+                  'DtsBulletSummonBombEntity')
+_PB_EXPLOSION_NAMES = ('iDtsExplode', 'iDtsMultipleExplode',
+                       'DtsExplodeImmediatelyEntity', 'AutoRoyaleSmoke')
 
 
 def _pb_bomb_config():
@@ -71,7 +73,8 @@ def _pb_bomb_patch_class(cls, class_name):
     if class_name in _PB_BOMB_NAMES:
         methods += ('initMotor', 'onMotorHit', 'onMotorTimeOut',
                     'onMotorTouchGround', 'onMotorTouchBreakElement',
-                    '_delayExplode', 'loadSfx', 'loadFlashSfx', 'bindBombEffect')
+                    '_delayExplode', 'loadSfx', 'loadFlashSfx', 'bindBombEffect',
+                    'loadComponents')
     else:
         methods += ('enterWorld', 'set_points', 'onAddPoint')
     installed = 0
