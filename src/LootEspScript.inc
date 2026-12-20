@@ -201,7 +201,7 @@ def _pb_loot_reproject(max_distance):
     local = BigWorld.player()
     if local is None or not _PB_LOOT_CACHE:
         return ['0']
-    world_to_screen = globals().get('_pb_w2s')
+    world_to_screen = globals().get('_pb_w2s_get')
     if not callable(world_to_screen):
         return ['0']
     mode, project = world_to_screen()

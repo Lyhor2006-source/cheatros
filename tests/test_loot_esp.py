@@ -65,7 +65,7 @@ class LootEspTests(unittest.TestCase):
             scope = {'_POSEIDON_DIR': directory,
                      '_pb_w2s_get': lambda: (1, lambda pos: (pos.x / 100, 0.5))}
             exec(compile(source, str(SCRIPT), 'exec'), scope)
-            self.assertEqual(callbacks[0][0], 0.35)
+            self.assertEqual(callbacks[0][0], 0.016)
             rows = (Path(directory) / '.loot_data.txt').read_text().splitlines()
             self.assertEqual(rows[0], '1')
             self.assertEqual([int(row.split()[0]) for row in rows[1:]], [1, 3])
@@ -81,7 +81,7 @@ class LootEspTests(unittest.TestCase):
             config(False)
             callbacks.pop(0)[1]()
             self.assertEqual((Path(directory) / '.loot_data.txt').read_text().strip(), '0')
-            self.assertEqual(callbacks[0][0], 1.0)
+            self.assertEqual(callbacks[0][0], 0.5)
             self.assertEqual(scope['_PB_LOOT_STATE']['scanned'], 0)
 
     def test_scan_caps_entities_and_labels(self):
