@@ -20,7 +20,8 @@ _PB_BOMB_NAMES = ('DtsBombSummonEntity', 'DtsBombCarrierSummonEntity',
                   'DtsFlowerSummonEntity', 'DtsFlowerCarrierSummonEntity',
                   'DtsBulletSummonBombEntity')
 _PB_EXPLOSION_NAMES = ('iDtsExplode', 'iDtsMultipleExplode',
-                       'DtsExplodeImmediatelyEntity', 'AutoRoyaleSmoke')
+                       'DtsExplodeImmediatelyEntity')
+_PB_SMOKE_NAMES = ('AutoRoyaleSmoke',)
 
 
 def _pb_bomb_config():
@@ -68,15 +69,12 @@ def _pb_bomb_wrapper(original, method):
 def _pb_bomb_patch_class(cls, class_name):
     if cls is None or cls in _PB_BOMB_STATE['classes']:
         return
-    methods = ('doExploedAndNotifyServer', 'doExplode', 'onExploded',
-               'damageFlowControl', 'damageCheck')
-    if class_name in _PB_BOMB_NAMES:
-        methods += ('initMotor', 'onMotorHit', 'onMotorTimeOut',
-                    'onMotorTouchGround', 'onMotorTouchBreakElement',
-                    '_delayExplode', 'loadSfx', 'loadFlashSfx', 'bindBombEffect',
-                    'loadComponents')
+    if class_name in _PB_SMOKE_NAMES:
+        methods = ('enterWorld', 'set_points', 'onAddPoint')
     else:
-        methods += ('enterWorld', 'set_points', 'onAddPoint')
+        # Let explosive bombs fly and play explosion effects normally,
+        # but block client-reported self.cell.takeDamage() in damageCheck/damageFlowControl.
+        methods = ('damageFlowControl', 'damageCheck')
     installed = 0
     for method in methods:
         original = getattr(cls, method, None)
@@ -100,7 +98,7 @@ def _pb_bomb_patch_class(cls, class_name):
 
 
 def _pb_bomb_install():
-    target_names = _PB_BOMB_NAMES + _PB_EXPLOSION_NAMES
+    target_names = _PB_BOMB_NAMES + _PB_EXPLOSION_NAMES + _PB_SMOKE_NAMES
     if len(_PB_BOMB_STATE['classes']) >= len(target_names):
         return
     now = time.time()
@@ -131,37 +129,24 @@ def _pb_bomb_install():
 
 
 def _pb_bomb_stop_existing():
-    seen = set()
     effect_seen = set()
-    visible = 0
     visible_effects = 0
-    bomb_classes = tuple(_PB_BOMB_STATE['bomb_classes'])
-    effect_classes = tuple(_PB_BOMB_STATE['effect_classes'])
-    if not bomb_classes and not effect_classes:
-        _PB_BOMB_STATE['visible'] = 0
+    smoke_classes = tuple(
+        cls for cls in _PB_BOMB_STATE['effect_classes']
+        if getattr(cls, '__name__', '') in _PB_SMOKE_NAMES
+    )
+    if not smoke_classes:
+        _PB_BOMB_STATE['visible_effects'] = 0
         return
     for entity in list(BigWorld.entities.values()):
         key = id(entity)
-        if bomb_classes and isinstance(entity, bomb_classes):
-            visible += 1
-            seen.add(key)
-            if key not in _PB_BOMB_STATE['stopped']:
-                motor = getattr(entity, '_motor', None)
-                if motor is not None:
-                    try:
-                        motor.Stop()
-                        _PB_BOMB_STATE['stopped'].add(key)
-                    except Exception as exc:
-                        _PB_BOMB_STATE['error'] = 'Motor.Stop: %s' % str(exc)[:100]
-        if effect_classes and isinstance(entity, effect_classes):
+        if isinstance(entity, smoke_classes):
             visible_effects += 1
             effect_seen.add(key)
             if key not in _PB_BOMB_STATE['effect_stopped']:
                 if _pb_bomb_stop_effect(entity):
                     _PB_BOMB_STATE['effect_stopped'].add(key)
-    _PB_BOMB_STATE['stopped'].intersection_update(seen)
     _PB_BOMB_STATE['effect_stopped'].intersection_update(effect_seen)
-    _PB_BOMB_STATE['visible'] = visible
     _PB_BOMB_STATE['visible_effects'] = visible_effects
 
 
