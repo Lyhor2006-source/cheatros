@@ -95,15 +95,16 @@ class NoGrassTests(unittest.TestCase):
             scope = {'_POSEIDON_DIR': directory}
             exec(compile(source, str(SCRIPT), 'exec'), scope)
 
-            self.assertFalse(scene.landscape.detail_enabled)
-            self.assertFalse(scene.landscape.retain_enabled)
-            self.assertEqual(scene.landscape.detail_range, 0.0)
+            # Terrain detail/height MUST stay enabled so ground mesh does not collapse.
+            self.assertTrue(scene.landscape.detail_enabled)
+            self.assertTrue(scene.landscape.retain_enabled)
+            self.assertEqual(scene.landscape.detail_range, 180.0)
             self.assertEqual(scene.landscape.meadow_range, (0.0, 0.0, 0.0))
             self.assertEqual(scene.meadow.view_range, (0.0, 0.0, 0.0))
             self.assertFalse(scene.vegetation_enable)
             self.assertEqual(scene.vegetation_density, 0.0)
             self.assertEqual(scene.veg_range, 0.0)
-            self.assertIn('landscape.set_EnableDetail', scope['_PB_NOGRASS_STATE']['applied'])
+            self.assertIn('landscape.set_meadow_view_range', scope['_PB_NOGRASS_STATE']['applied'])
 
             # Turn No Grass off -> cleanly restores all original values.
             write_cfg(False)

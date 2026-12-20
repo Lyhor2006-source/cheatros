@@ -1,6 +1,6 @@
 R"POSEIDON_NOGRASS(
 # -*- coding: utf-8 -*-
-# ROS Hariki iOS v155: No Grass using verified landscape detail, meadow, and vegetation APIs.
+# ROS Hariki iOS v155: No Grass (meadow & vegetation only — keeps terrain detail/height intact).
 import BigWorld
 import json
 import os
@@ -8,7 +8,6 @@ import time
 
 _PB_NOGRASS_STATE = globals().setdefault('_PB_NOGRASS_STATE', {
     'enabled': False, 'error': '', 'applied': [], 'scene_id': 0,
-    'orig_detail': None, 'orig_retain': None, 'orig_detail_range': None,
     'orig_meadow_range': None, 'orig_meadow_sys_range': None,
     'orig_veg_enable': None, 'orig_veg_density': None, 'orig_veg_range': None,
     'last_diag': 0.0})
@@ -80,8 +79,7 @@ def _pb_nograss_zero_range(setter, orig):
 
 
 def _pb_nograss_reset_orig():
-    for key in ('orig_detail', 'orig_retain', 'orig_detail_range',
-                'orig_meadow_range', 'orig_meadow_sys_range',
+    for key in ('orig_meadow_range', 'orig_meadow_sys_range',
                 'orig_veg_enable', 'orig_veg_density', 'orig_veg_range'):
         _PB_NOGRASS_STATE[key] = None
 
@@ -93,48 +91,9 @@ def _pb_nograss_apply(scene):
         _PB_NOGRASS_STATE['scene_id'] = id(scene)
         _pb_nograss_reset_orig()
     applied = []
+    # Only touch meadow + vegetation (never landscape.set_EnableDetail, which flattens terrain mesh/height).
     landscape = getattr(scene, 'landscape', None)
     if landscape is not None:
-        # v155 helpers/graphic_settings.py: landscape.set_EnableDetail(False) disables terrain grass.
-        set_detail = getattr(landscape, 'set_EnableDetail', None)
-        if callable(set_detail):
-            if _PB_NOGRASS_STATE['orig_detail'] is None:
-                is_detail = getattr(landscape, 'isEnableDetail', None)
-                try:
-                    _PB_NOGRASS_STATE['orig_detail'] = bool(is_detail()) if callable(is_detail) else True
-                except Exception:
-                    _PB_NOGRASS_STATE['orig_detail'] = True
-            try:
-                set_detail(False)
-                applied.append('landscape.set_EnableDetail')
-            except Exception:
-                pass
-        set_retain = getattr(landscape, 'set_EnableRetainDetail', None)
-        if callable(set_retain):
-            if _PB_NOGRASS_STATE['orig_retain'] is None:
-                is_retain = getattr(landscape, 'isEnableRetainDetail', None)
-                try:
-                    _PB_NOGRASS_STATE['orig_retain'] = bool(is_retain()) if callable(is_retain) else True
-                except Exception:
-                    _PB_NOGRASS_STATE['orig_retain'] = True
-            try:
-                set_retain(False)
-                applied.append('landscape.set_EnableRetainDetail')
-            except Exception:
-                pass
-        set_detail_range = getattr(landscape, 'set_detail_view_range', None)
-        if callable(set_detail_range):
-            if _PB_NOGRASS_STATE['orig_detail_range'] is None:
-                get_detail_range = getattr(landscape, 'get_detail_view_range', None)
-                try:
-                    _PB_NOGRASS_STATE['orig_detail_range'] = get_detail_range() if callable(get_detail_range) else 150.0
-                except Exception:
-                    _PB_NOGRASS_STATE['orig_detail_range'] = 150.0
-            try:
-                set_detail_range(0.0)
-                applied.append('landscape.set_detail_view_range')
-            except Exception:
-                pass
         set_meadow_range = getattr(landscape, 'set_meadow_view_range', None)
         if callable(set_meadow_range):
             if _PB_NOGRASS_STATE['orig_meadow_range'] is None:
@@ -192,27 +151,11 @@ def _pb_nograss_apply(scene):
 def _pb_nograss_restore(scene):
     if scene is not None and _PB_NOGRASS_STATE['scene_id'] == id(scene):
         landscape = getattr(scene, 'landscape', None)
-        if landscape is not None:
-            if _PB_NOGRASS_STATE['orig_detail'] is not None:
-                try:
-                    landscape.set_EnableDetail(_PB_NOGRASS_STATE['orig_detail'])
-                except Exception:
-                    pass
-            if _PB_NOGRASS_STATE['orig_retain'] is not None:
-                try:
-                    landscape.set_EnableRetainDetail(_PB_NOGRASS_STATE['orig_retain'])
-                except Exception:
-                    pass
-            if _PB_NOGRASS_STATE['orig_detail_range'] is not None:
-                try:
-                    landscape.set_detail_view_range(_PB_NOGRASS_STATE['orig_detail_range'])
-                except Exception:
-                    pass
-            if _PB_NOGRASS_STATE['orig_meadow_range'] is not None:
-                try:
-                    _pb_nograss_call_range(landscape.set_meadow_view_range, _PB_NOGRASS_STATE['orig_meadow_range'])
-                except Exception:
-                    pass
+        if landscape is not None and _PB_NOGRASS_STATE['orig_meadow_range'] is not None:
+            try:
+                _pb_nograss_call_range(landscape.set_meadow_view_range, _PB_NOGRASS_STATE['orig_meadow_range'])
+            except Exception:
+                pass
         meadow = getattr(scene, 'meadow', None)
         if meadow is not None and _PB_NOGRASS_STATE['orig_meadow_sys_range'] is not None:
             try:

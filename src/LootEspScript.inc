@@ -18,10 +18,12 @@ _PB_LOOT_CATALOG = globals().setdefault('_PB_LOOT_CATALOG', {})
 _PB_LOOT_ORIG_POS = globals().setdefault('_PB_LOOT_ORIG_POS', {})
 _PB_LOOT_TP_ACTIVE = globals().setdefault('_PB_LOOT_TP_ACTIVE', {})
 _PB_LOOT_TP_HOOKED = globals().setdefault('_PB_LOOT_TP_HOOKED', set())
+_PB_LOOT_TP_PROP_HOOKED = globals().setdefault('_PB_LOOT_TP_PROP_HOOKED', set())
+_PB_LOOT_TP_BLINKING = [False]
 _PB_LOOT_TP_ENABLED = [False]
 _PB_LOOT_TP_LAST = [0.0]
 _PB_LOOT_TP_INTERVAL = 0.25
-_PB_LOOT_TP_BATCH = 8
+_PB_LOOT_TP_BATCH = 16
 
 
 def _pb_loot_load_catalog():
@@ -208,6 +210,105 @@ def _pb_loot_hook_ground_props(local):
         _PB_LOOT_STATE['error'] = 'Hook getGroundProps: %s' % str(exc)[:80]
 
 
+def _pb_loot_move_player(local, x, y, z):
+    # Use v155 MoveUnit.setCharacterPosNoTeleport (helpers/move_unit.py) + position/transform.
+    try:
+        go = getattr(local, 'gameObject', None)
+        if go is not None:
+            get_comp = getattr(go, 'GetComponent', None)
+            if callable(get_comp):
+                for comp_name in ('MoveUnit', 'JumpRobotMoveUnit'):
+                    mu = None
+                    try:
+                        mu = get_comp(comp_name)
+                    except Exception:
+                        pass
+                    if mu is not None:
+                        setter = getattr(mu, 'setCharacterPosNoTeleport', None)
+                        if callable(setter):
+                            vec = _pb_loot_make_vec(getattr(local, 'position', None), x, y, z)
+                            setter(vec)
+                            break
+            transform = getattr(go, 'transform', None)
+            if transform is not None:
+                transform.position = _pb_loot_make_vec(getattr(transform, 'position', None), x, y, z)
+    except Exception:
+        pass
+    try:
+        local.position = _pb_loot_make_vec(getattr(local, 'position', None), x, y, z)
+    except Exception:
+        pass
+
+
+def _pb_loot_hook_try_pickup(entity):
+    target_cls = None
+    for cls in type(entity).__mro__:
+        if 'tryPickUp' in cls.__dict__:
+            target_cls = cls
+            break
+    if target_cls is None or target_cls in _PB_LOOT_TP_PROP_HOOKED:
+        return
+    original = getattr(target_cls, 'tryPickUp', None)
+    if not callable(original) or getattr(original, '_poseidon_loot_tp_pick', False):
+        _PB_LOOT_TP_PROP_HOOKED.add(target_cls)
+        return
+
+    def wrapped(self, *args, **kwargs):
+        key = id(self)
+        local = BigWorld.player()
+        if (not _PB_LOOT_TP_ENABLED[0] or key not in _PB_LOOT_TP_ACTIVE or
+                local is None or _PB_LOOT_TP_BLINKING[0]):
+            return original(self, *args, **kwargs)
+        try:
+            ppos = local.position
+            epos = self.position
+            dx = float(epos.x) - float(ppos.x)
+            dy = float(epos.y) - float(ppos.y)
+            dz = float(epos.z) - float(ppos.z)
+            # If server-side prop is already within ~3.5m, pick up directly.
+            if dx * dx + dy * dy + dz * dz <= 35.0 ** 2:
+                return original(self, *args, **kwargs)
+            saved = (float(ppos.x), float(ppos.y), float(ppos.z))
+            target = (float(epos.x), float(epos.y), float(epos.z))
+        except Exception:
+            return original(self, *args, **kwargs)
+
+        _PB_LOOT_TP_BLINKING[0] = True
+        _pb_loot_move_player(local, target[0], target[1], target[2])
+
+        def do_return():
+            try:
+                cur = BigWorld.player()
+                if cur is not None:
+                    _pb_loot_move_player(cur, saved[0], saved[1], saved[2])
+            finally:
+                _PB_LOOT_TP_BLINKING[0] = False
+
+        def do_pickup():
+            try:
+                original(self, *args, **kwargs)
+            except Exception as exc:
+                _PB_LOOT_STATE['error'] = 'Pick: %s' % str(exc)[:80]
+            try:
+                BigWorld.callback(0.08, do_return)
+            except Exception:
+                do_return()
+
+        try:
+            BigWorld.callback(0.08, do_pickup)
+            return True
+        except Exception:
+            _PB_LOOT_TP_BLINKING[0] = False
+            return original(self, *args, **kwargs)
+
+    wrapped._poseidon_loot_tp_pick = True
+    try:
+        setattr(target_cls, 'tryPickUp', wrapped)
+        _PB_LOOT_TP_PROP_HOOKED.add(target_cls)
+    except Exception as exc:
+        _PB_LOOT_STATE['error'] = 'Hook tryPickUp: %s' % str(exc)[:80]
+
+
 def _pb_loot_restore_all():
     had_items = bool(_PB_LOOT_ORIG_POS or _PB_LOOT_TP_ACTIVE)
     _PB_LOOT_TP_ACTIVE.clear()
@@ -223,6 +324,7 @@ def _pb_loot_restore_all():
 
 
 def _pb_loot_teleport_entity(entity, origin):
+    _pb_loot_hook_try_pickup(entity)
     key = id(entity)
     if key not in _PB_LOOT_ORIG_POS:
         _PB_LOOT_ORIG_POS[key] = (entity, _pb_loot_read_visual_pos(entity))
@@ -253,7 +355,7 @@ def _pb_loot_teleport_scan(max_distance, selected):
     entities = BigWorld.entities
     iterator = entities.itervalues() if hasattr(entities, 'itervalues') else iter(entities.values())
     for entity in iterator:
-        if scanned >= 512:
+        if scanned >= 2048:
             break
         scanned += 1
         try:
@@ -315,7 +417,7 @@ def _pb_loot_publish(lines):
 
 def _pb_loot_kind(entity):
     # v155 DtsProp.propData comes from getBattleGroundPropData(propID).
-    if not any(cls.__name__ in ('DtsProp', 'DtsPropDisplay')
+    if not any(cls.__name__ in ('DtsProp', 'DtsPropDisplay', 'DtsPropRegeneration', 'AutoRoyaleProp')
                for cls in type(entity).__mro__):
         return 0
     data = entity.propData
