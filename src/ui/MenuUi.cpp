@@ -213,18 +213,22 @@ float SectionDisplay(ImDrawList* dl, UiModel& m, float x, float y, float w) {
 float DrawMemoryPage(ImDrawList* dl, UiModel& m, float x, float y, float w) {
     const bool showEnemySize = m.enemyModelScaleEnabled;
     const bool showPlayerSize = m.playerModelScaleEnabled;
-    const float h = kPanelPad * 2.f + kHeadingH + 3.f * kToggleH + 10.f +
-                    (showEnemySize ? kSliderH : 0.f) + (showPlayerSize ? kSliderH : 0.f);
+    const bool showGunSize = m.gunScaleEnabled;
+    const float h = kPanelPad * 2.f + kHeadingH + 3.f * kToggleH +
+                    (showEnemySize ? kSliderH : 0.f) + (showPlayerSize ? kSliderH : 0.f) +
+                    (showGunSize ? kSliderH : 0.f);
     SectionPanel(dl, x, y, w, h, "MODEL SCALE");
     const float rx = x + kPanelPad, rw = w - kPanelPad * 2.f;
     float ry = y + kPanelPad + kHeadingH;
     char v[24];
     if (!std::isfinite(m.enemyModelScale)) m.enemyModelScale = 1.f;
     if (!std::isfinite(m.playerModelScale)) m.playerModelScale = 1.f;
+    if (!std::isfinite(m.gunScale)) m.gunScale = 1.f;
     const float minScale = Poseidon::kMinModelScale;
     const float maxScale = Poseidon::kMaxModelScale;
     m.enemyModelScale = std::clamp(m.enemyModelScale, minScale, maxScale);
     m.playerModelScale = std::clamp(m.playerModelScale, minScale, maxScale);
+    m.gunScale = std::clamp(m.gunScale, minScale, maxScale);
     ToggleLine(dl, "enemy_model_scale_enabled", rx, ry, rw, kToggleH, "Enemy Scale", &m.enemyModelScaleEnabled);
     ry += kToggleH;
     if (showEnemySize) {
@@ -240,10 +244,19 @@ float DrawMemoryPage(ImDrawList* dl, UiModel& m, float x, float y, float w) {
         std::snprintf(v, sizeof v, "%.2fx", m.playerModelScale);
         SliderLine(dl, "player_model_scale", rx, ry, rw, kSliderH, "Player Size", v, &m.playerModelScale, minScale, maxScale, 0.05f);
     }
-    ry += (showPlayerSize ? kSliderH : kToggleH) + 10.f;
-    RowDivider(dl, rx, ry - 5.f, rw);
-    ToggleLine(dl, "freeze_thrown_bombs", rx, ry, rw, kToggleH, "Freeze Thrown Bombs", &m.freezeThrownBombs);
-    return y + h;
+    if (showPlayerSize) ry += kSliderH;
+    ToggleLine(dl, "gun_scale_enabled", rx, ry, rw, kToggleH, "Gun Scale", &m.gunScaleEnabled);
+    ry += kToggleH;
+    if (showGunSize && m.gunScaleEnabled) {
+        std::snprintf(v, sizeof v, "%.2fx", m.gunScale);
+        SliderLine(dl, "gun_scale", rx, ry, rw, kSliderH, "Gun Size", v, &m.gunScale, minScale, maxScale, 0.05f);
+    }
+    const float bombY = y + h + kGap;
+    const float bombH = kPanelPad * 2.f + kHeadingH + kToggleH;
+    SectionPanel(dl, x, bombY, w, bombH, "THROWN BOMBS");
+    ToggleLine(dl, "freeze_thrown_bombs", rx, bombY + kPanelPad + kHeadingH,
+               rw, kToggleH, "Freeze Thrown Bombs", &m.freezeThrownBombs);
+    return bombY + bombH;
 }
 
 float DrawEspPage(ImDrawList* dl, UiModel& m, float ox, float oy, float cw) {
@@ -252,6 +265,11 @@ float DrawEspPage(ImDrawList* dl, UiModel& m, float ox, float oy, float cw) {
     const float xr = ox + colW + kGap;
 
     float yl = SectionPlayerEsp(dl, m, ox, oy, colW) + kGap;
+    const float lootH = kPanelPad * 2.f + kHeadingH + kToggleH;
+    SectionPanel(dl, ox, yl, colW, lootH, "LOOT ESP");
+    ToggleLine(dl, "loot_esp", ox + kPanelPad, yl + kPanelPad + kHeadingH,
+               colW - kPanelPad * 2.f, kToggleH, "Guns, Ammo, Scopes", &m.lootEsp);
+    yl += lootH + kGap;
     float yr = two ? oy : yl;
     yr = SectionDisplay(dl, m, two ? xr : ox, yr, colW) + kGap;
     return std::max(yl, yr);
@@ -572,10 +590,13 @@ void SyncModelToCheatConfig(const UiModel& m) {
     cfg.espEdgeArrows = m.espEdgeArrows;
     cfg.espEnemyCount = m.espEnemyCount;
     cfg.espXRay       = m.espXRay;
+    cfg.lootEsp       = m.lootEsp;
     cfg.enemyModelScale = m.enemyModelScale;
     cfg.playerModelScale = m.playerModelScale;
     cfg.enemyModelScaleEnabled = m.enemyModelScaleEnabled;
     cfg.playerModelScaleEnabled = m.playerModelScaleEnabled;
+    cfg.gunScale = m.gunScale;
+    cfg.gunScaleEnabled = m.gunScaleEnabled;
     cfg.freezeThrownBombs = m.freezeThrownBombs;
     cfg.espBoxStyle   = m.espBoxStyle;
     cfg.espLineOrigin = m.espLineOrigin;

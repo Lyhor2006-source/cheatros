@@ -19,6 +19,26 @@ static constexpr ImU32 kColAimLine      = IM_COL32(48, 245, 92, 255);
 static constexpr ImU32 kColAimOutline   = IM_COL32(0, 0, 0, 185);
 static constexpr ImU32 kColFov          = IM_COL32(255, 255, 255, 200);
 static constexpr ImU32 kColCrosshair    = IM_COL32(255, 0, 0, 255);
+static constexpr ImU32 kColLootGun      = IM_COL32(255, 210, 95, 235);
+static constexpr ImU32 kColLootAmmo     = IM_COL32(115, 205, 255, 235);
+static constexpr ImU32 kColLootScope    = IM_COL32(184, 143, 255, 235);
+
+void RenderLootOverlay(ImDrawList* drawList, const LootSnapshot& snap,
+                       const CheatConfig& cfg) {
+    if (!drawList || !cfg.lootEsp) return;
+    const size_t count = std::min<size_t>(snap.items.size(), 48);
+    for (size_t i = 0; i < count; ++i) {
+        const LootItem& item = snap.items[i];
+        if (item.distance > cfg.espRange) continue;
+        const char* kind = item.kind == 1 ? "Gun" : item.kind == 2 ? "Ammo" : "Scope";
+        const ImU32 color = item.kind == 1 ? kColLootGun :
+                            item.kind == 2 ? kColLootAmmo : kColLootScope;
+        char label[64];
+        std::snprintf(label, sizeof label, "%s #%d  %.0fm", kind, item.propId, item.distance);
+        drawList->AddCircleFilled(ImVec2(item.x, item.y), 2.5f, color, 8);
+        drawList->AddText(ImVec2(item.x + 5.0f, item.y - 7.0f), color, label);
+    }
+}
 
 static ImU32 TeamAccentColor(int teamId, bool isBot, bool isKnocked) {
     if (isKnocked) return kColKnocked;

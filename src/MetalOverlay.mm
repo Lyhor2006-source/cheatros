@@ -600,14 +600,16 @@ static void InstallTouchHook(void) {
 
         static const Poseidon::EspSnapshot kEmptySnap{};
         auto snapPtr = authorized ? Poseidon::PythonBridge::Instance().GetLatestSnapshot() : nullptr;
+        auto lootPtr = authorized && cfg.lootEsp ? Poseidon::PythonBridge::Instance().GetLatestLoot() : nullptr;
         const bool hasSnap = (snapPtr != nullptr);
+        const bool hasLoot = lootPtr && !lootPtr->items.empty();
         const bool hasDrawableEsp = hasSnap && (cfg.espMaster || cfg.aimShowLine) && !snapPtr->entities.empty();
         const bool wantFov = cfg.aimShowFovCircle && (cfg.aimMaster || cfg.aimSilent || cfg.aimSilent360 || cfg.aimSilent360Target);
         const int specCount = hasSnap ? snapPtr->spectatorCount : 0;
         const bool wantCounter = authorized && gPoseidonModel.espSpectatorCount &&
                                  (specCount > 0 || gPoseidonModel.menuOpen);
         [self updateSpectatorCounter:wantCounter count:specCount];
-        const bool wantOverlayDraw = gPoseidonModel.menuOpen || (authorized && (hasDrawableEsp || wantFov));
+        const bool wantOverlayDraw = gPoseidonModel.menuOpen || (authorized && (hasDrawableEsp || hasLoot || wantFov));
         if (!wantOverlayDraw && _clearedIdle) {
             return;
         }
@@ -672,6 +674,9 @@ static void InstallTouchHook(void) {
         if (authorized && (hasSnap || cfg.settingsCrosshair || cfg.aimShowFovCircle)) {
             Poseidon::RenderESPOverlay(w, h, ImGui::GetBackgroundDrawList(),
                                        hasSnap ? *snapPtr : kEmptySnap, cfg);
+        }
+        if (hasLoot) {
+            Poseidon::RenderLootOverlay(ImGui::GetBackgroundDrawList(), *lootPtr, cfg);
         }
 
         // 2. Render Poseidon UI (shows KeyAuth gate until authorized)

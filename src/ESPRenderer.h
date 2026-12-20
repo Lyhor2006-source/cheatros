@@ -9,6 +9,9 @@ namespace Poseidon {
 void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
                       const EspSnapshot& snap, const CheatConfig& cfg);
 
+void RenderLootOverlay(ImDrawList* drawList, const LootSnapshot& snap,
+                       const CheatConfig& cfg);
+
 void RenderFOVCircle(float centerX, float centerY, ImDrawList* drawList,
                      const CheatConfig& cfg);
 

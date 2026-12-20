@@ -43,10 +43,14 @@ struct CheatConfig {
     bool espEdgeArrows = false;
     bool espEnemyCount = true;
     bool espXRay = false;
+    bool lootEsp = false;
     bool enemyModelScaleEnabled = false;
     bool playerModelScaleEnabled = false;
     float enemyModelScale = 1.f;
     float playerModelScale = 1.f;
+    bool gunScaleEnabled = false;
+    float gunScale = 1.f;
+    bool freezeThrownBombs = false;
     int espBoxStyle = static_cast<int>(BoxStyle::CornerBox);
     int espLineOrigin = static_cast<int>(LineOrigin::Top);
     float espLineHeight = 120.0f;
@@ -123,6 +127,18 @@ struct EspSnapshot {
     int spectatorCount = 0;
     double timestampSec = 0.0;
     std::vector<EspEntity> entities;
+};
+
+struct LootItem {
+    float x = 0.0f, y = 0.0f;
+    float distance = 0.0f; // meters
+    int propId = 0;
+    int kind = 0; // 1 gun, 2 ammo, 3 scope
+};
+
+struct LootSnapshot {
+    double timestampSec = 0.0;
+    std::vector<LootItem> items;
 };
 
 CheatConfig& GetConfig();

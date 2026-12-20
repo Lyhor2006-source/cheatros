@@ -23,9 +23,18 @@ Extracted from `Payload/client.app/Frameworks/0xposeidon.dylib` (ROS Hariki iOS 
 
 ## Building
 
+The Memory tab's v155 thrown-bomb freeze is implemented in
+[`src/BombFreezeScript.inc`](src/BombFreezeScript.inc); see
+[bomb freeze behavior and verification](docs/bomb-freeze-v155.md).
+Gun Scale uses [`src/GunScaleScript.inc`](src/GunScaleScript.inc) and
+config slot 73 for the local player's gun appearance (0.5–4x), with
+per-transform rollback. See [Gun Scale evidence and checks](docs/gun-scale-v155.md).
+The ESP tab's **Guns, Ammo, Scopes** switch uses the v155 `DtsProp` item types;
+see [Loot ESP evidence and frame budget](docs/loot-esp-v155.md).
+
 1. Download Dear ImGui (v1.90+) into `third_party/imgui/`.
 2. Run `make` on macOS (Xcode iPhoneOS SDK) or with Theos to produce `0xposeidon.dylib`.
-3. The current `PythonBridge` executes the encrypted embedded payload. After changing Python, regenerate it with `python tools/embed_payload.py` using the existing `RYOMENX_PAYLOAD_KEY` environment variable, then rebuild the dylib. Copying a loose Python file does not update this runtime. The macOS workflow in `.github/workflows/build.yml` performs payload generation and the CMake iOS build.
+3. The current `PythonBridge` executes the encrypted embedded payload. After changing `python/0xposeidon_hariki.py`, regenerate it with `python tools/embed_payload.py` using the existing `RYOMENX_PAYLOAD_KEY` environment variable, then rebuild the dylib. The `src/*Script.inc` features compile directly into the bridge and need only a dylib rebuild. The macOS workflow in `.github/workflows/build.yml` performs payload generation and the CMake iOS build.
 
 ## Silent Aim checks (iOS v155)
 

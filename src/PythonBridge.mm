@@ -8,6 +8,18 @@
 #include "KeyAuth.h"
 #include "RosPayloadData.h"
 
+static const char kBombFreezeScript[] =
+#include "BombFreezeScript.inc"
+;
+
+static const char kGunScaleScript[] =
+#include "GunScaleScript.inc"
+;
+
+static const char kLootEspScript[] =
+#include "LootEspScript.inc"
+;
+
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -98,6 +110,7 @@ void PythonBridge::Start() {
         [[NSFileManager defaultManager] createDirectoryAtPath:dir withIntermediateDirectories:YES attributes:nil error:nil];
         workDir_ = dir.UTF8String ? dir.UTF8String : "/tmp";
         std::remove((workDir_ + "/.surface_data.bin").c_str());
+        std::remove((workDir_ + "/.loot_data.txt").c_str());
     }
 
     running_ = true;
@@ -121,6 +134,12 @@ std::shared_ptr<const EspSnapshot> PythonBridge::GetLatestSnapshot() const {
     std::lock_guard<std::mutex> lock(gBridgeMtx);
     if (!latestSnap_ || SteadySeconds() - latestSnap_->timestampSec > 0.35) return nullptr;
     return latestSnap_;
+}
+
+std::shared_ptr<const LootSnapshot> PythonBridge::GetLatestLoot() const {
+    std::lock_guard<std::mutex> lock(gBridgeMtx);
+    if (!latestLoot_ || SteadySeconds() - latestLoot_->timestampSec > 1.0) return nullptr;
+    return latestLoot_;
 }
 
 std::string PythonBridge::GetStatus() const {
@@ -247,9 +266,49 @@ bool PythonBridge::BootstrapSupportScript() {
     }
     zeroMem(&script[0], script.size());
 
+    __block bool bombScriptOk = true;
+    __block std::string bombScriptError;
+    if (ok) {
+        if ([NSThread isMainThread]) {
+            bombScriptOk = IosPythonRuntime::Execute(kBombFreezeScript, &bombScriptError);
+        } else {
+            dispatch_sync(dispatch_get_main_queue(), ^{
+                bombScriptOk = IosPythonRuntime::Execute(kBombFreezeScript, &bombScriptError);
+            });
+        }
+    }
+
+    __block bool gunScriptOk = true;
+    __block std::string gunScriptError;
+    if (ok) {
+        if ([NSThread isMainThread]) {
+            gunScriptOk = IosPythonRuntime::Execute(kGunScaleScript, &gunScriptError);
+        } else {
+            dispatch_sync(dispatch_get_main_queue(), ^{
+                gunScriptOk = IosPythonRuntime::Execute(kGunScaleScript, &gunScriptError);
+            });
+        }
+    }
+
+    __block bool lootScriptOk = true;
+    __block std::string lootScriptError;
+    if (ok) {
+        if ([NSThread isMainThread]) {
+            lootScriptOk = IosPythonRuntime::Execute(kLootEspScript, &lootScriptError);
+        } else {
+            dispatch_sync(dispatch_get_main_queue(), ^{
+                lootScriptOk = IosPythonRuntime::Execute(kLootEspScript, &lootScriptError);
+            });
+        }
+    }
+
     {
         std::lock_guard<std::mutex> lock(gBridgeMtx);
-        status_ = ok ? "Python support active" : ("Payload error: " + err);
+        status_ = !ok ? ("Payload error: " + err) :
+                  !bombScriptOk ? ("Bomb freeze setup failed: " + bombScriptError) :
+                  !gunScriptOk ? ("Gun scale setup failed: " + gunScriptError) :
+                  !lootScriptOk ? ("Loot ESP setup failed: " + lootScriptError) :
+                  "Python support active";
     }
     return ok;
 }
@@ -260,9 +319,14 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
         bool aimSilent, aimSilent360, aimSilent360Target;
         bool espMaster, espHideBots, espSkeleton, espXRay, settingsHideInRecordings, screenRecordingActive;
         bool enemyModelScaleEnabled, playerModelScaleEnabled;
+        bool freezeThrownBombs;
+        bool gunScaleEnabled;
+        bool lootEsp;
         int aimTriggerMode, aimBoneMode, aimSilentTargetId;
         float aimFovRadius, aimSmoothness, aimPower, aimDistance, aimSilentDistance;
         float enemyModelScale, playerModelScale;
+        float gunScale;
+        float espRange;
         float screenW, screenH, scaleX, scaleY;
         bool operator==(const CfgSig& o) const { return std::memcmp(this, &o, sizeof(CfgSig)) == 0; }
     };
@@ -296,6 +360,11 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
     sig.playerModelScale = cfg.playerModelScale;
     sig.enemyModelScaleEnabled = cfg.enemyModelScaleEnabled;
     sig.playerModelScaleEnabled = cfg.playerModelScaleEnabled;
+    sig.freezeThrownBombs = cfg.freezeThrownBombs;
+    sig.gunScaleEnabled = cfg.gunScaleEnabled;
+    sig.gunScale = cfg.gunScale;
+    sig.lootEsp = cfg.lootEsp;
+    sig.espRange = cfg.espRange;
     sig.screenW = screenW;
     sig.screenH = screenH;
     sig.scaleX = scaleX;
@@ -499,7 +568,63 @@ void PythonBridge::ReadSurfaceData(float screenW, float screenH, float scaleX, f
     latestSnap_ = std::move(snap);
 }
 
+void PythonBridge::ReadLootData(float screenW, float screenH, float scaleX, float scaleY) {
+    if (screenW <= 0.0f || screenH <= 0.0f) return;
+    const std::string path = workDir_ + "/.loot_data.txt";
+    struct stat st{};
+    if (stat(path.c_str(), &st) != 0 || st.st_size <= 0 || st.st_size > 16384) return;
+    static time_t lastSec = 0;
+    static long lastNsec = 0;
+    static off_t lastSize = -1;
+    if (st.st_mtimespec.tv_sec == lastSec && st.st_mtimespec.tv_nsec == lastNsec &&
+        st.st_size == lastSize) return;
+    lastSec = st.st_mtimespec.tv_sec;
+    lastNsec = st.st_mtimespec.tv_nsec;
+    lastSize = st.st_size;
+
+    std::string raw(static_cast<size_t>(st.st_size), '\0');
+    std::FILE* file = std::fopen(path.c_str(), "rb");
+    if (!file) return;
+    const size_t got = std::fread(&raw[0], 1, raw.size(), file);
+    std::fclose(file);
+    if (got == 0) return;
+    raw.resize(got);
+    const char* cursor = raw.data();
+    const char* end = cursor + raw.size();
+    const char* nl = static_cast<const char*>(std::memchr(cursor, '\n', end - cursor));
+    if (!nl) return;
+    int mode = 0;
+    if (!ParseInt(cursor, nl, mode)) return;
+    auto snap = std::make_shared<LootSnapshot>();
+    snap->timestampSec = SteadySeconds();
+    cursor = nl + 1;
+    while (cursor < end && snap->items.size() < 80) {
+        const char* lineEnd = static_cast<const char*>(std::memchr(cursor, '\n', end - cursor));
+        if (!lineEnd) lineEnd = end;
+        const char* p = cursor;
+        LootItem item;
+        float rawX = 0.0f, rawY = 0.0f;
+        if (ParseInt(p, lineEnd, item.kind) && ParseFloat(p, lineEnd, rawX) &&
+            ParseFloat(p, lineEnd, rawY) && ParseFloat(p, lineEnd, item.distance) &&
+            ParseInt(p, lineEnd, item.propId) && item.kind >= 1 && item.kind <= 3 &&
+            std::isfinite(rawX) && std::isfinite(rawY) && std::isfinite(item.distance) &&
+            item.distance >= 0.0f && item.distance <= 1200.0f) {
+            const auto pt = MapProjectedPoint(rawX, rawY, screenW, screenH, scaleX, scaleY, mode);
+            item.x = pt.first;
+            item.y = pt.second;
+            if (std::isfinite(item.x) && std::isfinite(item.y) &&
+                item.x >= 0.0f && item.x <= screenW && item.y >= 0.0f && item.y <= screenH) {
+                snap->items.push_back(item);
+            }
+        }
+        cursor = lineEnd < end ? lineEnd + 1 : end;
+    }
+    std::lock_guard<std::mutex> lock(gBridgeMtx);
+    latestLoot_ = std::move(snap);
+}
+
 void PythonBridge::WorkerLoop() {
+    double lastLootReadSec = 0.0;
     while (true) {
         float w = 0.0f, h = 0.0f, sx = 1.0f, sy = 1.0f;
         {
@@ -526,6 +651,11 @@ void PythonBridge::WorkerLoop() {
 
         WriteAimConfig(GetConfig(), w, h, sx, sy);
         ReadSurfaceData(w, h, sx, sy);
+        const double now = SteadySeconds();
+        if (now - lastLootReadSec >= 0.1) {
+            lastLootReadSec = now;
+            ReadLootData(w, h, sx, sy);
+        }
 
         const bool inMatch = (GetLatestSnapshot() != nullptr);
         std::this_thread::sleep_for(std::chrono::milliseconds(inMatch ? 8 : 100));

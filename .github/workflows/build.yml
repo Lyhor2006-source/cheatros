@@ -18,6 +18,9 @@ jobs:
       - name: Check Silent Aim runtime regressions
         run: python3 -m unittest discover -s tests -p test_silent_runtime.py -v
 
+      - name: Check v155 bomb freeze behavior
+        run: python3 -m unittest discover -s tests -p test_bomb_freeze.py -v
+
       - name: Check payload build key
         env:
           RYOMENX_PAYLOAD_KEY: ${{ secrets.RYOMENX_PAYLOAD_KEY }}

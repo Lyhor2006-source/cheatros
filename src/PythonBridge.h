@@ -16,6 +16,7 @@ public:
     void UpdateScreenMetrics(float width, float height, float scaleX, float scaleY);
 
     std::shared_ptr<const EspSnapshot> GetLatestSnapshot() const;
+    std::shared_ptr<const LootSnapshot> GetLatestLoot() const;
 
     std::string GetStatus() const;
 
@@ -25,6 +26,7 @@ private:
     bool BootstrapSupportScript();
     void WriteAimConfig(const CheatConfig& cfg, float screenW, float screenH, float scaleX, float scaleY);
     void ReadSurfaceData(float screenW, float screenH, float scaleX, float scaleY);
+    void ReadLootData(float screenW, float screenH, float scaleX, float scaleY);
 
     std::string workDir_;
     bool running_ = false;
@@ -34,6 +36,7 @@ private:
     float scaleX_ = 1.0f;
     float scaleY_ = 1.0f;
     std::shared_ptr<const EspSnapshot> latestSnap_;
+    std::shared_ptr<const LootSnapshot> latestLoot_;
     std::string status_ = "Idle";
 };
 
