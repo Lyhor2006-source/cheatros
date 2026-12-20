@@ -457,8 +457,17 @@ static void InstallTouchHook(void) {
     if (_draggingLootTp) {
         if (!_lootTpMoved && std::hypot(dx, dy) >= 8.f) _lootTpMoved = YES;
         if (_lootTpMoved) {
-            gPoseidonModel.lootTpBarX = (float)(_lootTpDragOrigin.x + dx);
-            gPoseidonModel.lootTpBarY = (float)(_lootTpDragOrigin.y + dy);
+            const UIEdgeInsets sa = self.safeAreaInsets;
+            const CGFloat maxX = std::max(sa.left, self.bounds.size.width - sa.right - _lootTpRect.size.width);
+            const CGFloat maxY = std::max(sa.top, self.bounds.size.height - sa.bottom - _lootTpRect.size.height);
+            const CGFloat nx = std::clamp<CGFloat>(_lootTpDragOrigin.x + dx, sa.left, maxX);
+            const CGFloat ny = std::clamp<CGFloat>(_lootTpDragOrigin.y + dy, sa.top, maxY);
+            gPoseidonModel.lootTpBarX = (float)nx;
+            gPoseidonModel.lootTpBarY = (float)ny;
+            _lootTpRect.origin = CGPointMake(nx, ny);
+            if (_lootTpBar && CGAffineTransformIsIdentity(_lootTpBar.transform)) {
+                _lootTpBar.frame = _lootTpRect;
+            }
         }
         return;
     }
