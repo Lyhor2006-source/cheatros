@@ -16,8 +16,9 @@ for _key, _empty in (('bomb_classes', []), ('effect_classes', []),
                      ('effect_stopped', set()), ('visible_effects', 0)):
     _PB_BOMB_STATE.setdefault(_key, _empty)
 
-_PB_BOMB_NAMES = ('DtsBombSummonEntity', 'DtsBombCarrierSummonEntity')
-_PB_EXPLOSION_NAMES = ('iDtsExplode', 'iDtsMultipleExplode')
+_PB_BOMB_NAMES = ('DtsBombSummonEntity', 'DtsBombCarrierSummonEntity',
+                  'DtsFlowerSummonEntity', 'DtsFlowerCarrierSummonEntity')
+_PB_EXPLOSION_NAMES = ('iDtsExplode', 'iDtsMultipleExplode', 'AutoRoyaleSmoke')
 
 
 def _pb_bomb_config():
@@ -71,6 +72,8 @@ def _pb_bomb_patch_class(cls, class_name):
         methods += ('initMotor', 'onMotorHit', 'onMotorTimeOut',
                     'onMotorTouchGround', 'onMotorTouchBreakElement',
                     '_delayExplode', 'loadSfx', 'loadFlashSfx', 'bindBombEffect')
+    else:
+        methods += ('enterWorld', 'set_points', 'onAddPoint')
     installed = 0
     for method in methods:
         original = getattr(cls, method, None)
@@ -94,9 +97,9 @@ def _pb_bomb_patch_class(cls, class_name):
 
 
 def _pb_bomb_install():
-    if len(_PB_BOMB_STATE['classes']) >= 4:
-        return
     target_names = _PB_BOMB_NAMES + _PB_EXPLOSION_NAMES
+    if len(_PB_BOMB_STATE['classes']) >= len(target_names):
+        return
     now = time.time()
     if (_PB_BOMB_STATE['enabled'] and
             now - _PB_BOMB_STATE['last_import'] >= 1.0):
@@ -162,7 +165,8 @@ def _pb_bomb_stop_existing():
 def _pb_bomb_stop_effect(entity):
     stopped = False
     present = False
-    for name in ('explodeSfx', 'explodeSubSfx'):
+    for name in ('explodeSfx', 'explodeSubSfx', 'sfx', 'bombSfx', 'smokeSfx',
+                 'flashSfx', 'eff', 'effList'):
         try:
             effects = getattr(entity, name, None)
             if isinstance(effects, dict):
@@ -179,13 +183,14 @@ def _pb_bomb_stop_effect(entity):
                     stopped = True
         except Exception as exc:
             _PB_BOMB_STATE['error'] = 'Effect.Stop: %s' % str(exc)[:100]
-    try:
-        cleanup = getattr(entity, 'stopEffect', None)
-        if present and callable(cleanup):
-            cleanup()
-            stopped = True
-    except Exception as exc:
-        _PB_BOMB_STATE['error'] = 'stopEffect: %s' % str(exc)[:100]
+    for cleanup_name in ('stopEffect', 'stopEff'):
+        try:
+            cleanup = getattr(entity, cleanup_name, None)
+            if callable(cleanup) and (present or cleanup_name == 'stopEff'):
+                cleanup()
+                stopped = True
+        except Exception as exc:
+            _PB_BOMB_STATE['error'] = '%s: %s' % (cleanup_name, str(exc)[:100])
     return stopped
 
 
