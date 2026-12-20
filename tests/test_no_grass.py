@@ -1,4 +1,4 @@
-"""Host smoke check for v155 No Grass flag toggling, model hiding, and restore."""
+"""Host smoke check for v155 No Grass using verified landscape/meadow/vegetation APIs."""
 
 from pathlib import Path
 import sys
@@ -12,38 +12,72 @@ from unittest.mock import patch
 SCRIPT = Path(__file__).resolve().parents[1] / 'src' / 'NoGrassScript.inc'
 
 
-class FakeModel:
-    def __init__(self, filename, visible=True):
-        self.filename = filename
-        self.visible = visible
+class FakeLandscape:
+    def __init__(self):
+        self.detail_enabled = True
+        self.retain_enabled = True
+        self.detail_range = 180.0
+        self.meadow_range = (120.0, 90.0, 60.0)
+
+    def isEnableDetail(self):
+        return self.detail_enabled
+
+    def set_EnableDetail(self, value):
+        self.detail_enabled = bool(value)
+
+    def isEnableRetainDetail(self):
+        return self.retain_enabled
+
+    def set_EnableRetainDetail(self, value):
+        self.retain_enabled = bool(value)
+
+    def get_detail_view_range(self):
+        return self.detail_range
+
+    def set_detail_view_range(self, value):
+        self.detail_range = float(value)
+
+    def get_meadow_view_range(self):
+        return self.meadow_range
+
+    def set_meadow_view_range(self, full, detail, fade):
+        self.meadow_range = (float(full), float(detail), float(fade))
+
+
+class FakeMeadow:
+    def __init__(self):
+        self.view_range = (120.0, 90.0, 60.0)
+
+    def get_view_range(self):
+        return self.view_range
+
+    def set_view_range(self, full, detail, fade):
+        self.view_range = (float(full), float(detail), float(fade))
 
 
 class FakeScene:
-    def __init__(self, models):
-        self._models = models
-        self.render_grass_calls = []
-        self.enable_grass = True
-        self.terrain = types.SimpleNamespace(grass_visible=True)
+    def __init__(self):
+        self.landscape = FakeLandscape()
+        self.meadow = FakeMeadow()
+        self.vegetation_enable = True
+        self.vegetation_density = 1.0
+        self.veg_range = 150.0
 
-    def enable_render_grass(self, enabled):
-        self.render_grass_calls.append(enabled)
+    def get_vegetation_visible_range(self):
+        return self.veg_range
 
-    def get_models(self):
-        return self._models
+    def set_vegetation_visible_range(self, value):
+        self.veg_range = float(value)
 
 
 class NoGrassTests(unittest.TestCase):
-    def test_disable_and_restore_grass(self):
+    def test_disable_and_restore_v155_grass(self):
         source = SCRIPT.read_text(encoding='utf-8')
         source = source.split('R"POSEIDON_NOGRASS(\n', 1)[1].rsplit('\n)POSEIDON_NOGRASS"', 1)[0]
         callbacks = []
         bigworld = types.ModuleType('BigWorld')
         bigworld.callback = lambda delay, fn: callbacks.append((delay, fn))
-
-        grass_model = FakeModel('res/scene/foliage/grass_01.gim', True)
-        weed_model = FakeModel('res/scene/weed_patch.gim', True)
-        house_model = FakeModel('res/scene/house_01.gim', True)
-        scene = FakeScene([grass_model, weed_model, house_model])
+        scene = FakeScene()
         world = types.ModuleType('world')
         world.get_active_scene = lambda: scene
 
@@ -61,23 +95,27 @@ class NoGrassTests(unittest.TestCase):
             scope = {'_POSEIDON_DIR': directory}
             exec(compile(source, str(SCRIPT), 'exec'), scope)
 
-            self.assertEqual(scene.render_grass_calls, [False])
-            self.assertFalse(scene.enable_grass)
-            self.assertFalse(scene.terrain.grass_visible)
-            self.assertFalse(grass_model.visible)
-            self.assertFalse(weed_model.visible)
-            self.assertTrue(house_model.visible)
-            self.assertEqual(scope['_PB_NOGRASS_STATE']['models_hidden'], 2)
+            self.assertFalse(scene.landscape.detail_enabled)
+            self.assertFalse(scene.landscape.retain_enabled)
+            self.assertEqual(scene.landscape.detail_range, 0.0)
+            self.assertEqual(scene.landscape.meadow_range, (0.0, 0.0, 0.0))
+            self.assertEqual(scene.meadow.view_range, (0.0, 0.0, 0.0))
+            self.assertFalse(scene.vegetation_enable)
+            self.assertEqual(scene.vegetation_density, 0.0)
+            self.assertEqual(scene.veg_range, 0.0)
+            self.assertIn('landscape.set_EnableDetail', scope['_PB_NOGRASS_STATE']['applied'])
 
-            # Turn No Grass off -> cleanly restores flags and models.
+            # Turn No Grass off -> cleanly restores all original values.
             write_cfg(False)
             callbacks.pop(0)[1]()
-            self.assertEqual(scene.render_grass_calls, [False, True])
-            self.assertTrue(scene.enable_grass)
-            self.assertTrue(scene.terrain.grass_visible)
-            self.assertTrue(grass_model.visible)
-            self.assertTrue(weed_model.visible)
-            self.assertEqual(scope['_PB_NOGRASS_STATE']['models_hidden'], 0)
+            self.assertTrue(scene.landscape.detail_enabled)
+            self.assertTrue(scene.landscape.retain_enabled)
+            self.assertEqual(scene.landscape.detail_range, 180.0)
+            self.assertEqual(scene.landscape.meadow_range, (120.0, 90.0, 60.0))
+            self.assertEqual(scene.meadow.view_range, (120.0, 90.0, 60.0))
+            self.assertTrue(scene.vegetation_enable)
+            self.assertEqual(scene.vegetation_density, 1.0)
+            self.assertEqual(scene.veg_range, 150.0)
 
 
 if __name__ == '__main__':

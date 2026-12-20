@@ -1,22 +1,17 @@
 R"POSEIDON_NOGRASS(
 # -*- coding: utf-8 -*-
-# ROS Hariki iOS v155: No Grass (disable NeoX grass/foliage rendering & models).
+# ROS Hariki iOS v155: No Grass using verified landscape detail, meadow, and vegetation APIs.
 import BigWorld
 import json
 import os
 import time
 
 _PB_NOGRASS_STATE = globals().setdefault('_PB_NOGRASS_STATE', {
-    'enabled': False, 'error': '', 'flags_set': 0, 'models_hidden': 0,
-    'orig_flags': {}, 'hidden_models': {}, 'last_scan': 0.0, 'last_diag': 0.0})
-
-_PB_NOGRASS_KEYWORDS = ('grass', 'foliage', 'weed', 'herb', 'caodi', 'cao_')
-_PB_NOGRASS_METHODS = (
-    'enable_render_grass', 'set_grass_visible', 'enable_grass',
-    'set_foliage_visible', 'enable_foliage', 'set_render_grass')
-_PB_NOGRASS_ATTRS = (
-    'enable_grass', 'grass_visible', 'render_grass',
-    'enable_foliage', 'foliage_visible', 'show_grass')
+    'enabled': False, 'error': '', 'applied': [], 'scene_id': 0,
+    'orig_detail': None, 'orig_retain': None, 'orig_detail_range': None,
+    'orig_meadow_range': None, 'orig_meadow_sys_range': None,
+    'orig_veg_enable': None, 'orig_veg_density': None, 'orig_veg_range': None,
+    'last_diag': 0.0})
 
 
 def _pb_nograss_config():
@@ -32,130 +27,216 @@ def _pb_nograss_config():
         return False
 
 
-def _pb_nograss_targets():
-    targets = []
+def _pb_nograss_get_scene():
     try:
         import world
-        targets.append(('world', world))
         get_scene = getattr(world, 'get_active_scene', None)
         scene = get_scene() if callable(get_scene) else None
         if scene is not None:
-            targets.append(('scene', scene))
-            terrain = getattr(scene, 'terrain', None)
-            if terrain is not None:
-                targets.append(('terrain', terrain))
+            return scene
     except Exception:
         pass
     try:
-        import render
-        targets.append(('render', render))
+        import libclaudia
+        app = getattr(libclaudia, 'Application', None)
+        get_scene = getattr(app, 'GetScene', None) if app is not None else None
+        if callable(get_scene):
+            return get_scene()
     except Exception:
         pass
-    return targets
+    return None
 
 
-def _pb_nograss_apply_flags(enable_off):
-    orig_flags = _PB_NOGRASS_STATE['orig_flags']
-    count = 0
-    if enable_off:
-        for tag, obj in _pb_nograss_targets():
-            for method_name in _PB_NOGRASS_METHODS:
-                fn = getattr(obj, method_name, None)
-                if callable(fn):
-                    key = (tag, 'm:' + method_name)
-                    try:
-                        fn(False)
-                        orig_flags[key] = (obj, 'm', method_name, True)
-                        count += 1
-                    except Exception:
-                        pass
-            for attr_name in _PB_NOGRASS_ATTRS:
-                if hasattr(obj, attr_name):
-                    key = (tag, 'a:' + attr_name)
-                    try:
-                        cur = getattr(obj, attr_name)
-                        if isinstance(cur, bool):
-                            if key not in orig_flags:
-                                orig_flags[key] = (obj, 'a', attr_name, cur)
-                            setattr(obj, attr_name, False)
-                            count += 1
-                    except Exception:
-                        pass
-        _PB_NOGRASS_STATE['flags_set'] = count
-    else:
-        for obj, kind, name, orig_val in list(orig_flags.values()):
-            try:
-                if kind == 'm':
-                    getattr(obj, name)(orig_val)
-                else:
-                    setattr(obj, name, orig_val)
-            except Exception:
-                pass
-        orig_flags.clear()
-        _PB_NOGRASS_STATE['flags_set'] = 0
-
-
-def _pb_nograss_is_grass_model(model):
-    for attr in ('name', 'filename', 'file_path'):
-        val = getattr(model, attr, None)
-        if not val:
-            continue
+def _pb_nograss_call_range(setter, value):
+    if isinstance(value, (tuple, list)):
         try:
-            text = str(val).lower()
-            if any(kw in text for kw in _PB_NOGRASS_KEYWORDS):
+            setter(*value)
+            return True
+        except Exception:
+            try:
+                setter(value)
                 return True
+            except Exception:
+                return False
+    try:
+        setter(value)
+        return True
+    except Exception:
+        return False
+
+
+def _pb_nograss_zero_range(setter, orig):
+    if isinstance(orig, (tuple, list)) and len(orig) > 0:
+        zeros = tuple(0.0 for _ in orig)
+        if _pb_nograss_call_range(setter, zeros):
+            return True
+    for args in ((0.0, 0.0, 0.0), (0.0,)):
+        try:
+            setter(*args)
+            return True
         except Exception:
             pass
     return False
 
 
-def _pb_nograss_scan_models():
-    hidden = _PB_NOGRASS_STATE['hidden_models']
-    try:
-        import world
-        get_scene = getattr(world, 'get_active_scene', None)
-        scene = get_scene() if callable(get_scene) else None
-        if scene is None:
-            return
-        get_models = getattr(scene, 'get_models', None)
-        models = get_models() if callable(get_models) else ()
-        scanned = 0
-        for model in models:
-            if scanned >= 2048:
-                break
-            scanned += 1
-            key = id(model)
-            if key in hidden:
+def _pb_nograss_reset_orig():
+    for key in ('orig_detail', 'orig_retain', 'orig_detail_range',
+                'orig_meadow_range', 'orig_meadow_sys_range',
+                'orig_veg_enable', 'orig_veg_density', 'orig_veg_range'):
+        _PB_NOGRASS_STATE[key] = None
+
+
+def _pb_nograss_apply(scene):
+    if scene is None:
+        return
+    if _PB_NOGRASS_STATE['scene_id'] != id(scene):
+        _PB_NOGRASS_STATE['scene_id'] = id(scene)
+        _pb_nograss_reset_orig()
+    applied = []
+    landscape = getattr(scene, 'landscape', None)
+    if landscape is not None:
+        # v155 helpers/graphic_settings.py: landscape.set_EnableDetail(False) disables terrain grass.
+        set_detail = getattr(landscape, 'set_EnableDetail', None)
+        if callable(set_detail):
+            if _PB_NOGRASS_STATE['orig_detail'] is None:
+                is_detail = getattr(landscape, 'isEnableDetail', None)
                 try:
-                    if getattr(model, 'visible', True):
-                        model.visible = False
+                    _PB_NOGRASS_STATE['orig_detail'] = bool(is_detail()) if callable(is_detail) else True
                 except Exception:
-                    pass
-                continue
-            if not _pb_nograss_is_grass_model(model):
-                continue
+                    _PB_NOGRASS_STATE['orig_detail'] = True
             try:
-                orig_vis = bool(getattr(model, 'visible', True))
-                model.visible = False
-                hidden[key] = (model, orig_vis)
+                set_detail(False)
+                applied.append('landscape.set_EnableDetail')
             except Exception:
                 pass
-        _PB_NOGRASS_STATE['models_hidden'] = len(hidden)
-    except Exception as exc:
-        _PB_NOGRASS_STATE['error'] = 'Models: %s' % str(exc)[:100]
-
-
-def _pb_nograss_restore_models():
-    hidden = _PB_NOGRASS_STATE['hidden_models']
-    if not hidden:
-        return
-    for model, orig_vis in list(hidden.values()):
+        set_retain = getattr(landscape, 'set_EnableRetainDetail', None)
+        if callable(set_retain):
+            if _PB_NOGRASS_STATE['orig_retain'] is None:
+                is_retain = getattr(landscape, 'isEnableRetainDetail', None)
+                try:
+                    _PB_NOGRASS_STATE['orig_retain'] = bool(is_retain()) if callable(is_retain) else True
+                except Exception:
+                    _PB_NOGRASS_STATE['orig_retain'] = True
+            try:
+                set_retain(False)
+                applied.append('landscape.set_EnableRetainDetail')
+            except Exception:
+                pass
+        set_detail_range = getattr(landscape, 'set_detail_view_range', None)
+        if callable(set_detail_range):
+            if _PB_NOGRASS_STATE['orig_detail_range'] is None:
+                get_detail_range = getattr(landscape, 'get_detail_view_range', None)
+                try:
+                    _PB_NOGRASS_STATE['orig_detail_range'] = get_detail_range() if callable(get_detail_range) else 150.0
+                except Exception:
+                    _PB_NOGRASS_STATE['orig_detail_range'] = 150.0
+            try:
+                set_detail_range(0.0)
+                applied.append('landscape.set_detail_view_range')
+            except Exception:
+                pass
+        set_meadow_range = getattr(landscape, 'set_meadow_view_range', None)
+        if callable(set_meadow_range):
+            if _PB_NOGRASS_STATE['orig_meadow_range'] is None:
+                get_meadow_range = getattr(landscape, 'get_meadow_view_range', None)
+                try:
+                    _PB_NOGRASS_STATE['orig_meadow_range'] = get_meadow_range() if callable(get_meadow_range) else (150.0, 150.0, 150.0)
+                except Exception:
+                    _PB_NOGRASS_STATE['orig_meadow_range'] = (150.0, 150.0, 150.0)
+            if _pb_nograss_zero_range(set_meadow_range, _PB_NOGRASS_STATE['orig_meadow_range']):
+                applied.append('landscape.set_meadow_view_range')
+    meadow = getattr(scene, 'meadow', None)
+    if meadow is not None:
+        set_view_range = getattr(meadow, 'set_view_range', None)
+        if callable(set_view_range):
+            if _PB_NOGRASS_STATE['orig_meadow_sys_range'] is None:
+                get_view_range = getattr(meadow, 'get_view_range', None)
+                try:
+                    _PB_NOGRASS_STATE['orig_meadow_sys_range'] = get_view_range() if callable(get_view_range) else (150.0, 150.0, 150.0)
+                except Exception:
+                    _PB_NOGRASS_STATE['orig_meadow_sys_range'] = (150.0, 150.0, 150.0)
+            if _pb_nograss_zero_range(set_view_range, _PB_NOGRASS_STATE['orig_meadow_sys_range']):
+                applied.append('meadow.set_view_range')
+    if hasattr(scene, 'vegetation_enable'):
         try:
-            model.visible = orig_vis
+            if _PB_NOGRASS_STATE['orig_veg_enable'] is None:
+                _PB_NOGRASS_STATE['orig_veg_enable'] = bool(scene.vegetation_enable)
+            scene.vegetation_enable = False
+            applied.append('scene.vegetation_enable')
         except Exception:
             pass
-    hidden.clear()
-    _PB_NOGRASS_STATE['models_hidden'] = 0
+    if hasattr(scene, 'vegetation_density'):
+        try:
+            if _PB_NOGRASS_STATE['orig_veg_density'] is None:
+                _PB_NOGRASS_STATE['orig_veg_density'] = float(scene.vegetation_density)
+            scene.vegetation_density = 0.0
+            applied.append('scene.vegetation_density')
+        except Exception:
+            pass
+    set_veg_range = getattr(scene, 'set_vegetation_visible_range', None)
+    if callable(set_veg_range):
+        if _PB_NOGRASS_STATE['orig_veg_range'] is None:
+            get_veg_range = getattr(scene, 'get_vegetation_visible_range', None)
+            try:
+                _PB_NOGRASS_STATE['orig_veg_range'] = get_veg_range() if callable(get_veg_range) else 150.0
+            except Exception:
+                _PB_NOGRASS_STATE['orig_veg_range'] = 150.0
+        try:
+            set_veg_range(0.0)
+            applied.append('scene.set_vegetation_visible_range')
+        except Exception:
+            pass
+    _PB_NOGRASS_STATE['applied'] = applied
+
+
+def _pb_nograss_restore(scene):
+    if scene is not None and _PB_NOGRASS_STATE['scene_id'] == id(scene):
+        landscape = getattr(scene, 'landscape', None)
+        if landscape is not None:
+            if _PB_NOGRASS_STATE['orig_detail'] is not None:
+                try:
+                    landscape.set_EnableDetail(_PB_NOGRASS_STATE['orig_detail'])
+                except Exception:
+                    pass
+            if _PB_NOGRASS_STATE['orig_retain'] is not None:
+                try:
+                    landscape.set_EnableRetainDetail(_PB_NOGRASS_STATE['orig_retain'])
+                except Exception:
+                    pass
+            if _PB_NOGRASS_STATE['orig_detail_range'] is not None:
+                try:
+                    landscape.set_detail_view_range(_PB_NOGRASS_STATE['orig_detail_range'])
+                except Exception:
+                    pass
+            if _PB_NOGRASS_STATE['orig_meadow_range'] is not None:
+                try:
+                    _pb_nograss_call_range(landscape.set_meadow_view_range, _PB_NOGRASS_STATE['orig_meadow_range'])
+                except Exception:
+                    pass
+        meadow = getattr(scene, 'meadow', None)
+        if meadow is not None and _PB_NOGRASS_STATE['orig_meadow_sys_range'] is not None:
+            try:
+                _pb_nograss_call_range(meadow.set_view_range, _PB_NOGRASS_STATE['orig_meadow_sys_range'])
+            except Exception:
+                pass
+        if _PB_NOGRASS_STATE['orig_veg_enable'] is not None:
+            try:
+                scene.vegetation_enable = _PB_NOGRASS_STATE['orig_veg_enable']
+            except Exception:
+                pass
+        if _PB_NOGRASS_STATE['orig_veg_density'] is not None:
+            try:
+                scene.vegetation_density = _PB_NOGRASS_STATE['orig_veg_density']
+            except Exception:
+                pass
+        if _PB_NOGRASS_STATE['orig_veg_range'] is not None:
+            try:
+                scene.set_vegetation_visible_range(_PB_NOGRASS_STATE['orig_veg_range'])
+            except Exception:
+                pass
+    _pb_nograss_reset_orig()
+    _PB_NOGRASS_STATE['scene_id'] = 0
+    _PB_NOGRASS_STATE['applied'] = []
 
 
 def _pb_nograss_diagnostics(now):
@@ -166,8 +247,7 @@ def _pb_nograss_diagnostics(now):
         path = os.path.join(_POSEIDON_DIR, 'no-grass-state.json')
         payload = {
             'enabled': _PB_NOGRASS_STATE['enabled'],
-            'flags_set': _PB_NOGRASS_STATE['flags_set'],
-            'models_hidden': _PB_NOGRASS_STATE['models_hidden'],
+            'applied': list(_PB_NOGRASS_STATE['applied']),
             'error': _PB_NOGRASS_STATE['error'],
             'updated': now,
         }
@@ -189,16 +269,11 @@ def _pb_nograss_tick():
         enabled = _pb_nograss_config()
         was_enabled = _PB_NOGRASS_STATE['enabled']
         _PB_NOGRASS_STATE['enabled'] = enabled
+        scene = _pb_nograss_get_scene()
         if enabled:
-            if not was_enabled or now - _PB_NOGRASS_STATE['last_scan'] >= 1.0:
-                _PB_NOGRASS_STATE['last_scan'] = now
-                _pb_nograss_apply_flags(True)
-                _pb_nograss_scan_models()
-            delay = 0.5
-        elif was_enabled or _PB_NOGRASS_STATE['orig_flags'] or _PB_NOGRASS_STATE['hidden_models']:
-            _pb_nograss_apply_flags(False)
-            _pb_nograss_restore_models()
-            _PB_NOGRASS_STATE['last_scan'] = 0.0
+            _pb_nograss_apply(scene)
+        elif was_enabled or _PB_NOGRASS_STATE['applied']:
+            _pb_nograss_restore(scene)
         _pb_nograss_diagnostics(now)
     except Exception as exc:
         _PB_NOGRASS_STATE['error'] = 'Tick: %s' % str(exc)[:100]

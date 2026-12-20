@@ -16,9 +16,12 @@ _PB_LOOT_PATH = os.path.join(_POSEIDON_DIR, '.loot_data.txt')
 _PB_LOOT_CATALOG_PATH = os.path.join(_POSEIDON_DIR, '.loot_catalog.txt')
 _PB_LOOT_CATALOG = globals().setdefault('_PB_LOOT_CATALOG', {})
 _PB_LOOT_ORIG_POS = globals().setdefault('_PB_LOOT_ORIG_POS', {})
+_PB_LOOT_TP_ACTIVE = globals().setdefault('_PB_LOOT_TP_ACTIVE', {})
+_PB_LOOT_TP_HOOKED = globals().setdefault('_PB_LOOT_TP_HOOKED', set())
+_PB_LOOT_TP_ENABLED = [False]
 _PB_LOOT_TP_LAST = [0.0]
 _PB_LOOT_TP_INTERVAL = 0.25
-_PB_LOOT_TP_BATCH = 6
+_PB_LOOT_TP_BATCH = 8
 
 
 def _pb_loot_load_catalog():
@@ -138,9 +141,76 @@ def _pb_loot_set_pos(entity, tx, ty, tz):
     return moved
 
 
-def _pb_loot_restore_all():
-    if not _PB_LOOT_ORIG_POS:
+def _pb_loot_read_visual_pos(entity):
+    try:
+        game_obj = getattr(entity, 'gameObject', None)
+        transform = getattr(game_obj, 'transform', None) if game_obj is not None else None
+        if transform is not None:
+            pos = transform.position
+            return float(pos.x), float(pos.y), float(pos.z)
+    except Exception:
+        pass
+    pos = entity.position
+    return float(pos.x), float(pos.y), float(pos.z)
+
+
+def _pb_loot_refresh_pickup_ui(local):
+    if local is None:
         return
+    for name in ('refreshDtsPackage', 'refreshNearbyPopupItem'):
+        fn = getattr(local, name, None)
+        if callable(fn):
+            try:
+                fn()
+                return
+            except Exception:
+                pass
+
+
+def _pb_loot_hook_ground_props(local):
+    if local is None:
+        return
+    target_cls = None
+    for cls in type(local).__mro__:
+        if 'getGroundProps' in cls.__dict__:
+            target_cls = cls
+            break
+    if target_cls is None or target_cls in _PB_LOOT_TP_HOOKED:
+        return
+    original = getattr(target_cls, 'getGroundProps', None)
+    if not callable(original) or getattr(original, '_poseidon_loot_tp', False):
+        _PB_LOOT_TP_HOOKED.add(target_cls)
+        return
+
+    def wrapped(self, *args, **kwargs):
+        result = original(self, *args, **kwargs)
+        if not _PB_LOOT_TP_ENABLED[0] or not _PB_LOOT_TP_ACTIVE:
+            return result
+        items = list(result) if result else []
+        seen = set(id(ent) for ent in items)
+        live = set(id(ent) for ent in (
+            BigWorld.entities.itervalues() if hasattr(BigWorld.entities, 'itervalues')
+            else BigWorld.entities.values()))
+        for key, ent in list(_PB_LOOT_TP_ACTIVE.items()):
+            if key not in live or getattr(ent, 'amount', 1) <= 0:
+                _PB_LOOT_TP_ACTIVE.pop(key, None)
+                continue
+            if key not in seen:
+                items.append(ent)
+                seen.add(key)
+        return items
+
+    wrapped._poseidon_loot_tp = True
+    try:
+        setattr(target_cls, 'getGroundProps', wrapped)
+        _PB_LOOT_TP_HOOKED.add(target_cls)
+    except Exception as exc:
+        _PB_LOOT_STATE['error'] = 'Hook getGroundProps: %s' % str(exc)[:80]
+
+
+def _pb_loot_restore_all():
+    had_items = bool(_PB_LOOT_ORIG_POS or _PB_LOOT_TP_ACTIVE)
+    _PB_LOOT_TP_ACTIVE.clear()
     for entity, (ox, oy, oz) in list(_PB_LOOT_ORIG_POS.values()):
         try:
             _pb_loot_set_pos(entity, ox, oy, oz)
@@ -148,32 +218,38 @@ def _pb_loot_restore_all():
             pass
     _PB_LOOT_ORIG_POS.clear()
     _PB_LOOT_STATE['teleported'] = 0
+    if had_items:
+        _pb_loot_refresh_pickup_ui(BigWorld.player())
 
 
 def _pb_loot_teleport_entity(entity, origin):
     key = id(entity)
     if key not in _PB_LOOT_ORIG_POS:
-        pos = entity.position
-        _PB_LOOT_ORIG_POS[key] = (entity, (float(pos.x), float(pos.y), float(pos.z)))
+        _PB_LOOT_ORIG_POS[key] = (entity, _pb_loot_read_visual_pos(entity))
     # Spread items slightly around player feet instead of stacking at one exact coordinate.
     angle = (key % 360) * (math.pi / 180.0)
     radius = 3.5 + (key % 5) * 0.8  # 0.35m..0.67m in BigWorld units (10 units = 1m)
     tx = float(origin.x) + math.cos(angle) * radius
     ty = float(origin.y)
     tz = float(origin.z) + math.sin(angle) * radius
-    return _pb_loot_set_pos(entity, tx, ty, tz)
+    moved = _pb_loot_set_pos(entity, tx, ty, tz)
+    _PB_LOOT_TP_ACTIVE[key] = entity
+    return moved
 
 
 def _pb_loot_teleport_scan(max_distance, selected):
     local = BigWorld.player()
     if local is None:
+        _PB_LOOT_TP_ACTIVE.clear()
         _PB_LOOT_STATE['teleported'] = 0
         return 0
+    _pb_loot_hook_ground_props(local)
     origin = local.position
     limit_sq = (max_distance * 10.0) ** 2
-    near_sq = 12.0 ** 2  # Skip items already within 1.2m of player
+    stay_sq = 30.0 ** 2  # Keep already-pulled props steady while within 3m of player
     scanned = 0
     candidates = []
+    live_keys = set()
     entities = BigWorld.entities
     iterator = entities.itervalues() if hasattr(entities, 'itervalues') else iter(entities.values())
     for entity in iterator:
@@ -185,31 +261,43 @@ def _pb_loot_teleport_scan(max_distance, selected):
             if not kind:
                 continue
             prop_id = int(entity.propID)
-            if prop_id <= 0:
+            if prop_id <= 0 or getattr(entity, 'amount', 1) <= 0:
                 continue
             _pb_loot_register(prop_id, kind)
             if selected and prop_id not in selected:
                 continue
+            key = id(entity)
             position = entity.position
             dx = position.x - origin.x
             dy = position.y - origin.y
             dz = position.z - origin.z
             distance_sq = dx * dx + dy * dy + dz * dz
-            if distance_sq <= near_sq or distance_sq > limit_sq:
+            if distance_sq > limit_sq:
                 continue
+            live_keys.add(key)
+            if key in _PB_LOOT_TP_ACTIVE:
+                vx, vy, vz = _pb_loot_read_visual_pos(entity)
+                vdx = vx - origin.x
+                vdy = vy - origin.y
+                vdz = vz - origin.z
+                if vdx * vdx + vdy * vdy + vdz * vdz <= stay_sq:
+                    continue
             candidates.append((distance_sq, entity))
         except Exception:
             continue
+    prev_keys = set(_PB_LOOT_TP_ACTIVE.keys())
+    for stale in prev_keys - live_keys:
+        _PB_LOOT_TP_ACTIVE.pop(stale, None)
     candidates.sort(key=lambda row: row[0])
-    teleported = 0
     for _, entity in candidates[:_PB_LOOT_TP_BATCH]:
         try:
-            if _pb_loot_teleport_entity(entity, origin):
-                teleported += 1
+            _pb_loot_teleport_entity(entity, origin)
         except Exception:
             continue
-    _PB_LOOT_STATE['teleported'] = teleported
-    return teleported
+    _PB_LOOT_STATE['teleported'] = len(_PB_LOOT_TP_ACTIVE)
+    if set(_PB_LOOT_TP_ACTIVE.keys()) != prev_keys:
+        _pb_loot_refresh_pickup_ui(local)
+    return len(_PB_LOOT_TP_ACTIVE)
 
 
 def _pb_loot_publish(lines):
@@ -361,6 +449,7 @@ def _pb_loot_tick():
         enabled, max_distance, teleport = _pb_loot_config()
         started = time.time()
         selected = _pb_loot_selection() if (enabled or teleport) else set()
+        _PB_LOOT_TP_ENABLED[0] = teleport
         if teleport:
             if started - _PB_LOOT_TP_LAST[0] >= _PB_LOOT_TP_INTERVAL:
                 _PB_LOOT_TP_LAST[0] = started

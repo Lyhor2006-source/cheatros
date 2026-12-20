@@ -115,8 +115,21 @@ class LootEspTests(unittest.TestCase):
         source = SCRIPT.read_text(encoding='utf-8')
         source = source.split('R"POSEIDON_LOOT(\n', 1)[1].rsplit('\n)POSEIDON_LOOT"', 1)[0]
         callbacks = []
+
+        class FakePlayer:
+            def __init__(self):
+                self.position = Position(50, 5, 10)
+                self.refresh_count = 0
+
+            def getGroundProps(self):
+                return []
+
+            def refreshDtsPackage(self):
+                self.refresh_count += 1
+
+        player = FakePlayer()
         bigworld = types.ModuleType('BigWorld')
-        bigworld.player = lambda: types.SimpleNamespace(position=Position(50, 5, 10))
+        bigworld.player = lambda: player
         gun = DtsProp(101, 'PropTypeGun', 100)
         ammo = DtsProp(102, 'PropTypeBullet', 120)
         scope_item = DtsProp(103, 'PropTypeGunComponentAim', 140)
@@ -143,6 +156,10 @@ class LootEspTests(unittest.TestCase):
             exec(compile(source, str(SCRIPT), 'exec'), scope)
             self.assertEqual(callbacks[0][0], 0.15)
             self.assertEqual(scope['_PB_LOOT_STATE']['teleported'], 3)
+            self.assertEqual(player.refresh_count, 1)
+            # Teleported props appear in getGroundProps() so the Pickup UI lists them.
+            ground = player.getGroundProps()
+            self.assertEqual({item.propID for item in ground}, {101, 103, 106})
             # Placed near player (within 1m) with natural offset, not stacked identically.
             for item in (gun, scope_item, mid_gun):
                 dist = ((item.position.x - 50.0) ** 2 + (item.position.z - 10.0) ** 2) ** 0.5
@@ -157,15 +174,17 @@ class LootEspTests(unittest.TestCase):
             selection.write_text('', encoding='ascii')
             scope['_PB_LOOT_TP_LAST'][0] = 0.0
             callbacks.pop(0)[1]()
-            self.assertEqual(scope['_PB_LOOT_STATE']['teleported'], 1)
+            self.assertEqual(scope['_PB_LOOT_STATE']['teleported'], 4)
+            self.assertEqual({item.propID for item in player.getGroundProps()}, {101, 102, 103, 106})
             ammo_dist = ((ammo.position.x - 50.0) ** 2 + (ammo.position.z - 10.0) ** 2) ** 0.5
             self.assertLess(ammo_dist, 8.0)
             self.assertEqual(far_gun.position.x, 12500)
 
-            # Disabling teleport restores all modified items to their original coordinates.
+            # Disabling teleport clears pickup list and restores original coordinates.
             write_cfg(False)
             callbacks.pop(0)[1]()
             self.assertEqual(scope['_PB_LOOT_STATE']['teleported'], 0)
+            self.assertEqual(player.getGroundProps(), [])
             self.assertEqual((gun.position.x, gun.position.y, gun.position.z), (100.0, 0.0, 0.0))
             self.assertEqual((ammo.position.x, ammo.position.y, ammo.position.z), (120.0, 0.0, 0.0))
             self.assertEqual((scope_item.position.x, scope_item.position.y, scope_item.position.z), (140.0, 0.0, 0.0))
