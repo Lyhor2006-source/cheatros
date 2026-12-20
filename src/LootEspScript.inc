@@ -163,6 +163,17 @@ def _pb_loot_scan(max_distance, selected):
     _PB_LOOT_STATE['scanned'] = scanned
     _PB_LOOT_STATE['matched'] = matched
     candidates.sort(key=lambda row: row[0])
+    del _PB_LOOT_CACHE[:]
+    for _, kind, entity in candidates[:80]:
+        _PB_LOOT_CACHE.append((kind, entity))
+    return _pb_loot_project_candidates(candidates, mode, project)
+
+
+_PB_LOOT_CACHE = []
+_PB_LOOT_CACHE_META = [0.0, None, None]  # [last_scan_ts, max_distance, selected_len]
+
+
+def _pb_loot_project_candidates(candidates, mode, project):
     rows = []
     for distance_sq, kind, entity in candidates[:80]:
         if len(rows) >= 48:
@@ -186,6 +197,33 @@ def _pb_loot_scan(max_distance, selected):
     return [str(int(mode))] + rows
 
 
+def _pb_loot_reproject(max_distance):
+    local = BigWorld.player()
+    if local is None or not _PB_LOOT_CACHE:
+        return ['0']
+    world_to_screen = globals().get('_pb_w2s')
+    if not callable(world_to_screen):
+        return ['0']
+    mode, project = world_to_screen()
+    if mode < 1 or not callable(project):
+        return ['0']
+    origin = local.position
+    limit_sq = (max_distance * 10.0) ** 2
+    fresh = []
+    for kind, entity in _PB_LOOT_CACHE:
+        try:
+            position = entity.position
+            dx = position.x - origin.x
+            dy = position.y - origin.y
+            dz = position.z - origin.z
+            distance_sq = dx * dx + dy * dy + dz * dz
+            if 0.0 <= distance_sq <= limit_sq:
+                fresh.append((distance_sq, kind, entity))
+        except Exception:
+            continue
+    return _pb_loot_project_candidates(fresh, mode, project)
+
+
 def _pb_loot_diagnostics(now):
     if now - _PB_LOOT_STATE['last_diag'] < 2.0:
         return
@@ -207,20 +245,35 @@ def _pb_loot_tick():
         if enabled:
             started = time.time()
             selected = _pb_loot_selection()
-            rows = _pb_loot_scan(max_distance, selected)
-            if _PB_LOOT_STATE.get('catalog_dirty'):
-                _pb_loot_write_catalog()
-            _PB_LOOT_STATE['catalog_count'] = len(_PB_LOOT_CATALOG)
-            _PB_LOOT_STATE['selected_count'] = len(selected)
+            need_rescan = (
+                started - _PB_LOOT_CACHE_META[0] >= 0.40 or
+                _PB_LOOT_CACHE_META[1] != max_distance or
+                _PB_LOOT_CACHE_META[2] != len(selected) or
+                not _PB_LOOT_CACHE
+            )
+            if need_rescan:
+                rows = _pb_loot_scan(max_distance, selected)
+                _PB_LOOT_CACHE_META[0] = started
+                _PB_LOOT_CACHE_META[1] = max_distance
+                _PB_LOOT_CACHE_META[2] = len(selected)
+                if _PB_LOOT_STATE.get('catalog_dirty'):
+                    _pb_loot_write_catalog()
+                _PB_LOOT_STATE['catalog_count'] = len(_PB_LOOT_CATALOG)
+                _PB_LOOT_STATE['selected_count'] = len(selected)
+            else:
+                rows = _pb_loot_reproject(max_distance)
             elapsed_ms = (time.time() - started) * 1000.0
             _PB_LOOT_STATE['scan_ms'] = round(elapsed_ms, 3)
             _PB_LOOT_STATE['max_scan_ms'] = max(_PB_LOOT_STATE['max_scan_ms'], elapsed_ms)
-            delay = 0.7 if elapsed_ms > 8.0 else 0.35
+            delay = 0.033 if elapsed_ms > 6.0 else 0.016
             _pb_loot_publish(rows)
         else:
+            del _PB_LOOT_CACHE[:]
+            _PB_LOOT_CACHE_META[0] = 0.0
             _PB_LOOT_STATE['scanned'] = 0
             _PB_LOOT_STATE['matched'] = 0
             _PB_LOOT_STATE['scan_ms'] = 0.0
+            delay = 0.5
             if _PB_LOOT_STATE['published']:
                 _pb_loot_publish(['0'])
         _pb_loot_diagnostics(time.time())
