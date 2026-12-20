@@ -8,7 +8,7 @@ import time
 
 _PB_NOGRASS_STATE = globals().setdefault('_PB_NOGRASS_STATE', {
     'enabled': False, 'error': '', 'applied': [], 'scene_id': 0,
-    'orig_meadow_range': None, 'orig_meadow_sys_range': None,
+    'orig_detail_range': None, 'orig_meadow_range': None, 'orig_meadow_sys_range': None,
     'orig_veg_enable': None, 'orig_veg_density': None, 'orig_veg_range': None,
     'last_diag': 0.0})
 
@@ -69,7 +69,8 @@ def _pb_nograss_zero_range(setter, orig):
         zeros = tuple(0.0 for _ in orig)
         if _pb_nograss_call_range(setter, zeros):
             return True
-    for args in ((0.0, 0.0, 0.0), (0.0,)):
+    # REA v155 client: meadow.set_view_range uses "ffff" (4 floats); landscape.set_meadow_view_range uses "fff|f".
+    for args in ((0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0,)):
         try:
             setter(*args)
             return True
@@ -79,7 +80,7 @@ def _pb_nograss_zero_range(setter, orig):
 
 
 def _pb_nograss_reset_orig():
-    for key in ('orig_meadow_range', 'orig_meadow_sys_range',
+    for key in ('orig_detail_range', 'orig_meadow_range', 'orig_meadow_sys_range',
                 'orig_veg_enable', 'orig_veg_density', 'orig_veg_range'):
         _PB_NOGRASS_STATE[key] = None
 
@@ -91,17 +92,31 @@ def _pb_nograss_apply(scene):
         _PB_NOGRASS_STATE['scene_id'] = id(scene)
         _pb_nograss_reset_orig()
     applied = []
-    # Only touch meadow + vegetation (never landscape.set_EnableDetail, which flattens terrain mesh/height).
+    # REA-verified: never call set_EnableDetail(False) (collapses terrain detail texture/height).
+    # Instead zero detail_view_range, meadow view ranges (4 floats), and vegetation.
     landscape = getattr(scene, 'landscape', None)
     if landscape is not None:
+        set_detail_range = getattr(landscape, 'set_detail_view_range', None)
+        if callable(set_detail_range):
+            if _PB_NOGRASS_STATE['orig_detail_range'] is None:
+                get_detail_range = getattr(landscape, 'get_detail_view_range', None)
+                try:
+                    _PB_NOGRASS_STATE['orig_detail_range'] = get_detail_range() if callable(get_detail_range) else 150.0
+                except Exception:
+                    _PB_NOGRASS_STATE['orig_detail_range'] = 150.0
+            try:
+                set_detail_range(0.0)
+                applied.append('landscape.set_detail_view_range')
+            except Exception:
+                pass
         set_meadow_range = getattr(landscape, 'set_meadow_view_range', None)
         if callable(set_meadow_range):
             if _PB_NOGRASS_STATE['orig_meadow_range'] is None:
                 get_meadow_range = getattr(landscape, 'get_meadow_view_range', None)
                 try:
-                    _PB_NOGRASS_STATE['orig_meadow_range'] = get_meadow_range() if callable(get_meadow_range) else (150.0, 150.0, 150.0)
+                    _PB_NOGRASS_STATE['orig_meadow_range'] = get_meadow_range() if callable(get_meadow_range) else (150.0, 150.0, 150.0, 150.0)
                 except Exception:
-                    _PB_NOGRASS_STATE['orig_meadow_range'] = (150.0, 150.0, 150.0)
+                    _PB_NOGRASS_STATE['orig_meadow_range'] = (150.0, 150.0, 150.0, 150.0)
             if _pb_nograss_zero_range(set_meadow_range, _PB_NOGRASS_STATE['orig_meadow_range']):
                 applied.append('landscape.set_meadow_view_range')
     meadow = getattr(scene, 'meadow', None)
@@ -111,9 +126,9 @@ def _pb_nograss_apply(scene):
             if _PB_NOGRASS_STATE['orig_meadow_sys_range'] is None:
                 get_view_range = getattr(meadow, 'get_view_range', None)
                 try:
-                    _PB_NOGRASS_STATE['orig_meadow_sys_range'] = get_view_range() if callable(get_view_range) else (150.0, 150.0, 150.0)
+                    _PB_NOGRASS_STATE['orig_meadow_sys_range'] = get_view_range() if callable(get_view_range) else (150.0, 150.0, 150.0, 150.0)
                 except Exception:
-                    _PB_NOGRASS_STATE['orig_meadow_sys_range'] = (150.0, 150.0, 150.0)
+                    _PB_NOGRASS_STATE['orig_meadow_sys_range'] = (150.0, 150.0, 150.0, 150.0)
             if _pb_nograss_zero_range(set_view_range, _PB_NOGRASS_STATE['orig_meadow_sys_range']):
                 applied.append('meadow.set_view_range')
     if hasattr(scene, 'vegetation_enable'):
@@ -151,11 +166,17 @@ def _pb_nograss_apply(scene):
 def _pb_nograss_restore(scene):
     if scene is not None and _PB_NOGRASS_STATE['scene_id'] == id(scene):
         landscape = getattr(scene, 'landscape', None)
-        if landscape is not None and _PB_NOGRASS_STATE['orig_meadow_range'] is not None:
-            try:
-                _pb_nograss_call_range(landscape.set_meadow_view_range, _PB_NOGRASS_STATE['orig_meadow_range'])
-            except Exception:
-                pass
+        if landscape is not None:
+            if _PB_NOGRASS_STATE['orig_detail_range'] is not None:
+                try:
+                    landscape.set_detail_view_range(_PB_NOGRASS_STATE['orig_detail_range'])
+                except Exception:
+                    pass
+            if _PB_NOGRASS_STATE['orig_meadow_range'] is not None:
+                try:
+                    _pb_nograss_call_range(landscape.set_meadow_view_range, _PB_NOGRASS_STATE['orig_meadow_range'])
+                except Exception:
+                    pass
         meadow = getattr(scene, 'meadow', None)
         if meadow is not None and _PB_NOGRASS_STATE['orig_meadow_sys_range'] is not None:
             try:

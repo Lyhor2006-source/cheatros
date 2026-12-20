@@ -17,7 +17,7 @@ class FakeLandscape:
         self.detail_enabled = True
         self.retain_enabled = True
         self.detail_range = 180.0
-        self.meadow_range = (120.0, 90.0, 60.0)
+        self.meadow_range = (120.0, 90.0, 60.0, 45.0)
 
     def isEnableDetail(self):
         return self.detail_enabled
@@ -40,19 +40,19 @@ class FakeLandscape:
     def get_meadow_view_range(self):
         return self.meadow_range
 
-    def set_meadow_view_range(self, full, detail, fade):
-        self.meadow_range = (float(full), float(detail), float(fade))
+    def set_meadow_view_range(self, full, detail, fade, lod1=-1.0):
+        self.meadow_range = (float(full), float(detail), float(fade), float(full if lod1 == -1.0 else lod1))
 
 
 class FakeMeadow:
     def __init__(self):
-        self.view_range = (120.0, 90.0, 60.0)
+        self.view_range = (120.0, 90.0, 60.0, 45.0)
 
     def get_view_range(self):
         return self.view_range
 
-    def set_view_range(self, full, detail, fade):
-        self.view_range = (float(full), float(detail), float(fade))
+    def set_view_range(self, full, detail, fade, lod1):
+        self.view_range = (float(full), float(detail), float(fade), float(lod1))
 
 
 class FakeScene:
@@ -95,16 +95,17 @@ class NoGrassTests(unittest.TestCase):
             scope = {'_POSEIDON_DIR': directory}
             exec(compile(source, str(SCRIPT), 'exec'), scope)
 
-            # Terrain detail/height MUST stay enabled so ground mesh does not collapse.
+            # Terrain detail textures/height MUST stay enabled; detail/meadow/veg ranges zeroed.
             self.assertTrue(scene.landscape.detail_enabled)
             self.assertTrue(scene.landscape.retain_enabled)
-            self.assertEqual(scene.landscape.detail_range, 180.0)
-            self.assertEqual(scene.landscape.meadow_range, (0.0, 0.0, 0.0))
-            self.assertEqual(scene.meadow.view_range, (0.0, 0.0, 0.0))
+            self.assertEqual(scene.landscape.detail_range, 0.0)
+            self.assertEqual(scene.landscape.meadow_range, (0.0, 0.0, 0.0, 0.0))
+            self.assertEqual(scene.meadow.view_range, (0.0, 0.0, 0.0, 0.0))
             self.assertFalse(scene.vegetation_enable)
             self.assertEqual(scene.vegetation_density, 0.0)
             self.assertEqual(scene.veg_range, 0.0)
             self.assertIn('landscape.set_meadow_view_range', scope['_PB_NOGRASS_STATE']['applied'])
+            self.assertIn('meadow.set_view_range', scope['_PB_NOGRASS_STATE']['applied'])
 
             # Turn No Grass off -> cleanly restores all original values.
             write_cfg(False)
@@ -112,8 +113,8 @@ class NoGrassTests(unittest.TestCase):
             self.assertTrue(scene.landscape.detail_enabled)
             self.assertTrue(scene.landscape.retain_enabled)
             self.assertEqual(scene.landscape.detail_range, 180.0)
-            self.assertEqual(scene.landscape.meadow_range, (120.0, 90.0, 60.0))
-            self.assertEqual(scene.meadow.view_range, (120.0, 90.0, 60.0))
+            self.assertEqual(scene.landscape.meadow_range, (120.0, 90.0, 60.0, 45.0))
+            self.assertEqual(scene.meadow.view_range, (120.0, 90.0, 60.0, 45.0))
             self.assertTrue(scene.vegetation_enable)
             self.assertEqual(scene.vegetation_density, 1.0)
             self.assertEqual(scene.veg_range, 150.0)
