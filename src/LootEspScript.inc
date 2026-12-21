@@ -119,16 +119,14 @@ def _pb_loot_make_vec(template, x, y, z):
 
 
 def _pb_loot_set_pos(entity, tx, ty, tz):
+    # Move visual transform/model only when present so DtsProp.position keeps its true server coordinate.
     moved = False
-    try:
-        entity.position = _pb_loot_make_vec(getattr(entity, 'position', None), tx, ty, tz)
-        moved = True
-    except Exception:
-        pass
+    has_visual = False
     try:
         game_obj = getattr(entity, 'gameObject', None)
         transform = getattr(game_obj, 'transform', None) if game_obj is not None else None
         if transform is not None:
+            has_visual = True
             transform.position = _pb_loot_make_vec(getattr(transform, 'position', None), tx, ty, tz)
             moved = True
     except Exception:
@@ -136,10 +134,17 @@ def _pb_loot_set_pos(entity, tx, ty, tz):
     try:
         model = getattr(entity, 'model', None)
         if model is not None and hasattr(model, 'position'):
+            has_visual = True
             model.position = _pb_loot_make_vec(getattr(model, 'position', None), tx, ty, tz)
             moved = True
     except Exception:
         pass
+    if not has_visual:
+        try:
+            entity.position = _pb_loot_make_vec(getattr(entity, 'position', None), tx, ty, tz)
+            moved = True
+        except Exception:
+            pass
     return moved
 
 
@@ -272,15 +277,20 @@ def _pb_loot_hook_try_pickup(entity):
             return original(self, *args, **kwargs)
         try:
             ppos = local.position
-            epos = self.position
-            dx = float(epos.x) - float(ppos.x)
-            dy = float(epos.y) - float(ppos.y)
-            dz = float(epos.z) - float(ppos.z)
+            orig_entry = _PB_LOOT_ORIG_POS.get(key)
+            if orig_entry is not None:
+                tx, ty, tz = orig_entry[1]
+            else:
+                epos = self.position
+                tx, ty, tz = float(epos.x), float(epos.y), float(epos.z)
+            dx = tx - float(ppos.x)
+            dy = ty - float(ppos.y)
+            dz = tz - float(ppos.z)
             # If server-side prop is already within ~3.5m, pick up directly.
             if dx * dx + dy * dy + dz * dz <= 35.0 ** 2:
                 return original(self, *args, **kwargs)
             saved = (float(ppos.x), float(ppos.y), float(ppos.z))
-            target = (float(epos.x), float(epos.y), float(epos.z))
+            target = (tx, ty, tz)
         except Exception:
             return original(self, *args, **kwargs)
 
@@ -339,7 +349,13 @@ def _pb_loot_teleport_entity(entity, origin):
     _pb_loot_hook_try_pickup(entity)
     key = id(entity)
     if key not in _PB_LOOT_ORIG_POS:
-        _PB_LOOT_ORIG_POS[key] = (entity, _pb_loot_read_visual_pos(entity))
+        # Always snapshot the true server-side entity.position before moving visual transform/model.
+        try:
+            pos = entity.position
+            orig = (float(pos.x), float(pos.y), float(pos.z))
+        except Exception:
+            orig = _pb_loot_read_visual_pos(entity)
+        _PB_LOOT_ORIG_POS[key] = (entity, orig)
     # Spread items slightly around player feet instead of stacking at one exact coordinate.
     angle = (key % 360) * (math.pi / 180.0)
     radius = 3.5 + (key % 5) * 0.8  # 0.35m..0.67m in BigWorld units (10 units = 1m)

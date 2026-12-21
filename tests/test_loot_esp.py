@@ -189,6 +189,72 @@ class LootEspTests(unittest.TestCase):
             self.assertEqual((ammo.position.x, ammo.position.y, ammo.position.z), (120.0, 0.0, 0.0))
             self.assertEqual((scope_item.position.x, scope_item.position.y, scope_item.position.z), (140.0, 0.0, 0.0))
 
+    def test_remote_pickup_blinks_to_true_server_position_and_returns(self):
+        source = SCRIPT.read_text(encoding='utf-8')
+        source = source.split('R"POSEIDON_LOOT(\n', 1)[1].rsplit('\n)POSEIDON_LOOT"', 1)[0]
+        callbacks = []
+        moved_positions = []
+        picked = []
+
+        class FakeMoveUnit:
+            def setCharacterPosNoTeleport(self, vec):
+                moved_positions.append((vec.x, vec.y, vec.z))
+
+        class FakePlayer:
+            def __init__(self):
+                self.position = Position(50, 5, 10)
+                self.moveUnit = FakeMoveUnit()
+
+            def getGroundProps(self):
+                return []
+
+            def refreshDtsPackage(self):
+                pass
+
+        class PickableProp(DtsProp):
+            def __init__(self, prop_id, kind, x):
+                super().__init__(prop_id, kind, x)
+                self.gameObject = types.SimpleNamespace(
+                    transform=types.SimpleNamespace(position=Position(x, 0, 0)))
+
+            def tryPickUp(self, isSmart=False):
+                picked.append((self.propID, isSmart, list(moved_positions)))
+                return True
+
+        player = FakePlayer()
+        bigworld = types.ModuleType('BigWorld')
+        bigworld.player = lambda: player
+        gun = PickableProp(101, 'PropTypeGun', 250)  # 20m away on server
+        bigworld.entities = {1: gun}
+        bigworld.callback = lambda delay, fn: callbacks.append((delay, fn))
+        with tempfile.TemporaryDirectory() as directory, patch.dict(sys.modules, {'BigWorld': bigworld}):
+            values = ['0'] * 100
+            values[42] = str(time.time())
+            values[74] = '0'
+            values[75] = '1200'
+            values[76] = '1'
+            (Path(directory) / 'aim_cfg.txt').write_text(' '.join(values), encoding='ascii')
+            (Path(directory) / '.loot_select.txt').write_text('101\n', encoding='ascii')
+
+            scope = {'_POSEIDON_DIR': directory}
+            exec(compile(source, str(SCRIPT), 'exec'), scope)
+            # Visual transform moved near player while true server entity.position stayed at x=250.
+            self.assertEqual(gun.position.x, 250)
+            self.assertLess(abs(gun.gameObject.transform.position.x - 50.0), 8.0)
+
+            callbacks.clear()
+            gun.tryPickUp(True)
+            # Moved player to true server prop pos (250, 0, 0), scheduled 0.15s pickup.
+            self.assertEqual(moved_positions, [(250.0, 0.0, 0.0)])
+            self.assertEqual(callbacks[0][0], 0.15)
+            callbacks.pop(0)[1]()
+            self.assertEqual(len(picked), 1)
+            self.assertEqual(picked[0][0], 101)
+            # Scheduled 0.12s return to original player pos (50, 5, 10).
+            self.assertEqual(callbacks[0][0], 0.12)
+            callbacks.pop(0)[1]()
+            self.assertEqual(moved_positions[-1], (50.0, 5.0, 10.0))
+
 
 if __name__ == '__main__':
     unittest.main()
