@@ -686,7 +686,7 @@ void PythonBridge::WriteLootSelection() {
 void PythonBridge::ReadLootCatalog() {
     const std::string path = workDir_ + "/.loot_catalog.txt";
     struct stat st{};
-    if (stat(path.c_str(), &st) != 0 || st.st_size <= 0 || st.st_size > 131072) return;
+    if (stat(path.c_str(), &st) != 0 || st.st_size <= 0 || st.st_size > 262144) return;
     static time_t lastSec = 0;
     static long lastNsec = 0;
     static off_t lastSize = -1;

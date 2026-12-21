@@ -4,6 +4,7 @@ R"POSEIDON_LOOT(
 import BigWorld
 import math
 import os
+import sys
 import time
 
 _PB_LOOT_STATE = globals().setdefault('_PB_LOOT_STATE', {
@@ -28,7 +29,7 @@ def _pb_loot_load_catalog():
     try:
         with open(_PB_LOOT_CATALOG_PATH) as stream:
             for line in stream:
-                if len(_PB_LOOT_CATALOG) >= 1024:
+                if len(_PB_LOOT_CATALOG) >= 2048:
                     break
                 fields = line.strip().split('|', 1)
                 if len(fields) != 2:
@@ -40,50 +41,109 @@ def _pb_loot_load_catalog():
         pass
 
 
-def _pb_loot_name(prop_id, kind):
+def _pb_loot_clean_name(raw):
+    if not raw:
+        return ''
+    try:
+        if hasattr(raw, 'encode'):
+            raw = raw.encode('ascii', 'ignore')
+        if not isinstance(raw, str):
+            raw = raw.decode('ascii', 'ignore')
+        return ''.join(ch for ch in raw if 32 <= ord(ch) < 127 and ch != '|')[:40].strip()
+    except Exception:
+        return ''
+
+
+def _pb_loot_name(prop_id, kind, data=None):
     fallback = ('Gun', 'Ammo', 'Scope', 'Healer')[kind - 1] + ' #' + str(prop_id)
     try:
         import dts_appearance_utils
-        name = dts_appearance_utils.getDtsPropName(prop_id)
-        if hasattr(name, 'encode'):
-            name = name.encode('ascii', 'ignore')
-        if not isinstance(name, str):
-            name = name.decode('ascii', 'ignore')
-        name = ''.join(ch for ch in name if 32 <= ord(ch) < 127 and ch != '|')[:40].strip()
-        return name or fallback
+        cleaned = _pb_loot_clean_name(dts_appearance_utils.getDtsPropName(prop_id))
+        if cleaned:
+            return cleaned
     except Exception:
-        return fallback
+        pass
+    if data is not None:
+        try:
+            cleaned = _pb_loot_clean_name(getattr(data, 'NAME', ''))
+            if cleaned:
+                return cleaned
+        except Exception:
+            pass
+    return fallback
 
 
-def _pb_loot_register(prop_id, kind):
-    if prop_id in _PB_LOOT_CATALOG or len(_PB_LOOT_CATALOG) >= 1024:
+def _pb_loot_type_name(data):
+    pt = getattr(data, 'PROP_TYPE', None)
+    if pt is None:
+        return ''
+    if isinstance(pt, str):
+        return pt
+    return getattr(pt, '__name__', '') or pt.__class__.__name__
+
+
+def _pb_loot_register(prop_id, kind, data=None):
+    if prop_id in _PB_LOOT_CATALOG or len(_PB_LOOT_CATALOG) >= 2048:
         return
-    _PB_LOOT_CATALOG[prop_id] = (kind, _pb_loot_name(prop_id, kind))
+    _PB_LOOT_CATALOG[prop_id] = (kind, _pb_loot_name(prop_id, kind, data))
     _PB_LOOT_STATE['catalog_dirty'] = True
+
+
+def _pb_loot_find_prop_iter():
+    # v155 dts_utils imports `from shared import properties, legacyProperties`.
+    for mod_name in ('shared.properties', 'shared.legacyProperties',
+                     'common.shared.properties', 'common.shared.legacyProperties',
+                     'properties', 'legacyProperties'):
+        mod = sys.modules.get(mod_name)
+        if mod is None:
+            try:
+                mod = __import__(mod_name, fromlist=['iterBattleGroundPropData'])
+            except Exception:
+                mod = None
+        if mod is not None:
+            it = getattr(mod, 'iterBattleGroundPropData', None)
+            if callable(it):
+                return mod_name, it
+    for mod_name, mod in list(sys.modules.items()):
+        if mod is None:
+            continue
+        it = getattr(mod, 'iterBattleGroundPropData', None)
+        if callable(it):
+            return mod_name, it
+        for attr in ('properties', 'legacyProperties'):
+            sub = getattr(mod, attr, None)
+            it = getattr(sub, 'iterBattleGroundPropData', None) if sub is not None else None
+            if callable(it):
+                return mod_name + '.' + attr, it
+    return '', None
 
 
 def _pb_loot_seed_catalog():
     if _PB_LOOT_SEEDED[0]:
         return
-    for mod_name in ('properties', 'legacyProperties'):
-        try:
-            mod = __import__(mod_name)
-            it = getattr(mod, 'iterBattleGroundPropData', None)
-            if not callable(it):
+    source_name, it = _pb_loot_find_prop_iter()
+    if not callable(it):
+        return
+    try:
+        added = 0
+        for prop_id, data in it():
+            try:
+                kind = _PB_LOOT_TYPES.get(_pb_loot_type_name(data), 0)
+                if kind and int(prop_id) > 0:
+                    before = len(_PB_LOOT_CATALOG)
+                    _pb_loot_register(int(prop_id), kind, data)
+                    if len(_PB_LOOT_CATALOG) > before:
+                        added += 1
+            except Exception:
                 continue
-            for prop_id, data in it():
-                try:
-                    kind = _PB_LOOT_TYPES.get(data.PROP_TYPE.__class__.__name__, 0)
-                    if kind and int(prop_id) > 0:
-                        _pb_loot_register(int(prop_id), kind)
-                except Exception:
-                    continue
+        if added > 0 or len(_PB_LOOT_CATALOG) > 0:
             _PB_LOOT_SEEDED[0] = True
+            _PB_LOOT_STATE['seeded_from'] = source_name
+            _PB_LOOT_STATE['catalog_count'] = len(_PB_LOOT_CATALOG)
             if _PB_LOOT_STATE.get('catalog_dirty'):
                 _pb_loot_write_catalog()
-            return
-        except Exception:
-            continue
+    except Exception as exc:
+        _PB_LOOT_STATE['error'] = 'Seed: %s' % str(exc)[:100]
 
 
 def _pb_loot_write_catalog():
@@ -143,7 +203,7 @@ def _pb_loot_kind(entity):
                for cls in type(entity).__mro__):
         return 0
     data = entity.propData
-    return _PB_LOOT_TYPES.get(data.PROP_TYPE.__class__.__name__, 0)
+    return _PB_LOOT_TYPES.get(_pb_loot_type_name(data), 0)
 
 
 def _pb_loot_scan(max_distance, selected):
@@ -175,7 +235,7 @@ def _pb_loot_scan(max_distance, selected):
             prop_id = int(entity.propID)
             if prop_id <= 0:
                 continue
-            _pb_loot_register(prop_id, kind)
+            _pb_loot_register(prop_id, kind, entity.propData)
             if prop_id not in selected:
                 continue
             position = entity.position

@@ -122,19 +122,18 @@ class LootEspTests(unittest.TestCase):
             3: DtsProp(203, 'PropTypeBullet', 30),
         }
         bigworld.callback = lambda delay, fn: None
-        props = types.ModuleType('properties')
+        shared_pkg = types.ModuleType('shared')
+        props = types.ModuleType('shared.properties')
         props.iterBattleGroundPropData = lambda: [
-            (201, types.SimpleNamespace(PROP_TYPE=type('HormoneMedicine', (), {})())),
-            (202, types.SimpleNamespace(PROP_TYPE=type('InstantMedicine', (), {})())),
-            (203, types.SimpleNamespace(PROP_TYPE=type('PropTypeBullet', (), {})())),
-            (204, types.SimpleNamespace(PROP_TYPE=type('GentleMedicine', (), {})())),
+            (200, types.SimpleNamespace(PROP_TYPE=type('PropTypeGun', (), {})(), NAME='Healer')),
+            (201, types.SimpleNamespace(PROP_TYPE=type('HormoneMedicine', (), {})(), NAME='Hormone Gun')),
+            (202, types.SimpleNamespace(PROP_TYPE=type('InstantMedicine', (), {})(), NAME='Medkit')),
+            (203, types.SimpleNamespace(PROP_TYPE=type('PropTypeBullet', (), {})(), NAME='Healer Ammo')),
+            (204, types.SimpleNamespace(PROP_TYPE=type('GentleMedicine', (), {})(), NAME='Sports Drink')),
         ]
-        names = types.ModuleType('dts_appearance_utils')
-        names.getDtsPropName = lambda pid: {
-            201: 'Hormone Gun', 202: 'Medkit', 203: 'Healer Ammo', 204: 'Sports Drink'
-        }.get(pid, '')
+        shared_pkg.properties = props
         with tempfile.TemporaryDirectory() as directory, patch.dict(
-                sys.modules, {'BigWorld': bigworld, 'properties': props, 'dts_appearance_utils': names}):
+                sys.modules, {'BigWorld': bigworld, 'shared': shared_pkg, 'shared.properties': props}):
             values = ['0'] * 100
             values[42] = str(time.time())
             values[74] = '1'
@@ -145,6 +144,7 @@ class LootEspTests(unittest.TestCase):
                      '_pb_w2s_get': lambda: (1, lambda pos: (pos.x / 100, 0.5))}
             exec(compile(source, str(SCRIPT), 'exec'), scope)
             catalog = (Path(directory) / '.loot_catalog.txt').read_text()
+            self.assertIn('1 200|Healer', catalog)
             self.assertIn('4 201|Hormone Gun', catalog)
             self.assertIn('4 202|Medkit', catalog)
             self.assertIn('2 203|Healer Ammo', catalog)
