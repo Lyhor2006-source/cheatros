@@ -118,7 +118,7 @@ def _pb_loot_config():
         distance = float(cfg[75])
         if math.isnan(distance) or math.isinf(distance):
             distance = 600.0
-        return float(cfg[74]) >= 0.5, min(1200.0, max(50.0, distance))
+        return float(cfg[74]) >= 0.5, min(600.0, max(50.0, distance))
     except Exception as exc:
         _PB_LOOT_STATE['error'] = 'Config: %s' % str(exc)[:100]
         return False, 600.0
@@ -165,7 +165,7 @@ def _pb_loot_scan(max_distance, selected):
     entities = BigWorld.entities
     iterator = entities.itervalues() if hasattr(entities, 'itervalues') else iter(entities.values())
     for entity in iterator:
-        if scanned >= 512:
+        if scanned >= 1024:
             break
         scanned += 1
         try:

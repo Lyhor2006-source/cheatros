@@ -202,9 +202,11 @@ float SectionDisplay(ImDrawList* dl, UiModel& m, float x, float y, float w) {
     SectionPanel(dl, x, y, w, h, "DISPLAY");
     const float rx = x + kPanelPad, rw = w - kPanelPad * 2.f;
     float ry = y + kPanelPad + kHeadingH;
+    if (!std::isfinite(m.espRange)) m.espRange = 600.f;
+    m.espRange = std::clamp(m.espRange, 50.f, 600.f);
     char v[24];
     std::snprintf(v, sizeof v, "%dm", static_cast<int>(m.espRange));
-    SliderLine(dl, "esp_range", rx, ry, rw, kSliderH, "ESP Range", v, &m.espRange, 50.f, 1200.f, 10.f);
+    SliderLine(dl, "esp_range", rx, ry, rw, kSliderH, "ESP Range", v, &m.espRange, 50.f, 600.f, 10.f);
     ry += kSliderH; RowDivider(dl, rx, ry, rw);
     DropdownField(dl, "box_style", rx, ry, rw, kDropdownH, "Box Style", UiModel::kBoxStyles, kBoxStyleCount, &m.espBoxStyle);
     ry += kDropdownH;
@@ -285,11 +287,11 @@ float DrawLootPage(ImDrawList* dl, UiModel& m, float x, float y, float w) {
     ToggleLine(dl, "loot_esp", rx, ry, rw, kToggleH, "Show Selected Loot", &m.lootEsp);
     ry += kToggleH;
     if (!std::isfinite(m.espRange)) m.espRange = 600.f;
-    m.espRange = std::clamp(m.espRange, 50.f, 1200.f);
+    m.espRange = std::clamp(m.espRange, 50.f, 600.f);
     char rangeText[24];
     std::snprintf(rangeText, sizeof rangeText, "%dm", static_cast<int>(m.espRange));
     SliderLine(dl, "loot_range", rx, ry, rw, kSliderH, "Loot Range", rangeText,
-               &m.espRange, 50.f, 1200.f, 10.f);
+               &m.espRange, 50.f, 600.f, 10.f);
     ry += kSliderH;
     const auto catalog = Poseidon::PythonBridge::Instance().GetLootCatalog();
     const size_t discovered = catalog ? catalog->items.size() : 0;

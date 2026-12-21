@@ -39,8 +39,9 @@ std::string CheatConfig::serializeAimCfg(float screenW, float screenH, float sca
     c[26] = espSkeleton ? 1.0 : 0.0;
     c[42] = nowEpochSec;
     c[44] = espMaster ? 1.0 : 0.0;
+    const float clampedEspRange = std::isfinite(espRange) ? std::clamp(espRange, 50.f, 600.f) : 600.f;
     c[45] = static_cast<double>(aimDistance);
-    c[46] = 600.0;
+    c[46] = static_cast<double>(clampedEspRange);
     c[47] = (aimSilent || aimSilent360 || aimSilent360Target) ? 1.0 : 0.0;
     c[48] = static_cast<double>(aimSilentTargetId);
     c[54] = 1.0;
@@ -54,7 +55,7 @@ std::string CheatConfig::serializeAimCfg(float screenW, float screenH, float sca
     c[73] = gunScaleEnabled && std::isfinite(gunScale)
         ? std::clamp(gunScale, kMinModelScale, kMaxModelScale) : 1.f;
     c[74] = lootEsp ? 1.0 : 0.0;
-    c[75] = std::isfinite(espRange) ? std::clamp(espRange, 50.f, 1200.f) : 600.f;
+    c[75] = static_cast<double>(clampedEspRange);
     c[77] = noGrass ? 1.0 : 0.0;
     c[99] = 0.0;
 

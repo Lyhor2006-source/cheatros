@@ -90,16 +90,16 @@ class LootEspTests(unittest.TestCase):
         bigworld = types.ModuleType('BigWorld')
         bigworld.player = lambda: types.SimpleNamespace(position=Position(0, 0, 0))
         bigworld.entities = {i: DtsProp(i, 'PropTypeGun', float(i))
-                             for i in range(1000)}
+                             for i in range(1500)}
         bigworld.callback = lambda delay, fn: None
         with tempfile.TemporaryDirectory() as directory, patch.dict(sys.modules, {'BigWorld': bigworld}):
             values = ['0'] * 100
             values[42] = str(time.time())
             values[74] = '1'
-            values[75] = '1200'
+            values[75] = '600'
             (Path(directory) / 'aim_cfg.txt').write_text(' '.join(values), encoding='ascii')
             (Path(directory) / '.loot_select.txt').write_text(
-                '\n'.join(str(i) for i in range(1, 513)), encoding='ascii')
+                '\n'.join(str(i) for i in range(1, 1025)), encoding='ascii')
             projections = []
             def project(position):
                 projections.append(position)
@@ -107,7 +107,7 @@ class LootEspTests(unittest.TestCase):
             scope = {'_POSEIDON_DIR': directory,
                      '_pb_w2s_get': lambda: (1, project)}
             exec(compile(source, str(SCRIPT), 'exec'), scope)
-            self.assertEqual(scope['_PB_LOOT_STATE']['scanned'], 512)
+            self.assertEqual(scope['_PB_LOOT_STATE']['scanned'], 1024)
             self.assertLessEqual(len(projections), 80)
             self.assertEqual(len((Path(directory) / '.loot_data.txt').read_text().splitlines()), 49)
 

@@ -23,7 +23,11 @@ int main() {
     assert(slot(cfg, 73) == 1.0);
     assert(slot(cfg, 74) == 0.0);
     cfg.lootEsp = true;
-    cfg.espRange = 700.f;
+    cfg.espRange = 450.f;
     assert(slot(cfg, 74) == 1.0);
-    assert(slot(cfg, 75) == 700.0);
+    assert(slot(cfg, 75) == 450.0);
+    assert(slot(cfg, 46) == 450.0);
+    cfg.espRange = 1200.f;
+    assert(slot(cfg, 75) == 600.0);
+    assert(slot(cfg, 46) == 600.0);
 }

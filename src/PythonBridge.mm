@@ -640,7 +640,7 @@ void PythonBridge::ReadLootData(float screenW, float screenH, float scaleX, floa
             ParseFloat(p, lineEnd, rawY) && ParseFloat(p, lineEnd, item.distance) &&
             ParseInt(p, lineEnd, item.propId) && item.kind >= 1 && item.kind <= 4 &&
             std::isfinite(rawX) && std::isfinite(rawY) && std::isfinite(item.distance) &&
-            item.distance >= 0.0f && item.distance <= 1200.0f) {
+            item.distance >= 0.0f && item.distance <= 600.0f) {
             if (divider && lineEnd > divider + 1) {
                 item.name.assign(divider + 1, std::min<size_t>(lineEnd - divider - 1, 48));
             }
