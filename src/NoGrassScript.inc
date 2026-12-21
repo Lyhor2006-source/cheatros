@@ -1,16 +1,19 @@
 R"POSEIDON_NOGRASS(
 # -*- coding: utf-8 -*-
-# ROS Hariki iOS v155: No Grass (meadow & vegetation only — keeps terrain detail/height intact).
+# ROS Hariki iOS v155: No Grass (hooks iAntiCheating.fixImportantValue + disables meadow/vegetation only).
 import BigWorld
 import json
 import os
+import sys
 import time
 
 _PB_NOGRASS_STATE = globals().setdefault('_PB_NOGRASS_STATE', {
     'enabled': False, 'error': '', 'applied': [], 'scene_id': 0,
-    'orig_detail_range': None, 'orig_meadow_range': None, 'orig_meadow_sys_range': None,
+    'orig_meadow_range': None, 'orig_meadow_sys_range': None,
     'orig_veg_enable': None, 'orig_veg_density': None, 'orig_veg_range': None,
-    'last_diag': 0.0})
+    'hooked_ac': set(), 'ac_blocked': 0, 'last_diag': 0.0})
+_PB_NOGRASS_STATE.setdefault('hooked_ac', set())
+_PB_NOGRASS_STATE.setdefault('ac_blocked', 0)
 
 
 def _pb_nograss_config():
@@ -24,6 +27,47 @@ def _pb_nograss_config():
     except Exception as exc:
         _PB_NOGRASS_STATE['error'] = 'Config: %s' % str(exc)[:100]
         return False
+
+
+def _pb_nograss_hook_anticheat():
+    # v155 entities/iAntiCheating.py: fixImportantValue() runs on a repeat timer and resets
+    # scene.landscape.set_meadow_view_range(...) back to ANTI_CHEATING_MEADOW_VIEW_*_RANGE.
+    candidates = []
+    mod = sys.modules.get('entities.iAntiCheating') or sys.modules.get('iAntiCheating')
+    if mod is not None:
+        cls = getattr(mod, 'iAntiCheating', None)
+        if cls is not None:
+            candidates.append(cls)
+    try:
+        local = BigWorld.player()
+        if local is not None:
+            for cls in type(local).__mro__:
+                if 'fixImportantValue' in cls.__dict__:
+                    candidates.append(cls)
+    except Exception:
+        pass
+    for cls in candidates:
+        if cls in _PB_NOGRASS_STATE['hooked_ac']:
+            continue
+        original = getattr(cls, 'fixImportantValue', None)
+        if not callable(original) or getattr(original, '_poseidon_nograss_ac', False):
+            _PB_NOGRASS_STATE['hooked_ac'].add(cls)
+            continue
+
+        def make_wrapped(orig_fn):
+            def wrapped(self, *args, **kwargs):
+                if _PB_NOGRASS_STATE['enabled']:
+                    _PB_NOGRASS_STATE['ac_blocked'] += 1
+                    return None
+                return orig_fn(self, *args, **kwargs)
+            wrapped._poseidon_nograss_ac = True
+            return wrapped
+
+        try:
+            setattr(cls, 'fixImportantValue', make_wrapped(original))
+            _PB_NOGRASS_STATE['hooked_ac'].add(cls)
+        except Exception as exc:
+            _PB_NOGRASS_STATE['error'] = 'Hook AC: %s' % str(exc)[:80]
 
 
 def _pb_nograss_get_scene():
@@ -80,7 +124,7 @@ def _pb_nograss_zero_range(setter, orig):
 
 
 def _pb_nograss_reset_orig():
-    for key in ('orig_detail_range', 'orig_meadow_range', 'orig_meadow_sys_range',
+    for key in ('orig_meadow_range', 'orig_meadow_sys_range',
                 'orig_veg_enable', 'orig_veg_density', 'orig_veg_range'):
         _PB_NOGRASS_STATE[key] = None
 
@@ -92,23 +136,9 @@ def _pb_nograss_apply(scene):
         _PB_NOGRASS_STATE['scene_id'] = id(scene)
         _pb_nograss_reset_orig()
     applied = []
-    # REA-verified: never call set_EnableDetail(False) (collapses terrain detail texture/height).
-    # Instead zero detail_view_range, meadow view ranges (4 floats), and vegetation.
+    # Never touch set_EnableDetail or set_detail_view_range (they collapse terrain mesh/height).
     landscape = getattr(scene, 'landscape', None)
     if landscape is not None:
-        set_detail_range = getattr(landscape, 'set_detail_view_range', None)
-        if callable(set_detail_range):
-            if _PB_NOGRASS_STATE['orig_detail_range'] is None:
-                get_detail_range = getattr(landscape, 'get_detail_view_range', None)
-                try:
-                    _PB_NOGRASS_STATE['orig_detail_range'] = get_detail_range() if callable(get_detail_range) else 150.0
-                except Exception:
-                    _PB_NOGRASS_STATE['orig_detail_range'] = 150.0
-            try:
-                set_detail_range(0.0)
-                applied.append('landscape.set_detail_view_range')
-            except Exception:
-                pass
         set_meadow_range = getattr(landscape, 'set_meadow_view_range', None)
         if callable(set_meadow_range):
             if _PB_NOGRASS_STATE['orig_meadow_range'] is None:
@@ -166,17 +196,11 @@ def _pb_nograss_apply(scene):
 def _pb_nograss_restore(scene):
     if scene is not None and _PB_NOGRASS_STATE['scene_id'] == id(scene):
         landscape = getattr(scene, 'landscape', None)
-        if landscape is not None:
-            if _PB_NOGRASS_STATE['orig_detail_range'] is not None:
-                try:
-                    landscape.set_detail_view_range(_PB_NOGRASS_STATE['orig_detail_range'])
-                except Exception:
-                    pass
-            if _PB_NOGRASS_STATE['orig_meadow_range'] is not None:
-                try:
-                    _pb_nograss_call_range(landscape.set_meadow_view_range, _PB_NOGRASS_STATE['orig_meadow_range'])
-                except Exception:
-                    pass
+        if landscape is not None and _PB_NOGRASS_STATE['orig_meadow_range'] is not None:
+            try:
+                _pb_nograss_call_range(landscape.set_meadow_view_range, _PB_NOGRASS_STATE['orig_meadow_range'])
+            except Exception:
+                pass
         meadow = getattr(scene, 'meadow', None)
         if meadow is not None and _PB_NOGRASS_STATE['orig_meadow_sys_range'] is not None:
             try:
@@ -212,6 +236,7 @@ def _pb_nograss_diagnostics(now):
         payload = {
             'enabled': _PB_NOGRASS_STATE['enabled'],
             'applied': list(_PB_NOGRASS_STATE['applied']),
+            'ac_blocked': _PB_NOGRASS_STATE['ac_blocked'],
             'error': _PB_NOGRASS_STATE['error'],
             'updated': now,
         }
@@ -235,6 +260,7 @@ def _pb_nograss_tick():
         _PB_NOGRASS_STATE['enabled'] = enabled
         scene = _pb_nograss_get_scene()
         if enabled:
+            _pb_nograss_hook_anticheat()
             _pb_nograss_apply(scene)
         elif was_enabled or _PB_NOGRASS_STATE['applied']:
             _pb_nograss_restore(scene)

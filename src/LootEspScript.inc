@@ -23,7 +23,7 @@ _PB_LOOT_TP_BLINKING = [False]
 _PB_LOOT_TP_ENABLED = [False]
 _PB_LOOT_TP_LAST = [0.0]
 _PB_LOOT_TP_INTERVAL = 0.25
-_PB_LOOT_TP_BATCH = 16
+_PB_LOOT_TP_BATCH = 32
 
 
 def _pb_loot_load_catalog():
@@ -194,7 +194,7 @@ def _pb_loot_hook_ground_props(local):
             BigWorld.entities.itervalues() if hasattr(BigWorld.entities, 'itervalues')
             else BigWorld.entities.values()))
         for key, ent in list(_PB_LOOT_TP_ACTIVE.items()):
-            if key not in live or getattr(ent, 'amount', 1) <= 0:
+            if key not in live or not _pb_loot_amount_ok(ent):
                 _PB_LOOT_TP_ACTIVE.pop(key, None)
                 continue
             if key not in seen:
@@ -210,34 +210,45 @@ def _pb_loot_hook_ground_props(local):
         _PB_LOOT_STATE['error'] = 'Hook getGroundProps: %s' % str(exc)[:80]
 
 
+def _pb_loot_amount_ok(entity):
+    # Python 2.7 treats None <= 0 as True; allow missing/None amount and reject explicit <= 0.
+    amt = getattr(entity, 'amount', 1)
+    return amt is None or amt > 0
+
+
 def _pb_loot_move_player(local, x, y, z):
-    # Use v155 MoveUnit.setCharacterPosNoTeleport (helpers/move_unit.py) + position/transform.
+    # v155 Avatar.onTeleport moves local player via local.moveUnit.setCharacterPosNoTeleport(vec).
+    vec = _pb_loot_make_vec(getattr(local, 'position', None), x, y, z)
+    moved = False
+    try:
+        mu = getattr(local, 'moveUnit', None)
+        if mu is not None:
+            setter = getattr(mu, 'setCharacterPosNoTeleport', None)
+            if callable(setter):
+                setter(vec)
+                moved = True
+            else:
+                ch = getattr(mu, 'character', None)
+                if ch is not None:
+                    offset = float(getattr(mu, '_offsetHeight', 0.0) or 0.0)
+                    ch.position = _pb_loot_make_vec(getattr(ch, 'position', None), x, y + offset, z)
+                    moved = True
+    except Exception:
+        pass
     try:
         go = getattr(local, 'gameObject', None)
-        if go is not None:
-            get_comp = getattr(go, 'GetComponent', None)
-            if callable(get_comp):
-                for comp_name in ('MoveUnit', 'JumpRobotMoveUnit'):
-                    mu = None
-                    try:
-                        mu = get_comp(comp_name)
-                    except Exception:
-                        pass
-                    if mu is not None:
-                        setter = getattr(mu, 'setCharacterPosNoTeleport', None)
-                        if callable(setter):
-                            vec = _pb_loot_make_vec(getattr(local, 'position', None), x, y, z)
-                            setter(vec)
-                            break
-            transform = getattr(go, 'transform', None)
-            if transform is not None:
-                transform.position = _pb_loot_make_vec(getattr(transform, 'position', None), x, y, z)
+        transform = getattr(go, 'transform', None) if go is not None else None
+        if transform is not None:
+            transform.position = _pb_loot_make_vec(getattr(transform, 'position', None), x, y, z)
+            moved = True
     except Exception:
         pass
     try:
-        local.position = _pb_loot_make_vec(getattr(local, 'position', None), x, y, z)
+        local.position = vec
+        moved = True
     except Exception:
         pass
+    return moved
 
 
 def _pb_loot_hook_try_pickup(entity):
@@ -290,12 +301,13 @@ def _pb_loot_hook_try_pickup(entity):
             except Exception as exc:
                 _PB_LOOT_STATE['error'] = 'Pick: %s' % str(exc)[:80]
             try:
-                BigWorld.callback(0.08, do_return)
+                BigWorld.callback(0.12, do_return)
             except Exception:
                 do_return()
 
         try:
-            BigWorld.callback(0.08, do_pickup)
+            # 150ms lets BigWorld's 10Hz volatile position sync land on server before cell.tryPickUp.
+            BigWorld.callback(0.15, do_pickup)
             return True
         except Exception:
             _PB_LOOT_TP_BLINKING[0] = False
@@ -363,7 +375,7 @@ def _pb_loot_teleport_scan(max_distance, selected):
             if not kind:
                 continue
             prop_id = int(entity.propID)
-            if prop_id <= 0 or getattr(entity, 'amount', 1) <= 0:
+            if prop_id <= 0 or not _pb_loot_amount_ok(entity):
                 continue
             _pb_loot_register(prop_id, kind)
             if selected and prop_id not in selected:
@@ -551,9 +563,10 @@ def _pb_loot_tick():
         enabled, max_distance, teleport = _pb_loot_config()
         started = time.time()
         selected = _pb_loot_selection() if (enabled or teleport) else set()
+        was_tp = _PB_LOOT_TP_ENABLED[0]
         _PB_LOOT_TP_ENABLED[0] = teleport
         if teleport:
-            if started - _PB_LOOT_TP_LAST[0] >= _PB_LOOT_TP_INTERVAL:
+            if not was_tp or started - _PB_LOOT_TP_LAST[0] >= _PB_LOOT_TP_INTERVAL:
                 _PB_LOOT_TP_LAST[0] = started
                 _pb_loot_teleport_scan(max_distance, selected)
                 if _PB_LOOT_STATE.get('catalog_dirty'):

@@ -81,8 +81,22 @@ class NoGrassTests(unittest.TestCase):
         world = types.ModuleType('world')
         world.get_active_scene = lambda: scene
 
+        ac_resets = []
+        class iAntiCheating:
+            def fixImportantValue(self):
+                ac_resets.append('reset')
+                scene.landscape.set_meadow_view_range(120.0, 90.0, 60.0, 45.0)
+
+        class FakePlayer(iAntiCheating):
+            pass
+
+        player = FakePlayer()
+        bigworld.player = lambda: player
+        ac_mod = types.ModuleType('entities.iAntiCheating')
+        ac_mod.iAntiCheating = iAntiCheating
+
         with tempfile.TemporaryDirectory() as directory, patch.dict(
-                sys.modules, {'BigWorld': bigworld, 'world': world}):
+                sys.modules, {'BigWorld': bigworld, 'world': world, 'entities.iAntiCheating': ac_mod}):
             cfg = Path(directory) / 'aim_cfg.txt'
 
             def write_cfg(enabled):
@@ -95,19 +109,22 @@ class NoGrassTests(unittest.TestCase):
             scope = {'_POSEIDON_DIR': directory}
             exec(compile(source, str(SCRIPT), 'exec'), scope)
 
-            # Terrain detail textures/height MUST stay enabled; detail/meadow/veg ranges zeroed.
+            # Terrain detail textures/height/range MUST stay untouched so ground never collapses.
             self.assertTrue(scene.landscape.detail_enabled)
             self.assertTrue(scene.landscape.retain_enabled)
-            self.assertEqual(scene.landscape.detail_range, 0.0)
+            self.assertEqual(scene.landscape.detail_range, 180.0)
             self.assertEqual(scene.landscape.meadow_range, (0.0, 0.0, 0.0, 0.0))
             self.assertEqual(scene.meadow.view_range, (0.0, 0.0, 0.0, 0.0))
             self.assertFalse(scene.vegetation_enable)
             self.assertEqual(scene.vegetation_density, 0.0)
             self.assertEqual(scene.veg_range, 0.0)
-            self.assertIn('landscape.set_meadow_view_range', scope['_PB_NOGRASS_STATE']['applied'])
-            self.assertIn('meadow.set_view_range', scope['_PB_NOGRASS_STATE']['applied'])
+            # iAntiCheating.fixImportantValue must be suppressed while No Grass is active.
+            player.fixImportantValue()
+            self.assertEqual(ac_resets, [])
+            self.assertEqual(scene.landscape.meadow_range, (0.0, 0.0, 0.0, 0.0))
+            self.assertEqual(scope['_PB_NOGRASS_STATE']['ac_blocked'], 1)
 
-            # Turn No Grass off -> cleanly restores all original values.
+            # Turn No Grass off -> cleanly restores all original values and re-enables fixImportantValue.
             write_cfg(False)
             callbacks.pop(0)[1]()
             self.assertTrue(scene.landscape.detail_enabled)
@@ -118,6 +135,8 @@ class NoGrassTests(unittest.TestCase):
             self.assertTrue(scene.vegetation_enable)
             self.assertEqual(scene.vegetation_density, 1.0)
             self.assertEqual(scene.veg_range, 150.0)
+            player.fixImportantValue()
+            self.assertEqual(ac_resets, ['reset'])
 
 
 if __name__ == '__main__':
