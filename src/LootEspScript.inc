@@ -11,10 +11,15 @@ _PB_LOOT_STATE = globals().setdefault('_PB_LOOT_STATE', {
     'scan_ms': 0.0, 'max_scan_ms': 0.0, 'last_diag': 0.0})
 _PB_LOOT_TYPES = {
     'PropTypeGun': 1, 'PropTypeWildModeGun': 1,
-    'PropTypeBullet': 2, 'PropTypeGunComponentAim': 3}
+    'PropTypeBullet': 2,
+    'PropTypeGunComponentAim': 3,
+    'HormoneMedicine': 4, 'InstantMedicine': 4, 'GentleMedicine': 4,
+    'AutoRoyaleInstantMedicine': 4, 'AutoRoyaleGentleMedicine': 4,
+}
 _PB_LOOT_PATH = os.path.join(_POSEIDON_DIR, '.loot_data.txt')
 _PB_LOOT_CATALOG_PATH = os.path.join(_POSEIDON_DIR, '.loot_catalog.txt')
 _PB_LOOT_CATALOG = globals().setdefault('_PB_LOOT_CATALOG', {})
+_PB_LOOT_SEEDED = globals().setdefault('_PB_LOOT_SEEDED', [False])
 
 
 def _pb_loot_load_catalog():
@@ -23,20 +28,20 @@ def _pb_loot_load_catalog():
     try:
         with open(_PB_LOOT_CATALOG_PATH) as stream:
             for line in stream:
-                if len(_PB_LOOT_CATALOG) >= 512:
+                if len(_PB_LOOT_CATALOG) >= 1024:
                     break
                 fields = line.strip().split('|', 1)
                 if len(fields) != 2:
                     continue
                 kind, prop_id = [int(value) for value in fields[0].split()]
-                if kind in (1, 2, 3) and prop_id > 0:
+                if kind in (1, 2, 3, 4) and prop_id > 0:
                     _PB_LOOT_CATALOG[prop_id] = (kind, fields[1][:40])
     except (IOError, OSError):
         pass
 
 
 def _pb_loot_name(prop_id, kind):
-    fallback = ('Gun', 'Ammo', 'Scope')[kind - 1] + ' #' + str(prop_id)
+    fallback = ('Gun', 'Ammo', 'Scope', 'Healer')[kind - 1] + ' #' + str(prop_id)
     try:
         import dts_appearance_utils
         name = dts_appearance_utils.getDtsPropName(prop_id)
@@ -51,10 +56,34 @@ def _pb_loot_name(prop_id, kind):
 
 
 def _pb_loot_register(prop_id, kind):
-    if prop_id in _PB_LOOT_CATALOG or len(_PB_LOOT_CATALOG) >= 512:
+    if prop_id in _PB_LOOT_CATALOG or len(_PB_LOOT_CATALOG) >= 1024:
         return
     _PB_LOOT_CATALOG[prop_id] = (kind, _pb_loot_name(prop_id, kind))
     _PB_LOOT_STATE['catalog_dirty'] = True
+
+
+def _pb_loot_seed_catalog():
+    if _PB_LOOT_SEEDED[0]:
+        return
+    for mod_name in ('properties', 'legacyProperties'):
+        try:
+            mod = __import__(mod_name)
+            it = getattr(mod, 'iterBattleGroundPropData', None)
+            if not callable(it):
+                continue
+            for prop_id, data in it():
+                try:
+                    kind = _PB_LOOT_TYPES.get(data.PROP_TYPE.__class__.__name__, 0)
+                    if kind and int(prop_id) > 0:
+                        _pb_loot_register(int(prop_id), kind)
+                except Exception:
+                    continue
+            _PB_LOOT_SEEDED[0] = True
+            if _PB_LOOT_STATE.get('catalog_dirty'):
+                _pb_loot_write_catalog()
+            return
+        except Exception:
+            continue
 
 
 def _pb_loot_write_catalog():
@@ -74,7 +103,7 @@ def _pb_loot_write_catalog():
 def _pb_loot_selection():
     try:
         with open(os.path.join(_POSEIDON_DIR, '.loot_select.txt')) as stream:
-            return set(int(value) for value in stream.read().split()[:512]
+            return set(int(value) for value in stream.read().split()[:1024]
                        if int(value) > 0)
     except Exception:
         return set()
@@ -242,6 +271,8 @@ def _pb_loot_tick():
     delay = 1.0
     try:
         enabled, max_distance = _pb_loot_config()
+        if not _PB_LOOT_SEEDED[0]:
+            _pb_loot_seed_catalog()
         if enabled:
             started = time.time()
             selected = _pb_loot_selection()

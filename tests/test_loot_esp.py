@@ -111,6 +111,47 @@ class LootEspTests(unittest.TestCase):
             self.assertLessEqual(len(projections), 80)
             self.assertEqual(len((Path(directory) / '.loot_data.txt').read_text().splitlines()), 49)
 
+    def test_healers_and_catalog_seeding(self):
+        source = SCRIPT.read_text(encoding='utf-8')
+        source = source.split('R"POSEIDON_LOOT(\n', 1)[1].rsplit('\n)POSEIDON_LOOT"', 1)[0]
+        bigworld = types.ModuleType('BigWorld')
+        bigworld.player = lambda: types.SimpleNamespace(position=Position(0, 0, 0))
+        bigworld.entities = {
+            1: DtsProp(201, 'HormoneMedicine', 10),
+            2: DtsProp(202, 'InstantMedicine', 20),
+            3: DtsProp(203, 'PropTypeBullet', 30),
+        }
+        bigworld.callback = lambda delay, fn: None
+        props = types.ModuleType('properties')
+        props.iterBattleGroundPropData = lambda: [
+            (201, types.SimpleNamespace(PROP_TYPE=type('HormoneMedicine', (), {})())),
+            (202, types.SimpleNamespace(PROP_TYPE=type('InstantMedicine', (), {})())),
+            (203, types.SimpleNamespace(PROP_TYPE=type('PropTypeBullet', (), {})())),
+            (204, types.SimpleNamespace(PROP_TYPE=type('GentleMedicine', (), {})())),
+        ]
+        names = types.ModuleType('dts_appearance_utils')
+        names.getDtsPropName = lambda pid: {
+            201: 'Hormone Gun', 202: 'Medkit', 203: 'Healer Ammo', 204: 'Sports Drink'
+        }.get(pid, '')
+        with tempfile.TemporaryDirectory() as directory, patch.dict(
+                sys.modules, {'BigWorld': bigworld, 'properties': props, 'dts_appearance_utils': names}):
+            values = ['0'] * 100
+            values[42] = str(time.time())
+            values[74] = '1'
+            values[75] = '100'
+            (Path(directory) / 'aim_cfg.txt').write_text(' '.join(values), encoding='ascii')
+            (Path(directory) / '.loot_select.txt').write_text('201\n202\n203\n', encoding='ascii')
+            scope = {'_POSEIDON_DIR': directory,
+                     '_pb_w2s_get': lambda: (1, lambda pos: (pos.x / 100, 0.5))}
+            exec(compile(source, str(SCRIPT), 'exec'), scope)
+            catalog = (Path(directory) / '.loot_catalog.txt').read_text()
+            self.assertIn('4 201|Hormone Gun', catalog)
+            self.assertIn('4 202|Medkit', catalog)
+            self.assertIn('2 203|Healer Ammo', catalog)
+            self.assertIn('4 204|Sports Drink', catalog)
+            rows = (Path(directory) / '.loot_data.txt').read_text().splitlines()
+            self.assertEqual([int(r.split()[0]) for r in rows[1:]], [4, 4, 2])
+
 
 if __name__ == '__main__':
     unittest.main()

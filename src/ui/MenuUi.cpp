@@ -303,8 +303,8 @@ float DrawLootPage(ImDrawList* dl, UiModel& m, float x, float y, float w) {
     y += controlH + kGap;
 
     std::unordered_set<int> selected(m.selectedLootPropIds.begin(), m.selectedLootPropIds.end());
-    const char* headings[] = {"GUNS", "AMMO", "SCOPES"};
-    for (int kind = 1; kind <= 3; ++kind) {
+    const char* headings[] = {"GUNS", "AMMO", "SCOPES", "HEALERS"};
+    for (int kind = 1; kind <= 4; ++kind) {
         size_t count = 0;
         if (catalog) for (const auto& item : catalog->items) if (item.kind == kind) ++count;
         const float panelH = kPanelPad * 2.f + kHeadingH +

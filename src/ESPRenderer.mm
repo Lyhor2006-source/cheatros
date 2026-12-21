@@ -22,6 +22,7 @@ static constexpr ImU32 kColCrosshair    = IM_COL32(255, 0, 0, 255);
 static constexpr ImU32 kColLootGun      = IM_COL32(255, 210, 95, 235);
 static constexpr ImU32 kColLootAmmo     = IM_COL32(115, 205, 255, 235);
 static constexpr ImU32 kColLootScope    = IM_COL32(184, 143, 255, 235);
+static constexpr ImU32 kColLootHealer   = IM_COL32(82, 235, 145, 235);
 
 void RenderLootOverlay(ImDrawList* drawList, const LootSnapshot& snap,
                        const CheatConfig& cfg) {
@@ -32,9 +33,11 @@ void RenderLootOverlay(ImDrawList* drawList, const LootSnapshot& snap,
         if (!std::binary_search(cfg.selectedLootPropIds.begin(),
                                 cfg.selectedLootPropIds.end(), item.propId)) continue;
         if (item.distance > cfg.espRange) continue;
-        const char* kind = item.kind == 1 ? "Gun" : item.kind == 2 ? "Ammo" : "Scope";
+        const char* kind = item.kind == 1 ? "Gun" : item.kind == 2 ? "Ammo" :
+                           item.kind == 3 ? "Scope" : "Healer";
         const ImU32 color = item.kind == 1 ? kColLootGun :
-                            item.kind == 2 ? kColLootAmmo : kColLootScope;
+                            item.kind == 2 ? kColLootAmmo :
+                            item.kind == 3 ? kColLootScope : kColLootHealer;
         char fallback[40], distance[24];
         std::snprintf(fallback, sizeof fallback, "%s #%d", kind, item.propId);
         std::snprintf(distance, sizeof distance, "%.0fm", item.distance);

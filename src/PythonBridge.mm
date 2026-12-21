@@ -638,7 +638,7 @@ void PythonBridge::ReadLootData(float screenW, float screenH, float scaleX, floa
         float rawX = 0.0f, rawY = 0.0f;
         if (ParseInt(p, lineEnd, item.kind) && ParseFloat(p, lineEnd, rawX) &&
             ParseFloat(p, lineEnd, rawY) && ParseFloat(p, lineEnd, item.distance) &&
-            ParseInt(p, lineEnd, item.propId) && item.kind >= 1 && item.kind <= 3 &&
+            ParseInt(p, lineEnd, item.propId) && item.kind >= 1 && item.kind <= 4 &&
             std::isfinite(rawX) && std::isfinite(rawY) && std::isfinite(item.distance) &&
             item.distance >= 0.0f && item.distance <= 1200.0f) {
             if (divider && lineEnd > divider + 1) {
@@ -686,7 +686,7 @@ void PythonBridge::WriteLootSelection() {
 void PythonBridge::ReadLootCatalog() {
     const std::string path = workDir_ + "/.loot_catalog.txt";
     struct stat st{};
-    if (stat(path.c_str(), &st) != 0 || st.st_size <= 0 || st.st_size > 65536) return;
+    if (stat(path.c_str(), &st) != 0 || st.st_size <= 0 || st.st_size > 131072) return;
     static time_t lastSec = 0;
     static long lastNsec = 0;
     static off_t lastSize = -1;
@@ -712,7 +712,7 @@ void PythonBridge::ReadLootCatalog() {
         const char* p = cursor;
         LootCatalogItem item;
         if (divider && ParseInt(p, divider, item.kind) && ParseInt(p, divider, item.propId) &&
-            item.kind >= 1 && item.kind <= 3 && item.propId > 0 &&
+            item.kind >= 1 && item.kind <= 4 && item.propId > 0 &&
             lineEnd > divider + 1) {
             item.name.assign(divider + 1, std::min<size_t>(lineEnd - divider - 1, 48));
             catalog->items.push_back(std::move(item));
