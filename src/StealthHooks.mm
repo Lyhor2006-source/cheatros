@@ -7,6 +7,7 @@
 #define NSLog(...) ((void)0)
 #endif
 #include "fishhook.h"
+#include <atomic>
 #include <dlfcn.h>
 #include <stdlib.h>
 #include <string>
@@ -81,6 +82,7 @@ static DIR* (*original_opendir)(const char*) = nullptr;
 static struct dirent* (*original_readdir)(DIR*) = nullptr;
 static char* (*original_getenv)(const char*) = nullptr;
 static const char* _Nonnull * (*original_objc_copyClassNamesForImage)(const char*, unsigned int*) = nullptr;
+static void (*original__dyld_register_func_for_add_image)(void (*)(const struct mach_header*, intptr_t)) = nullptr;
 
 // Cache legitimate image indices
 static std::vector<uint32_t> gLegitImageIndices;
@@ -221,6 +223,19 @@ static char* hooked_getenv(const char* name) {
         return nullptr;
     }
     return original_getenv ? original_getenv(name) : nullptr;
+}
+
+// Hooked _dyld_register_func_for_add_image - suppress callbacks for suspicious images
+static void hooked__dyld_register_func_for_add_image(void (*func)(const struct mach_header*, intptr_t)) {
+    if (!func) return;
+    // Replay only legitimate cached images immediately, and drop future suspicious notifications.
+    InitializeLegitImages();
+    auto hdrFn = original__dyld_get_image_header ? original__dyld_get_image_header : _dyld_get_image_header;
+    auto slideFn = original__dyld_get_image_vmaddr_slide ? original__dyld_get_image_vmaddr_slide : _dyld_get_image_vmaddr_slide;
+    for (uint32_t idx : gLegitImageIndices) {
+        const struct mach_header* mh = hdrFn(idx);
+        if (mh) func(mh, slideFn(idx));
+    }
 }
 
 // Hooked objc_copyClassNamesForImage - hide classes in our dylib
@@ -396,6 +411,7 @@ void InstallStealthHooks() {
                 {"_dyld_get_image_vmaddr_slide", (void*)hooked__dyld_get_image_vmaddr_slide, (void**)&original__dyld_get_image_vmaddr_slide},
                 {"getenv", (void*)hooked_getenv, (void**)&original_getenv},
                 {"objc_copyClassNamesForImage", (void*)hooked_objc_copyClassNamesForImage, (void**)&original_objc_copyClassNamesForImage},
+                {"_dyld_register_func_for_add_image", (void*)hooked__dyld_register_func_for_add_image, (void**)&original__dyld_register_func_for_add_image},
             };
             rebind_symbols(rebindings, sizeof(rebindings) / sizeof(rebindings[0]));
             NSLog(@"[Stealth] Installed dyld enumeration hooks via fishhook");

@@ -92,21 +92,18 @@ static void HookedPresentVC(id self, SEL _cmd, UIViewController* vc, BOOL animat
     }
 }
 
-static void (*sOrigSetHttpHeader)(id, SEL, NSString*, NSString*) = nullptr;
-static void HookedSetHttpHeader(id self, SEL _cmd, NSString* value, NSString* field) {
-    NSString* finalValue = value;
-    if (field && [field isEqualToString:@"X-ROS-HWID"] && DeviceIdSpoofer::active()) {
+static NSString* SanitizeHttpHeaderValue(NSString* field, NSString* value) {
+    if (!field || !value) return value;
+    if ([field isEqualToString:@"X-ROS-HWID"] && DeviceIdSpoofer::active()) {
         NSString* spoofed = DeviceIdSpoofer::ActiveUuidNSString();
         if (spoofed.length > 0) {
-            finalValue = spoofed;
+            return spoofed;
         }
-    } else if (field && [field isEqualToString:@"X-ROS-Check"] && value && [value hasPrefix:@"1."]) {
+    } else if ([field isEqualToString:@"X-ROS-Check"] && [value hasPrefix:@"1."]) {
         NSArray<NSString*>* parts = [value componentsSeparatedByString:@"."];
         // Clean format: 1.<dyld>.<dev>.<HK_hash>.<rosauthhook_hash>.<client_hash>.<Assets_hash>
         if (parts.count >= 7) {
             NSMutableArray<NSString*>* clean = [[parts subarrayWithRange:NSMakeRange(0, 7)] mutableCopy];
-            // Clean v155 hashes (matches original unsigned IPA)
-            // Keep prefix length if server uses truncated hashes, otherwise full 64-char sha256
             auto applyHash = [](NSMutableArray<NSString*>* arr, NSUInteger idx, NSString* fullHash) {
                 NSString* cur = arr[idx];
                 if (cur.length > 0 && cur.length <= fullHash.length) {
@@ -117,11 +114,32 @@ static void HookedSetHttpHeader(id self, SEL _cmd, NSString* value, NSString* fi
             applyHash(clean, 4, @"868c6b975110e7a18aedb5b8dc1bb77ca038557b8e6bc74a6cf2d4db92e35bbc");
             applyHash(clean, 5, @"27ebb92b0d774bef1d56c21fccf339a58be101ca835c7eb710b4ef94b5c47fce");
             applyHash(clean, 6, @"4acca27144d2d715d12b8dff046ce95244e3be0552f7f129a3a9e4161d80e847");
-            finalValue = [clean componentsJoinedByString:@"."];
+            return [clean componentsJoinedByString:@"."];
         }
     }
+    return value;
+}
+
+static void (*sOrigSetHttpHeader)(id, SEL, NSString*, NSString*) = nullptr;
+static void HookedSetHttpHeader(id self, SEL _cmd, NSString* value, NSString* field) {
+    NSString* finalValue = SanitizeHttpHeaderValue(field, value);
     if (sOrigSetHttpHeader) {
         sOrigSetHttpHeader(self, _cmd, finalValue, field);
+    }
+}
+
+static void (*sOrigSetAllHttpHeaders)(id, SEL, NSDictionary<NSString*, NSString*>*) = nullptr;
+static void HookedSetAllHttpHeaders(id self, SEL _cmd, NSDictionary<NSString*, NSString*>* headers) {
+    NSDictionary<NSString*, NSString*>* finalHeaders = headers;
+    if ([headers isKindOfClass:[NSDictionary class]] &&
+        (headers[@"X-ROS-Check"] || headers[@"X-ROS-HWID"])) {
+        NSMutableDictionary<NSString*, NSString*>* mut = [headers mutableCopy];
+        if (mut[@"X-ROS-Check"]) mut[@"X-ROS-Check"] = SanitizeHttpHeaderValue(@"X-ROS-Check", mut[@"X-ROS-Check"]);
+        if (mut[@"X-ROS-HWID"]) mut[@"X-ROS-HWID"] = SanitizeHttpHeaderValue(@"X-ROS-HWID", mut[@"X-ROS-HWID"]);
+        finalHeaders = mut;
+    }
+    if (sOrigSetAllHttpHeaders) {
+        sOrigSetAllHttpHeaders(self, _cmd, finalHeaders);
     }
 }
 
@@ -249,6 +267,13 @@ void InstallSafeObjCHardening() {
         NSLog(@"[AntiCheat] ✅ Hooked NSMutableURLRequest setValue:forHTTPHeaderField:");
     } else {
         NSLog(@"[AntiCheat] ❌ FAILED to hook setValue:forHTTPHeaderField:");
+    }
+
+    Method mAllHeaders = class_getInstanceMethod([NSMutableURLRequest class],
+                                                 @selector(setAllHTTPHeaderFields:));
+    if (mAllHeaders) {
+        sOrigSetAllHttpHeaders = reinterpret_cast<decltype(sOrigSetAllHttpHeaders)>(
+            method_setImplementation(mAllHeaders, reinterpret_cast<IMP>(HookedSetAllHttpHeaders)));
     }
 
     // Hook NSURLSessionTask resume to block ban endpoints
