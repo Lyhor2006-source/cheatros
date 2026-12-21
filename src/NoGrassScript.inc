@@ -1,6 +1,6 @@
 R"POSEIDON_NOGRASS(
 # -*- coding: utf-8 -*-
-# ROS Hariki iOS v155: No Grass (hooks iAntiCheating.fixImportantValue + disables meadow/vegetation only).
+# ROS Hariki iOS v155: No Grass (cancels bound iAntiCheating timer + disables meadow/vegetation cleanly).
 import BigWorld
 import json
 import os
@@ -11,9 +11,10 @@ _PB_NOGRASS_STATE = globals().setdefault('_PB_NOGRASS_STATE', {
     'enabled': False, 'error': '', 'applied': [], 'scene_id': 0,
     'orig_meadow_range': None, 'orig_meadow_sys_range': None,
     'orig_veg_enable': None, 'orig_veg_density': None, 'orig_veg_range': None,
-    'hooked_ac': set(), 'ac_blocked': 0, 'last_diag': 0.0})
+    'hooked_ac': set(), 'ac_blocked': 0, 'ac_timer_paused': False, 'last_diag': 0.0})
 _PB_NOGRASS_STATE.setdefault('hooked_ac', set())
 _PB_NOGRASS_STATE.setdefault('ac_blocked', 0)
+_PB_NOGRASS_STATE.setdefault('ac_timer_paused', False)
 
 
 def _pb_nograss_config():
@@ -24,14 +25,52 @@ def _pb_nograss_config():
             return False
         age = time.time() - float(values[42])
         return 0.0 <= age <= 5.0 and float(values[77]) >= 0.5
+    except (IOError, OSError, ValueError):
+        # Transient file-replace race: keep previous state instead of flickering off/on.
+        return None
     except Exception as exc:
         _PB_NOGRASS_STATE['error'] = 'Config: %s' % str(exc)[:100]
-        return False
+        return None
+
+
+def _pb_nograss_pause_ac_timer():
+    # startImportantValueFix() binds self.fixImportantValue before we hook the class,
+    # so cancel the already-running repeat timer on BigWorld.player() while No Grass is ON.
+    try:
+        local = BigWorld.player()
+        if local is None:
+            return
+        tid = getattr(local, '_iAntiCheating__timerCheckFixValue', None)
+        if tid is not None:
+            import Timer
+            Timer.delTimer(tid)
+            try:
+                setattr(local, '_iAntiCheating__timerCheckFixValue', None)
+            except Exception:
+                pass
+            _PB_NOGRASS_STATE['ac_timer_paused'] = True
+            _PB_NOGRASS_STATE['ac_blocked'] += 1
+    except Exception:
+        pass
+
+
+def _pb_nograss_resume_ac_timer():
+    if not _PB_NOGRASS_STATE.get('ac_timer_paused'):
+        return
+    _PB_NOGRASS_STATE['ac_timer_paused'] = False
+    try:
+        local = BigWorld.player()
+        if local is None:
+            return
+        if getattr(local, '_iAntiCheating__timerCheckFixValue', None) is None:
+            starter = getattr(local, 'startImportantValueFix', None)
+            if callable(starter):
+                starter()
+    except Exception:
+        pass
 
 
 def _pb_nograss_hook_anticheat():
-    # v155 entities/iAntiCheating.py: fixImportantValue() runs on a repeat timer and resets
-    # scene.landscape.set_meadow_view_range(...) back to ANTI_CHEATING_MEADOW_VIEW_*_RANGE.
     candidates = []
     mod = sys.modules.get('entities.iAntiCheating') or sys.modules.get('iAntiCheating')
     if mod is not None:
@@ -108,12 +147,20 @@ def _pb_nograss_call_range(setter, value):
         return False
 
 
+def _pb_nograss_is_zero(value):
+    if isinstance(value, (tuple, list)):
+        return bool(value) and all(float(v) == 0.0 for v in value)
+    try:
+        return float(value) == 0.0
+    except Exception:
+        return False
+
+
 def _pb_nograss_zero_range(setter, orig):
     if isinstance(orig, (tuple, list)) and len(orig) > 0:
         zeros = tuple(0.0 for _ in orig)
         if _pb_nograss_call_range(setter, zeros):
             return True
-    # REA v155 client: meadow.set_view_range uses "ffff" (4 floats); landscape.set_meadow_view_range uses "fff|f".
     for args in ((0.0, 0.0, 0.0, 0.0), (0.0, 0.0, 0.0), (0.0,)):
         try:
             setter(*args)
@@ -141,55 +188,77 @@ def _pb_nograss_apply(scene):
     if landscape is not None:
         set_meadow_range = getattr(landscape, 'set_meadow_view_range', None)
         if callable(set_meadow_range):
-            if _PB_NOGRASS_STATE['orig_meadow_range'] is None:
-                get_meadow_range = getattr(landscape, 'get_meadow_view_range', None)
+            get_meadow_range = getattr(landscape, 'get_meadow_view_range', None)
+            cur = None
+            if callable(get_meadow_range):
                 try:
-                    _PB_NOGRASS_STATE['orig_meadow_range'] = get_meadow_range() if callable(get_meadow_range) else (150.0, 150.0, 150.0, 150.0)
+                    cur = get_meadow_range()
                 except Exception:
-                    _PB_NOGRASS_STATE['orig_meadow_range'] = (150.0, 150.0, 150.0, 150.0)
-            if _pb_nograss_zero_range(set_meadow_range, _PB_NOGRASS_STATE['orig_meadow_range']):
+                    cur = None
+            if _PB_NOGRASS_STATE['orig_meadow_range'] is None:
+                _PB_NOGRASS_STATE['orig_meadow_range'] = cur if cur is not None else (150.0, 150.0, 150.0, 150.0)
+            if cur is None or not _pb_nograss_is_zero(cur):
+                if _pb_nograss_zero_range(set_meadow_range, _PB_NOGRASS_STATE['orig_meadow_range']):
+                    applied.append('landscape.set_meadow_view_range')
+            else:
                 applied.append('landscape.set_meadow_view_range')
     meadow = getattr(scene, 'meadow', None)
     if meadow is not None:
         set_view_range = getattr(meadow, 'set_view_range', None)
         if callable(set_view_range):
-            if _PB_NOGRASS_STATE['orig_meadow_sys_range'] is None:
-                get_view_range = getattr(meadow, 'get_view_range', None)
+            get_view_range = getattr(meadow, 'get_view_range', None)
+            cur = None
+            if callable(get_view_range):
                 try:
-                    _PB_NOGRASS_STATE['orig_meadow_sys_range'] = get_view_range() if callable(get_view_range) else (150.0, 150.0, 150.0, 150.0)
+                    cur = get_view_range()
                 except Exception:
-                    _PB_NOGRASS_STATE['orig_meadow_sys_range'] = (150.0, 150.0, 150.0, 150.0)
-            if _pb_nograss_zero_range(set_view_range, _PB_NOGRASS_STATE['orig_meadow_sys_range']):
+                    cur = None
+            if _PB_NOGRASS_STATE['orig_meadow_sys_range'] is None:
+                _PB_NOGRASS_STATE['orig_meadow_sys_range'] = cur if cur is not None else (150.0, 150.0, 150.0, 150.0)
+            if cur is None or not _pb_nograss_is_zero(cur):
+                if _pb_nograss_zero_range(set_view_range, _PB_NOGRASS_STATE['orig_meadow_sys_range']):
+                    applied.append('meadow.set_view_range')
+            else:
                 applied.append('meadow.set_view_range')
     if hasattr(scene, 'vegetation_enable'):
         try:
+            cur = bool(scene.vegetation_enable)
             if _PB_NOGRASS_STATE['orig_veg_enable'] is None:
-                _PB_NOGRASS_STATE['orig_veg_enable'] = bool(scene.vegetation_enable)
-            scene.vegetation_enable = False
+                _PB_NOGRASS_STATE['orig_veg_enable'] = cur
+            if cur:
+                scene.vegetation_enable = False
             applied.append('scene.vegetation_enable')
         except Exception:
             pass
     if hasattr(scene, 'vegetation_density'):
         try:
+            cur = float(scene.vegetation_density)
             if _PB_NOGRASS_STATE['orig_veg_density'] is None:
-                _PB_NOGRASS_STATE['orig_veg_density'] = float(scene.vegetation_density)
-            scene.vegetation_density = 0.0
+                _PB_NOGRASS_STATE['orig_veg_density'] = cur
+            if cur != 0.0:
+                scene.vegetation_density = 0.0
             applied.append('scene.vegetation_density')
         except Exception:
             pass
     set_veg_range = getattr(scene, 'set_vegetation_visible_range', None)
     if callable(set_veg_range):
-        if _PB_NOGRASS_STATE['orig_veg_range'] is None:
-            get_veg_range = getattr(scene, 'get_vegetation_visible_range', None)
+        get_veg_range = getattr(scene, 'get_vegetation_visible_range', None)
+        cur = None
+        if callable(get_veg_range):
             try:
-                _PB_NOGRASS_STATE['orig_veg_range'] = get_veg_range() if callable(get_veg_range) else 150.0
+                cur = get_veg_range()
             except Exception:
-                _PB_NOGRASS_STATE['orig_veg_range'] = 150.0
-        try:
-            set_veg_range(0.0)
+                cur = None
+        if _PB_NOGRASS_STATE['orig_veg_range'] is None:
+            _PB_NOGRASS_STATE['orig_veg_range'] = cur if cur is not None else 150.0
+        if cur is None or not _pb_nograss_is_zero(cur):
+            try:
+                set_veg_range(0.0)
+                applied.append('scene.set_vegetation_visible_range')
+            except Exception:
+                pass
+        else:
             applied.append('scene.set_vegetation_visible_range')
-        except Exception:
-            pass
     _PB_NOGRASS_STATE['applied'] = applied
 
 
@@ -225,6 +294,7 @@ def _pb_nograss_restore(scene):
     _pb_nograss_reset_orig()
     _PB_NOGRASS_STATE['scene_id'] = 0
     _PB_NOGRASS_STATE['applied'] = []
+    _pb_nograss_resume_ac_timer()
 
 
 def _pb_nograss_diagnostics(now):
@@ -237,6 +307,7 @@ def _pb_nograss_diagnostics(now):
             'enabled': _PB_NOGRASS_STATE['enabled'],
             'applied': list(_PB_NOGRASS_STATE['applied']),
             'ac_blocked': _PB_NOGRASS_STATE['ac_blocked'],
+            'ac_timer_paused': _PB_NOGRASS_STATE['ac_timer_paused'],
             'error': _PB_NOGRASS_STATE['error'],
             'updated': now,
         }
@@ -255,12 +326,17 @@ def _pb_nograss_tick():
     delay = 0.5
     try:
         now = time.time()
-        enabled = _pb_nograss_config()
+        _pb_nograss_hook_anticheat()
+        cfg_enabled = _pb_nograss_config()
+        if cfg_enabled is None:
+            enabled = _PB_NOGRASS_STATE['enabled']
+        else:
+            enabled = cfg_enabled
         was_enabled = _PB_NOGRASS_STATE['enabled']
         _PB_NOGRASS_STATE['enabled'] = enabled
         scene = _pb_nograss_get_scene()
         if enabled:
-            _pb_nograss_hook_anticheat()
+            _pb_nograss_pause_ac_timer()
             _pb_nograss_apply(scene)
         elif was_enabled or _PB_NOGRASS_STATE['applied']:
             _pb_nograss_restore(scene)

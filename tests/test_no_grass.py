@@ -82,7 +82,17 @@ class NoGrassTests(unittest.TestCase):
         world.get_active_scene = lambda: scene
 
         ac_resets = []
+        deleted_timers = []
+        restarted_timers = []
+
         class iAntiCheating:
+            def __init__(self):
+                self._iAntiCheating__timerCheckFixValue = 777
+
+            def startImportantValueFix(self):
+                restarted_timers.append('restarted')
+                self._iAntiCheating__timerCheckFixValue = 778
+
             def fixImportantValue(self):
                 ac_resets.append('reset')
                 scene.landscape.set_meadow_view_range(120.0, 90.0, 60.0, 45.0)
@@ -94,9 +104,12 @@ class NoGrassTests(unittest.TestCase):
         bigworld.player = lambda: player
         ac_mod = types.ModuleType('entities.iAntiCheating')
         ac_mod.iAntiCheating = iAntiCheating
+        timer_mod = types.ModuleType('Timer')
+        timer_mod.delTimer = lambda tid: deleted_timers.append(tid)
 
         with tempfile.TemporaryDirectory() as directory, patch.dict(
-                sys.modules, {'BigWorld': bigworld, 'world': world, 'entities.iAntiCheating': ac_mod}):
+                sys.modules, {'BigWorld': bigworld, 'world': world,
+                              'entities.iAntiCheating': ac_mod, 'Timer': timer_mod}):
             cfg = Path(directory) / 'aim_cfg.txt'
 
             def write_cfg(enabled):
@@ -118,13 +131,14 @@ class NoGrassTests(unittest.TestCase):
             self.assertFalse(scene.vegetation_enable)
             self.assertEqual(scene.vegetation_density, 0.0)
             self.assertEqual(scene.veg_range, 0.0)
-            # iAntiCheating.fixImportantValue must be suppressed while No Grass is active.
+            # Pre-existing bound AC repeat timer must be cancelled AND fixImportantValue suppressed.
+            self.assertEqual(deleted_timers, [777])
+            self.assertIsNone(player._iAntiCheating__timerCheckFixValue)
             player.fixImportantValue()
             self.assertEqual(ac_resets, [])
             self.assertEqual(scene.landscape.meadow_range, (0.0, 0.0, 0.0, 0.0))
-            self.assertEqual(scope['_PB_NOGRASS_STATE']['ac_blocked'], 1)
 
-            # Turn No Grass off -> cleanly restores all original values and re-enables fixImportantValue.
+            # Turn No Grass off -> cleanly restores all original values and restarts AC timer.
             write_cfg(False)
             callbacks.pop(0)[1]()
             self.assertTrue(scene.landscape.detail_enabled)
@@ -135,6 +149,7 @@ class NoGrassTests(unittest.TestCase):
             self.assertTrue(scene.vegetation_enable)
             self.assertEqual(scene.vegetation_density, 1.0)
             self.assertEqual(scene.veg_range, 150.0)
+            self.assertEqual(restarted_timers, ['restarted'])
             player.fixImportantValue()
             self.assertEqual(ac_resets, ['reset'])
 
