@@ -352,7 +352,6 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
         bool noGrass;
         bool gunScaleEnabled;
         bool lootEsp;
-        bool lootTeleport;
         int aimTriggerMode, aimBoneMode, aimSilentTargetId;
         float aimFovRadius, aimSmoothness, aimPower, aimDistance, aimSilentDistance;
         float enemyModelScale, playerModelScale;
@@ -396,7 +395,6 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
     sig.gunScaleEnabled = cfg.gunScaleEnabled;
     sig.gunScale = cfg.gunScale;
     sig.lootEsp = cfg.lootEsp;
-    sig.lootTeleport = cfg.lootTeleport;
     sig.espRange = cfg.espRange;
     sig.screenW = screenW;
     sig.screenH = screenH;

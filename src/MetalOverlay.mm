@@ -79,8 +79,6 @@ void SaveUiPreferences(const UiModel& m) {
             @"espSpectatorCount": @(m.espSpectatorCount),
             @"spectatorX": @(m.spectatorX),
             @"spectatorY": @(m.spectatorY),
-            @"lootTpBarX": @(m.lootTpBarX),
-            @"lootTpBarY": @(m.lootTpBarY),
             @"espXRay": @(m.espXRay),
             @"espBoxStyle": @(m.espBoxStyle),
             @"espLineOrigin": @(m.espLineOrigin),
@@ -148,8 +146,6 @@ bool LoadUiPreferences(UiModel& m) {
         readBool(@"espSpectatorCount", m.espSpectatorCount);
         readFloat(@"spectatorX", m.spectatorX);
         readFloat(@"spectatorY", m.spectatorY);
-        readFloat(@"lootTpBarX", m.lootTpBarX);
-        readFloat(@"lootTpBarY", m.lootTpBarY);
         readBool(@"espXRay", m.espXRay);
         readInt(@"espBoxStyle", m.espBoxStyle);
         readInt(@"espLineOrigin", m.espLineOrigin);
@@ -325,17 +321,6 @@ static void InstallTouchHook(void) {
     UILabel* _spectatorLabel;
     CGSize _spectatorLabelSize;
     int _displayedSpectatorCount;
-    BOOL _draggingLootTp;
-    BOOL _lootTpMoved;
-    CGRect _lootTpRect;
-    CGPoint _lootTpDragOrigin;
-    UIView* _lootTpBar;
-    UIView* _lootTpAccent;
-    UILabel* _lootTpTitle;
-    UILabel* _lootTpSub;
-    UILabel* _lootTpBadge;
-    int _lootTpActiveShown;
-    int _lootTpSelectedShown;
     CGPoint _touchStart;
     CGPoint _touchLast;
     NSTimeInterval _touchLastTime;
@@ -378,10 +363,6 @@ static void InstallTouchHook(void) {
                       bold.empty() ? nullptr : bold.c_str());
         ui::ApplyStyle();
         ImGui_ImplMetal_Init(device);
-        _spectatorRect = CGRectNull;
-        _lootTpRect = CGRectNull;
-        _lootTpActiveShown = -1;
-        _lootTpSelectedShown = -1;
         _imguiReady = YES;
     }
     return self;
@@ -395,8 +376,6 @@ static void InstallTouchHook(void) {
 - (void)resetInput {
     _activeTouch = nil;
     _draggingSpectator = NO;
-    _draggingLootTp = NO;
-    _lootTpMoved = NO;
     _scrolling = NO;
     _velocity = 0.f;
     _pendingScroll = 0.f;
@@ -409,9 +388,8 @@ static void InstallTouchHook(void) {
 #pragma mark - Touch Passthrough & Smooth Scrolling
 
 - (UIView*)hitTest:(CGPoint)point withEvent:(UIEvent*)event {
-    const bool onCounter = gPoseidonModel.espSpectatorCount && !CGRectIsNull(_spectatorRect) && CGRectContainsPoint(_spectatorRect, point);
-    const bool onLootTp = gPoseidonModel.lootTeleport && !CGRectIsNull(_lootTpRect) && CGRectContainsPoint(_lootTpRect, point);
-    return (gPoseidonModel.menuOpen || onCounter || onLootTp) ? self : nil;
+    const bool onCounter = gPoseidonModel.espSpectatorCount && CGRectContainsPoint(_spectatorRect, point);
+    return (gPoseidonModel.menuOpen || onCounter) ? self : nil;
 }
 
 - (void)touchesBegan:(NSSet<UITouch*>*)touches withEvent:(UIEvent*)event {
@@ -419,9 +397,8 @@ static void InstallTouchHook(void) {
     UITouch* t = touches.anyObject;
     if (!t) return;
     CGPoint point = [t locationInView:self];
-    _draggingSpectator = gPoseidonModel.espSpectatorCount && !CGRectIsNull(_spectatorRect) && CGRectContainsPoint(_spectatorRect, point);
-    _draggingLootTp = !_draggingSpectator && gPoseidonModel.lootTeleport && !CGRectIsNull(_lootTpRect) && CGRectContainsPoint(_lootTpRect, point);
-    if (!_draggingSpectator && !_draggingLootTp && !gPoseidonModel.menuOpen) return;
+    _draggingSpectator = gPoseidonModel.espSpectatorCount && CGRectContainsPoint(_spectatorRect, point);
+    if (!_draggingSpectator && !gPoseidonModel.menuOpen) return;
     _activeTouch = t;
     _touchStart = point;
     _touchLast = _touchStart;
@@ -431,11 +408,6 @@ static void InstallTouchHook(void) {
 
     if (_draggingSpectator) {
         _spectatorDragOrigin = _spectatorRect.origin;
-        return;
-    }
-    if (_draggingLootTp) {
-        _lootTpMoved = NO;
-        _lootTpDragOrigin = _lootTpRect.origin;
         return;
     }
 
@@ -452,23 +424,6 @@ static void InstallTouchHook(void) {
     if (_draggingSpectator) {
         gPoseidonModel.spectatorX = (float)(_spectatorDragOrigin.x + dx);
         gPoseidonModel.spectatorY = (float)(_spectatorDragOrigin.y + dy);
-        return;
-    }
-    if (_draggingLootTp) {
-        if (!_lootTpMoved && std::hypot(dx, dy) >= 8.f) _lootTpMoved = YES;
-        if (_lootTpMoved) {
-            const UIEdgeInsets sa = self.safeAreaInsets;
-            const CGFloat maxX = std::max(sa.left, self.bounds.size.width - sa.right - _lootTpRect.size.width);
-            const CGFloat maxY = std::max(sa.top, self.bounds.size.height - sa.bottom - _lootTpRect.size.height);
-            const CGFloat nx = std::clamp<CGFloat>(_lootTpDragOrigin.x + dx, sa.left, maxX);
-            const CGFloat ny = std::clamp<CGFloat>(_lootTpDragOrigin.y + dy, sa.top, maxY);
-            gPoseidonModel.lootTpBarX = (float)nx;
-            gPoseidonModel.lootTpBarY = (float)ny;
-            _lootTpRect.origin = CGPointMake(nx, ny);
-            if (_lootTpBar && CGAffineTransformIsIdentity(_lootTpBar.transform)) {
-                _lootTpBar.frame = _lootTpRect;
-            }
-        }
         return;
     }
     const float stepY = (float)(pt.y - _touchLast.y);
@@ -501,29 +456,6 @@ static void InstallTouchHook(void) {
     if (_draggingSpectator) {
         _activeTouch = nil;
         _draggingSpectator = NO;
-        return;
-    }
-    if (_draggingLootTp) {
-        const BOOL moved = _lootTpMoved;
-        _activeTouch = nil;
-        _draggingLootTp = NO;
-        _lootTpMoved = NO;
-        if (moved) {
-            ui::SaveUiPreferences(gPoseidonModel);
-        } else {
-            gPoseidonModel.lootTeleportActive = !gPoseidonModel.lootTeleportActive;
-            ui::SyncConfig(gPoseidonModel);
-            if (_lootTpBar) {
-                UIView* bar = _lootTpBar;
-                [UIView animateWithDuration:0.08 animations:^{
-                    bar.transform = CGAffineTransformMakeScale(0.94f, 0.94f);
-                } completion:^(BOOL) {
-                    [UIView animateWithDuration:0.12 animations:^{
-                        bar.transform = CGAffineTransformIdentity;
-                    }];
-                }];
-            }
-        }
         return;
     }
     if (_scrolling) {
@@ -613,98 +545,6 @@ static void InstallTouchHook(void) {
     if (_spectatorLabel.hidden) _spectatorLabel.hidden = NO;
 }
 
-- (void)updateLootTpBar:(BOOL)visible active:(BOOL)active selectedCount:(int)selectedCount {
-    if (!visible) {
-        if (_lootTpBar && !_lootTpBar.hidden) _lootTpBar.hidden = YES;
-        _lootTpRect = CGRectNull;
-        return;
-    }
-    const CGFloat barW = 158.f;
-    const CGFloat barH = 42.f;
-    if (!_lootTpBar) {
-        _lootTpBar = [[UIView alloc] initWithFrame:CGRectMake(0.f, 0.f, barW, barH)];
-        _lootTpBar.userInteractionEnabled = NO;
-        _lootTpBar.backgroundColor = [UIColor colorWithRed:0.043 green:0.063 blue:0.094 alpha:0.92];
-        _lootTpBar.layer.cornerRadius = 10.f;
-        _lootTpBar.layer.borderWidth = 1.f;
-        _lootTpBar.clipsToBounds = YES;
-
-        _lootTpAccent = [[UIView alloc] initWithFrame:CGRectMake(0.f, 6.f, 3.5f, barH - 12.f)];
-        _lootTpAccent.layer.cornerRadius = 1.75f;
-        [_lootTpBar addSubview:_lootTpAccent];
-
-        _lootTpTitle = [[UILabel alloc] initWithFrame:CGRectMake(11.f, 5.f, 96.f, 16.f)];
-        _lootTpTitle.font = [UIFont systemFontOfSize:11.5f weight:UIFontWeightHeavy];
-        _lootTpTitle.textColor = [UIColor colorWithRed:0.95 green:0.97 blue:1.0 alpha:1.f];
-        _lootTpTitle.text = @"TP LOOT";
-        [_lootTpBar addSubview:_lootTpTitle];
-
-        _lootTpSub = [[UILabel alloc] initWithFrame:CGRectMake(11.f, 22.f, 98.f, 14.f)];
-        _lootTpSub.font = [UIFont monospacedDigitSystemFontOfSize:9.5f weight:UIFontWeightMedium];
-        [_lootTpBar addSubview:_lootTpSub];
-
-        _lootTpBadge = [[UILabel alloc] initWithFrame:CGRectMake(barW - 44.f, (barH - 22.f) * 0.5f, 36.f, 22.f)];
-        _lootTpBadge.textAlignment = NSTextAlignmentCenter;
-        _lootTpBadge.font = [UIFont systemFontOfSize:10.f weight:UIFontWeightBold];
-        _lootTpBadge.layer.cornerRadius = 6.f;
-        _lootTpBadge.layer.borderWidth = 1.f;
-        _lootTpBadge.clipsToBounds = YES;
-        [_lootTpBar addSubview:_lootTpBadge];
-
-        [self addSubview:_lootTpBar];
-        _lootTpActiveShown = -1;
-        _lootTpSelectedShown = -1;
-    }
-
-    const int activeInt = active ? 1 : 0;
-    if (activeInt != _lootTpActiveShown || selectedCount != _lootTpSelectedShown) {
-        _lootTpActiveShown = activeInt;
-        _lootTpSelectedShown = selectedCount;
-        UIColor* accent = active
-            ? [UIColor colorWithRed:0.133 green:0.898 blue:0.541 alpha:1.f]
-            : [UIColor colorWithRed:0.0 green:0.898 blue:1.0 alpha:1.f];
-        _lootTpAccent.backgroundColor = accent;
-        _lootTpBar.layer.borderColor = [accent colorWithAlphaComponent:(active ? 0.85f : 0.42f)].CGColor;
-        if (active) {
-            _lootTpSub.text = selectedCount > 0
-                ? [NSString stringWithFormat:@"Pulling %d • tap off", selectedCount]
-                : @"Pulling all • tap off";
-            _lootTpSub.textColor = [UIColor colorWithRed:0.56 green:0.96 blue:0.78 alpha:1.f];
-            _lootTpBadge.text = @"ON";
-            _lootTpBadge.backgroundColor = accent;
-            _lootTpBadge.textColor = [UIColor colorWithRed:0.03 green:0.08 blue:0.06 alpha:1.f];
-            _lootTpBadge.layer.borderColor = accent.CGColor;
-        } else {
-            _lootTpSub.text = selectedCount > 0
-                ? [NSString stringWithFormat:@"%d selected • tap", selectedCount]
-                : @"All loot • tap";
-            _lootTpSub.textColor = [UIColor colorWithRed:0.62 green:0.72 blue:0.84 alpha:1.f];
-            _lootTpBadge.text = @"OFF";
-            _lootTpBadge.backgroundColor = [UIColor colorWithRed:0.0 green:0.898 blue:1.0 alpha:0.12];
-            _lootTpBadge.textColor = accent;
-            _lootTpBadge.layer.borderColor = [accent colorWithAlphaComponent:0.5f].CGColor;
-        }
-    }
-
-    auto& model = gPoseidonModel;
-    const UIEdgeInsets sa = self.safeAreaInsets;
-    const CGFloat w = self.bounds.size.width;
-    const CGFloat h = self.bounds.size.height;
-    const CGFloat maxX = std::max(sa.left, w - sa.right - barW);
-    const CGFloat maxY = std::max(sa.top, h - sa.bottom - barH);
-    const CGFloat x = (std::isfinite(model.lootTpBarX) && (model.lootTpBarX != -1.f || _draggingLootTp))
-        ? model.lootTpBarX : sa.left + 14.f;
-    const CGFloat y = (std::isfinite(model.lootTpBarY) && (model.lootTpBarY != -1.f || _draggingLootTp))
-        ? model.lootTpBarY : std::max(sa.top + 88.f, h * 0.36f);
-    model.lootTpBarX = (float)std::clamp(x, sa.left, maxX);
-    model.lootTpBarY = (float)std::clamp(y, sa.top, maxY);
-    _lootTpRect = CGRectMake(model.lootTpBarX, model.lootTpBarY, barW, barH);
-    if (CGAffineTransformIsIdentity(_lootTpBar.transform) && !CGRectEqualToRect(_lootTpBar.frame, _lootTpRect)) {
-        _lootTpBar.frame = _lootTpRect;
-    }
-    if (_lootTpBar.hidden) _lootTpBar.hidden = NO;
-}
-
 - (void)mtkView:(MTKView*)view drawableSizeWillChange:(CGSize)size {}
 
 - (void)drawInMTKView:(MTKView*)view {
@@ -769,9 +609,6 @@ static void InstallTouchHook(void) {
         const bool wantCounter = authorized && gPoseidonModel.espSpectatorCount &&
                                  (specCount > 0 || gPoseidonModel.menuOpen);
         [self updateSpectatorCounter:wantCounter count:specCount];
-        const bool wantLootTpBar = authorized && gPoseidonModel.lootTeleport;
-        [self updateLootTpBar:wantLootTpBar active:gPoseidonModel.lootTeleportActive
-                selectedCount:(int)gPoseidonModel.selectedLootPropIds.size()];
         const bool wantOverlayDraw = gPoseidonModel.menuOpen || (authorized && (hasDrawableEsp || hasLoot || wantFov));
         if (!wantOverlayDraw && _clearedIdle) {
             return;
