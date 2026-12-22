@@ -1,5 +1,6 @@
 // Objective-C++, ROS Hariki v146 client, iOS arm64, native key authorization.
 #import "KeyAuth.h"
+#import "DeviceIdSpoofer.h"
 #import "LegacyBypass.h"
 #include "ObfStr.h"
 #import <CFNetwork/CFNetwork.h>
@@ -167,7 +168,11 @@ std::string LoadOrCreatePersistentDeviceId() {
         }
     }
 
-    NSString* idfv = [[[UIDevice currentDevice] identifierForVendor] UUIDString];
+    // Always use the real unhooked hardware IDFV (never the Hariki spoofed UUID).
+    const char* realIdfv = DeviceIdSpoofer::detected_idfv();
+    NSString* idfv = (realIdfv && *realIdfv && std::strcmp(realIdfv, "unavailable") != 0)
+                         ? [NSString stringWithUTF8String:realIdfv]
+                         : [[[UIDevice currentDevice] identifierForVendor] UUIDString];
     if (!idfv || idfv.length == 0) {
         idfv = [[NSUUID UUID] UUIDString];
     }
