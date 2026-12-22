@@ -494,37 +494,87 @@ def _pb_nearest_bone(fx, fy, hx, hy, cx, cy):
             best_bone = b_idx
     return best_bone, best_d
 
+def _pb_obj_has_healer_id(obj):
+    if obj is None:
+        return False
+    if isinstance(obj, (int, float)):
+        v = int(obj)
+        return v == 90050 or v == 90051
+    for attr in ('propID', 'propId', 'gunId', 'gunID', 'weaponId', 'weaponID',
+                 'bulletId', 'bulletID', 'ammoId', 'itemId', 'itemID',
+                 'ID', 'id', '_propId', '_gunId', '_weaponId'):
+        try:
+            val = getattr(obj, attr, None)
+            if isinstance(val, (int, float)):
+                v = int(val)
+                if v == 90050 or v == 90051:
+                    return True
+        except Exception:
+            pass
+    try:
+        nm = getattr(obj, 'NAME', None) or getattr(obj, 'name', None)
+        if isinstance(nm, str) and 'healer' in nm.lower():
+            return True
+    except Exception:
+        pass
+    return False
+
+
 def _pb_is_healer_gun(me):
     if me is None:
         return False
-    try:
-        cur = getattr(me, 'dtsCurWeapon', None)
-        if cur is not None:
-            if isinstance(cur, (int, float)) and int(cur) == 90050:
+    import sys as _sys
+    # 1. Check Avatar attributes directly
+    for attr in ('dtsCurWeapon', 'curWeaponId', 'curGunId', 'curWeapon'):
+        try:
+            if _pb_obj_has_healer_id(getattr(me, attr, None)):
                 return True
-            for attr in ('propID', 'propId', 'gunId', 'gunID', 'id'):
-                val = getattr(cur, attr, None)
-                if isinstance(val, (int, float)) and int(val) == 90050:
-                    return True
-    except Exception:
-        pass
-    try:
-        get_comp = getattr(me, 'GetComponent', None)
-        mgr = get_comp('WeaponManager') if callable(get_comp) else None
-        w = getattr(mgr, '_weapon', None) if mgr is not None else None
-        if w is not None:
-            for attr in ('propID', 'propId', 'gunId', 'gunID', 'weaponId', 'weaponID', 'id', '_propId', '_gunId'):
-                val = getattr(w, attr, None)
-                if isinstance(val, (int, float)) and int(val) == 90050:
-                    return True
-            data = getattr(w, 'propData', None) or getattr(w, 'gunData', None)
-            if data is not None:
-                for attr in ('ID', 'id', 'propID', 'propId', 'gunId'):
-                    val = getattr(data, attr, None)
-                    if isinstance(val, (int, float)) and int(val) == 90050:
+        except Exception:
+            pass
+    # 2. Check WeaponManager and Weapon*Appear on Globals.player, me.gameObject, and me
+    g_mod = _sys.modules.get('Globals')
+    owners = (getattr(g_mod, 'player', None) if g_mod is not None else None,
+              getattr(me, 'gameObject', None),
+              me)
+    for owner in owners:
+        if owner is None:
+            continue
+        get_comp = getattr(owner, 'GetComponent', None)
+        if not callable(get_comp):
+            continue
+        try:
+            mgr = get_comp('WeaponManager')
+            if mgr is not None:
+                w = getattr(mgr, '_weapon', None) or getattr(mgr, 'weapon', None)
+                rail = getattr(w, '_curRail', None) if w is not None else None
+                for cand in (
+                    w, rail,
+                    getattr(w, 'weaponData', None) if w is not None else None,
+                    getattr(w, '_gunData', None) if w is not None else None,
+                    getattr(w, 'propData', None) if w is not None else None,
+                    getattr(rail, 'weaponData', None) if rail is not None else None,
+                    getattr(rail, '_gunData', None) if rail is not None else None,
+                    getattr(rail, 'propData', None) if rail is not None else None,
+                ):
+                    if _pb_obj_has_healer_id(cand):
                         return True
-    except Exception:
-        pass
+        except Exception:
+            pass
+        for cname in ('WeaponFPAppear', 'WeaponTPAppear', 'WeaponFPPAppear'):
+            try:
+                app = get_comp(cname)
+                if app is None:
+                    continue
+                rail = getattr(app, '_railInst', None)
+                for cand in (
+                    getattr(app, '_gunData', None),
+                    getattr(app, 'weaponData', None),
+                    getattr(rail, 'weaponData', None) if rail is not None else None,
+                ):
+                    if _pb_obj_has_healer_id(cand):
+                        return True
+            except Exception:
+                pass
     return False
 
 
