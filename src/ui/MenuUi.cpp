@@ -279,7 +279,47 @@ float DrawEspPage(ImDrawList* dl, UiModel& m, float ox, float oy, float cw) {
     return std::max(yl, yr);
 }
 
+struct BuiltinLootEntry {
+    int kind;
+    int propId;
+    const char* name;
+};
+
+static const BuiltinLootEntry kBuiltinLootCatalog[] = {
+    // Guns (1)
+    {1, 300, "Compound Bow"}, {1, 1001, "M4A1"}, {1, 1002, "AKM"}, {1, 1003, "M870"},
+    {1, 1004, "M1887"}, {1, 1005, "AA12"}, {1, 1006, "AWM"}, {1, 1007, "Barrett"},
+    {1, 1008, "M249"}, {1, 1009, "M14EBR"}, {1, 1010, "AR15"}, {1, 1011, "MP7"},
+    {1, 1012, "PP19"}, {1, 1013, "Thompson"}, {1, 1014, "G18C"}, {1, 1015, "Desert Eagle"},
+    {1, 1016, "AS VAL"}, {1, 1017, "Vector"}, {1, 1018, "P90"}, {1, 1019, "SAIGA-12"},
+    {1, 1020, "WRO"}, {1, 1021, "SVD"}, {1, 1022, "M110"}, {1, 1023, "ACR"},
+    {1, 1024, "AN94"}, {1, 1025, "MP5"}, {1, 1026, "AUG"}, {1, 1027, "QBU88"},
+    {1, 1030, "Launcher"}, {1, 1031, "RPG"}, {1, 1036, "Kar98k"}, {1, 1040, "Crossbow"},
+    {1, 1042, "QBZ"}, {1, 1044, "DSR-1"}, {1, 1050, "M134"}, {1, 1094, "M16A4"},
+    {1, 90050, "Healer"},
+    // Ammo (2)
+    {2, 322, "RPG"}, {2, 325, "Grenade"}, {2, 1101, "SG Ammo"}, {2, 1102, "Rifle Ammo"},
+    {2, 1103, "SR Ammo"}, {2, 1104, "SMG Ammo"}, {2, 1105, "Pistol Ammo"}, {2, 1106, "RPG"},
+    {2, 1107, "Grenade"}, {2, 1108, "Vehicle-mounted Ammo"}, {2, 1109, "Bolts"},
+    {2, 1120, "Storm Ammo"}, {2, 2502, "Rifle Ammo"}, {2, 3502, "Rocket Shell"},
+    {2, 3504, "Launcher Ammo"}, {2, 3509, "Anti-tank missiles"}, {2, 3603, "Antiviral Napalm"},
+    {2, 3902, "Train Cannon Shell"}, {2, 3903, "Train Machine Gun Ammo"}, {2, 90051, "Healer Ammo"},
+    // Scopes (3)
+    {3, 1270, "4x Scope - Bolt"}, {3, 1271, "Red Dot Sight"}, {3, 1272, "Holo-sight"},
+    {3, 1273, "2x Scope"}, {3, 1274, "4x Scope"}, {3, 1275, "8x Scope"},
+    {3, 1280, "Iron sight"}, {3, 1281, "Green 4x Scope"}, {3, 2503, "2x Scope"},
+    // Consumables (4)
+    {4, 101, "Bandage"}, {4, 102, "Med Kit"}, {4, 103, "First Aid Kit"},
+    {4, 104, "Greater Aid Kit"}, {4, 105, "Sports Drink"}, {4, 106, "Cardio Tonic"},
+    {4, 107, "Sports Drink Lv 3"}, {4, 108, "Painkiller"}, {4, 111, "Rose"},
+    {4, 115, "Sports Drink"}, {4, 117, "Greater Bandage"}, {4, 119, "Super Drink"},
+    {4, 120, "Super Aid"}, {4, 121, "Super Serum"}, {4, 122, "Healer used on self"},
+    {4, 306, "Tool kit"}, {4, 307, "Adv. Tool Kit"}, {4, 2504, "Med Kit"},
+};
+
 float DrawLootPage(ImDrawList* dl, UiModel& m, float x, float y, float w) {
+    static int sLootCategory = 1; // 1=Guns, 2=Ammo, 3=Scopes, 4=Consumables
+
     const float controlH = kPanelPad * 2.f + kHeadingH + kToggleH + kSliderH + 42.f;
     SectionPanel(dl, x, y, w, controlH, "LOOT ESP");
     const float rx = x + kPanelPad, rw = w - 2.f * kPanelPad;
@@ -293,52 +333,97 @@ float DrawLootPage(ImDrawList* dl, UiModel& m, float x, float y, float w) {
     SliderLine(dl, "loot_range", rx, ry, rw, kSliderH, "Loot Range", rangeText,
                &m.espRange, 50.f, 600.f, 10.f);
     ry += kSliderH;
+
+    // Build merged category items: built-in v155 catalog + any extra discovered items.
+    std::vector<Poseidon::LootCatalogItem> items;
+    std::unordered_set<int> seenIds;
+    for (const auto& entry : kBuiltinLootCatalog) {
+        if (entry.kind == sLootCategory) {
+            Poseidon::LootCatalogItem it;
+            it.kind = entry.kind;
+            it.propId = entry.propId;
+            it.name = entry.name;
+            items.push_back(std::move(it));
+            seenIds.insert(entry.propId);
+        }
+    }
     const auto catalog = Poseidon::PythonBridge::Instance().GetLootCatalog();
-    const size_t discovered = catalog ? catalog->items.size() : 0;
+    if (catalog) {
+        for (const auto& item : catalog->items) {
+            if (item.kind == sLootCategory && seenIds.find(item.propId) == seenIds.end()) {
+                items.push_back(item);
+                seenIds.insert(item.propId);
+            }
+        }
+    }
+
+    std::unordered_set<int> selected(m.selectedLootPropIds.begin(), m.selectedLootPropIds.end());
     char summary[96];
-    std::snprintf(summary, sizeof summary, "%zu selected / %zu discovered", m.selectedLootPropIds.size(), discovered);
+    std::snprintf(summary, sizeof summary, "%zu selected total", m.selectedLootPropIds.size());
     TextFit(dl, GetFonts().caption, ImVec2(rx + 5.f, ry + 9.f), col::TextDim,
-            summary, rw - 92.f);
+            summary, rw - 178.f);
+    if (ActionButton(dl, "##loot_all", rx + rw - 164.f, ry + 2.f, 80.f, 32.f, "Select All", false)) {
+        for (const auto& it : items) {
+            if (selected.insert(it.propId).second) {
+                m.selectedLootPropIds.push_back(it.propId);
+            }
+        }
+        std::sort(m.selectedLootPropIds.begin(), m.selectedLootPropIds.end());
+    }
     if (ActionButton(dl, "##loot_clear", rx + rw - 78.f, ry + 2.f, 76.f, 32.f, "Clear", false)) {
         m.selectedLootPropIds.clear();
+        selected.clear();
     }
     y += controlH + kGap;
 
-    std::unordered_set<int> selected(m.selectedLootPropIds.begin(), m.selectedLootPropIds.end());
-    const char* headings[] = {"GUNS", "AMMO", "SCOPES", "HEALERS"};
-    for (int kind = 1; kind <= 4; ++kind) {
-        size_t count = 0;
-        if (catalog) for (const auto& item : catalog->items) if (item.kind == kind) ++count;
-        const float panelH = kPanelPad * 2.f + kHeadingH +
-                             (count ? static_cast<float>(count) * kToggleH : kToggleH);
-        SectionPanel(dl, x, y, w, panelH, headings[kind - 1]);
-        float rowY = y + kPanelPad + kHeadingH;
-        if (!count) {
-            TextFit(dl, GetFonts().caption, ImVec2(rx + 6.f, rowY + 10.f),
-                    col::TextFaint, "Items appear here as you encounter them", rw - 12.f);
-        } else {
-            for (const auto& item : catalog->items) {
-                if (item.kind != kind) continue;
-                bool checked = selected.find(item.propId) != selected.end();
-                char id[40], label[96];
-                std::snprintf(id, sizeof id, "loot_item_%d", item.propId);
-                std::snprintf(label, sizeof label, "%s  #%d", item.name.c_str(), item.propId);
-                if (ToggleLine(dl, id, rx, rowY, rw, kToggleH, label, &checked)) {
-                    if (checked) {
-                        selected.insert(item.propId);
-                        m.selectedLootPropIds.push_back(item.propId);
-                        std::sort(m.selectedLootPropIds.begin(), m.selectedLootPropIds.end());
-                    } else {
-                        selected.erase(item.propId);
-                        auto& ids = m.selectedLootPropIds;
-                        ids.erase(std::remove(ids.begin(), ids.end(), item.propId), ids.end());
-                    }
-                }
-                rowY += kToggleH;
-            }
+    // Category picker bar (Guns / Ammo / Scopes / Consumables)
+    const float catBarH = kPanelPad * 2.f + 36.f;
+    SectionPanel(dl, x, y, w, catBarH, nullptr);
+    const char* catLabels[] = {"Guns", "Ammo", "Scopes", "Consumables"};
+    const float catGap = 8.f;
+    const float btnW = (rw - catGap * 3.f) / 4.f;
+    const float btnY = y + kPanelPad + 2.f;
+    for (int idx = 0; idx < 4; ++idx) {
+        char catId[32];
+        std::snprintf(catId, sizeof catId, "##loot_cat_%d", idx + 1);
+        const float bx = rx + static_cast<float>(idx) * (btnW + catGap);
+        if (ActionButton(dl, catId, bx, btnY, btnW, 32.f, catLabels[idx], sLootCategory == idx + 1)) {
+            sLootCategory = idx + 1;
         }
-        y += panelH + kGap;
     }
+    y += catBarH + kGap;
+
+    const char* headings[] = {"GUNS", "AMMO", "SCOPES", "CONSUMABLES"};
+    char headingBuf[48];
+    std::snprintf(headingBuf, sizeof headingBuf, "%s (%zu)", headings[sLootCategory - 1], items.size());
+    const float panelH = kPanelPad * 2.f + kHeadingH +
+                         (items.empty() ? kToggleH : static_cast<float>(items.size()) * kToggleH);
+    SectionPanel(dl, x, y, w, panelH, headingBuf);
+    float rowY = y + kPanelPad + kHeadingH;
+    if (items.empty()) {
+        TextFit(dl, GetFonts().caption, ImVec2(rx + 6.f, rowY + 10.f),
+                col::TextFaint, "No items in this category", rw - 12.f);
+    } else {
+        for (const auto& item : items) {
+            bool checked = selected.find(item.propId) != selected.end();
+            char id[40], label[96];
+            std::snprintf(id, sizeof id, "loot_item_%d", item.propId);
+            std::snprintf(label, sizeof label, "%s  #%d", item.name.c_str(), item.propId);
+            if (ToggleLine(dl, id, rx, rowY, rw, kToggleH, label, &checked)) {
+                if (checked) {
+                    selected.insert(item.propId);
+                    m.selectedLootPropIds.push_back(item.propId);
+                    std::sort(m.selectedLootPropIds.begin(), m.selectedLootPropIds.end());
+                } else {
+                    selected.erase(item.propId);
+                    auto& ids = m.selectedLootPropIds;
+                    ids.erase(std::remove(ids.begin(), ids.end(), item.propId), ids.end());
+                }
+            }
+            rowY += kToggleH;
+        }
+    }
+    y += panelH + kGap;
     return y;
 }
 

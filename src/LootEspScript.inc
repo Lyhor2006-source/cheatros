@@ -17,6 +17,37 @@ _PB_LOOT_TYPES = {
     'HormoneMedicine': 4, 'InstantMedicine': 4, 'GentleMedicine': 4,
     'AutoRoyaleInstantMedicine': 4, 'AutoRoyaleGentleMedicine': 4,
 }
+_PB_LOOT_CURATED = {
+    # Guns (kind = 1)
+    300: (1, 'Compound Bow'), 1001: (1, 'M4A1'), 1002: (1, 'AKM'), 1003: (1, 'M870'),
+    1004: (1, 'M1887'), 1005: (1, 'AA12'), 1006: (1, 'AWM'), 1007: (1, 'Barrett'),
+    1008: (1, 'M249'), 1009: (1, 'M14EBR'), 1010: (1, 'AR15'), 1011: (1, 'MP7'),
+    1012: (1, 'PP19'), 1013: (1, 'Thompson'), 1014: (1, 'G18C'), 1015: (1, 'Desert Eagle'),
+    1016: (1, 'AS VAL'), 1017: (1, 'Vector'), 1018: (1, 'P90'), 1019: (1, 'SAIGA-12'),
+    1020: (1, 'WRO'), 1021: (1, 'SVD'), 1022: (1, 'M110'), 1023: (1, 'ACR'),
+    1024: (1, 'AN94'), 1025: (1, 'MP5'), 1026: (1, 'AUG'), 1027: (1, 'QBU88'),
+    1030: (1, 'Launcher'), 1031: (1, 'RPG'), 1036: (1, 'Kar98k'), 1040: (1, 'Crossbow'),
+    1042: (1, 'QBZ'), 1044: (1, 'DSR-1'), 1050: (1, 'M134'), 1094: (1, 'M16A4'),
+    90050: (1, 'Healer'),
+    # Ammo (kind = 2)
+    322: (2, 'RPG'), 325: (2, 'Grenade'), 1101: (2, 'SG Ammo'), 1102: (2, 'Rifle Ammo'),
+    1103: (2, 'SR Ammo'), 1104: (2, 'SMG Ammo'), 1105: (2, 'Pistol Ammo'), 1106: (2, 'RPG'),
+    1107: (2, 'Grenade'), 1108: (2, 'Vehicle-mounted Ammo'), 1109: (2, 'Bolts'),
+    1120: (2, 'Storm Ammo'), 2502: (2, 'Rifle Ammo'), 3502: (2, 'Rocket Shell'),
+    3504: (2, 'Launcher Ammo'), 3509: (2, 'Anti-tank missiles'), 3603: (2, 'Antiviral Napalm'),
+    3902: (2, 'Train Cannon Shell'), 3903: (2, 'Train Machine Gun Ammo'), 90051: (2, 'Healer Ammo'),
+    # Scopes (kind = 3)
+    1270: (3, '4x Scope - Bolt'), 1271: (3, 'Red Dot Sight'), 1272: (3, 'Holo-sight'),
+    1273: (3, '2x Scope'), 1274: (3, '4x Scope'), 1275: (3, '8x Scope'),
+    1280: (3, 'Iron sight'), 1281: (3, 'Green 4x Scope'), 2503: (3, '2x Scope'),
+    # Consumables / Medicine (kind = 4)
+    101: (4, 'Bandage'), 102: (4, 'Med Kit'), 103: (4, 'First Aid Kit'),
+    104: (4, 'Greater Aid Kit'), 105: (4, 'Sports Drink'), 106: (4, 'Cardio Tonic'),
+    107: (4, 'Sports Drink Lv 3'), 108: (4, 'Painkiller'), 111: (4, 'Rose'),
+    115: (4, 'Sports Drink'), 117: (4, 'Greater Bandage'), 119: (4, 'Super Drink'),
+    120: (4, 'Super Aid'), 121: (4, 'Super Serum'), 122: (4, 'Healer used on self'),
+    306: (4, 'Tool kit'), 307: (4, 'Adv. Tool Kit'), 2504: (4, 'Med Kit'),
+}
 _PB_LOOT_PATH = os.path.join(_POSEIDON_DIR, '.loot_data.txt')
 _PB_LOOT_CATALOG_PATH = os.path.join(_POSEIDON_DIR, '.loot_catalog.txt')
 _PB_LOOT_CATALOG = globals().setdefault('_PB_LOOT_CATALOG', {})
@@ -36,7 +67,7 @@ def _pb_loot_load_catalog():
                 if len(fields) != 2:
                     continue
                 kind, prop_id = [int(value) for value in fields[0].split()]
-                if kind in (1, 2, 3, 4) and 0 < prop_id < 90000:
+                if kind in (1, 2, 3, 4) and (0 < prop_id < 90000 or prop_id in _PB_LOOT_CURATED):
                     cleaned = _pb_loot_clean_name(fields[1])
                     if cleaned != fields[1]:
                         rewrote = True
@@ -143,8 +174,10 @@ def _pb_loot_classify_data(data, prop_id=0):
 
 
 def _pb_loot_is_skin_prop(prop_id, data=None):
-    # Weapon/item skin variants in ROS Hariki live in the 90000+ propID range
-    # (e.g., AWM - Flaming Drake #91110, #ce38c3dM4A1#n #99104).
+    # Healer (90050) and Healer Ammo (90051) are real ground items.
+    if prop_id in _PB_LOOT_CURATED:
+        return False
+    # Weapon/item skin variants in ROS Hariki live in the 90000+ propID range.
     if prop_id >= 90000:
         return True
     if data is not None:
@@ -197,8 +230,13 @@ def _pb_loot_seed_catalog():
     source_name, it = _pb_loot_find_prop_iter()
     if not callable(it):
         return
+    added = 0
+    for prop_id, entry in _PB_LOOT_CURATED.items():
+        if prop_id not in _PB_LOOT_CATALOG:
+            _PB_LOOT_CATALOG[prop_id] = entry
+            _PB_LOOT_STATE['catalog_dirty'] = True
+            added += 1
     try:
-        added = 0
         for prop_id, data in it():
             try:
                 kind = _pb_loot_classify_data(data, int(prop_id))
@@ -209,14 +247,13 @@ def _pb_loot_seed_catalog():
                         added += 1
             except Exception:
                 continue
-        if added > 0 or len(_PB_LOOT_CATALOG) > 0:
-            _PB_LOOT_SEEDED[0] = True
-            _PB_LOOT_STATE['seeded_from'] = source_name
-            _PB_LOOT_STATE['catalog_count'] = len(_PB_LOOT_CATALOG)
-            if _PB_LOOT_STATE.get('catalog_dirty'):
-                _pb_loot_write_catalog()
     except Exception as exc:
         _PB_LOOT_STATE['error'] = 'Seed: %s' % str(exc)[:100]
+    _PB_LOOT_SEEDED[0] = True
+    _PB_LOOT_STATE['seeded_from'] = source_name
+    _PB_LOOT_STATE['catalog_count'] = len(_PB_LOOT_CATALOG)
+    if _PB_LOOT_STATE.get('catalog_dirty'):
+        _pb_loot_write_catalog()
 
 
 def _pb_loot_write_catalog():
