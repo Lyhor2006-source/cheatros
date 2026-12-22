@@ -68,7 +68,7 @@ def _pb_loot_load_catalog():
                 if len(fields) != 2:
                     continue
                 kind, prop_id = [int(value) for value in fields[0].split()]
-                if kind in (1, 2, 3, 4) and (0 < prop_id < 90000 or prop_id in _PB_LOOT_CURATED):
+                if kind in (1, 2, 3, 4) and prop_id in _PB_LOOT_CURATED:
                     cleaned = _pb_loot_clean_name(fields[1])
                     if cleaned != fields[1]:
                         rewrote = True
@@ -169,11 +169,10 @@ def _pb_loot_classify_data(data, prop_id=0):
 
 
 def _pb_loot_is_skin_prop(prop_id, data=None):
-    # Healer (90050) and Healer Ammo (90051) are real ground items.
+    # Only allow the curated v155 base guns/ammo/scopes/consumables (never gun skins).
     if prop_id in _PB_LOOT_CURATED:
         return False
-    # Weapon/item skin variants in ROS Hariki live in the 90000+ propID range.
-    if prop_id >= 90000:
+    if prop_id >= 5000:
         return True
     if data is not None:
         if getattr(data, 'SKIN_ID', 0) or getattr(data, 'IS_SKIN', False):
@@ -225,30 +224,15 @@ def _pb_loot_seed_catalog():
     source_name, it = _pb_loot_find_prop_iter()
     if not callable(it):
         return
-    added = 0
+    # Replace catalog with the exact curated v155 base items (zero gun skins).
+    _PB_LOOT_CATALOG.clear()
     for prop_id, entry in _PB_LOOT_CURATED.items():
-        if prop_id not in _PB_LOOT_CATALOG:
-            _PB_LOOT_CATALOG[prop_id] = entry
-            _PB_LOOT_STATE['catalog_dirty'] = True
-            added += 1
-    try:
-        for prop_id, data in it():
-            try:
-                kind = _pb_loot_classify_data(data, int(prop_id))
-                if kind and int(prop_id) > 0:
-                    before = len(_PB_LOOT_CATALOG)
-                    _pb_loot_register(int(prop_id), kind, data)
-                    if len(_PB_LOOT_CATALOG) > before:
-                        added += 1
-            except Exception:
-                continue
-    except Exception as exc:
-        _PB_LOOT_STATE['error'] = 'Seed: %s' % str(exc)[:100]
+        _PB_LOOT_CATALOG[prop_id] = entry
     _PB_LOOT_SEEDED[0] = True
     _PB_LOOT_STATE['seeded_from'] = source_name
     _PB_LOOT_STATE['catalog_count'] = len(_PB_LOOT_CATALOG)
-    if _PB_LOOT_STATE.get('catalog_dirty'):
-        _pb_loot_write_catalog()
+    _PB_LOOT_STATE['catalog_dirty'] = True
+    _pb_loot_write_catalog()
 
 
 def _pb_loot_write_catalog():
