@@ -255,12 +255,8 @@ float DrawMemoryPage(ImDrawList* dl, UiModel& m, float x, float y, float w) {
         std::snprintf(v, sizeof v, "%.2fx", m.gunScale);
         SliderLine(dl, "gun_scale", rx, ry, rw, kSliderH, "Gun Size", v, &m.gunScale, minScale, maxScale, 0.05f);
     }
-    const float bombY = y + h + kGap;
-    const float bombH = kPanelPad * 2.f + kHeadingH + kToggleH;
-    SectionPanel(dl, x, bombY, w, bombH, "ANTI EXPLOSION");
-    ToggleLine(dl, "freeze_thrown_bombs", rx, bombY + kPanelPad + kHeadingH,
-               rw, kToggleH, "Anti Explosion", &m.freezeThrownBombs);
-    const float envY = bombY + bombH + kGap;
+    m.freezeThrownBombs = false;
+    const float envY = y + h + kGap;
     const float envH = kPanelPad * 2.f + kHeadingH + kToggleH;
     SectionPanel(dl, x, envY, w, envH, "ENVIRONMENT");
     ToggleLine(dl, "no_grass", rx, envY + kPanelPad + kHeadingH,

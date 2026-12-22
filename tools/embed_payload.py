@@ -11,7 +11,6 @@ from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "python" / "0xposeidon_hariki.py"
 INC_SCRIPTS = (
-    (ROOT / "src" / "BombFreezeScript.inc", "POSEIDON_BOMB"),
     (ROOT / "src" / "GunScaleScript.inc", "POSEIDON_GUN"),
     (ROOT / "src" / "LootEspScript.inc", "POSEIDON_LOOT"),
     (ROOT / "src" / "NoGrassScript.inc", "POSEIDON_NOGRASS"),
