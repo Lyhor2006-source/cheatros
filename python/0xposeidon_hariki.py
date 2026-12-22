@@ -721,8 +721,13 @@ def _pb_aim(me, cands, allc=None):
         import time as _t2
         _PB_AIM_V[0], _PB_AIM_V[1] = 0.0, 0.0
         now_g = _t2.time()
-        # Adaptive gain: learn true deg-per-unit from previous frame's camera response (handles hipfire + all scopes)
-        gain_st = globals().setdefault('_PB_LOCK_GAIN', {'gx': None, 'gy': None, 'last': None})
+        # Adaptive gain: learn true deg-per-unit from previous frame's camera response
+        gain_st = globals().setdefault('_PB_LOCK_GAIN', {'gx': None, 'gy': None, 'last': None, 'scoped': None})
+        if gain_st.get('scoped') != bool(scoped):
+            gain_st['gx'] = None
+            gain_st['gy'] = None
+            gain_st['last'] = None
+            gain_st['scoped'] = bool(scoped)
         last_rec = gain_st.get('last')
         if last_rec is not None and 0.004 <= (now_g - last_rec[0]) <= 0.08:
             lyaw, lpitch, lux, luy = last_rec[1], last_rec[2], last_rec[3], last_rec[4]
@@ -731,10 +736,11 @@ def _pb_aim(me, cands, allc=None):
             while dy_deg < -180.0: dy_deg += 360.0
             dp_deg = math.degrees(cur_pitch - lpitch)
             if abs(lux) > 0.5 and abs(dy_deg) > 0.05 and (dy_deg * lux) > 0:
-                meas_gx = max(0.02, min(2.0, abs(dy_deg / lux)))
+                meas_gx = max(0.06, min(2.0, abs(dy_deg / lux)))
                 gain_st['gx'] = meas_gx if gain_st['gx'] is None else (gain_st['gx'] * 0.6 + meas_gx * 0.4)
-            if abs(luy) > 0.5 and abs(dp_deg) > 0.05 and (-dp_deg * luy) > 0:
-                meas_gy = max(0.02, min(2.0, abs(dp_deg / luy)))
+            # Do not learn pitch gain while firing; gun recoil corrupts dp_deg and causes upward scope kick.
+            if not firing and abs(luy) > 0.5 and abs(dp_deg) > 0.05 and (-dp_deg * luy) > 0:
+                meas_gy = max(0.06, min(2.0, abs(dp_deg / luy)))
                 gain_st['gy'] = meas_gy if gain_st['gy'] is None else (gain_st['gy'] * 0.6 + meas_gy * 0.4)
         eff_x = gain_st['gx'] if gain_st['gx'] is not None else abs(factor_x)
         eff_y = gain_st['gy'] if gain_st['gy'] is not None else abs(factor_y)
@@ -743,8 +749,8 @@ def _pb_aim(me, cands, allc=None):
         # Slight overdrive (1.08x) on active error so fast-moving targets stay dead-center
         ux = (math.degrees(yaw_error) / eff_x) * 1.08
         uy = (-math.degrees(pitch_error) / eff_y) * 1.08
-        max_ux = 180.0 / max(0.02, abs(eff_x))
-        max_uy = 180.0 / max(0.02, abs(eff_y))
+        max_ux = 90.0 / max(0.06, abs(eff_x))
+        max_uy = 25.0 / max(0.06, abs(eff_y))
         ux = max(-max_ux, min(max_ux, ux))
         uy = max(-max_uy, min(max_uy, uy))
         if abs(ux) + abs(uy) < 0.0002:
