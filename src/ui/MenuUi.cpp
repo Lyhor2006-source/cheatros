@@ -257,9 +257,9 @@ float DrawMemoryPage(ImDrawList* dl, UiModel& m, float x, float y, float w) {
     }
     const float bombY = y + h + kGap;
     const float bombH = kPanelPad * 2.f + kHeadingH + kToggleH;
-    SectionPanel(dl, x, bombY, w, bombH, "THROWN BOMBS");
+    SectionPanel(dl, x, bombY, w, bombH, "ANTI EXPLOSION");
     ToggleLine(dl, "freeze_thrown_bombs", rx, bombY + kPanelPad + kHeadingH,
-               rw, kToggleH, "Freeze Thrown Bombs", &m.freezeThrownBombs);
+               rw, kToggleH, "Anti Explosion", &m.freezeThrownBombs);
     const float envY = bombY + bombH + kGap;
     const float envH = kPanelPad * 2.f + kHeadingH + kToggleH;
     SectionPanel(dl, x, envY, w, envH, "ENVIRONMENT");
