@@ -35,8 +35,8 @@ def _pb_loot_load_catalog():
                 if len(fields) != 2:
                     continue
                 kind, prop_id = [int(value) for value in fields[0].split()]
-                if kind in (1, 2, 3, 4) and prop_id > 0:
-                    _PB_LOOT_CATALOG[prop_id] = (kind, fields[1][:40])
+                if kind in (1, 2, 3, 4) and 0 < prop_id < 90000:
+                    _PB_LOOT_CATALOG[prop_id] = (kind, _pb_loot_clean_name(fields[1]))
     except (IOError, OSError):
         pass
 
@@ -49,7 +49,24 @@ def _pb_loot_clean_name(raw):
             raw = raw.encode('ascii', 'ignore')
         if not isinstance(raw, str):
             raw = raw.decode('ascii', 'ignore')
-        return ''.join(ch for ch in raw if 32 <= ord(ch) < 127 and ch != '|')[:40].strip()
+        # Strip ROS rich-text color tags like #ce38c3d / #ca976ef and #n.
+        cleaned = ''
+        i = 0
+        n = len(raw)
+        while i < n:
+            ch = raw[i]
+            if ch == '#' and i + 1 < n:
+                nxt = raw[i + 1]
+                if nxt in ('c', 'C') and i + 8 <= n:
+                    i += 8
+                    continue
+                if nxt in ('n', 'N', 'r', 'R'):
+                    i += 2
+                    continue
+            if 32 <= ord(ch) < 127 and ch != '|':
+                cleaned += ch
+            i += 1
+        return ' '.join(cleaned.split())[:40].strip()
     except Exception:
         return ''
 
@@ -116,8 +133,21 @@ def _pb_loot_classify_data(data, prop_id=0):
     return 0
 
 
+def _pb_loot_is_skin_prop(prop_id, data=None):
+    # Weapon/item skin variants in ROS Hariki live in the 90000+ propID range
+    # (e.g., AWM - Flaming Drake #91110, #ce38c3dM4A1#n #99104).
+    if prop_id >= 90000:
+        return True
+    if data is not None:
+        if getattr(data, 'SKIN_ID', 0) or getattr(data, 'IS_SKIN', False):
+            return True
+    return False
+
+
 def _pb_loot_register(prop_id, kind, data=None):
     if prop_id in _PB_LOOT_CATALOG or len(_PB_LOOT_CATALOG) >= 2048:
+        return
+    if _pb_loot_is_skin_prop(prop_id, data):
         return
     _PB_LOOT_CATALOG[prop_id] = (kind, _pb_loot_name(prop_id, kind, data))
     _PB_LOOT_STATE['catalog_dirty'] = True
