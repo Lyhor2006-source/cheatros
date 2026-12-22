@@ -494,10 +494,48 @@ def _pb_nearest_bone(fx, fy, hx, hy, cx, cy):
             best_bone = b_idx
     return best_bone, best_d
 
+def _pb_is_healer_gun(me):
+    if me is None:
+        return False
+    try:
+        cur = getattr(me, 'dtsCurWeapon', None)
+        if cur is not None:
+            if isinstance(cur, (int, float)) and int(cur) == 90050:
+                return True
+            for attr in ('propID', 'propId', 'gunId', 'gunID', 'id'):
+                val = getattr(cur, attr, None)
+                if isinstance(val, (int, float)) and int(val) == 90050:
+                    return True
+    except Exception:
+        pass
+    try:
+        get_comp = getattr(me, 'GetComponent', None)
+        mgr = get_comp('WeaponManager') if callable(get_comp) else None
+        w = getattr(mgr, '_weapon', None) if mgr is not None else None
+        if w is not None:
+            for attr in ('propID', 'propId', 'gunId', 'gunID', 'weaponId', 'weaponID', 'id', '_propId', '_gunId'):
+                val = getattr(w, attr, None)
+                if isinstance(val, (int, float)) and int(val) == 90050:
+                    return True
+            data = getattr(w, 'propData', None) or getattr(w, 'gunData', None)
+            if data is not None:
+                for attr in ('ID', 'id', 'propID', 'propId', 'gunId'):
+                    val = getattr(data, attr, None)
+                    if isinstance(val, (int, float)) and int(val) == 90050:
+                        return True
+    except Exception:
+        pass
+    return False
+
+
 def _pb_aim(me, cands, allc=None):
     import math
     _PB_TRG['aim'] = 0; _PB_TRG['selected'] = 0; _PB_TRG['rotated'] = 0
     _PB_TRG['message'] = 'OFF'
+    if _pb_is_healer_gun(me):
+        _PB_TRG['message'] = 'Healer gun equipped'
+        _pb_clear_aim()
+        return
     c = _pb_aimcfg()
     if not c or len(c) < 11 or c[0] < 0.5:
         _pb_clear_aim()
@@ -1231,6 +1269,8 @@ def _pb_silent_enabled(config):
 
 
 def _pb_silent_trigger_allowed(me, config):
+    if _pb_is_healer_gun(me):
+        return False
     import math
     import sys
     try:
