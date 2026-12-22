@@ -26,6 +26,7 @@ _PB_LOOT_SEEDED = globals().setdefault('_PB_LOOT_SEEDED', [False])
 def _pb_loot_load_catalog():
     if _PB_LOOT_CATALOG:
         return
+    rewrote = False
     try:
         with open(_PB_LOOT_CATALOG_PATH) as stream:
             for line in stream:
@@ -36,9 +37,17 @@ def _pb_loot_load_catalog():
                     continue
                 kind, prop_id = [int(value) for value in fields[0].split()]
                 if kind in (1, 2, 3, 4) and 0 < prop_id < 90000:
-                    _PB_LOOT_CATALOG[prop_id] = (kind, _pb_loot_clean_name(fields[1]))
+                    cleaned = _pb_loot_clean_name(fields[1])
+                    if cleaned != fields[1]:
+                        rewrote = True
+                    _PB_LOOT_CATALOG[prop_id] = (kind, cleaned)
+                else:
+                    rewrote = True
     except (IOError, OSError):
         pass
+    if rewrote:
+        _PB_LOOT_STATE['catalog_dirty'] = True
+        _pb_loot_write_catalog()
 
 
 def _pb_loot_clean_name(raw):
