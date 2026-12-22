@@ -18,12 +18,9 @@ for _key, _empty in (('bomb_classes', []), ('effect_classes', []),
 
 _PB_BOMB_NAMES = ('DtsBombSummonEntity', 'DtsBombCarrierSummonEntity',
                   'DtsFlowerSummonEntity', 'DtsFlowerCarrierSummonEntity',
-                  'DtsBulletSummonBombEntity', 'DtsMineSummonEntity',
-                  'DtsRocketSummonEntity', 'DtsMissileSummonEntity')
+                  'DtsBulletSummonBombEntity')
 _PB_EXPLOSION_NAMES = ('iDtsExplode', 'iDtsMultipleExplode',
-                       'DtsExplodeImmediatelyEntity', 'DtsExplodeEntity',
-                       'DtsBombArea', 'DtsBombZone', 'iDtsBombArea',
-                       'DtsAirStrike')
+                       'DtsExplodeImmediatelyEntity')
 _PB_SMOKE_NAMES = ('AutoRoyaleSmoke',)
 
 
@@ -59,6 +56,10 @@ def _pb_bomb_wrapper(original, method):
     def wrapped(self, *args, **kwargs):
         if not _PB_BOMB_STATE['enabled']:
             return original(self, *args, **kwargs)
+        # Never block lifecycle/weapon methods on an Avatar / local player.
+        if hasattr(self, 'dtsCurWeapon') or hasattr(self, 'camCtrlComp'):
+            if method in ('enterWorld', 'set_points', 'onAddPoint', 'initMotor'):
+                return original(self, *args, **kwargs)
         counts = _PB_BOMB_STATE['intercepts']
         counts[method] = counts.get(method, 0) + 1
         if method == 'initMotor':
@@ -73,14 +74,12 @@ def _pb_bomb_patch_class(cls, class_name):
     if cls is None or cls in _PB_BOMB_STATE['classes']:
         return
     methods = ('doExploedAndNotifyServer', 'doExplode', 'onExploded',
-               'onExplode', 'explode', 'triggerExplode', 'onBombExplode',
-               'onBombAreaExplode', 'checkBombDamage', 'applyExplodeDamage',
-               'notifyServerExplode', 'damageFlowControl', 'damageCheck')
+               'damageFlowControl', 'damageCheck')
     if class_name in _PB_BOMB_NAMES:
         methods += ('initMotor', 'onMotorHit', 'onMotorTimeOut',
                     'onMotorTouchGround', 'onMotorTouchBreakElement',
                     '_delayExplode', 'loadSfx', 'loadFlashSfx', 'bindBombEffect')
-    else:
+    elif class_name == 'DtsExplodeImmediatelyEntity':
         methods += ('enterWorld', 'set_points', 'onAddPoint')
     installed = 0
     already_wrapped = 0
@@ -133,9 +132,7 @@ def _pb_bomb_install():
     for entity in list(BigWorld.entities.values()):
         for cls in type(entity).__mro__:
             class_name = getattr(cls, '__name__', '')
-            if (class_name in target_names or 'Explode' in class_name or
-                    'BombArea' in class_name or 'BombZone' in class_name or
-                    'AirStrike' in class_name or 'SummonBomb' in class_name):
+            if class_name in target_names:
                 _pb_bomb_patch_class(cls, class_name)
 
 
