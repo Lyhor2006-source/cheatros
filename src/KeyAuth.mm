@@ -144,6 +144,47 @@ bool ParseHexKey(NSString* hexStr, std::array<std::uint8_t, 32>& outKey) {
 }
 
 static NSString* const kSavedKeyDefaults = @"0xposeidon_license_key_v1";
+
+std::string LoadOrCreatePersistentDeviceId() {
+    static NSString* const kService = @"com.0xposeidon.hwid";
+    static NSString* const kAccount = @"device_id_v1";
+
+    NSDictionary* query = @{
+        (__bridge id)kSecClass: (__bridge id)kSecClassGenericPassword,
+        (__bridge id)kSecAttrService: kService,
+        (__bridge id)kSecAttrAccount: kAccount,
+        (__bridge id)kSecReturnData: @YES,
+        (__bridge id)kSecMatchLimit: (__bridge id)kSecMatchLimitOne
+    };
+    CFTypeRef result = nullptr;
+    if (SecItemCopyMatching((__bridge CFDictionaryRef)query, &result) == errSecSuccess && result) {
+        NSData* data = CFBridgingRelease(result);
+        if (data.length > 0 && data.length < 128) {
+            NSString* stored = [[NSString alloc] initWithData:data encoding:NSUTF8StringEncoding];
+            if (stored && stored.length > 0) {
+                return [stored UTF8String];
+            }
+        }
+    }
+
+    NSString* idfv = [[[UIDevice currentDevice] identifierForVendor] UUIDString];
+    if (!idfv || idfv.length == 0) {
+        idfv = [[NSUUID UUID] UUIDString];
+    }
+    NSData* idData = [idfv dataUsingEncoding:NSUTF8StringEncoding];
+    if (idData && idData.length > 0) {
+        NSDictionary* addQuery = @{
+            (__bridge id)kSecClass: (__bridge id)kSecClassGenericPassword,
+            (__bridge id)kSecAttrService: kService,
+            (__bridge id)kSecAttrAccount: kAccount,
+            (__bridge id)kSecValueData: idData,
+            (__bridge id)kSecAttrAccessible: (__bridge id)kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        };
+        SecItemAdd((__bridge CFDictionaryRef)addQuery, nullptr);
+    }
+    const char* utf8 = [idfv UTF8String];
+    return (utf8 && *utf8) ? std::string(utf8) : "ios-unknown-device";
+}
 static std::string DecodeAuthUrl() {
     static const unsigned char kEnc[] = {
         0x32, 0x2e, 0x2e, 0x2a, 0x29, 0x60, 0x75, 0x75, 0x3b, 0x2f, 0x2e, 0x32, 0x74, 0x3e,
@@ -496,9 +537,7 @@ void Init() {
         LegacyBypass::Init();
         ApplyAntiDebug();
         StartHeartbeatLoop();
-        NSString* idfv = [[[UIDevice currentDevice] identifierForVendor] UUIDString];
-        const char* idfv_text = [idfv UTF8String];
-        gDeviceId = idfv_text && *idfv_text ? idfv_text : "ios-unknown-device";
+        gDeviceId = LoadOrCreatePersistentDeviceId();
         NSString* saved = [[NSUserDefaults standardUserDefaults] stringForKey:kSavedKeyDefaults];
         if (saved && saved.length > 0) {
             PerformActivation(saved);
@@ -614,9 +653,7 @@ const char* GetRemainingTimeText() {
 
 const char* GetDeviceId() {
     if (gDeviceId.empty()) {
-        NSString* idfv = [[[UIDevice currentDevice] identifierForVendor] UUIDString];
-        const char* idfv_text = [idfv UTF8String];
-        gDeviceId = idfv_text && *idfv_text ? idfv_text : "ios-unknown-device";
+        gDeviceId = LoadOrCreatePersistentDeviceId();
     }
     return gDeviceId.c_str();
 }
