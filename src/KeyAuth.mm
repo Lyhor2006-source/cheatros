@@ -621,9 +621,15 @@ bool TakePayloadBlob(std::vector<std::uint8_t>& outBlob) {
     std::lock_guard<std::mutex> lock(gMutex);
     if (gPayloadBlob.size() <= 48) return false;
     outBlob = gPayloadBlob;
-    SecureZero(gPayloadBlob.data(), gPayloadBlob.size());
-    gPayloadBlob.clear();
     return true;
+}
+
+void ClearPayloadBlob() {
+    std::lock_guard<std::mutex> lock(gMutex);
+    if (!gPayloadBlob.empty()) {
+        SecureZero(gPayloadBlob.data(), gPayloadBlob.size());
+        gPayloadBlob.clear();
+    }
 }
 
 const char* GetStatusMessage() {

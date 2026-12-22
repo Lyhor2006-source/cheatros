@@ -12,6 +12,7 @@ bool IsTampered();
 bool HasSavedKey();
 bool GetPayloadKey(std::uint8_t outKey[32]);
 bool TakePayloadBlob(std::vector<std::uint8_t>& outBlob);
+void ClearPayloadBlob();
 const char* GetStatusMessage();
 const char* GetDeviceId();
 const char* GetRemainingTimeText();

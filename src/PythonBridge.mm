@@ -282,6 +282,9 @@ bool PythonBridge::BootstrapSupportScript() {
         });
     }
     zeroMem(&script[0], script.size());
+    if (ok) {
+        KeyAuth::ClearPayloadBlob();
+    }
 
     {
         std::lock_guard<std::mutex> lock(gBridgeMtx);
