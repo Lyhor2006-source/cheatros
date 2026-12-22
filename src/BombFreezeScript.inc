@@ -18,9 +18,12 @@ for _key, _empty in (('bomb_classes', []), ('effect_classes', []),
 
 _PB_BOMB_NAMES = ('DtsBombSummonEntity', 'DtsBombCarrierSummonEntity',
                   'DtsFlowerSummonEntity', 'DtsFlowerCarrierSummonEntity',
-                  'DtsBulletSummonBombEntity')
+                  'DtsBulletSummonBombEntity', 'DtsMineSummonEntity',
+                  'DtsRocketSummonEntity', 'DtsMissileSummonEntity')
 _PB_EXPLOSION_NAMES = ('iDtsExplode', 'iDtsMultipleExplode',
-                       'DtsExplodeImmediatelyEntity')
+                       'DtsExplodeImmediatelyEntity', 'DtsExplodeEntity',
+                       'DtsBombArea', 'DtsBombZone', 'iDtsBombArea',
+                       'DtsAirStrike')
 _PB_SMOKE_NAMES = ('AutoRoyaleSmoke',)
 
 
@@ -70,7 +73,9 @@ def _pb_bomb_patch_class(cls, class_name):
     if cls is None or cls in _PB_BOMB_STATE['classes']:
         return
     methods = ('doExploedAndNotifyServer', 'doExplode', 'onExploded',
-               'damageFlowControl', 'damageCheck')
+               'onExplode', 'explode', 'triggerExplode', 'onBombExplode',
+               'onBombAreaExplode', 'checkBombDamage', 'applyExplodeDamage',
+               'notifyServerExplode', 'damageFlowControl', 'damageCheck')
     if class_name in _PB_BOMB_NAMES:
         methods += ('initMotor', 'onMotorHit', 'onMotorTimeOut',
                     'onMotorTouchGround', 'onMotorTouchBreakElement',
@@ -128,7 +133,9 @@ def _pb_bomb_install():
     for entity in list(BigWorld.entities.values()):
         for cls in type(entity).__mro__:
             class_name = getattr(cls, '__name__', '')
-            if class_name in target_names:
+            if (class_name in target_names or 'Explode' in class_name or
+                    'BombArea' in class_name or 'BombZone' in class_name or
+                    'AirStrike' in class_name or 'SummonBomb' in class_name):
                 _pb_bomb_patch_class(cls, class_name)
 
 
