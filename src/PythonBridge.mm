@@ -8,22 +8,6 @@
 #include "KeyAuth.h"
 #include "RosPayloadData.h"
 
-static const char kBombFreezeScript[] =
-#include "BombFreezeScript.inc"
-;
-
-static const char kGunScaleScript[] =
-#include "GunScaleScript.inc"
-;
-
-static const char kLootEspScript[] =
-#include "LootEspScript.inc"
-;
-
-static const char kNoGrassScript[] =
-#include "NoGrassScript.inc"
-;
-
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -282,62 +266,9 @@ bool PythonBridge::BootstrapSupportScript() {
     }
     zeroMem(&script[0], script.size());
 
-    __block bool bombScriptOk = true;
-    __block std::string bombScriptError;
-    if (ok) {
-        if ([NSThread isMainThread]) {
-            bombScriptOk = IosPythonRuntime::Execute(kBombFreezeScript, &bombScriptError);
-        } else {
-            dispatch_sync(dispatch_get_main_queue(), ^{
-                bombScriptOk = IosPythonRuntime::Execute(kBombFreezeScript, &bombScriptError);
-            });
-        }
-    }
-
-    __block bool gunScriptOk = true;
-    __block std::string gunScriptError;
-    if (ok) {
-        if ([NSThread isMainThread]) {
-            gunScriptOk = IosPythonRuntime::Execute(kGunScaleScript, &gunScriptError);
-        } else {
-            dispatch_sync(dispatch_get_main_queue(), ^{
-                gunScriptOk = IosPythonRuntime::Execute(kGunScaleScript, &gunScriptError);
-            });
-        }
-    }
-
-    __block bool lootScriptOk = true;
-    __block std::string lootScriptError;
-    if (ok) {
-        if ([NSThread isMainThread]) {
-            lootScriptOk = IosPythonRuntime::Execute(kLootEspScript, &lootScriptError);
-        } else {
-            dispatch_sync(dispatch_get_main_queue(), ^{
-                lootScriptOk = IosPythonRuntime::Execute(kLootEspScript, &lootScriptError);
-            });
-        }
-    }
-
-    __block bool noGrassScriptOk = true;
-    __block std::string noGrassScriptError;
-    if (ok) {
-        if ([NSThread isMainThread]) {
-            noGrassScriptOk = IosPythonRuntime::Execute(kNoGrassScript, &noGrassScriptError);
-        } else {
-            dispatch_sync(dispatch_get_main_queue(), ^{
-                noGrassScriptOk = IosPythonRuntime::Execute(kNoGrassScript, &noGrassScriptError);
-            });
-        }
-    }
-
     {
         std::lock_guard<std::mutex> lock(gBridgeMtx);
-        status_ = !ok ? ("Payload error: " + err) :
-                  !bombScriptOk ? ("Bomb freeze setup failed: " + bombScriptError) :
-                  !gunScriptOk ? ("Gun scale setup failed: " + gunScriptError) :
-                  !lootScriptOk ? ("Loot ESP setup failed: " + lootScriptError) :
-                  !noGrassScriptOk ? ("No grass setup failed: " + noGrassScriptError) :
-                  "Python support active";
+        status_ = !ok ? ("Payload error: " + err) : "Python support active";
     }
     return ok;
 }

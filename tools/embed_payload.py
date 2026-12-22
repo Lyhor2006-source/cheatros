@@ -1,14 +1,21 @@
-"""Regenerate src/RosPayloadData.cpp from python/0xposeidon_hariki.py (AES-256-CTR + HMAC-SHA256)."""
+"""Regenerate src/RosPayloadData.cpp from python/0xposeidon_hariki.py + all .inc scripts (AES-256-CTR + HMAC-SHA256)."""
 
 import hashlib
 import hmac
 import os
+import re
 from pathlib import Path
 
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "python" / "0xposeidon_hariki.py"
+INC_SCRIPTS = (
+    (ROOT / "src" / "BombFreezeScript.inc", "POSEIDON_BOMB"),
+    (ROOT / "src" / "GunScaleScript.inc", "POSEIDON_GUN"),
+    (ROOT / "src" / "LootEspScript.inc", "POSEIDON_LOOT"),
+    (ROOT / "src" / "NoGrassScript.inc", "POSEIDON_NOGRASS"),
+)
 OUTPUT = ROOT / "src" / "RosPayloadData.cpp"
 
 
@@ -20,6 +27,30 @@ def get_master_key() -> bytes:
             raise ValueError("RYOMENX_PAYLOAD_KEY must be 64 hex chars (32 bytes)")
         return key
     raise ValueError("Set RYOMENX_PAYLOAD_KEY to the existing server key; refusing to generate an incompatible payload")
+
+
+def extract_inc_python(path: Path, tag: str) -> str:
+    raw = path.read_text(encoding="utf-8").replace("\r\n", "\n")
+    start_marker = f'R"{tag}(\n'
+    end_marker = f'\n){tag}"'
+    if start_marker not in raw or end_marker not in raw:
+        raise ValueError(f"Missing {tag} raw-string delimiter in {path.name}")
+    body = raw.split(start_marker, 1)[1].rsplit(end_marker, 1)[0]
+    # Remove coding cookie lines so concatenated script stays valid Python 2.7/3.x.
+    body = re.sub(r"^#.*coding[:=].*\n", "", body, flags=re.MULTILINE)
+    return body
+
+
+def build_combined_plaintext() -> bytes:
+    parts = [SOURCE.read_text(encoding="utf-8").replace("\r\n", "\n")]
+    for inc_path, tag in INC_SCRIPTS:
+        body = extract_inc_python(inc_path, tag)
+        # Validate syntax at build time.
+        compile(body, str(inc_path), "exec")
+        parts.append(f"\n# --- {inc_path.stem} ---\n" + body)
+    combined = "\n".join(parts) + "\n"
+    compile(combined, "0xposeidon_combined.py", "exec")
+    return combined.encode("utf-8")
 
 
 def encrypt_payload(plaintext: bytes, master_key: bytes) -> tuple[bytes, bytes, bytes]:
@@ -62,7 +93,7 @@ def render(iv: bytes, tag: bytes, ciphertext: bytes) -> str:
 
 if __name__ == "__main__":
     master_key = get_master_key()
-    plaintext = SOURCE.read_bytes().replace(b"\r\n", b"\n")
+    plaintext = build_combined_plaintext()
     iv, tag, ciphertext = encrypt_payload(plaintext, master_key)
     OUTPUT.write_text(render(iv, tag, ciphertext), encoding="utf-8")
-    print(f"Encrypted {len(plaintext)} bytes from {SOURCE.name} -> {OUTPUT.name}")
+    print(f"Encrypted {len(plaintext)} bytes (main + {len(INC_SCRIPTS)} modules) -> {OUTPUT.name}")

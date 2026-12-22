@@ -250,7 +250,7 @@ def patch_hk(data: bytes) -> bytes:
         enc_bl(0x5328, 0x98024) +   # bl strstr(x0, x1)
         bytes.fromhex("800000b5") + # cbnz x0, +16 (0x533c)
         bytes.fromhex("e00b40f9") + # ldr x0, [sp, #0x10]
-        enc_adr(0x5334, 0x5348, 1) +# adr x1, #0x5348
+        enc_adr(0x5334, 0x5344, 1) +# adr x1, #0x5344 ("0xposeidon")
         enc_bl(0x5338, 0x98024) +   # bl strstr(x0, "0xposeidon")
         bytes.fromhex("fd7bc2a8") + # ldp x29, x30, [sp], #0x20
         RET +
