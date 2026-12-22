@@ -3,6 +3,7 @@
 #import "LegacyBypass.h"
 #include "ObfStr.h"
 #import <CFNetwork/CFNetwork.h>
+#import <CommonCrypto/CommonHMAC.h>
 #import <Foundation/Foundation.h>
 #import <UIKit/UIKit.h>
 
@@ -81,6 +82,40 @@ static std::string DecodeAuthUrl() {
         out[i] = static_cast<char>(kEnc[i] ^ 0x5A);
     }
     return out;
+}
+
+void DecodeHandshakeSecret(std::array<std::uint8_t, 32>& out) {
+    static const std::uint8_t kEnc[32] = {
+        0x56, 0x4c, 0xfc, 0xc9, 0x2f, 0x69, 0xae, 0xb7,
+        0x5a, 0xc8, 0xa5, 0xfe, 0x31, 0x59, 0xd1, 0x5a,
+        0x51, 0xc3, 0x4d, 0x00, 0xec, 0x3c, 0xe4, 0xad,
+        0xbb, 0xe5, 0xf9, 0x7c, 0xf7, 0x9d, 0x4e, 0x9f
+    };
+    for (std::size_t i = 0; i < 32; ++i) {
+        out[i] = static_cast<std::uint8_t>(kEnc[i] ^ ((0xA7 + i * 13) & 0xFF));
+    }
+}
+
+void HmacSha256(const std::array<std::uint8_t, 32>& key,
+                const std::string& msg,
+                std::array<std::uint8_t, 32>& out) {
+    CCHmac(kCCHmacAlgSHA256, key.data(), key.size(), msg.data(), msg.size(), out.data());
+}
+
+std::string HexEncode(const std::uint8_t* data, std::size_t len) {
+    static const char kHex[] = "0123456789abcdef";
+    std::string out(len * 2, '0');
+    for (std::size_t i = 0; i < len; ++i) {
+        out[i * 2] = kHex[(data[i] >> 4) & 0x0F];
+        out[i * 2 + 1] = kHex[data[i] & 0x0F];
+    }
+    return out;
+}
+
+std::string GenerateNonceHex() {
+    std::uint8_t buf[16];
+    arc4random_buf(buf, sizeof(buf));
+    return HexEncode(buf, sizeof(buf));
 }
 
 bool CheckDebuggerSysctl() {
@@ -169,10 +204,28 @@ void PerformActivation(NSString* keyStr) {
     }
 
     NSString* devId = [NSString stringWithUTF8String:GetDeviceId()];
+    NSString* buildStr = @"0xposeidon-v155";
+    std::string tsStr = std::to_string(static_cast<long long>(std::time(nullptr)));
+    std::string nonceStr = GenerateNonceHex();
+    std::string keyUtf8 = [keyStr UTF8String] ? [keyStr UTF8String] : "";
+    std::string devUtf8 = [devId UTF8String] ? [devId UTF8String] : "";
+    std::string buildUtf8 = [buildStr UTF8String] ? [buildStr UTF8String] : "";
+
+    std::array<std::uint8_t, 32> hsSecret{};
+    std::array<std::uint8_t, 32> sigBytes{};
+    DecodeHandshakeSecret(hsSecret);
+    std::string signInput = keyUtf8 + "|" + devUtf8 + "|" + buildUtf8 + "|" + tsStr + "|" + nonceStr;
+    HmacSha256(hsSecret, signInput, sigBytes);
+    SecureZero(hsSecret.data(), hsSecret.size());
+    std::string sigHex = HexEncode(sigBytes.data(), sigBytes.size());
+
     NSDictionary* bodyDict = @{
         @"activation_key": keyStr,
         @"device_id": devId,
-        @"build": @"0xposeidon-v155"
+        @"build": buildStr,
+        @"ts": [NSString stringWithUTF8String:tsStr.c_str()],
+        @"nonce": [NSString stringWithUTF8String:nonceStr.c_str()],
+        @"sig": [NSString stringWithUTF8String:sigHex.c_str()]
     };
 
     NSError* jsonErr = nil;
@@ -240,9 +293,23 @@ void PerformActivation(NSString* keyStr) {
                       [[NSUserDefaults standardUserDefaults] setDouble:0.0 forKey:@"poseidon_key_exp_v1"];
                   }
                   [[NSUserDefaults standardUserDefaults] synchronize];
+                  std::array<std::uint8_t, 32> wrappedKey{};
                   std::array<std::uint8_t, 32> parsedKey{};
-                  NSString* pkField = [NSString stringWithUTF8String:OBF_STR("payload_key")];
-                  bool hasKey = ParseHexKey(resp[pkField], parsedKey);
+                  NSString* pkField = [NSString stringWithUTF8String:OBF_STR("payload_key_w")];
+                  bool hasKey = ParseHexKey(resp[pkField], wrappedKey);
+                  if (hasKey) {
+                      std::array<std::uint8_t, 32> hs{};
+                      std::array<std::uint8_t, 32> wrapPad{};
+                      DecodeHandshakeSecret(hs);
+                      std::string wrapInput = "wrap|" + nonceStr + "|" + tsStr + "|" + devUtf8;
+                      HmacSha256(hs, wrapInput, wrapPad);
+                      for (std::size_t i = 0; i < 32; ++i) {
+                          parsedKey[i] = static_cast<std::uint8_t>(wrappedKey[i] ^ wrapPad[i]);
+                      }
+                      SecureZero(hs.data(), hs.size());
+                      SecureZero(wrapPad.data(), wrapPad.size());
+                      SecureZero(wrappedKey.data(), wrappedKey.size());
+                  }
                   std::lock_guard<std::mutex> lock(gMutex);
                   if (hasKey) {
                       gPayloadKey = parsedKey;
