@@ -82,6 +82,25 @@ def _pb_loot_type_name(data):
     return getattr(pt, '__name__', '') or pt.__class__.__name__
 
 
+def _pb_loot_classify_data(data):
+    pt_name = _pb_loot_type_name(data)
+    if not pt_name:
+        return 0
+    kind = _PB_LOOT_TYPES.get(pt_name, 0)
+    if kind:
+        return kind
+    low = pt_name.lower()
+    if 'bullet' in low or 'ammo' in low:
+        return 2
+    if ('gun' in low and 'component' not in low) or 'pistol' in low:
+        return 1
+    if ('medicine' in low or 'heal' in low or 'cure' in low or
+            'revive' in low or 'stim' in low or 'syringe' in low or
+            'inject' in low or 'aid' in low):
+        return 4
+    return 0
+
+
 def _pb_loot_register(prop_id, kind, data=None):
     if prop_id in _PB_LOOT_CATALOG or len(_PB_LOOT_CATALOG) >= 2048:
         return
@@ -128,7 +147,7 @@ def _pb_loot_seed_catalog():
         added = 0
         for prop_id, data in it():
             try:
-                kind = _PB_LOOT_TYPES.get(_pb_loot_type_name(data), 0)
+                kind = _pb_loot_classify_data(data)
                 if kind and int(prop_id) > 0:
                     before = len(_PB_LOOT_CATALOG)
                     _pb_loot_register(int(prop_id), kind, data)
@@ -203,7 +222,7 @@ def _pb_loot_kind(entity):
                for cls in type(entity).__mro__):
         return 0
     data = entity.propData
-    return _PB_LOOT_TYPES.get(_pb_loot_type_name(data), 0)
+    return _pb_loot_classify_data(data)
 
 
 def _pb_loot_scan(max_distance, selected):
