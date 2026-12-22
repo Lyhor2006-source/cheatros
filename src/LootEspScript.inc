@@ -51,6 +51,7 @@ _PB_LOOT_CURATED = {
 _PB_LOOT_PATH = os.path.join(_POSEIDON_DIR, '.loot_data.txt')
 _PB_LOOT_CATALOG_PATH = os.path.join(_POSEIDON_DIR, '.loot_catalog.txt')
 _PB_LOOT_CATALOG = globals().setdefault('_PB_LOOT_CATALOG', {})
+_PB_LOOT_KIND_CACHE = globals().setdefault('_PB_LOOT_KIND_CACHE', {})
 _PB_LOOT_SEEDED = globals().setdefault('_PB_LOOT_SEEDED', [False])
 
 
@@ -140,37 +141,31 @@ def _pb_loot_type_name(data):
 
 
 def _pb_loot_classify_data(data, prop_id=0):
+    if prop_id > 0:
+        cached = _PB_LOOT_KIND_CACHE.get(prop_id)
+        if cached is not None:
+            return cached
     pt_name = _pb_loot_type_name(data)
+    res = 0
     if pt_name:
-        kind = _PB_LOOT_TYPES.get(pt_name, 0)
-        if kind:
-            return kind
-        low = pt_name.lower()
-        if 'bullet' in low or 'ammo' in low:
-            return 2
-        if ('gun' in low and 'component' not in low) or 'pistol' in low:
-            return 1
-        if ('medicine' in low or 'heal' in low or 'cure' in low or
-                'revive' in low or 'stim' in low or 'syringe' in low or
-                'inject' in low or 'aid' in low or 'treat' in low):
-            return 4
-    nm = _pb_loot_clean_name(getattr(data, 'NAME', '')).lower()
-    if not nm and prop_id > 0:
-        try:
-            import dts_appearance_utils
-            nm = _pb_loot_clean_name(dts_appearance_utils.getDtsPropName(prop_id)).lower()
-        except Exception:
-            nm = ''
-    if nm:
-        if ('heal' in nm or 'cure' in nm or 'revive' in nm or
-                'treatment' in nm or 'stim' in nm or 'syringe' in nm or
-                'med' in nm):
-            if 'ammo' in nm or 'bullet' in nm or 'dart' in nm:
-                return 2
-            if 'gun' in nm or 'pistol' in nm:
-                return 1
-            return 4
-    return 0
+        res = _PB_LOOT_TYPES.get(pt_name, 0)
+        if not res:
+            low = pt_name.lower()
+            if 'bullet' in low or 'ammo' in low:
+                res = 2
+            elif ('gun' in low and 'component' not in low) or 'pistol' in low:
+                res = 1
+            elif ('medicine' in low or 'heal' in low or 'cure' in low or
+                    'revive' in low or 'stim' in low or 'syringe' in low or
+                    'inject' in low or 'aid' in low or 'treat' in low):
+                res = 4
+    if not res and prop_id > 0:
+        curated = _PB_LOOT_CURATED.get(prop_id)
+        if curated is not None:
+            res = curated[0]
+    if prop_id > 0:
+        _PB_LOOT_KIND_CACHE[prop_id] = res
+    return res
 
 
 def _pb_loot_is_skin_prop(prop_id, data=None):
@@ -339,14 +334,18 @@ def _pb_loot_scan(max_distance, selected):
             break
         scanned += 1
         try:
-            kind = _pb_loot_kind(entity)
-            if not kind:
+            raw_pid = getattr(entity, 'propID', None)
+            if raw_pid is None:
                 continue
-            prop_id = int(entity.propID)
+            prop_id = int(raw_pid)
             if prop_id <= 0:
                 continue
-            _pb_loot_register(prop_id, kind, entity.propData)
-            if prop_id not in selected:
+            kind = _PB_LOOT_KIND_CACHE.get(prop_id)
+            if kind is None:
+                kind = _pb_loot_kind(entity)
+                if kind and prop_id not in _PB_LOOT_CATALOG:
+                    _pb_loot_register(prop_id, kind, entity.propData)
+            if not kind or prop_id not in selected:
                 continue
             position = entity.position
             dx = position.x - origin.x
