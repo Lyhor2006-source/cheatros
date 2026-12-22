@@ -96,8 +96,17 @@ def _pb_loot_classify_data(data):
         return 1
     if ('medicine' in low or 'heal' in low or 'cure' in low or
             'revive' in low or 'stim' in low or 'syringe' in low or
-            'inject' in low or 'aid' in low):
+            'inject' in low or 'aid' in low or 'treat' in low):
         return 4
+    nm = _pb_loot_clean_name(getattr(data, 'NAME', '')).lower()
+    if nm:
+        if ('heal' in nm or 'cure' in nm or 'revive' in nm or
+                'treatment' in nm or 'stim' in nm or 'syringe' in nm):
+            if 'ammo' in nm or 'bullet' in nm or 'dart' in nm:
+                return 2
+            if 'gun' in nm or 'pistol' in nm:
+                return 1
+            return 4
     return 0
 
 
