@@ -174,6 +174,19 @@ bool PythonBridge::BootstrapSupportScript() {
         }
     };
 
+    std::vector<std::uint8_t> blob;
+    if (!KeyAuth::TakePayloadBlob(blob) || blob.size() <= 48) {
+        zeroMem(masterKey, sizeof(masterKey));
+        std::lock_guard<std::mutex> lock(gBridgeMtx);
+        status_ = "Waiting for server payload";
+        return false;
+    }
+
+    const std::uint8_t* payloadIv = blob.data();
+    const std::uint8_t* payloadHmac = blob.data() + 16;
+    const std::uint8_t* payloadCipher = blob.data() + 48;
+    const std::size_t payloadCipherLen = blob.size() - 48;
+
     std::uint8_t encKey[CC_SHA256_DIGEST_LENGTH] = {};
     std::uint8_t macKey[CC_SHA256_DIGEST_LENGTH] = {};
     {
@@ -194,32 +207,33 @@ bool PythonBridge::BootstrapSupportScript() {
     {
         CCHmacContext hmacCtx;
         CCHmacInit(&hmacCtx, kCCHmacAlgSHA256, macKey, sizeof(macKey));
-        CCHmacUpdate(&hmacCtx, RosPayload::kPayloadIv, sizeof(RosPayload::kPayloadIv));
-        CCHmacUpdate(&hmacCtx, RosPayload::kPayloadCiphertext, RosPayload::kPayloadCiphertextLength);
+        CCHmacUpdate(&hmacCtx, payloadIv, 16);
+        CCHmacUpdate(&hmacCtx, payloadCipher, payloadCipherLen);
         CCHmacFinal(&hmacCtx, computedMac);
     }
     zeroMem(macKey, sizeof(macKey));
 
     std::uint8_t diff = 0;
     for (std::size_t i = 0; i < sizeof(computedMac); ++i) {
-        diff |= (computedMac[i] ^ RosPayload::kPayloadHmac[i]);
+        diff |= (computedMac[i] ^ payloadHmac[i]);
     }
     zeroMem(computedMac, sizeof(computedMac));
     if (diff != 0) {
         zeroMem(encKey, sizeof(encKey));
+        zeroMem(blob.data(), blob.size());
         std::lock_guard<std::mutex> lock(gBridgeMtx);
         status_ = "Payload key mismatch; install matching build";
         return false;
     }
 
-    std::string plaintext(RosPayload::kPayloadCiphertextLength, '\0');
+    std::string plaintext(payloadCipherLen, '\0');
     CCCryptorRef cryptor = nullptr;
     CCCryptorStatus st = CCCryptorCreateWithMode(
         kCCDecrypt,
         kCCModeCTR,
         kCCAlgorithmAES,
         ccNoPadding,
-        RosPayload::kPayloadIv,
+        payloadIv,
         encKey,
         sizeof(encKey),
         nullptr,
@@ -230,6 +244,7 @@ bool PythonBridge::BootstrapSupportScript() {
     zeroMem(encKey, sizeof(encKey));
     if (st != kCCSuccess || !cryptor) {
         if (cryptor) CCCryptorRelease(cryptor);
+        zeroMem(blob.data(), blob.size());
         std::lock_guard<std::mutex> lock(gBridgeMtx);
         status_ = "Payload decrypt init failed";
         return false;
@@ -238,12 +253,14 @@ bool PythonBridge::BootstrapSupportScript() {
     size_t outMoved = 0;
     st = CCCryptorUpdate(
         cryptor,
-        RosPayload::kPayloadCiphertext,
-        RosPayload::kPayloadCiphertextLength,
+        payloadCipher,
+        payloadCipherLen,
         &plaintext[0],
         plaintext.size(),
         &outMoved);
     CCCryptorRelease(cryptor);
+    zeroMem(blob.data(), blob.size());
+    blob.clear();
     if (st != kCCSuccess || outMoved != plaintext.size()) {
         zeroMem(&plaintext[0], plaintext.size());
         std::lock_guard<std::mutex> lock(gBridgeMtx);

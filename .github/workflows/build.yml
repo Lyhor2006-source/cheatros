@@ -72,6 +72,7 @@ jobs:
       - name: Build 0xposeidon.dylib
         run: |
           cmake --build build --config Release -j
+          strip -x build/0xposeidon.dylib
           codesign -f -s - build/0xposeidon.dylib || true
 
       - name: Verify Mach-O Dylib Output

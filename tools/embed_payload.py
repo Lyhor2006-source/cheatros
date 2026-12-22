@@ -92,8 +92,18 @@ def render(iv: bytes, tag: bytes, ciphertext: bytes) -> str:
 
 
 if __name__ == "__main__":
-    master_key = get_master_key()
+    # Validate syntax of all Python modules at build time, but emit an empty
+    # stub into RosPayloadData.cpp because the encrypted payload is streamed
+    # from the license server after signed activation.
     plaintext = build_combined_plaintext()
-    iv, tag, ciphertext = encrypt_payload(plaintext, master_key)
-    OUTPUT.write_text(render(iv, tag, ciphertext), encoding="utf-8")
-    print(f"Encrypted {len(plaintext)} bytes (main + {len(INC_SCRIPTS)} modules) -> {OUTPUT.name}")
+    stub = (
+        '#include "RosPayloadData.h"\n\n'
+        "namespace RosPayload {\n\n"
+        "const std::uint8_t kPayloadIv[16] = {0};\n"
+        "const std::uint8_t kPayloadHmac[32] = {0};\n"
+        "const std::size_t kPayloadCiphertextLength = 0u;\n"
+        "const std::uint8_t kPayloadCiphertext[] = {0};\n\n"
+        "} // namespace RosPayload\n"
+    )
+    OUTPUT.write_text(stub, encoding="utf-8")
+    print(f"Validated {len(plaintext)} bytes (streamed from server; wrote empty stub -> {OUTPUT.name})")

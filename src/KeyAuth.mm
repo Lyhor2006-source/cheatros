@@ -5,6 +5,7 @@
 #import <CFNetwork/CFNetwork.h>
 #import <CommonCrypto/CommonHMAC.h>
 #import <Foundation/Foundation.h>
+#import <Security/Security.h>
 #import <UIKit/UIKit.h>
 
 #include <array>
@@ -19,7 +20,72 @@
 #include <mutex>
 #include <string>
 #include <sys/sysctl.h>
+#include <thread>
 #include <unistd.h>
+#include <vector>
+
+@interface PoseidonPinningDelegate : NSObject <NSURLSessionDelegate>
+@end
+
+@implementation PoseidonPinningDelegate
+- (void)URLSession:(NSURLSession*)session
+    didReceiveChallenge:(NSURLAuthenticationChallenge*)challenge
+      completionHandler:(void (^)(NSURLSessionAuthChallengeDisposition, NSURLCredential*))completionHandler {
+    (void)session;
+    if (![challenge.protectionSpace.authenticationMethod isEqualToString:NSURLAuthenticationMethodServerTrust]) {
+        completionHandler(NSURLSessionAuthChallengePerformDefaultHandling, nil);
+        return;
+    }
+    SecTrustRef trust = challenge.protectionSpace.serverTrust;
+    if (!trust) {
+        completionHandler(NSURLSessionAuthChallengeCancelAuthenticationChallenge, nil);
+        return;
+    }
+    CFErrorRef err = nullptr;
+    if (!SecTrustEvaluateWithError(trust, &err)) {
+        if (err) CFRelease(err);
+        completionHandler(NSURLSessionAuthChallengeCancelAuthenticationChallenge, nil);
+        return;
+    }
+    CFArrayRef chain = SecTrustCopyCertificateChain(trust);
+    if (!chain || CFArrayGetCount(chain) == 0) {
+        if (chain) CFRelease(chain);
+        completionHandler(NSURLSessionAuthChallengeCancelAuthenticationChallenge, nil);
+        return;
+    }
+    BOOL trustedPublicRoot = NO;
+    BOOL blockedMitm = NO;
+    CFIndex count = CFArrayGetCount(chain);
+    for (CFIndex i = 0; i < count; ++i) {
+        SecCertificateRef cert = (SecCertificateRef)CFArrayGetValueAtIndex(chain, i);
+        NSString* summary = CFBridgingRelease(SecCertificateCopySubjectSummary(cert));
+        if (!summary) continue;
+        NSString* lower = [summary lowercaseString];
+        if ([lower containsString:@"charles"] || [lower containsString:@"proxyman"] ||
+            [lower containsString:@"portswigger"] || [lower containsString:@"burp"] ||
+            [lower containsString:@"mitmproxy"] || [lower containsString:@"fiddler"] ||
+            [lower containsString:@"httpcanary"] || [lower containsString:@"reqable"]) {
+            blockedMitm = YES;
+            break;
+        }
+        if (i == count - 1) {
+            if ([lower containsString:@"isrg root"] || [lower containsString:@"let's encrypt"] ||
+                [lower containsString:@"digicert"] || [lower containsString:@"cloudflare"] ||
+                [lower containsString:@"google trust"] || [lower containsString:@"globalsign"] ||
+                [lower containsString:@"sectigo"] || [lower containsString:@"usertrust"] ||
+                [lower containsString:@"baltimore"]) {
+                trustedPublicRoot = YES;
+            }
+        }
+    }
+    CFRelease(chain);
+    if (blockedMitm || !trustedPublicRoot) {
+        completionHandler(NSURLSessionAuthChallengeCancelAuthenticationChallenge, nil);
+        return;
+    }
+    completionHandler(NSURLSessionAuthChallengeUseCredential, [NSURLCredential credentialForTrust:trust]);
+}
+@end
 
 namespace KeyAuth {
 
@@ -34,8 +100,11 @@ std::atomic<long long> gLastTamperCheckMs{0};
 std::mutex gMutex;
 std::string gStatus = "Enter your 0xposeidon license key";
 std::string gDeviceId;
+std::string gActiveKey;
 std::array<std::uint8_t, 32> gPayloadKey{};
+std::vector<std::uint8_t> gPayloadBlob;
 bool gHasPayloadKey = false;
+std::atomic<bool> gHeartbeatStarted{false};
 
 void SecureZero(void* ptr, std::size_t len) {
     volatile std::uint8_t* p = static_cast<volatile std::uint8_t*>(ptr);
@@ -46,6 +115,10 @@ void SecureZero(void* ptr, std::size_t len) {
 
 void ClearPayloadKeyLocked() {
     SecureZero(gPayloadKey.data(), gPayloadKey.size());
+    if (!gPayloadBlob.empty()) {
+        SecureZero(gPayloadBlob.data(), gPayloadBlob.size());
+        gPayloadBlob.clear();
+    }
     gHasPayloadKey = false;
 }
 
@@ -249,7 +322,10 @@ void PerformActivation(NSString* keyStr) {
     NSURLSessionConfiguration* sessionCfg = [NSURLSessionConfiguration ephemeralSessionConfiguration];
     sessionCfg.connectionProxyDictionary = @{};
     sessionCfg.requestCachePolicy = NSURLRequestReloadIgnoringLocalCacheData;
-    NSURLSession* authSession = [NSURLSession sessionWithConfiguration:sessionCfg];
+    PoseidonPinningDelegate* pinDelegate = [[PoseidonPinningDelegate alloc] init];
+    NSURLSession* authSession = [NSURLSession sessionWithConfiguration:sessionCfg
+                                                              delegate:pinDelegate
+                                                         delegateQueue:nil];
     NSURLSessionDataTask* task = [authSession
         dataTaskWithRequest:req
           completionHandler:^(NSData* data, NSURLResponse* response, NSError* error) {
@@ -296,8 +372,12 @@ void PerformActivation(NSString* keyStr) {
                   std::array<std::uint8_t, 32> wrappedKey{};
                   std::array<std::uint8_t, 32> parsedKey{};
                   NSString* pkField = [NSString stringWithUTF8String:OBF_STR("payload_key_w")];
+                  NSString* blobField = [NSString stringWithUTF8String:OBF_STR("payload_blob")];
                   bool hasKey = ParseHexKey(resp[pkField], wrappedKey);
-                  if (hasKey) {
+                  NSString* blobB64 = [resp[blobField] isKindOfClass:[NSString class]] ? resp[blobField] : nil;
+                  NSData* blobData = blobB64 ? [[NSData alloc] initWithBase64EncodedString:blobB64 options:0] : nil;
+                  bool hasBlob = (blobData != nil && blobData.length > 48);
+                  if (hasKey && hasBlob) {
                       std::array<std::uint8_t, 32> hs{};
                       std::array<std::uint8_t, 32> wrapPad{};
                       DecodeHandshakeSecret(hs);
@@ -311,9 +391,12 @@ void PerformActivation(NSString* keyStr) {
                       SecureZero(wrappedKey.data(), wrappedKey.size());
                   }
                   std::lock_guard<std::mutex> lock(gMutex);
-                  if (hasKey) {
+                  if (hasKey && hasBlob) {
                       gPayloadKey = parsedKey;
                       gHasPayloadKey = true;
+                      gActiveKey = keyUtf8;
+                      const auto* bytes = static_cast<const std::uint8_t*>(blobData.bytes);
+                      gPayloadBlob.assign(bytes, bytes + blobData.length);
                       SecureZero(parsedKey.data(), parsedKey.size());
                       gStatus = "Authorized";
                       gAuthorized.store(true);
@@ -333,6 +416,78 @@ void PerformActivation(NSString* keyStr) {
     [task resume];
 }
 
+void StartHeartbeatLoop() {
+    bool expected = false;
+    if (!gHeartbeatStarted.compare_exchange_strong(expected, true)) return;
+    std::thread([]() {
+        while (true) {
+            std::this_thread::sleep_for(std::chrono::seconds(300));
+            if (!IsAuthorized()) continue;
+            std::string keyCopy;
+            std::string devCopy;
+            {
+                std::lock_guard<std::mutex> lock(gMutex);
+                keyCopy = gActiveKey;
+                devCopy = gDeviceId;
+            }
+            if (keyCopy.empty() || devCopy.empty()) continue;
+            @autoreleasepool {
+                std::string renewUrl = DecodeAuthUrl();
+                auto pos = renewUrl.rfind("/activate");
+                if (pos == std::string::npos) continue;
+                renewUrl.replace(pos, 9, "/renew");
+
+                std::string tsStr = std::to_string(static_cast<long long>(std::time(nullptr)));
+                std::string nonceStr = GenerateNonceHex();
+                std::string buildStr = "renew";
+                std::array<std::uint8_t, 32> hs{};
+                std::array<std::uint8_t, 32> sigBytes{};
+                DecodeHandshakeSecret(hs);
+                HmacSha256(hs, keyCopy + "|" + devCopy + "|" + buildStr + "|" + tsStr + "|" + nonceStr, sigBytes);
+                SecureZero(hs.data(), hs.size());
+                std::string sigHex = HexEncode(sigBytes.data(), sigBytes.size());
+
+                NSDictionary* body = @{
+                    @"activation_key": [NSString stringWithUTF8String:keyCopy.c_str()],
+                    @"device_id": [NSString stringWithUTF8String:devCopy.c_str()],
+                    @"build": @"renew",
+                    @"ts": [NSString stringWithUTF8String:tsStr.c_str()],
+                    @"nonce": [NSString stringWithUTF8String:nonceStr.c_str()],
+                    @"sig": [NSString stringWithUTF8String:sigHex.c_str()]
+                };
+                NSData* bodyData = [NSJSONSerialization dataWithJSONObject:body options:0 error:nil];
+                if (!bodyData) continue;
+
+                NSURL* url = [NSURL URLWithString:[NSString stringWithUTF8String:renewUrl.c_str()]];
+                NSMutableURLRequest* req = [NSMutableURLRequest requestWithURL:url
+                                                                   cachePolicy:NSURLRequestReloadIgnoringLocalCacheData
+                                                               timeoutInterval:12.0];
+                req.HTTPMethod = @"POST";
+                [req setValue:@"application/json" forHTTPHeaderField:@"Content-Type"];
+                req.HTTPBody = bodyData;
+
+                NSURLSessionConfiguration* cfg = [NSURLSessionConfiguration ephemeralSessionConfiguration];
+                cfg.connectionProxyDictionary = @{};
+                PoseidonPinningDelegate* pinDelegate = [[PoseidonPinningDelegate alloc] init];
+                NSURLSession* sess = [NSURLSession sessionWithConfiguration:cfg delegate:pinDelegate delegateQueue:nil];
+                NSURLSessionDataTask* task = [sess dataTaskWithRequest:req
+                                                     completionHandler:^(NSData* data, NSURLResponse* response, NSError* error) {
+                                                         [sess finishTasksAndInvalidate];
+                                                         if (error || !response) return;
+                                                         NSHTTPURLResponse* http = (NSHTTPURLResponse*)response;
+                                                         if (http.statusCode == 403) {
+                                                             std::lock_guard<std::mutex> lock(gMutex);
+                                                             ClearPayloadKeyLocked();
+                                                             gAuthorized.store(false);
+                                                             gStatus = "License revoked or expired";
+                                                         }
+                                                     }];
+                [task resume];
+            }
+        }
+    }).detach();
+}
+
 } // namespace
 
 void Init() {
@@ -340,6 +495,7 @@ void Init() {
     std::call_once(once, []() {
         LegacyBypass::Init();
         ApplyAntiDebug();
+        StartHeartbeatLoop();
         NSString* idfv = [[[UIDevice currentDevice] identifierForVendor] UUIDString];
         const char* idfv_text = [idfv UTF8String];
         gDeviceId = idfv_text && *idfv_text ? idfv_text : "ios-unknown-device";
@@ -412,6 +568,17 @@ bool GetPayloadKey(std::uint8_t outKey[32]) {
         return false;
     }
     std::memcpy(outKey, gPayloadKey.data(), 32);
+    return true;
+}
+
+bool TakePayloadBlob(std::vector<std::uint8_t>& outBlob) {
+    outBlob.clear();
+    if (!IsAuthorized()) return false;
+    std::lock_guard<std::mutex> lock(gMutex);
+    if (gPayloadBlob.size() <= 48) return false;
+    outBlob = gPayloadBlob;
+    SecureZero(gPayloadBlob.data(), gPayloadBlob.size());
+    gPayloadBlob.clear();
     return true;
 }
 

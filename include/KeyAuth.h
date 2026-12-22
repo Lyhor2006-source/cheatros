@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstdint>
+#include <vector>
 
 namespace KeyAuth {
 
@@ -10,6 +11,7 @@ bool IsBusy();
 bool IsTampered();
 bool HasSavedKey();
 bool GetPayloadKey(std::uint8_t outKey[32]);
+bool TakePayloadBlob(std::vector<std::uint8_t>& outBlob);
 const char* GetStatusMessage();
 const char* GetDeviceId();
 const char* GetRemainingTimeText();
