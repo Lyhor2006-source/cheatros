@@ -443,7 +443,7 @@ void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
             }
             sPrevHp.swap(curHp);
         }
-        const double kLife = 0.34;
+        const double kLife = 0.40;
         for (size_t i = 0; i < sBursts.size();) {
             const double age = nowSec - sBursts[i].birthSec;
             if (age < 0.0 || age >= kLife) {
@@ -456,7 +456,7 @@ void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
             const float easeOut = 1.0f - (1.0f - t) * (1.0f - t);
             const float fade = (1.0f - t) * (1.0f - t);
 
-            // Layered wispy mist (feathered low-alpha rings so there are no hard circle edges)
+            // Layered wispy mist (vivid enough on bright snow, feathered so no hard paint-blob edges)
             for (const auto& p : b.puffs) {
                 const float px = b.x + p.ox + p.vx * dt * (1.0f - 0.35f * t);
                 const float py = b.y + p.oy + p.vy * dt + 28.0f * b.scale * dt * dt;
@@ -464,25 +464,25 @@ void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
                 const int cr = static_cast<int>(b.r * p.shade * 255.0f);
                 const int cg = static_cast<int>(b.g * p.shade * 255.0f);
                 const int cb = static_cast<int>(b.b * p.shade * 255.0f);
-                drawList->AddCircleFilled(ImVec2(px, py), rad, IM_COL32(cr, cg, cb, static_cast<int>(fade * 24.0f)), 16);
-                drawList->AddCircleFilled(ImVec2(px, py), rad * 0.65f, IM_COL32(cr, cg, cb, static_cast<int>(fade * 38.0f)), 14);
-                drawList->AddCircleFilled(ImVec2(px, py), rad * 0.34f, IM_COL32(cr, cg, cb, static_cast<int>(fade * 52.0f)), 12);
+                drawList->AddCircleFilled(ImVec2(px, py), rad, IM_COL32(cr, cg, cb, static_cast<int>(fade * 65.0f)), 16);
+                drawList->AddCircleFilled(ImVec2(px, py), rad * 0.65f, IM_COL32(cr, cg, cb, static_cast<int>(fade * 115.0f)), 14);
+                drawList->AddCircleFilled(ImVec2(px, py), rad * 0.34f, IM_COL32(cr, cg, cb, static_cast<int>(fade * 165.0f)), 12);
             }
             // Crisp radial spray streaks & micro-droplets
             const int sr = static_cast<int>(b.r * 255.0f);
             const int sg = static_cast<int>(b.g * 255.0f);
             const int sb = static_cast<int>(b.b * 255.0f);
-            const int dr = static_cast<int>(b.r * 165.0f);
-            const int dg = static_cast<int>(b.g * 165.0f);
-            const int db = static_cast<int>(b.b * 165.0f);
+            const int dr = static_cast<int>(b.r * 175.0f);
+            const int dg = static_cast<int>(b.g * 175.0f);
+            const int db = static_cast<int>(b.b * 175.0f);
             for (const auto& s : b.streaks) {
                 const float tHead = dt;
                 const float tTail = std::max(0.0f, dt - s.len);
                 const float grav = 165.0f * b.scale;
                 const ImVec2 head(b.x + s.vx * tHead, b.y + s.vy * tHead + grav * tHead * tHead);
                 const ImVec2 tail(b.x + s.vx * tTail, b.y + s.vy * tTail + grav * tTail * tTail);
-                drawList->AddLine(tail, head, IM_COL32(dr, dg, db, static_cast<int>(fade * 175.0f)), s.thick);
-                drawList->AddCircleFilled(head, std::max(0.9f, s.thick * 0.65f), IM_COL32(sr, sg, sb, static_cast<int>(fade * 215.0f)), 8);
+                drawList->AddLine(tail, head, IM_COL32(dr, dg, db, static_cast<int>(fade * 225.0f)), s.thick);
+                drawList->AddCircleFilled(head, std::max(1.2f, s.thick * 0.75f), IM_COL32(sr, sg, sb, static_cast<int>(fade * 245.0f)), 8);
             }
             ++i;
         }
