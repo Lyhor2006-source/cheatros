@@ -1,4 +1,5 @@
 #include "ESPRenderer.h"
+#include "PythonBridge.h"
 #include "imgui.h"
 #include "ui/Theme.h"
 
@@ -377,6 +378,38 @@ void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
             return static_cast<float>((sRng >> 8) & 0xFFFFu) / 65535.0f;
         };
         const double nowSec = ImGui::GetTime();
+        auto spawnBurst = [&](float bx, float by, float scale) {
+            BloodBurst burst{};
+            burst.x = bx;
+            burst.y = by;
+            burst.scale = std::clamp(scale, 0.45f, 2.2f);
+            burst.birthSec = nowSec;
+            if (cfg.rgbBloodRainbow) {
+                const float h = static_cast<float>(std::fmod(nowSec * 0.65, 1.0));
+                ImGui::ColorConvertHSVtoRGB(h, 1.0f, 1.0f, burst.r, burst.g, burst.b);
+            } else {
+                burst.r = std::clamp(cfg.rgbBloodR, 0.0f, 1.0f);
+                burst.g = std::clamp(cfg.rgbBloodG, 0.0f, 1.0f);
+                burst.b = std::clamp(cfg.rgbBloodB, 0.0f, 1.0f);
+            }
+            for (int i = 0; i < 14; ++i) {
+                const float ang = nextRand() * 6.2831853f;
+                const float spd = (35.0f + nextRand() * 115.0f) * burst.scale;
+                burst.drops[i].vx = std::cos(ang) * spd;
+                burst.drops[i].vy = std::sin(ang) * spd - 20.0f * burst.scale;
+                burst.drops[i].radius = (2.2f + nextRand() * 4.8f) * burst.scale;
+            }
+            if (sBursts.size() >= 24) sBursts.erase(sBursts.begin());
+            sBursts.push_back(burst);
+        };
+        // 1. Exact 3D bullet impact hits from shouji_xuewu.sfx (works on Training Dummies, Bots, and Players)
+        std::vector<BloodHitEvent> sfxHits;
+        PythonBridge::Instance().DrainBloodHits(sfxHits);
+        for (const auto& ev : sfxHits) {
+            const float scale = std::clamp(22.0f / std::max(5.0f, ev.distance), 0.55f, 1.85f);
+            spawnBurst(ev.x, ev.y, scale);
+        }
+        // 2. Fallback: enemy HP drops in live matches
         if (!snap.entities.empty()) {
             std::unordered_map<int, int> curHp;
             curHp.reserve(snap.entities.size());
@@ -384,30 +417,9 @@ void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
                 if (!e.isEnemy || e.entityId == 0) continue;
                 curHp[e.entityId] = e.hp;
                 auto it = sPrevHp.find(e.entityId);
-                if (it != sPrevHp.end() && it->second > 0 && e.hp < it->second && e.onScreen) {
+                if (sfxHits.empty() && it != sPrevHp.end() && it->second > 0 && e.hp < it->second && e.onScreen) {
                     const float boxH = std::clamp(std::fabs(e.footY - e.headY), 16.0f, screenH * 0.65f);
-                    BloodBurst burst{};
-                    burst.x = (e.headX + e.footX) * 0.5f;
-                    burst.y = e.headY + boxH * 0.30f;
-                    burst.scale = std::clamp(boxH / 70.0f, 0.45f, 2.2f);
-                    burst.birthSec = nowSec;
-                    if (cfg.rgbBloodRainbow) {
-                        const float h = static_cast<float>(std::fmod(nowSec * 0.65, 1.0));
-                        ImGui::ColorConvertHSVtoRGB(h, 1.0f, 1.0f, burst.r, burst.g, burst.b);
-                    } else {
-                        burst.r = std::clamp(cfg.rgbBloodR, 0.0f, 1.0f);
-                        burst.g = std::clamp(cfg.rgbBloodG, 0.0f, 1.0f);
-                        burst.b = std::clamp(cfg.rgbBloodB, 0.0f, 1.0f);
-                    }
-                    for (int i = 0; i < 14; ++i) {
-                        const float ang = nextRand() * 6.2831853f;
-                        const float spd = (35.0f + nextRand() * 115.0f) * burst.scale;
-                        burst.drops[i].vx = std::cos(ang) * spd;
-                        burst.drops[i].vy = std::sin(ang) * spd - 20.0f * burst.scale;
-                        burst.drops[i].radius = (2.2f + nextRand() * 4.8f) * burst.scale;
-                    }
-                    if (sBursts.size() >= 24) sBursts.erase(sBursts.begin());
-                    sBursts.push_back(burst);
+                    spawnBurst((e.headX + e.footX) * 0.5f, e.headY + boxH * 0.30f, boxH / 70.0f);
                 }
             }
             sPrevHp.swap(curHp);

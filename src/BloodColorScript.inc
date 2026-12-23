@@ -1,15 +1,18 @@
 R"POSEIDON_BLOOD(
 # -*- coding: utf-8 -*-
-# ROS Hariki iOS v155: Suppress hardcoded red shouji_xuewu.sfx (blendadd.nfx) when RGB Blood is ON.
+# ROS Hariki iOS v155: Suppress red shouji_xuewu.sfx and emit exact 3D hit points for RGB blood.
 import BigWorld
+import math
 import os
 import sys
 import time
 
 _PB_BLOOD_STATE = globals().setdefault('_PB_BLOOD_STATE', {
-    'enabled': False, 'hooked': False, 'suppressed': 0, 'error': ''})
+    'enabled': False, 'hooked': False, 'suppressed': 0, 'seq': 0,
+    'seen_sfx': {}, 'hits': [], 'error': ''})
 
-_PB_BLOOD_SFX_KEYS = ('shouji_xuewu', 'blood_01', 'blood_screen', 'blood_zhujue')
+_PB_BLOOD_SFX_KEYS = ('shouji_xuewu', 'blood_01')
+_PB_BLOOD_HITS_PATH = os.path.join(_POSEIDON_DIR, '.blood_hits.txt')
 
 
 def _pb_blood_enabled():
@@ -36,9 +39,63 @@ def _pb_blood_is_red_sfx(path):
     return False
 
 
+def _pb_blood_emit_hit(sfx):
+    now = time.time()
+    sid = id(sfx)
+    prev = _PB_BLOOD_STATE['seen_sfx'].get(sid, 0.0)
+    if now - prev < 0.04:
+        return
+    _PB_BLOOD_STATE['seen_sfx'][sid] = now
+    if len(_PB_BLOOD_STATE['seen_sfx']) > 256:
+        _PB_BLOOD_STATE['seen_sfx'] = {k: v for k, v in _PB_BLOOD_STATE['seen_sfx'].items() if now - v < 2.0}
+    try:
+        pos = getattr(sfx, 'world_position', None) or getattr(sfx, 'position', None)
+        if pos is None:
+            return
+        w2s = globals().get('_pb_w2s_get')
+        if not callable(w2s):
+            return
+        mode, project = w2s()
+        if mode < 1 or not callable(project):
+            return
+        proj = project(float(pos.x), float(pos.y), float(pos.z))
+        if not proj:
+            return
+        sx, sy = float(proj[0]), float(proj[1])
+        if math.isnan(sx) or math.isnan(sy) or math.isinf(sx) or math.isinf(sy):
+            return
+        dist = 15.0
+        local = BigWorld.player()
+        if local is not None:
+            lp = getattr(local, 'position', None)
+            if lp is not None:
+                dx = float(pos.x) - float(lp.x)
+                dy = float(pos.y) - float(lp.y)
+                dz = float(pos.z) - float(lp.z)
+                dist = max(1.0, math.sqrt(dx * dx + dy * dy + dz * dz) * 0.1)
+        _PB_BLOOD_STATE['seq'] += 1
+        _PB_BLOOD_STATE['hits'].append((_PB_BLOOD_STATE['seq'], int(mode), sx, sy, dist, now))
+        _PB_BLOOD_STATE['hits'] = [h for h in _PB_BLOOD_STATE['hits'][-24:] if now - h[5] <= 1.0]
+        tmp = _PB_BLOOD_HITS_PATH + '.new'
+        with open(tmp, 'w') as f:
+            for h in _PB_BLOOD_STATE['hits']:
+                f.write('%d %d %.4f %.4f %.2f\n' % (h[0], h[1], h[2], h[3], h[4]))
+        try:
+            os.rename(tmp, _PB_BLOOD_HITS_PATH)
+        except OSError:
+            try:
+                os.remove(_PB_BLOOD_HITS_PATH)
+            except OSError:
+                pass
+            os.rename(tmp, _PB_BLOOD_HITS_PATH)
+    except Exception as exc:
+        _PB_BLOOD_STATE['error'] = 'Emit: %s' % str(exc)[:80]
+
+
 def _pb_blood_hide_sfx(sfx):
     if sfx is None:
         return
+    _pb_blood_emit_hit(sfx)
     try:
         sfx.visible = False
     except Exception:
@@ -134,7 +191,7 @@ def _pb_blood_tick():
         _PB_BLOOD_STATE['enabled'] = en
         if en:
             _pb_blood_scan_active_sfx()
-            delay = 0.033
+            delay = 0.016
     except Exception as exc:
         _PB_BLOOD_STATE['error'] = 'Tick: %s' % str(exc)[:80]
     try:

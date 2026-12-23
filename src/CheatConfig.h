@@ -144,6 +144,12 @@ struct LootItem {
     std::string name;
 };
 
+struct BloodHitEvent {
+    int seq = 0;
+    float x = 0.0f, y = 0.0f;
+    float distance = 15.0f;
+};
+
 struct LootSnapshot {
     double timestampSec = 0.0;
     std::vector<LootItem> items;

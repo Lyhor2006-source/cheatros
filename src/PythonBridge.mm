@@ -616,6 +616,72 @@ void PythonBridge::ReadLootData(float screenW, float screenH, float scaleX, floa
     latestLoot_ = std::move(snap);
 }
 
+void PythonBridge::ReadBloodHits(float screenW, float screenH, float scaleX, float scaleY) {
+    if (screenW <= 0.0f || screenH <= 0.0f) return;
+    const std::string path = workDir_ + "/.blood_hits.txt";
+    struct stat st{};
+    if (stat(path.c_str(), &st) != 0 || st.st_size <= 0 || st.st_size > 8192) return;
+    static time_t lastSec = 0;
+    static long lastNsec = 0;
+    static off_t lastSize = -1;
+    if (st.st_mtimespec.tv_sec == lastSec && st.st_mtimespec.tv_nsec == lastNsec &&
+        st.st_size == lastSize) return;
+    lastSec = st.st_mtimespec.tv_sec;
+    lastNsec = st.st_mtimespec.tv_nsec;
+    lastSize = st.st_size;
+
+    std::string raw(static_cast<size_t>(st.st_size), '\0');
+    std::FILE* file = std::fopen(path.c_str(), "rb");
+    if (!file) return;
+    const size_t got = std::fread(&raw[0], 1, raw.size(), file);
+    std::fclose(file);
+    if (got == 0) return;
+    raw.resize(got);
+
+    std::vector<BloodHitEvent> fresh;
+    const char* cursor = raw.data();
+    const char* end = cursor + raw.size();
+    int maxSeq = lastBloodHitSeq_;
+    while (cursor < end && fresh.size() < 24) {
+        const char* lineEnd = static_cast<const char*>(std::memchr(cursor, '\n', end - cursor));
+        if (!lineEnd) lineEnd = end;
+        const char* p = cursor;
+        int seq = 0, mode = 0;
+        float rawX = 0.0f, rawY = 0.0f, dist = 15.0f;
+        if (ParseInt(p, lineEnd, seq) && ParseInt(p, lineEnd, mode) &&
+            ParseFloat(p, lineEnd, rawX) && ParseFloat(p, lineEnd, rawY) &&
+            ParseFloat(p, lineEnd, dist) && seq > lastBloodHitSeq_ &&
+            std::isfinite(rawX) && std::isfinite(rawY) && std::isfinite(dist)) {
+            const auto pt = MapProjectedPoint(rawX, rawY, screenW, screenH, scaleX, scaleY, mode);
+            if (std::isfinite(pt.first) && std::isfinite(pt.second) &&
+                pt.first >= 0.0f && pt.first <= screenW && pt.second >= 0.0f && pt.second <= screenH) {
+                BloodHitEvent ev;
+                ev.seq = seq;
+                ev.x = pt.first;
+                ev.y = pt.second;
+                ev.distance = std::clamp(dist, 1.0f, 300.0f);
+                fresh.push_back(ev);
+                if (seq > maxSeq) maxSeq = seq;
+            }
+        }
+        cursor = lineEnd < end ? lineEnd + 1 : end;
+    }
+    if (!fresh.empty()) {
+        std::lock_guard<std::mutex> lock(gBridgeMtx);
+        lastBloodHitSeq_ = maxSeq;
+        for (const auto& ev : fresh) {
+            if (pendingBloodHits_.size() >= 32) pendingBloodHits_.erase(pendingBloodHits_.begin());
+            pendingBloodHits_.push_back(ev);
+        }
+    }
+}
+
+void PythonBridge::DrainBloodHits(std::vector<BloodHitEvent>& out) {
+    out.clear();
+    std::lock_guard<std::mutex> lock(gBridgeMtx);
+    out.swap(pendingBloodHits_);
+}
+
 void PythonBridge::WriteLootSelection() {
     std::vector<int> selected;
     {
@@ -713,6 +779,9 @@ void PythonBridge::WorkerLoop() {
         ReadSurfaceData(w, h, sx, sy);
         const double now = SteadySeconds();
         ReadLootData(w, h, sx, sy);
+        if (GetConfig().rgbBlood) {
+            ReadBloodHits(w, h, sx, sy);
+        }
         if (now - lastCatalogReadSec >= 0.5) {
             lastCatalogReadSec = now;
             ReadLootCatalog();
