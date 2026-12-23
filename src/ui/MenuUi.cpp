@@ -261,41 +261,7 @@ float DrawMemoryPage(ImDrawList* dl, UiModel& m, float x, float y, float w) {
     SectionPanel(dl, x, envY, w, envH, "ENVIRONMENT");
     ToggleLine(dl, "no_grass", rx, envY + kPanelPad + kHeadingH,
                rw, kToggleH, "No Grass", &m.noGrass);
-
-    const float bloodY = envY + envH + kGap;
-    const bool showBloodRgb = m.rgbBlood && !m.rgbBloodRainbow;
-    const float bloodH = kPanelPad * 2.f + kHeadingH +
-                         kToggleH * (m.rgbBlood ? 2.f : 1.f) +
-                         (showBloodRgb ? kSliderH * 3.f : 0.f);
-    SectionPanel(dl, x, bloodY, w, bloodH, "BLOOD COLOR");
-    float by = bloodY + kPanelPad + kHeadingH;
-    ToggleLine(dl, "rgb_blood", rx, by, rw, kToggleH, "RGB Blood", &m.rgbBlood);
-    if (m.rgbBlood) {
-        // Live RGB preview dot next to section title
-        ImU32 swatchCol = m.rgbBloodRainbow
-            ? IM_COL32(static_cast<int>((0.5f + 0.5f * std::sin(ImGui::GetTime() * 4.0)) * 255.f),
-                       static_cast<int>((0.5f + 0.5f * std::sin(ImGui::GetTime() * 4.0 + 2.094)) * 255.f),
-                       static_cast<int>((0.5f + 0.5f * std::sin(ImGui::GetTime() * 4.0 + 4.188)) * 255.f), 255)
-            : IM_COL32(static_cast<int>(std::clamp(m.rgbBloodR, 0.f, 1.f) * 255.f),
-                       static_cast<int>(std::clamp(m.rgbBloodG, 0.f, 1.f) * 255.f),
-                       static_cast<int>(std::clamp(m.rgbBloodB, 0.f, 1.f) * 255.f), 255);
-        dl->AddCircleFilled(ImVec2(x + w - kPanelPad - 8.f, bloodY + kPanelPad + 7.f), 6.f, swatchCol);
-        by += kToggleH;
-        ToggleLine(dl, "rgb_blood_rainbow", rx, by, rw, kToggleH, "Rainbow Mode", &m.rgbBloodRainbow);
-        if (showBloodRgb) {
-            by += kToggleH;
-            char ch[16];
-            std::snprintf(ch, sizeof ch, "%d", static_cast<int>(std::round(m.rgbBloodR * 255.f)));
-            SliderLine(dl, "rgb_blood_r", rx, by, rw, kSliderH, "Red", ch, &m.rgbBloodR, 0.f, 1.f, 0.01f);
-            by += kSliderH;
-            std::snprintf(ch, sizeof ch, "%d", static_cast<int>(std::round(m.rgbBloodG * 255.f)));
-            SliderLine(dl, "rgb_blood_g", rx, by, rw, kSliderH, "Green", ch, &m.rgbBloodG, 0.f, 1.f, 0.01f);
-            by += kSliderH;
-            std::snprintf(ch, sizeof ch, "%d", static_cast<int>(std::round(m.rgbBloodB * 255.f)));
-            SliderLine(dl, "rgb_blood_b", rx, by, rw, kSliderH, "Blue", ch, &m.rgbBloodB, 0.f, 1.f, 0.01f);
-        }
-    }
-    return bloodY + bloodH;
+    return envY + envH;
 }
 
 float DrawEspPage(ImDrawList* dl, UiModel& m, float ox, float oy, float cw) {
@@ -718,6 +684,42 @@ float SectionDeviceSpoofer(ImDrawList* dl, float x, float y, float w) {
     return y + h;
 }
 
+float SectionBloodColor(ImDrawList* dl, UiModel& m, float x, float y, float w) {
+    const float rx = x + kPanelPad, rw = w - kPanelPad * 2.f;
+    const bool showBloodRgb = m.rgbBlood && !m.rgbBloodRainbow;
+    const float h = kPanelPad * 2.f + kHeadingH +
+                    kToggleH * (m.rgbBlood ? 2.f : 1.f) +
+                    (showBloodRgb ? kSliderH * 3.f : 0.f);
+    SectionPanel(dl, x, y, w, h, "BLOOD COLOR");
+    float ry = y + kPanelPad + kHeadingH;
+    ToggleLine(dl, "rgb_blood", rx, ry, rw, kToggleH, "Blood Color", &m.rgbBlood);
+    if (m.rgbBlood) {
+        ImU32 swatchCol = m.rgbBloodRainbow
+            ? IM_COL32(static_cast<int>((0.5f + 0.5f * std::sin(ImGui::GetTime() * 4.0)) * 255.f),
+                       static_cast<int>((0.5f + 0.5f * std::sin(ImGui::GetTime() * 4.0 + 2.094)) * 255.f),
+                       static_cast<int>((0.5f + 0.5f * std::sin(ImGui::GetTime() * 4.0 + 4.188)) * 255.f), 255)
+            : IM_COL32(static_cast<int>(std::clamp(m.rgbBloodR, 0.f, 1.f) * 255.f),
+                       static_cast<int>(std::clamp(m.rgbBloodG, 0.f, 1.f) * 255.f),
+                       static_cast<int>(std::clamp(m.rgbBloodB, 0.f, 1.f) * 255.f), 255);
+        dl->AddCircleFilled(ImVec2(x + w - kPanelPad - 8.f, y + kPanelPad + 7.f), 6.f, swatchCol);
+        ry += kToggleH;
+        ToggleLine(dl, "rgb_blood_rainbow", rx, ry, rw, kToggleH, "Rainbow Mode", &m.rgbBloodRainbow);
+        if (showBloodRgb) {
+            ry += kToggleH;
+            char ch[16];
+            std::snprintf(ch, sizeof ch, "%d", static_cast<int>(std::round(m.rgbBloodR * 255.f)));
+            SliderLine(dl, "rgb_blood_r", rx, ry, rw, kSliderH, "Red", ch, &m.rgbBloodR, 0.f, 1.f, 0.01f);
+            ry += kSliderH;
+            std::snprintf(ch, sizeof ch, "%d", static_cast<int>(std::round(m.rgbBloodG * 255.f)));
+            SliderLine(dl, "rgb_blood_g", rx, ry, rw, kSliderH, "Green", ch, &m.rgbBloodG, 0.f, 1.f, 0.01f);
+            ry += kSliderH;
+            std::snprintf(ch, sizeof ch, "%d", static_cast<int>(std::round(m.rgbBloodB * 255.f)));
+            SliderLine(dl, "rgb_blood_b", rx, ry, rw, kSliderH, "Blue", ch, &m.rgbBloodB, 0.f, 1.f, 0.01f);
+        }
+    }
+    return y + h;
+}
+
 float DrawSettingsPage(ImDrawList* dl, UiModel& m, float ox, float oy, float cw) {
     const bool two = cw >= kTwoColumnFrom;
     const float colW = two ? (cw - kGap) * 0.5f : cw;
@@ -727,6 +729,7 @@ float DrawSettingsPage(ImDrawList* dl, UiModel& m, float ox, float oy, float cw)
     yl = SectionDeviceSpoofer(dl, ox, yl, colW) + kGap;
     float yr = two ? oy : yl;
     yr = SectionStatusLicense(dl, two ? xr : ox, yr, colW) + kGap;
+    yr = SectionBloodColor(dl, m, two ? xr : ox, yr, colW) + kGap;
     return std::max(yl, yr);
 }
 

@@ -87,6 +87,11 @@ void SaveUiPreferences(const UiModel& m) {
             @"espRange": @(m.espRange),
             @"screenCrosshair": @(m.screenCrosshair),
             @"hideInRecordings": @(m.hideInRecordings),
+            @"rgbBlood": @(m.rgbBlood),
+            @"rgbBloodRainbow": @(m.rgbBloodRainbow),
+            @"rgbBloodR": @(m.rgbBloodR),
+            @"rgbBloodG": @(m.rgbBloodG),
+            @"rgbBloodB": @(m.rgbBloodB),
         };
         [[NSUserDefaults standardUserDefaults] setObject:dict forKey:@"PoseidonHarikiPrefsV2"];
         [[NSUserDefaults standardUserDefaults] synchronize];
@@ -154,6 +159,11 @@ bool LoadUiPreferences(UiModel& m) {
         readFloat(@"espRange", m.espRange);
         readBool(@"screenCrosshair", m.screenCrosshair);
         readBool(@"hideInRecordings", m.hideInRecordings);
+        readBool(@"rgbBlood", m.rgbBlood);
+        readBool(@"rgbBloodRainbow", m.rgbBloodRainbow);
+        readFloat(@"rgbBloodR", m.rgbBloodR);
+        readFloat(@"rgbBloodG", m.rgbBloodG);
+        readFloat(@"rgbBloodB", m.rgbBloodB);
         return true;
     }
 }
