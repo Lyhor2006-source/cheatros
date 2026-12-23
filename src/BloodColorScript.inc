@@ -116,6 +116,22 @@ def _pb_blood_hide_sfx(sfx, emit=True):
     _PB_BLOOD_STATE['suppressed'] += 1
 
 
+def _pb_blood_is_active_sfx(sfx):
+    try:
+        get_st = getattr(sfx, 'get_state', None)
+        if callable(get_st):
+            st = int(get_st())
+            world_mod = sys.modules.get('world')
+            active_val = getattr(world_mod, 'FX_STATE_ACTIVE', 1) if world_mod is not None else 1
+            return st == int(active_val)
+    except Exception:
+        pass
+    try:
+        return bool(getattr(sfx, 'visible', False))
+    except Exception:
+        return False
+
+
 def _pb_blood_scan_active_sfx():
     world_mod = sys.modules.get('world')
     if world_mod is None:
@@ -131,8 +147,11 @@ def _pb_blood_scan_active_sfx():
             if sfx is None:
                 continue
             path = getattr(sfx, 'filename', None) or getattr(sfx, 'name', None) or ''
-            if _pb_blood_is_red_sfx(path):
-                _pb_blood_hide_sfx(sfx)
+            if not _pb_blood_is_red_sfx(path):
+                continue
+            if not _pb_blood_is_active_sfx(sfx):
+                continue
+            _pb_blood_hide_sfx(sfx, emit=True)
     except Exception as exc:
         _PB_BLOOD_STATE['error'] = 'Scan: %s' % str(exc)[:80]
 
