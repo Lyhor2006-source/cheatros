@@ -8,6 +8,8 @@
 #include <cstdio>
 #include <cstring>
 #include <string>
+#include <unordered_map>
+#include <vector>
 
 namespace Poseidon {
 
@@ -355,6 +357,88 @@ void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
         drawList->AddCircleFilled(ImVec2(cx, cy), 5.0f, kColAimLine, 16);
         drawList->AddCircle(bestAimPt, 5.5f, kColAimOutline, 16, 3.2f);
         drawList->AddCircle(bestAimPt, 5.5f, kColAimLine, 16, 1.8f);
+    }
+
+    if (cfg.rgbBlood) {
+        struct BloodDrop {
+            float vx, vy, radius;
+        };
+        struct BloodBurst {
+            float x, y, scale;
+            double birthSec;
+            float r, g, b;
+            BloodDrop drops[14];
+        };
+        static std::unordered_map<int, int> sPrevHp;
+        static std::vector<BloodBurst> sBursts;
+        static uint32_t sRng = 0x5A17C0DEu;
+        auto nextRand = []() -> float {
+            sRng = sRng * 1664525u + 1013904223u;
+            return static_cast<float>((sRng >> 8) & 0xFFFFu) / 65535.0f;
+        };
+        const double nowSec = ImGui::GetTime();
+        if (snap) {
+            std::unordered_map<int, int> curHp;
+            curHp.reserve(snap->entities.size());
+            for (const auto& e : snap->entities) {
+                curHp[e.id] = e.hp;
+                auto it = sPrevHp.find(e.id);
+                if (it != sPrevHp.end() && it->second > 0 && e.hp < it->second && e.onScreen) {
+                    const float boxH = std::clamp(std::fabs(e.feetY - e.headY), 16.0f, screenH * 0.65f);
+                    BloodBurst burst{};
+                    burst.x = (e.headX + e.feetX) * 0.5f;
+                    burst.y = e.headY + boxH * 0.30f;
+                    burst.scale = std::clamp(boxH / 70.0f, 0.45f, 2.2f);
+                    burst.birthSec = nowSec;
+                    if (cfg.rgbBloodRainbow) {
+                        const float h = static_cast<float>(std::fmod(nowSec * 0.65, 1.0));
+                        ImGui::ColorConvertHSVtoRGB(h, 1.0f, 1.0f, burst.r, burst.g, burst.b);
+                    } else {
+                        burst.r = std::clamp(cfg.rgbBloodR, 0.0f, 1.0f);
+                        burst.g = std::clamp(cfg.rgbBloodG, 0.0f, 1.0f);
+                        burst.b = std::clamp(cfg.rgbBloodB, 0.0f, 1.0f);
+                    }
+                    for (int i = 0; i < 14; ++i) {
+                        const float ang = nextRand() * 6.2831853f;
+                        const float spd = (35.0f + nextRand() * 115.0f) * burst.scale;
+                        burst.drops[i].vx = std::cos(ang) * spd;
+                        burst.drops[i].vy = std::sin(ang) * spd - 20.0f * burst.scale;
+                        burst.drops[i].radius = (2.2f + nextRand() * 4.8f) * burst.scale;
+                    }
+                    if (sBursts.size() >= 24) sBursts.erase(sBursts.begin());
+                    sBursts.push_back(burst);
+                }
+            }
+            sPrevHp.swap(curHp);
+        }
+        const double kLife = 0.44;
+        for (size_t i = 0; i < sBursts.size();) {
+            const double age = nowSec - sBursts[i].birthSec;
+            if (age < 0.0 || age >= kLife) {
+                sBursts.erase(sBursts.begin() + static_cast<ptrdiff_t>(i));
+                continue;
+            }
+            const auto& b = sBursts[i];
+            const float t = static_cast<float>(age / kLife);
+            const float fade = (1.0f - t) * (1.0f - t);
+            const int cr = static_cast<int>(b.r * 255.0f);
+            const int cg = static_cast<int>(b.g * 255.0f);
+            const int cb = static_cast<int>(b.b * 255.0f);
+            // Soft expanding RGB mist cloud
+            const float mistR = (10.0f + t * 34.0f) * b.scale;
+            drawList->AddCircleFilled(ImVec2(b.x, b.y), mistR, IM_COL32(cr, cg, cb, static_cast<int>(fade * 65.0f)), 24);
+            drawList->AddCircleFilled(ImVec2(b.x, b.y), mistR * 0.62f, IM_COL32(cr, cg, cb, static_cast<int>(fade * 125.0f)), 20);
+            drawList->AddCircleFilled(ImVec2(b.x, b.y), mistR * 0.30f, IM_COL32(cr, cg, cb, static_cast<int>(fade * 195.0f)), 16);
+            // Splatter droplets
+            const float dt = static_cast<float>(age);
+            for (const auto& d : b.drops) {
+                const float px = b.x + d.vx * dt;
+                const float py = b.y + d.vy * dt + 140.0f * b.scale * dt * dt;
+                const float rad = std::max(1.0f, d.radius * (1.0f - t * 0.45f));
+                drawList->AddCircleFilled(ImVec2(px, py), rad, IM_COL32(cr, cg, cb, static_cast<int>(fade * 235.0f)), 10);
+            }
+            ++i;
+        }
     }
 
     if (cfg.settingsCrosshair) {
