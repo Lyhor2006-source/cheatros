@@ -377,16 +377,17 @@ void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
             return static_cast<float>((sRng >> 8) & 0xFFFFu) / 65535.0f;
         };
         const double nowSec = ImGui::GetTime();
-        if (snap) {
+        if (!snap.entities.empty()) {
             std::unordered_map<int, int> curHp;
-            curHp.reserve(snap->entities.size());
-            for (const auto& e : snap->entities) {
-                curHp[e.id] = e.hp;
-                auto it = sPrevHp.find(e.id);
+            curHp.reserve(snap.entities.size());
+            for (const auto& e : snap.entities) {
+                if (!e.isEnemy || e.entityId == 0) continue;
+                curHp[e.entityId] = e.hp;
+                auto it = sPrevHp.find(e.entityId);
                 if (it != sPrevHp.end() && it->second > 0 && e.hp < it->second && e.onScreen) {
-                    const float boxH = std::clamp(std::fabs(e.feetY - e.headY), 16.0f, screenH * 0.65f);
+                    const float boxH = std::clamp(std::fabs(e.footY - e.headY), 16.0f, screenH * 0.65f);
                     BloodBurst burst{};
-                    burst.x = (e.headX + e.feetX) * 0.5f;
+                    burst.x = (e.headX + e.footX) * 0.5f;
                     burst.y = e.headY + boxH * 0.30f;
                     burst.scale = std::clamp(boxH / 70.0f, 0.45f, 2.2f);
                     burst.birthSec = nowSec;
