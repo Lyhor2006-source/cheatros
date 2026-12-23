@@ -361,14 +361,18 @@ void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
     }
 
     if (cfg.rgbBlood) {
-        struct BloodDrop {
-            float vx, vy, radius;
+        struct BloodPuff {
+            float ox, oy, vx, vy, r0, r1, shade;
+        };
+        struct BloodStreak {
+            float vx, vy, len, thick;
         };
         struct BloodBurst {
             float x, y, scale;
             double birthSec;
             float r, g, b;
-            BloodDrop drops[14];
+            BloodPuff puffs[10];
+            BloodStreak streaks[18];
         };
         static std::unordered_map<int, int> sPrevHp;
         static std::vector<BloodBurst> sBursts;
@@ -382,7 +386,7 @@ void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
             BloodBurst burst{};
             burst.x = bx;
             burst.y = by;
-            burst.scale = std::clamp(scale, 0.45f, 2.2f);
+            burst.scale = std::clamp(scale, 0.40f, 1.80f);
             burst.birthSec = nowSec;
             if (cfg.rgbBloodRainbow) {
                 const float h = static_cast<float>(std::fmod(nowSec * 0.65, 1.0));
@@ -392,21 +396,36 @@ void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
                 burst.g = std::clamp(cfg.rgbBloodG, 0.0f, 1.0f);
                 burst.b = std::clamp(cfg.rgbBloodB, 0.0f, 1.0f);
             }
-            for (int i = 0; i < 14; ++i) {
+            // Irregular wispy mist puffs (varied offset, speed, size, and dark/light shading)
+            for (int i = 0; i < 10; ++i) {
                 const float ang = nextRand() * 6.2831853f;
-                const float spd = (35.0f + nextRand() * 115.0f) * burst.scale;
-                burst.drops[i].vx = std::cos(ang) * spd;
-                burst.drops[i].vy = std::sin(ang) * spd - 20.0f * burst.scale;
-                burst.drops[i].radius = (2.2f + nextRand() * 4.8f) * burst.scale;
+                const float dist = (2.0f + nextRand() * 9.0f) * burst.scale;
+                const float spd = (12.0f + nextRand() * 48.0f) * burst.scale;
+                burst.puffs[i].ox = std::cos(ang) * dist;
+                burst.puffs[i].oy = std::sin(ang) * dist;
+                burst.puffs[i].vx = std::cos(ang) * spd;
+                burst.puffs[i].vy = std::sin(ang) * spd - 8.0f * burst.scale;
+                burst.puffs[i].r0 = (4.0f + nextRand() * 7.0f) * burst.scale;
+                burst.puffs[i].r1 = (12.0f + nextRand() * 18.0f) * burst.scale;
+                burst.puffs[i].shade = 0.55f + nextRand() * 0.45f;
             }
-            if (sBursts.size() >= 24) sBursts.erase(sBursts.begin());
+            // Fast fine blood spray streaks & micro-droplets
+            for (int i = 0; i < 18; ++i) {
+                const float ang = nextRand() * 6.2831853f;
+                const float spd = (55.0f + nextRand() * 145.0f) * burst.scale;
+                burst.streaks[i].vx = std::cos(ang) * spd;
+                burst.streaks[i].vy = std::sin(ang) * spd - 18.0f * burst.scale;
+                burst.streaks[i].len = (0.025f + nextRand() * 0.045f);
+                burst.streaks[i].thick = (1.1f + nextRand() * 1.9f) * burst.scale;
+            }
+            if (sBursts.size() >= 28) sBursts.erase(sBursts.begin());
             sBursts.push_back(burst);
         };
         // 1. Exact 3D bullet impact hits from shouji_xuewu.sfx (works on Training Dummies, Bots, and Players)
         std::vector<BloodHitEvent> sfxHits;
         PythonBridge::Instance().DrainBloodHits(sfxHits);
         for (const auto& ev : sfxHits) {
-            const float scale = std::clamp(22.0f / std::max(5.0f, ev.distance), 0.55f, 1.85f);
+            const float scale = std::clamp(18.0f / std::max(5.0f, ev.distance), 0.45f, 1.55f);
             spawnBurst(ev.x, ev.y, scale);
         }
         // 2. Fallback: enemy HP drops in live matches
@@ -419,12 +438,12 @@ void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
                 auto it = sPrevHp.find(e.entityId);
                 if (sfxHits.empty() && it != sPrevHp.end() && it->second > 0 && e.hp < it->second && e.onScreen) {
                     const float boxH = std::clamp(std::fabs(e.footY - e.headY), 16.0f, screenH * 0.65f);
-                    spawnBurst((e.headX + e.footX) * 0.5f, e.headY + boxH * 0.30f, boxH / 70.0f);
+                    spawnBurst((e.headX + e.footX) * 0.5f, e.headY + boxH * 0.30f, boxH / 80.0f);
                 }
             }
             sPrevHp.swap(curHp);
         }
-        const double kLife = 0.44;
+        const double kLife = 0.34;
         for (size_t i = 0; i < sBursts.size();) {
             const double age = nowSec - sBursts[i].birthSec;
             if (age < 0.0 || age >= kLife) {
@@ -433,22 +452,37 @@ void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
             }
             const auto& b = sBursts[i];
             const float t = static_cast<float>(age / kLife);
-            const float fade = (1.0f - t) * (1.0f - t);
-            const int cr = static_cast<int>(b.r * 255.0f);
-            const int cg = static_cast<int>(b.g * 255.0f);
-            const int cb = static_cast<int>(b.b * 255.0f);
-            // Soft expanding RGB mist cloud
-            const float mistR = (10.0f + t * 34.0f) * b.scale;
-            drawList->AddCircleFilled(ImVec2(b.x, b.y), mistR, IM_COL32(cr, cg, cb, static_cast<int>(fade * 65.0f)), 24);
-            drawList->AddCircleFilled(ImVec2(b.x, b.y), mistR * 0.62f, IM_COL32(cr, cg, cb, static_cast<int>(fade * 125.0f)), 20);
-            drawList->AddCircleFilled(ImVec2(b.x, b.y), mistR * 0.30f, IM_COL32(cr, cg, cb, static_cast<int>(fade * 195.0f)), 16);
-            // Splatter droplets
             const float dt = static_cast<float>(age);
-            for (const auto& d : b.drops) {
-                const float px = b.x + d.vx * dt;
-                const float py = b.y + d.vy * dt + 140.0f * b.scale * dt * dt;
-                const float rad = std::max(1.0f, d.radius * (1.0f - t * 0.45f));
-                drawList->AddCircleFilled(ImVec2(px, py), rad, IM_COL32(cr, cg, cb, static_cast<int>(fade * 235.0f)), 10);
+            const float easeOut = 1.0f - (1.0f - t) * (1.0f - t);
+            const float fade = (1.0f - t) * (1.0f - t);
+
+            // Layered wispy mist (feathered low-alpha rings so there are no hard circle edges)
+            for (const auto& p : b.puffs) {
+                const float px = b.x + p.ox + p.vx * dt * (1.0f - 0.35f * t);
+                const float py = b.y + p.oy + p.vy * dt + 28.0f * b.scale * dt * dt;
+                const float rad = p.r0 + (p.r1 - p.r0) * easeOut;
+                const int cr = static_cast<int>(b.r * p.shade * 255.0f);
+                const int cg = static_cast<int>(b.g * p.shade * 255.0f);
+                const int cb = static_cast<int>(b.b * p.shade * 255.0f);
+                drawList->AddCircleFilled(ImVec2(px, py), rad, IM_COL32(cr, cg, cb, static_cast<int>(fade * 24.0f)), 16);
+                drawList->AddCircleFilled(ImVec2(px, py), rad * 0.65f, IM_COL32(cr, cg, cb, static_cast<int>(fade * 38.0f)), 14);
+                drawList->AddCircleFilled(ImVec2(px, py), rad * 0.34f, IM_COL32(cr, cg, cb, static_cast<int>(fade * 52.0f)), 12);
+            }
+            // Crisp radial spray streaks & micro-droplets
+            const int sr = static_cast<int>(b.r * 255.0f);
+            const int sg = static_cast<int>(b.g * 255.0f);
+            const int sb = static_cast<int>(b.b * 255.0f);
+            const int dr = static_cast<int>(b.r * 165.0f);
+            const int dg = static_cast<int>(b.g * 165.0f);
+            const int db = static_cast<int>(b.b * 165.0f);
+            for (const auto& s : b.streaks) {
+                const float tHead = dt;
+                const float tTail = std::max(0.0f, dt - s.len);
+                const float grav = 165.0f * b.scale;
+                const ImVec2 head(b.x + s.vx * tHead, b.y + s.vy * tHead + grav * tHead * tHead);
+                const ImVec2 tail(b.x + s.vx * tTail, b.y + s.vy * tTail + grav * tTail * tTail);
+                drawList->AddLine(tail, head, IM_COL32(dr, dg, db, static_cast<int>(fade * 175.0f)), s.thick);
+                drawList->AddCircleFilled(head, std::max(0.9f, s.thick * 0.65f), IM_COL32(sr, sg, sb, static_cast<int>(fade * 215.0f)), 8);
             }
             ++i;
         }
