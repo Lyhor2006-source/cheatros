@@ -61,6 +61,11 @@ struct UiModel {
     float gunScale = 1.f;
     bool freezeThrownBombs = false;
     bool noGrass = false;
+    bool rgbBlood = false;
+    bool rgbBloodRainbow = false;
+    float rgbBloodR = 0.0f;
+    float rgbBloodG = 1.0f;
+    float rgbBloodB = 0.4f;
 
     // --- Settings tab ---
     bool espSpectatorCount = true;

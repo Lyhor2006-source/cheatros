@@ -14,6 +14,7 @@ INC_SCRIPTS = (
     (ROOT / "src" / "GunScaleScript.inc", "POSEIDON_GUN"),
     (ROOT / "src" / "LootEspScript.inc", "POSEIDON_LOOT"),
     (ROOT / "src" / "NoGrassScript.inc", "POSEIDON_NOGRASS"),
+    (ROOT / "src" / "BloodColorScript.inc", "POSEIDON_BLOOD"),
 )
 OUTPUT = ROOT / "src" / "RosPayloadData.cpp"
 

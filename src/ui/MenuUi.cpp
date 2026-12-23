@@ -261,7 +261,41 @@ float DrawMemoryPage(ImDrawList* dl, UiModel& m, float x, float y, float w) {
     SectionPanel(dl, x, envY, w, envH, "ENVIRONMENT");
     ToggleLine(dl, "no_grass", rx, envY + kPanelPad + kHeadingH,
                rw, kToggleH, "No Grass", &m.noGrass);
-    return envY + envH;
+
+    const float bloodY = envY + envH + kGap;
+    const bool showBloodRgb = m.rgbBlood && !m.rgbBloodRainbow;
+    const float bloodH = kPanelPad * 2.f + kHeadingH +
+                         kToggleH * (m.rgbBlood ? 2.f : 1.f) +
+                         (showBloodRgb ? kSliderH * 3.f : 0.f);
+    SectionPanel(dl, x, bloodY, w, bloodH, "BLOOD COLOR");
+    float by = bloodY + kPanelPad + kHeadingH;
+    ToggleLine(dl, "rgb_blood", rx, by, rw, kToggleH, "RGB Blood", &m.rgbBlood);
+    if (m.rgbBlood) {
+        // Live RGB preview dot next to section title
+        ImU32 swatchCol = m.rgbBloodRainbow
+            ? IM_COL32(static_cast<int>((0.5f + 0.5f * std::sin(ImGui::GetTime() * 4.0)) * 255.f),
+                       static_cast<int>((0.5f + 0.5f * std::sin(ImGui::GetTime() * 4.0 + 2.094)) * 255.f),
+                       static_cast<int>((0.5f + 0.5f * std::sin(ImGui::GetTime() * 4.0 + 4.188)) * 255.f), 255)
+            : IM_COL32(static_cast<int>(std::clamp(m.rgbBloodR, 0.f, 1.f) * 255.f),
+                       static_cast<int>(std::clamp(m.rgbBloodG, 0.f, 1.f) * 255.f),
+                       static_cast<int>(std::clamp(m.rgbBloodB, 0.f, 1.f) * 255.f), 255);
+        dl->AddCircleFilled(ImVec2(x + w - kPanelPad - 8.f, bloodY + kPanelPad + 7.f), 6.f, swatchCol);
+        by += kToggleH;
+        ToggleLine(dl, "rgb_blood_rainbow", rx, by, rw, kToggleH, "Rainbow Mode", &m.rgbBloodRainbow);
+        if (showBloodRgb) {
+            by += kToggleH;
+            char ch[16];
+            std::snprintf(ch, sizeof ch, "%d", static_cast<int>(std::round(m.rgbBloodR * 255.f)));
+            SliderLine(dl, "rgb_blood_r", rx, by, rw, kSliderH, "Red", ch, &m.rgbBloodR, 0.f, 1.f, 0.01f);
+            by += kSliderH;
+            std::snprintf(ch, sizeof ch, "%d", static_cast<int>(std::round(m.rgbBloodG * 255.f)));
+            SliderLine(dl, "rgb_blood_g", rx, by, rw, kSliderH, "Green", ch, &m.rgbBloodG, 0.f, 1.f, 0.01f);
+            by += kSliderH;
+            std::snprintf(ch, sizeof ch, "%d", static_cast<int>(std::round(m.rgbBloodB * 255.f)));
+            SliderLine(dl, "rgb_blood_b", rx, by, rw, kSliderH, "Blue", ch, &m.rgbBloodB, 0.f, 1.f, 0.01f);
+        }
+    }
+    return bloodY + bloodH;
 }
 
 float DrawEspPage(ImDrawList* dl, UiModel& m, float ox, float oy, float cw) {
@@ -749,6 +783,11 @@ void SyncModelToCheatConfig(const UiModel& m) {
     cfg.gunScaleEnabled = m.gunScaleEnabled;
     cfg.freezeThrownBombs = m.freezeThrownBombs;
     cfg.noGrass = m.noGrass;
+    cfg.rgbBlood = m.rgbBlood;
+    cfg.rgbBloodRainbow = m.rgbBloodRainbow;
+    cfg.rgbBloodR = m.rgbBloodR;
+    cfg.rgbBloodG = m.rgbBloodG;
+    cfg.rgbBloodB = m.rgbBloodB;
     cfg.espBoxStyle   = m.espBoxStyle;
     cfg.espLineOrigin = m.espLineOrigin;
     cfg.espLineHeight = m.espLineHeight;

@@ -301,6 +301,7 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
         bool enemyModelScaleEnabled, playerModelScaleEnabled;
         bool freezeThrownBombs;
         bool noGrass;
+        bool rgbBlood, rgbBloodRainbow;
         bool gunScaleEnabled;
         bool lootEsp;
         int aimTriggerMode, aimBoneMode, aimSilentTargetId;
@@ -308,6 +309,7 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
         float enemyModelScale, playerModelScale;
         float gunScale;
         float espRange;
+        float rgbBloodR, rgbBloodG, rgbBloodB;
         float screenW, screenH, scaleX, scaleY;
         bool operator==(const CfgSig& o) const { return std::memcmp(this, &o, sizeof(CfgSig)) == 0; }
     };
@@ -343,6 +345,11 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
     sig.playerModelScaleEnabled = cfg.playerModelScaleEnabled;
     sig.freezeThrownBombs = cfg.freezeThrownBombs;
     sig.noGrass = cfg.noGrass;
+    sig.rgbBlood = cfg.rgbBlood;
+    sig.rgbBloodRainbow = cfg.rgbBloodRainbow;
+    sig.rgbBloodR = cfg.rgbBloodR;
+    sig.rgbBloodG = cfg.rgbBloodG;
+    sig.rgbBloodB = cfg.rgbBloodB;
     sig.gunScaleEnabled = cfg.gunScaleEnabled;
     sig.gunScale = cfg.gunScale;
     sig.lootEsp = cfg.lootEsp;
