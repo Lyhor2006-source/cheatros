@@ -52,13 +52,16 @@ def _pb_blood_emit_hit(sfx):
         pos = getattr(sfx, 'world_position', None) or getattr(sfx, 'position', None)
         if pos is None:
             return
+        # Skip unpositioned SFX at origin (0,0,0) right after world.sfx() creation.
+        if abs(float(pos.x)) < 1e-3 and abs(float(pos.y)) < 1e-3 and abs(float(pos.z)) < 1e-3:
+            return
         w2s = globals().get('_pb_w2s_get')
         if not callable(w2s):
             return
         mode, project = w2s()
         if mode < 1 or not callable(project):
             return
-        proj = project(float(pos.x), float(pos.y), float(pos.z))
+        proj = project(pos)
         if not proj:
             return
         sx, sy = float(proj[0]), float(proj[1])
@@ -92,10 +95,11 @@ def _pb_blood_emit_hit(sfx):
         _PB_BLOOD_STATE['error'] = 'Emit: %s' % str(exc)[:80]
 
 
-def _pb_blood_hide_sfx(sfx):
+def _pb_blood_hide_sfx(sfx, emit=True):
     if sfx is None:
         return
-    _pb_blood_emit_hit(sfx)
+    if emit:
+        _pb_blood_emit_hit(sfx)
     try:
         sfx.visible = False
     except Exception:
@@ -104,10 +108,11 @@ def _pb_blood_hide_sfx(sfx):
         sfx.alpha_percent = 0.0
     except Exception:
         pass
-    try:
-        sfx.shutdown(True)
-    except Exception:
-        pass
+    if emit:
+        try:
+            sfx.shutdown(True)
+        except Exception:
+            pass
     _PB_BLOOD_STATE['suppressed'] += 1
 
 
@@ -146,7 +151,8 @@ def _pb_blood_install_hooks():
         def wrapped(path, *args, **kwargs):
             sfx = orig(path, *args, **kwargs)
             if _PB_BLOOD_STATE['enabled'] and _pb_blood_is_red_sfx(path):
-                _pb_blood_hide_sfx(sfx)
+                # Hide immediately, let _pb_blood_scan_active_sfx emit once positioned.
+                _pb_blood_hide_sfx(sfx, emit=False)
             return sfx
         wrapped._poseidon_blood = True
         return wrapped
