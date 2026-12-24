@@ -105,7 +105,7 @@ def _pb_blood_spawn_3d(pos, mode):
         _PB_BLOOD_STATE['error'] = 'Spawn3D: %s' % str(exc)[:80]
 
 
-def _pb_blood_cleanup_spawned():
+def _pb_blood_cleanup_spawned(force_all=False):
     spawned = _PB_BLOOD_STATE['spawned']
     if not spawned:
         return
@@ -121,7 +121,7 @@ def _pb_blood_cleanup_spawned():
                 scene = None
     keep = []
     for ts, obj in spawned:
-        if now - ts >= 0.65:
+        if force_all or (now - ts >= 0.65):
             try:
                 obj.visible = False
             except Exception:
@@ -288,16 +288,18 @@ def _pb_blood_restore_default():
 def _pb_blood_tick():
     delay = 0.25
     try:
-        _pb_blood_install_hooks()
-        _pb_blood_cleanup_spawned()
         prev_mode = _PB_BLOOD_STATE['mode']
         mode = _pb_blood_mode()
+        if mode != prev_mode:
+            _pb_blood_cleanup_spawned(force_all=True)
+            if mode == 0:
+                _pb_blood_restore_default()
+        else:
+            _pb_blood_cleanup_spawned(force_all=False)
         _PB_BLOOD_STATE['mode'] = mode
         if mode:
             _pb_blood_scan_pooled(mode)
             delay = 0.016
-        elif prev_mode != 0:
-            _pb_blood_restore_default()
     except Exception as exc:
         _PB_BLOOD_STATE['error'] = 'Tick: %s' % str(exc)[:80]
     try:
