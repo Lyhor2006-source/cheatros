@@ -258,16 +258,46 @@ def _pb_blood_install_hooks():
         _PB_BLOOD_STATE['hooked'] = True
 
 
+def _pb_blood_restore_default():
+    _PB_BLOOD_STATE['dead_state'].clear()
+    world_mod = sys.modules.get('world')
+    if world_mod is None:
+        return
+    get_all = getattr(world_mod, 'get_all_sfx', None)
+    if not callable(get_all):
+        return
+    try:
+        for sfx in (get_all() or ()):
+            if sfx is None:
+                continue
+            path = getattr(sfx, 'filename', None) or getattr(sfx, 'name', None) or ''
+            if not _pb_blood_is_default_sfx(path):
+                continue
+            try:
+                sfx.visible = True
+            except Exception:
+                pass
+            try:
+                sfx.alpha_percent = 1.0
+            except Exception:
+                pass
+    except Exception:
+        pass
+
+
 def _pb_blood_tick():
     delay = 0.25
     try:
         _pb_blood_install_hooks()
         _pb_blood_cleanup_spawned()
+        prev_mode = _PB_BLOOD_STATE['mode']
         mode = _pb_blood_mode()
         _PB_BLOOD_STATE['mode'] = mode
         if mode:
             _pb_blood_scan_pooled(mode)
             delay = 0.016
+        elif prev_mode != 0:
+            _pb_blood_restore_default()
     except Exception as exc:
         _PB_BLOOD_STATE['error'] = 'Tick: %s' % str(exc)[:80]
     try:
