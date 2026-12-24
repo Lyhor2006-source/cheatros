@@ -686,102 +686,13 @@ float SectionDeviceSpoofer(ImDrawList* dl, float x, float y, float w) {
 
 float SectionBloodColor(ImDrawList* dl, UiModel& m, float x, float y, float w) {
     const float rx = x + kPanelPad, rw = w - kPanelPad * 2.f;
-    const bool showPicker = m.rgbBlood && !m.rgbBloodRainbow;
-    const float svH = 112.f;
-    const float hueH = 22.f;
-    const float pickerGap = 10.f;
-    const float pickerBlockH = showPicker ? (6.f + svH + pickerGap + hueH + 6.f) : 0.f;
-    const float h = kPanelPad * 2.f + kHeadingH +
-                    kToggleH * (m.rgbBlood ? 2.f : 1.f) + pickerBlockH;
-    SectionPanel(dl, x, y, w, h, "BLOOD COLOR");
-    float ry = y + kPanelPad + kHeadingH;
-    ToggleLine(dl, "rgb_blood", rx, ry, rw, kToggleH, "Blood Color", &m.rgbBlood);
-    if (m.rgbBlood) {
-        ImU32 swatchCol = m.rgbBloodRainbow
-            ? IM_COL32(static_cast<int>((0.5f + 0.5f * std::sin(ImGui::GetTime() * 4.0)) * 255.f),
-                       static_cast<int>((0.5f + 0.5f * std::sin(ImGui::GetTime() * 4.0 + 2.094)) * 255.f),
-                       static_cast<int>((0.5f + 0.5f * std::sin(ImGui::GetTime() * 4.0 + 4.188)) * 255.f), 255)
-            : IM_COL32(static_cast<int>(std::clamp(m.rgbBloodR, 0.f, 1.f) * 255.f),
-                       static_cast<int>(std::clamp(m.rgbBloodG, 0.f, 1.f) * 255.f),
-                       static_cast<int>(std::clamp(m.rgbBloodB, 0.f, 1.f) * 255.f), 255);
-        dl->AddCircleFilled(ImVec2(x + w - kPanelPad - 8.f, y + kPanelPad + 7.f), 6.f, swatchCol);
-        ry += kToggleH;
-        ToggleLine(dl, "rgb_blood_rainbow", rx, ry, rw, kToggleH, "Rainbow Mode", &m.rgbBloodRainbow);
-        if (showPicker) {
-            ry += kToggleH + 6.f;
-            static float sHue = 0.38f, sSat = 1.f, sVal = 1.f;
-            static bool sHsvInit = false;
-            float curH = 0.f, curS = 0.f, curV = 0.f;
-            ImGui::ColorConvertRGBtoHSV(
-                std::clamp(m.rgbBloodR, 0.f, 1.f),
-                std::clamp(m.rgbBloodG, 0.f, 1.f),
-                std::clamp(m.rgbBloodB, 0.f, 1.f),
-                curH, curS, curV);
-            if (!sHsvInit) {
-                sHue = curH; sSat = curS; sVal = curV;
-                sHsvInit = true;
-            } else {
-                // Keep sHue stable when sSat/sVal is near 0, otherwise sync external loads.
-                if (curS > 0.01f && curV > 0.01f) sHue = curH;
-                sSat = curS;
-                sVal = curV;
-            }
-
-            // 1. 2D Saturation / Value square
-            const ImVec2 svMin(rx, ry);
-            const ImVec2 svMax(rx + rw, ry + svH);
-            float hr = 1.f, hg = 0.f, hb = 0.f;
-            ImGui::ColorConvertHSVtoRGB(sHue, 1.f, 1.f, hr, hg, hb);
-            const ImU32 pureHue = IM_COL32(static_cast<int>(hr * 255.f), static_cast<int>(hg * 255.f), static_cast<int>(hb * 255.f), 255);
-            dl->AddRectFilledMultiColor(svMin, svMax, IM_COL32(255, 255, 255, 255), pureHue, pureHue, IM_COL32(255, 255, 255, 255));
-            dl->AddRectFilledMultiColor(svMin, svMax, IM_COL32(0, 0, 0, 0), IM_COL32(0, 0, 0, 0), IM_COL32(0, 0, 0, 255), IM_COL32(0, 0, 0, 255));
-            dl->AddRect(svMin, svMax, col::PanelBorder, 4.f);
-
-            ImGui::SetCursorScreenPos(svMin);
-            ImGui::InvisibleButton("##blood_sv", ImVec2(rw, svH));
-            if (ImGui::IsItemActive()) {
-                ImVec2 mp = ImGui::GetIO().MousePos;
-                sSat = std::clamp((mp.x - svMin.x) / std::max(1.f, rw), 0.f, 1.f);
-                sVal = std::clamp(1.f - (mp.y - svMin.y) / std::max(1.f, svH), 0.f, 1.f);
-                ImGui::ColorConvertHSVtoRGB(sHue, sSat, sVal, m.rgbBloodR, m.rgbBloodG, m.rgbBloodB);
-            }
-            const ImVec2 dotPos(svMin.x + sSat * rw, svMin.y + (1.f - sVal) * svH);
-            dl->AddCircle(dotPos, 7.f, IM_COL32(0, 0, 0, 220), 16, 2.5f);
-            dl->AddCircle(dotPos, 5.5f, IM_COL32(255, 255, 255, 255), 16, 2.f);
-
-            // 2. Horizontal Rainbow Hue bar
-            ry += svH + pickerGap;
-            const ImVec2 hueMin(rx, ry);
-            const ImVec2 hueMax(rx + rw, ry + hueH);
-            static const ImU32 kHueCols[7] = {
-                IM_COL32(255, 0, 0, 255),
-                IM_COL32(255, 255, 0, 255),
-                IM_COL32(0, 255, 0, 255),
-                IM_COL32(0, 255, 255, 255),
-                IM_COL32(0, 0, 255, 255),
-                IM_COL32(255, 0, 255, 255),
-                IM_COL32(255, 0, 0, 255)
-            };
-            const float segW = rw / 6.f;
-            for (int i = 0; i < 6; ++i) {
-                ImVec2 a(hueMin.x + segW * static_cast<float>(i), hueMin.y);
-                ImVec2 b(hueMin.x + segW * static_cast<float>(i + 1), hueMax.y);
-                dl->AddRectFilledMultiColor(a, b, kHueCols[i], kHueCols[i + 1], kHueCols[i + 1], kHueCols[i]);
-            }
-            dl->AddRect(hueMin, hueMax, col::PanelBorder, 4.f);
-
-            ImGui::SetCursorScreenPos(hueMin);
-            ImGui::InvisibleButton("##blood_hue", ImVec2(rw, hueH));
-            if (ImGui::IsItemActive()) {
-                ImVec2 mp = ImGui::GetIO().MousePos;
-                sHue = std::clamp((mp.x - hueMin.x) / std::max(1.f, rw), 0.f, 0.999f);
-                ImGui::ColorConvertHSVtoRGB(sHue, sSat, sVal, m.rgbBloodR, m.rgbBloodG, m.rgbBloodB);
-            }
-            const float hx = hueMin.x + sHue * rw;
-            dl->AddRectFilled(ImVec2(hx - 3.f, hueMin.y - 2.f), ImVec2(hx + 3.f, hueMax.y + 2.f), IM_COL32(255, 255, 255, 255), 2.f);
-            dl->AddRect(ImVec2(hx - 3.f, hueMin.y - 2.f), ImVec2(hx + 3.f, hueMax.y + 2.f), IM_COL32(0, 0, 0, 200), 2.f);
-        }
-    }
+    const float h = kPanelPad * 2.f + kHeadingH + kDropdownH;
+    SectionPanel(dl, x, y, w, h, "HIT EFFECT (3D)");
+    const float ry = y + kPanelPad + kHeadingH;
+    constexpr int kHitEffectCount = static_cast<int>(sizeof(UiModel::kHitEffectModes) / sizeof(UiModel::kHitEffectModes[0]));
+    m.hitEffectMode = std::clamp(m.hitEffectMode, 0, kHitEffectCount - 1);
+    DropdownField(dl, "hit_effect_mode", rx, ry, rw, kDropdownH, "Blood / Hit Effect",
+                  UiModel::kHitEffectModes, kHitEffectCount, &m.hitEffectMode);
     return y + h;
 }
 
@@ -851,11 +762,7 @@ void SyncModelToCheatConfig(const UiModel& m) {
     cfg.gunScaleEnabled = m.gunScaleEnabled;
     cfg.freezeThrownBombs = m.freezeThrownBombs;
     cfg.noGrass = m.noGrass;
-    cfg.rgbBlood = m.rgbBlood;
-    cfg.rgbBloodRainbow = m.rgbBloodRainbow;
-    cfg.rgbBloodR = m.rgbBloodR;
-    cfg.rgbBloodG = m.rgbBloodG;
-    cfg.rgbBloodB = m.rgbBloodB;
+    cfg.hitEffectMode = m.hitEffectMode;
     cfg.espBoxStyle   = m.espBoxStyle;
     cfg.espLineOrigin = m.espLineOrigin;
     cfg.espLineHeight = m.espLineHeight;

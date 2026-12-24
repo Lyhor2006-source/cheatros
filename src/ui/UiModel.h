@@ -61,11 +61,23 @@ struct UiModel {
     float gunScale = 1.f;
     bool freezeThrownBombs = false;
     bool noGrass = false;
-    bool rgbBlood = false;
-    bool rgbBloodRainbow = false;
-    float rgbBloodR = 0.0f;
-    float rgbBloodG = 1.0f;
-    float rgbBloodB = 0.4f;
+    int hitEffectMode = 0;
+
+    static constexpr const char* kHitEffectModes[] = {
+        "Default (Red Blood)",
+        "Ice Wrath (M14EBR)",
+        "Green Flame Dragon",
+        "Green Blood (VN)",
+        "Sakura Pink",
+        "Galaxy Nebula",
+        "Atomic Gold (M4A1)",
+        "Snow Queen (Ice)",
+        "Water Splash",
+        "Neon Bio",
+        "Christmas (AKM)",
+        "Rose Petals",
+        "Soundwave (MP7)"
+    };
 
     // --- Settings tab ---
     bool espSpectatorCount = true;

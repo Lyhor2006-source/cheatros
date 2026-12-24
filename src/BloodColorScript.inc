@@ -1,123 +1,131 @@
 R"POSEIDON_BLOOD(
 # -*- coding: utf-8 -*-
-# ROS Hariki iOS v155: Suppress red shouji_xuewu.sfx and emit exact 3D hit points for RGB blood.
+# ROS Hariki iOS v155: Real 3D Hit Effect replacer using verified BulletSfxDict .sfx paths.
 import BigWorld
-import math
 import os
 import sys
 import time
 
 _PB_BLOOD_STATE = globals().setdefault('_PB_BLOOD_STATE', {
-    'enabled': False, 'hooked': False, 'suppressed': 0, 'seq': 0,
-    'seen_sfx': {}, 'dead_state': {}, 'hits': [], 'error': ''})
+    'mode': 0, 'hooked': False, 'swapped': 0, 'dead_state': {}, 'spawned': [], 'error': ''})
 _PB_BLOOD_STATE.setdefault('dead_state', {})
+_PB_BLOOD_STATE.setdefault('spawned', [])
 
-_PB_BLOOD_SFX_KEYS = ('shouji_xuewu', 'blood_01')
-_PB_BLOOD_HITS_PATH = os.path.join(_POSEIDON_DIR, '.blood_hits.txt')
+# Verified from assets.npk (BulletSfxDict): (otheravatar_sfx, ownavatar_sfx)
+_PB_HIT_SFX_PRESETS = {
+    1: ('effect/fx/weapon/bq_m14xuetielong_shouji01_s.sfx', 'effect/fx/weapon/bq_m14xuetielong_shouji01.sfx'),
+    2: ('effect/fx/weapon/lvyanjulong/bq_lvyanjulong_shouji01_s.sfx', 'effect/fx/weapon/lvyanjulong/bq_lvyanjulong_shouji01.sfx'),
+    3: ('effect/fx/character/shouji_xuewu_vn.sfx', 'effect/fx/character/shouji_xuewu_s_vn.sfx'),
+    4: ('effect/fx/weapon/cfq_03_yinghua_shouji_xuewu.sfx', 'effect/fx/weapon/cfq_03_yinghua_shouji_xuewu.sfx'),
+    5: ('effect/fx/weapon/new_gun/xingkongyinhe/xingkongyinhe_shouji01_s.sfx', 'effect/fx/weapon/new_gun/xingkongyinhe/xingkongyinhe_shouji01.sfx'),
+    6: ('effect/fx/weapon/bq_yuanziliebian_shouji01_s.sfx', 'effect/fx/weapon/bq_yuanziliebian_shouji01.sfx'),
+    7: ('effect/fx/weapon/new_gun/jjq_jianyuqiang/jianyuqiang_shouji01_s.sfx', 'effect/fx/weapon/new_gun/jjq_jianyuqiang/jianyuqiang_shouji01.sfx'),
+    8: ('effect/fx/weapon/new_gun/shuiqiangpp19/cfq_shuiqiang_shouji01_s.sfx', 'effect/fx/weapon/new_gun/shuiqiangpp19/cfq_shuiqiang_shouji01.sfx'),
+    9: ('effect/fx/weapon/bq_lvjianshenghua_shouji01.sfx', 'effect/fx/weapon/bq_lvjianshenghua_shouji01_s.sfx'),
+    10: ('effect/fx/weapon/bq_shengdanjieqiang_shouji01_s.sfx', 'effect/fx/weapon/bq_shengdanjieqiang_shouji01.sfx'),
+    11: ('effect/fx/weapon/new_gun/qingrenjiechuizi/chuizi_shouji01_s.sfx', 'effect/fx/weapon/new_gun/qingrenjiechuizi/chuizi_shouji01.sfx'),
+    12: ('effect/fx/weapon/new_gun/laba_mp7/labaqiang_mp7_shouji01_s.sfx', 'effect/fx/weapon/new_gun/laba_mp7/labaqiang_mp7_shouji01.sfx'),
+}
+
+_PB_BLOOD_ORIG = ('shouji_xuewu.sfx', 'shouji_xuewu_s.sfx', 'shouji_xuewu_vn.sfx', 'shouji_xuewu_s_vn.sfx')
 
 
-def _pb_blood_enabled():
+def _pb_blood_mode():
     try:
         with open(os.path.join(_POSEIDON_DIR, 'aim_cfg.txt')) as stream:
             c = stream.read().split()
         if len(c) < 79 or not 0.0 <= time.time() - float(c[42]) <= 5.0:
-            return False
-        return float(c[78]) >= 0.5
+            return 0
+        m = int(round(float(c[78])))
+        return m if m in _PB_HIT_SFX_PRESETS else 0
     except Exception:
-        return False
+        return 0
 
 
-def _pb_blood_is_red_sfx(path):
+def _pb_blood_is_default_sfx(path):
     if not path:
         return False
     try:
         low = str(path).lower().replace('\\', '/')
     except Exception:
         return False
-    for key in _PB_BLOOD_SFX_KEYS:
-        if key in low:
+    for name in _PB_BLOOD_ORIG:
+        if low.endswith(name):
             return True
     return False
 
 
-def _pb_blood_emit_hit(sfx):
-    now = time.time()
-    sid = id(sfx)
-    prev = _PB_BLOOD_STATE['seen_sfx'].get(sid, 0.0)
-    if now - prev < 0.04:
+def _pb_blood_remap_path(path, mode):
+    pair = _PB_HIT_SFX_PRESETS.get(mode)
+    if not pair:
+        return path
+    low = str(path).lower().replace('\\', '/')
+    return pair[1] if '_s.' in low or '_s_' in low else pair[0]
+
+
+def _pb_blood_spawn_3d(pos, mode):
+    pair = _PB_HIT_SFX_PRESETS.get(mode)
+    if not pair or pos is None:
         return
-    _PB_BLOOD_STATE['seen_sfx'][sid] = now
-    if len(_PB_BLOOD_STATE['seen_sfx']) > 256:
-        _PB_BLOOD_STATE['seen_sfx'] = {k: v for k, v in _PB_BLOOD_STATE['seen_sfx'].items() if now - v < 2.0}
+    world_mod = sys.modules.get('world')
+    if world_mod is None:
+        return
     try:
-        pos = getattr(sfx, 'world_position', None) or getattr(sfx, 'position', None)
-        if pos is None:
+        scene = None
+        get_sc = getattr(world_mod, 'get_active_scene', None)
+        if callable(get_sc):
+            scene = get_sc()
+        if scene is None:
             return
-        # Skip unpositioned SFX at origin (0,0,0) right after world.sfx() creation.
-        if abs(float(pos.x)) < 1e-3 and abs(float(pos.y)) < 1e-3 and abs(float(pos.z)) < 1e-3:
+        orig_ctor = _PB_BLOOD_STATE.get('orig_sfx') or getattr(world_mod, 'sfx', None)
+        if not callable(orig_ctor):
             return
-        w2s = globals().get('_pb_w2s_get')
-        if not callable(w2s):
+        new_sfx = orig_ctor(pair[0])
+        if new_sfx is None:
             return
-        mode, project = w2s()
-        if mode < 1 or not callable(project):
-            return
-        proj = project(pos)
-        if not proj:
-            return
-        sx, sy = float(proj[0]), float(proj[1])
-        if math.isnan(sx) or math.isnan(sy) or math.isinf(sx) or math.isinf(sy):
-            return
-        dist = 15.0
-        local = BigWorld.player()
-        if local is not None:
-            lp = getattr(local, 'position', None)
-            if lp is not None:
-                dx = float(pos.x) - float(lp.x)
-                dy = float(pos.y) - float(lp.y)
-                dz = float(pos.z) - float(lp.z)
-                dist = max(1.0, math.sqrt(dx * dx + dy * dy + dz * dz) * 0.1)
-        _PB_BLOOD_STATE['seq'] += 1
-        _PB_BLOOD_STATE['hits'].append((_PB_BLOOD_STATE['seq'], int(mode), sx, sy, dist, now))
-        _PB_BLOOD_STATE['hits'] = [h for h in _PB_BLOOD_STATE['hits'][-24:] if now - h[5] <= 1.0]
-        tmp = _PB_BLOOD_HITS_PATH + '.new'
-        with open(tmp, 'w') as f:
-            for h in _PB_BLOOD_STATE['hits']:
-                f.write('%d %d %.4f %.4f %.2f\n' % (h[0], h[1], h[2], h[3], h[4]))
         try:
-            os.rename(tmp, _PB_BLOOD_HITS_PATH)
-        except OSError:
+            new_sfx.world_position = pos
+        except Exception:
             try:
-                os.remove(_PB_BLOOD_HITS_PATH)
-            except OSError:
+                new_sfx.position = pos
+            except Exception:
                 pass
-            os.rename(tmp, _PB_BLOOD_HITS_PATH)
-    except Exception as exc:
-        _PB_BLOOD_STATE['error'] = 'Emit: %s' % str(exc)[:80]
-
-
-def _pb_blood_hide_sfx(sfx, emit=True):
-    if sfx is None:
-        return
-    if emit:
-        _pb_blood_emit_hit(sfx)
-    try:
-        sfx.visible = False
-    except Exception:
-        pass
-    try:
-        sfx.alpha_percent = 0.0
-    except Exception:
-        pass
-    if emit:
         try:
-            sfx.shutdown(True)
+            scene.add_object(new_sfx)
         except Exception:
             pass
-    _PB_BLOOD_STATE['suppressed'] += 1
+        try:
+            new_sfx.restart()
+        except Exception:
+            pass
+        now = time.time()
+        _PB_BLOOD_STATE['spawned'].append((now, new_sfx))
+        _PB_BLOOD_STATE['swapped'] += 1
+    except Exception as exc:
+        _PB_BLOOD_STATE['error'] = 'Spawn3D: %s' % str(exc)[:80]
 
 
-def _pb_blood_scan_active_sfx():
+def _pb_blood_cleanup_spawned():
+    spawned = _PB_BLOOD_STATE['spawned']
+    if not spawned:
+        return
+    now = time.time()
+    keep = []
+    for ts, obj in spawned:
+        if now - ts >= 1.5:
+            try:
+                obj.destroy()
+            except Exception:
+                try:
+                    obj.shutdown(True)
+                except Exception:
+                    pass
+        else:
+            keep.append((ts, obj))
+    _PB_BLOOD_STATE['spawned'] = keep
+
+
+def _pb_blood_scan_pooled(mode):
     world_mod = sys.modules.get('world')
     if world_mod is None:
         return
@@ -134,26 +142,36 @@ def _pb_blood_scan_active_sfx():
             if sfx is None:
                 continue
             path = getattr(sfx, 'filename', None) or getattr(sfx, 'name', None) or ''
-            if not _pb_blood_is_red_sfx(path):
+            if not _pb_blood_is_default_sfx(path):
                 continue
             sid = id(sfx)
             alive_ids.add(sid)
             pos = getattr(sfx, 'world_position', None) or getattr(sfx, 'position', None)
             if pos is None:
                 continue
-            px, py, pz = float(pos.x), float(pos.y), float(pos.z)
-            if abs(px) < 1e-3 and abs(py) < 1e-3 and abs(pz) < 1e-3:
+            if abs(float(pos.x)) < 1e-3 and abs(float(pos.y)) < 1e-3 and abs(float(pos.z)) < 1e-3:
                 continue
             get_st = getattr(sfx, 'get_state', None)
             cur_st = int(get_st()) if callable(get_st) else None
             prev_dead = dead_state.get(sid)
-            # Trigger if never shut down yet, OR if the game restarted this pooled SFX (state changed from dead_state)
             if prev_dead is None or (cur_st is not None and cur_st != prev_dead):
-                _pb_blood_hide_sfx(sfx, emit=True)
+                try:
+                    sfx.visible = False
+                except Exception:
+                    pass
+                try:
+                    sfx.alpha_percent = 0.0
+                except Exception:
+                    pass
+                try:
+                    sfx.shutdown(True)
+                except Exception:
+                    pass
                 try:
                     dead_state[sid] = int(get_st()) if callable(get_st) else -999
                 except Exception:
                     dead_state[sid] = -999
+                _pb_blood_spawn_3d(pos, mode)
         if len(dead_state) > 128:
             for k in list(dead_state.keys()):
                 if k not in alive_ids:
@@ -174,37 +192,37 @@ def _pb_blood_install_hooks():
 
     def _wrap_sync(orig):
         def wrapped(path, *args, **kwargs):
-            sfx = orig(path, *args, **kwargs)
-            if _PB_BLOOD_STATE['enabled'] and _pb_blood_is_red_sfx(path):
-                # Hide immediately, let _pb_blood_scan_active_sfx emit once positioned.
-                _pb_blood_hide_sfx(sfx, emit=False)
-            return sfx
-        wrapped._poseidon_blood = True
+            mode = _PB_BLOOD_STATE['mode']
+            if mode and _pb_blood_is_default_sfx(path):
+                path = _pb_blood_remap_path(path, mode)
+                _PB_BLOOD_STATE['swapped'] += 1
+            return orig(path, *args, **kwargs)
+        wrapped._poseidon_blood3d = True
         return wrapped
 
     def _wrap_async(orig):
         def wrapped(path, cb=None, *args, **kwargs):
-            if _PB_BLOOD_STATE['enabled'] and _pb_blood_is_red_sfx(path):
-                if callable(cb):
-                    def _cb(sfx, *cargs, **ckwargs):
-                        _pb_blood_hide_sfx(sfx)
-                        return cb(sfx, *cargs, **ckwargs)
-                    return orig(path, _cb, *args, **kwargs)
+            mode = _PB_BLOOD_STATE['mode']
+            if mode and _pb_blood_is_default_sfx(path):
+                path = _pb_blood_remap_path(path, mode)
+                _PB_BLOOD_STATE['swapped'] += 1
             return orig(path, cb, *args, **kwargs)
-        wrapped._poseidon_blood = True
+        wrapped._poseidon_blood3d = True
         return wrapped
 
     hooked_any = False
     for name in ('sfx', 'create_sfx'):
         orig = getattr(world_mod, name, None)
-        if callable(orig) and not getattr(orig, '_poseidon_blood', False):
+        if callable(orig) and not getattr(orig, '_poseidon_blood3d', False):
+            if name == 'sfx':
+                _PB_BLOOD_STATE['orig_sfx'] = orig
             try:
                 setattr(world_mod, name, _wrap_sync(orig))
                 hooked_any = True
             except Exception:
                 pass
     orig_async = getattr(world_mod, 'create_sfx_async', None)
-    if callable(orig_async) and not getattr(orig_async, '_poseidon_blood', False):
+    if callable(orig_async) and not getattr(orig_async, '_poseidon_blood3d', False):
         try:
             setattr(world_mod, 'create_sfx_async', _wrap_async(orig_async))
             hooked_any = True
@@ -218,10 +236,11 @@ def _pb_blood_tick():
     delay = 0.25
     try:
         _pb_blood_install_hooks()
-        en = _pb_blood_enabled()
-        _PB_BLOOD_STATE['enabled'] = en
-        if en:
-            _pb_blood_scan_active_sfx()
+        _pb_blood_cleanup_spawned()
+        mode = _pb_blood_mode()
+        _PB_BLOOD_STATE['mode'] = mode
+        if mode:
+            _pb_blood_scan_pooled(mode)
             delay = 0.016
     except Exception as exc:
         _PB_BLOOD_STATE['error'] = 'Tick: %s' % str(exc)[:80]

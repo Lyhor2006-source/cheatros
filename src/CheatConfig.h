@@ -53,11 +53,7 @@ struct CheatConfig {
     float gunScale = 1.f;
     bool freezeThrownBombs = false;
     bool noGrass = false;
-    bool rgbBlood = false;
-    bool rgbBloodRainbow = false;
-    float rgbBloodR = 0.0f;
-    float rgbBloodG = 1.0f;
-    float rgbBloodB = 0.4f;
+    int hitEffectMode = 0; // 0=Default Red, 1..12=Real 3D BulletSfxDict presets
     int espBoxStyle = static_cast<int>(BoxStyle::CornerBox);
     int espLineOrigin = static_cast<int>(LineOrigin::Top);
     float espLineHeight = 120.0f;

@@ -57,11 +57,7 @@ std::string CheatConfig::serializeAimCfg(float screenW, float screenH, float sca
     c[74] = lootEsp ? 1.0 : 0.0;
     c[75] = static_cast<double>(clampedEspRange);
     c[77] = noGrass ? 1.0 : 0.0;
-    c[78] = rgbBlood ? 1.0 : 0.0;
-    c[79] = rgbBloodRainbow ? 1.0 : 0.0;
-    c[80] = std::isfinite(rgbBloodR) ? std::clamp(rgbBloodR, 0.0f, 1.0f) : 0.0;
-    c[81] = std::isfinite(rgbBloodG) ? std::clamp(rgbBloodG, 0.0f, 1.0f) : 1.0;
-    c[82] = std::isfinite(rgbBloodB) ? std::clamp(rgbBloodB, 0.0f, 1.0f) : 0.4;
+    c[78] = static_cast<double>(std::clamp(hitEffectMode, 0, 12));
     c[99] = 0.0;
 
     std::ostringstream oss;
