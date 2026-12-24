@@ -14,7 +14,6 @@ _PB_BLOOD_STATE.setdefault('spawned', [])
 # Verified from assets.npk (BulletSfxDict): (otheravatar_sfx, ownavatar_sfx)
 _PB_HIT_SFX_PRESETS = {
     1: ('effect/fx/weapon/bq_m14xuetielong_shouji01_s.sfx', 'effect/fx/weapon/bq_m14xuetielong_shouji01.sfx'),
-    2: ('effect/fx/weapon/lvyanjulong/bq_lvyanjulong_shouji01_s.sfx', 'effect/fx/weapon/lvyanjulong/bq_lvyanjulong_shouji01.sfx'),
     3: ('effect/fx/character/shouji_xuewu_vn.sfx', 'effect/fx/character/shouji_xuewu_s_vn.sfx'),
     4: ('effect/fx/weapon/cfq_03_yinghua_shouji_xuewu.sfx', 'effect/fx/weapon/cfq_03_yinghua_shouji_xuewu.sfx'),
     5: ('effect/fx/weapon/new_gun/xingkongyinhe/xingkongyinhe_shouji01_s.sfx', 'effect/fx/weapon/new_gun/xingkongyinhe/xingkongyinhe_shouji01.sfx'),

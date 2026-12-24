@@ -66,7 +66,6 @@ struct UiModel {
     static constexpr const char* kHitEffectModes[] = {
         "Default (Red)",
         "Ice Blue",
-        "Green Flame",
         "Green Blood",
         "Sakura Pink",
         "Purple Galaxy",
@@ -77,6 +76,10 @@ struct UiModel {
         "Holiday Sparkle",
         "Rose Red",
         "Neon Cyan"
+    };
+
+    static constexpr int kHitEffectIds[] = {
+        0, 1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12
     };
 
     // --- Settings tab ---

@@ -762,7 +762,11 @@ void SyncModelToCheatConfig(const UiModel& m) {
     cfg.gunScaleEnabled = m.gunScaleEnabled;
     cfg.freezeThrownBombs = m.freezeThrownBombs;
     cfg.noGrass = m.noGrass;
-    cfg.hitEffectMode = m.hitEffectMode;
+    {
+        constexpr int kHitEffectIdCount = static_cast<int>(sizeof(UiModel::kHitEffectIds) / sizeof(UiModel::kHitEffectIds[0]));
+        const int idx = std::clamp(m.hitEffectMode, 0, kHitEffectIdCount - 1);
+        cfg.hitEffectMode = UiModel::kHitEffectIds[idx];
+    }
     cfg.espBoxStyle   = m.espBoxStyle;
     cfg.espLineOrigin = m.espLineOrigin;
     cfg.espLineHeight = m.espLineHeight;
