@@ -64,19 +64,19 @@ struct UiModel {
     int hitEffectMode = 0;
 
     static constexpr const char* kHitEffectModes[] = {
-        "Default (Red Blood)",
-        "Ice Wrath (M14EBR)",
-        "Green Flame Dragon",
-        "Green Blood (VN)",
+        "Default (Red)",
+        "Ice Blue",
+        "Green Flame",
+        "Green Blood",
         "Sakura Pink",
-        "Galaxy Nebula",
-        "Atomic Gold (M4A1)",
-        "Snow Queen (Ice)",
-        "Water Splash",
-        "Neon Bio",
-        "Christmas (AKM)",
-        "Rose Petals",
-        "Soundwave (MP7)"
+        "Purple Galaxy",
+        "Gold Spark",
+        "Frost White",
+        "Water Blue",
+        "Toxic Green",
+        "Holiday Sparkle",
+        "Rose Red",
+        "Neon Cyan"
     };
 
     // --- Settings tab ---
