@@ -27,7 +27,7 @@ _PB_HIT_SFX_PRESETS = {
     12: ('effect/fx/weapon/new_gun/laba_mp7/labaqiang_mp7_shouji01_s.sfx', 'effect/fx/weapon/new_gun/laba_mp7/labaqiang_mp7_shouji01.sfx'),
 }
 
-_PB_BLOOD_ORIG = ('shouji_xuewu.sfx', 'shouji_xuewu_s.sfx', 'shouji_xuewu_vn.sfx', 'shouji_xuewu_s_vn.sfx')
+_PB_BLOOD_ORIG = ('shouji_xuewu.sfx', 'shouji_xuewu_s.sfx')
 
 
 def _pb_blood_mode():
@@ -110,16 +110,39 @@ def _pb_blood_cleanup_spawned():
     if not spawned:
         return
     now = time.time()
+    scene = None
+    world_mod = sys.modules.get('world')
+    if world_mod is not None:
+        get_sc = getattr(world_mod, 'get_active_scene', None)
+        if callable(get_sc):
+            try:
+                scene = get_sc()
+            except Exception:
+                scene = None
     keep = []
     for ts, obj in spawned:
-        if now - ts >= 1.5:
+        if now - ts >= 0.65:
+            try:
+                obj.visible = False
+            except Exception:
+                pass
+            try:
+                obj.shutdown(True)
+            except Exception:
+                pass
+            if scene is not None:
+                try:
+                    scene.del_object(obj)
+                except Exception:
+                    pass
+            try:
+                obj.remove_from_parent()
+            except Exception:
+                pass
             try:
                 obj.destroy()
             except Exception:
-                try:
-                    obj.shutdown(True)
-                except Exception:
-                    pass
+                pass
         else:
             keep.append((ts, obj))
     _PB_BLOOD_STATE['spawned'] = keep
@@ -137,14 +160,17 @@ def _pb_blood_scan_pooled(mode):
         if not all_sfx:
             return
         dead_state = _PB_BLOOD_STATE['dead_state']
+        own_ids = set(id(obj) for _, obj in _PB_BLOOD_STATE['spawned'])
         alive_ids = set()
         for sfx in all_sfx:
             if sfx is None:
                 continue
+            sid = id(sfx)
+            if sid in own_ids:
+                continue
             path = getattr(sfx, 'filename', None) or getattr(sfx, 'name', None) or ''
             if not _pb_blood_is_default_sfx(path):
                 continue
-            sid = id(sfx)
             alive_ids.add(sid)
             pos = getattr(sfx, 'world_position', None) or getattr(sfx, 'position', None)
             if pos is None:
