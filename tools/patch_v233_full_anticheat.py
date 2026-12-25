@@ -70,8 +70,9 @@ HK_PATCHES = (
     (0xECB0, None, MOV_W0_0_RET),   # c_func_hook_scanner -> 0 (clean)
     (0xEEC0, None, MOV_W0_0_RET),   # objc_imp_hook_scanner -> 0 (clean)
 
-    # Kick / ban / alert / exit handlers
+    # Kick / ban / alert / exit / review-report handlers
     (0x4B98, None, RET),
+    (0x8CF4, None, RET),            # HTTP POST review/ban report uploader (ios_module_review, py:*, etc.)
     (0x9880, None, RET),
     (0x140E0, None, RET),
 
