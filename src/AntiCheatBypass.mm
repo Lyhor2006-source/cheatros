@@ -110,11 +110,11 @@ static NSString* SanitizeHttpHeaderValue(NSString* field, NSString* value) {
                     arr[idx] = [fullHash substringToIndex:cur.length];
                 }
             };
-            // Clean v233 hashes (matches ROS-Hariki-v233-Universal-Player-unsigned.ipa)
-            applyHash(clean, 3, @"4b1811217785d1784650fe0a995ef58780a180dc2bbb554b3975407452ee113f");
+            // Clean v245 hashes (matches ROS-Hariki-v245-Universal-Player-unsigned.ipa)
+            applyHash(clean, 3, @"e29a45e15c5f0d2b43d65a58036a28d30617ee4f1cbdcbeaca543ecaf36e0f39");
             applyHash(clean, 4, @"868c6b975110e7a18aedb5b8dc1bb77ca038557b8e6bc74a6cf2d4db92e35bbc");
             applyHash(clean, 5, @"27ebb92b0d774bef1d56c21fccf339a58be101ca835c7eb710b4ef94b5c47fce");
-            applyHash(clean, 6, @"42f23a3e88c5e26e7e12d389daf192122d98c0f3b945d2a5402e6c48009c29b6");
+            applyHash(clean, 6, @"aaf7efc1a611d09d83fb544a0925355ca846aebe343f263a273c4934b05dbda7");
             return [clean componentsJoinedByString:@"."];
         }
     }
