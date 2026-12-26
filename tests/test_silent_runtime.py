@@ -111,8 +111,35 @@ class SilentRuntimeTests(unittest.TestCase):
                     with self.subTest(mode=mode, scoped=scoped, firing=firing):
                         self.me.camCtrlComp.isScoped = scoped
                         self.rail._isFiring = firing
-                        expected = (True, scoped, firing, scoped or firing)[mode]
+                        expected = (True, scoped, firing and not scoped, scoped or firing)[mode]
                         self.assertEqual(self.ns['_pb_silent_trigger_allowed'](self.me, self.cfg), expected)
+
+    def test_firing_mode_blocks_camera_aim_while_scoped(self):
+        self.cfg[0], self.cfg[1] = 1., 2.
+        self.cfg[13] = self.cfg[14] = self.cfg[47] = 0.
+        self.cfg[10] = 350.
+        self.me.camCtrlComp = types.SimpleNamespace(isScoped=True)
+        self.rail._isFiring = True
+        self.ns['_PB_TRG'] = {}
+        cleared = []
+        self.ns['_pb_clear_aim'] = lambda: cleared.append(True)
+        for smooth in (0., 40.):
+            with self.subTest(smooth=smooth):
+                self.cfg[3] = smooth
+                self.ns['_pb_aim'](self.me, [])
+                self.assertEqual(self.ns['_PB_TRG']['message'], 'Waiting for unscoped firing')
+                self.assertEqual(self.ns['_PB_TRG']['selected'], 0)
+        self.assertEqual(cleared, [True, True])
+
+    def test_firing_mode_blocks_v155_scope_operate_mode(self):
+        self.cfg[1] = 2.
+        self.rail._isFiring = True
+        constants = types.SimpleNamespace(OperateModeType=types.SimpleNamespace(SCOPE_SHOOT=7))
+        sys.modules['Globals'].operateMode = 7
+        with patch.dict(sys.modules, {'const': constants}):
+            self.assertFalse(self.ns['_pb_silent_trigger_allowed'](self.me, self.cfg))
+            self.cfg[1] = 3.
+            self.assertTrue(self.ns['_pb_silent_trigger_allowed'](self.me, self.cfg))
 
     def test_v155_scope_mode_is_recognized(self):
         self.cfg[1] = 1.

@@ -617,8 +617,8 @@ def _pb_aim(me, cands, allc=None):
         _PB_TRG['message'] = 'Waiting for scope'
         _pb_clear_aim()
         return
-    if m == 2 and not firing:
-        _PB_TRG['message'] = 'Waiting for firing'
+    if m == 2 and not _pb_silent_trigger_allowed(me, c):
+        _PB_TRG['message'] = 'Waiting for unscoped firing'
         _pb_clear_aim()
         return
     if m >= 3 and not (scoped or firing):
@@ -1354,7 +1354,7 @@ def _pb_silent_trigger_allowed(me, config):
             pass
         # DtsRail.onFire sets _isFiring before dispatching the shot; onFireEnd clears it.
         firing = _pb_flag(objects, ('isShooting', 'fireBtnPressed', 'isFiring', 'isAttacking', '_isFiring'))
-        return scoped if mode == 1 else (firing if mode == 2 else scoped or firing)
+        return scoped if mode == 1 else (firing and not scoped if mode == 2 else scoped or firing)
     except Exception:
         return False
 
