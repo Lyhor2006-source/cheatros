@@ -284,7 +284,10 @@ def _pb_space():
     except Exception:
         pass
     for k in list(BigWorld.entities.keys()):
-        e = BigWorld.entities[k]
+        try:
+            e = BigWorld.entities[k]
+        except KeyError:
+            continue
         if 'Space' in type(e).__name__:
             return e
     return None
@@ -2238,10 +2241,10 @@ def _pb_esp(g):
         except Exception:
             cam = me.getViewPos() if hasattr(me, 'getViewPos') else mp
         for k in list(ents.keys()):
-            e = ents[k]
-            if e is me or not _pb_combat_entity(e):
-                continue
             try:
+                e = ents[k]
+                if e is me or not _pb_combat_entity(e):
+                    continue
                 eid = int(getattr(e, 'id', k) or k)
                 hp, mhp = _pb_health(e)
                 if not _pb_target_alive(e):
@@ -2384,7 +2387,7 @@ def _pb_esp(g):
             pass
     except Exception as exc:
         # An incomplete tick must not replace a complete snapshot with an empty one.
-        # Native code expires the last complete frame after 100 ms without an update.
+        # Native code expires the last complete frame after 350 ms without an update.
         _pb_clear_model_scales()
         try:
             _pb_xray_clear()

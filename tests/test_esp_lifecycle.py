@@ -1,0 +1,78 @@
+"""Check that entity lifetime changes cannot discard a complete ESP frame."""
+import ast
+from pathlib import Path
+import types
+import unittest
+
+
+SOURCE = Path(__file__).resolve().parents[1] / 'python' / '0xposeidon_hariki.py'
+
+
+class EntityMap(dict):
+    def keys(self):
+        # Simulate an entity leaving after the IDs were enumerated.
+        return [99] + list(super().keys())
+
+
+class EspLifecycleTests(unittest.TestCase):
+    def setUp(self):
+        tree = ast.parse(SOURCE.read_text(encoding='utf-8'))
+        functions = [node for node in tree.body if isinstance(node, ast.FunctionDef) or
+                     (isinstance(node, ast.ClassDef) and node.name == '_PBNotBattle')]
+        self.ns = {}
+        exec(compile(ast.Module(body=functions, type_ignores=[]), str(SOURCE), 'exec'), self.ns)
+        point = types.SimpleNamespace(x=0., y=0., z=0.)
+        self.me = types.SimpleNamespace(id=1, position=point)
+        self.enemy = types.SimpleNamespace(id=2, position=point, nickname='Enemy')
+        self.frames, self.scheduled = [], []
+        self.ns.update(
+            BigWorld=types.SimpleNamespace(player=lambda: self.me, entities={2: self.enemy}),
+            _PB_GEN=1, _PB_TRG={'aim': 0}, _PB_BMAP={}, _PB_BS={'s': None},
+            _PB_SIL={'t': None}, _PB_SKEL=(), _PB_PATH='unused',
+            _pb_install_spectator_hook=lambda now: None,
+            _pb_gameplay_player=lambda entity: True,
+            _pb_combat_entity=lambda entity: True,
+            _pb_health=lambda entity: (100, 100),
+            _pb_target_alive=lambda entity: True,
+            _pb_w2s_get=lambda: (0, None), _pb_aimcfg=lambda: [],
+            _pb_cam_pos=lambda entity: point, _pb_enemy=lambda me, entity: 1,
+            _pb_vis=lambda *args: 1, _pb_knocked=lambda *args: 0,
+            _pb_is_bot=lambda *args: 0, _pb_team_id=lambda entity: 2,
+            _pb_actions=lambda *args: None, _pb_sync_model_scales=lambda *args: None,
+            _pb_xray_sync=lambda *args: None, _pb_spectator_count=lambda entity: 0,
+            _pb_publish=lambda path, text: self.frames.append(text),
+            _pb_clear_model_scales=lambda: None, _pb_xray_clear=lambda: None,
+            _pb_clear_aim=lambda: None,
+            _poseidon_schedule=lambda delay, generation: self.scheduled.append(generation))
+
+    def assert_enemy_published(self):
+        self.ns['_pb_esp'](1)
+        self.assertEqual(len(self.frames), 1)
+        self.assertEqual(self.frames[0].splitlines()[0].split()[0], '1')
+        self.assertIn('Enemy|', self.frames[0])
+        self.assertEqual(self.scheduled, [1])
+
+    def test_despawned_entity_does_not_abort_frame(self):
+        self.ns['BigWorld'].entities = EntityMap({2: self.enemy})
+        self.assert_enemy_published()
+
+    def test_broken_entity_classification_does_not_abort_frame(self):
+        broken = object()
+        self.ns['BigWorld'].entities = {99: broken, 2: self.enemy}
+
+        def classify(entity):
+            if entity is broken:
+                raise RuntimeError('entity destroyed')
+            return True
+
+        self.ns['_pb_combat_entity'] = classify
+        self.assert_enemy_published()
+
+    def test_space_lookup_skips_despawned_entity(self):
+        space = type('BattleSpace', (), {})()
+        self.ns['BigWorld'].entities = EntityMap({3: space})
+        self.assertIs(self.ns['_pb_space'](), space)
+
+
+if __name__ == '__main__':
+    unittest.main()
