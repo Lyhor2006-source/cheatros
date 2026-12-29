@@ -611,7 +611,7 @@ static void InstallTouchHook(void) {
         const bool wantCounter = authorized && gPoseidonModel.espSpectatorCount &&
                                  (specCount > 0 || gPoseidonModel.menuOpen);
         [self updateSpectatorCounter:wantCounter count:specCount];
-        const bool wantOverlayDraw = gPoseidonModel.menuOpen || (authorized && (hasDrawableEsp || hasLoot || wantFov));
+        const bool wantOverlayDraw = gPoseidonModel.menuOpen || (authorized && (hasDrawableEsp || hasLoot || wantFov || cfg.settingsCrosshair));
         if (!wantOverlayDraw && _clearedIdle) {
             return;
         }

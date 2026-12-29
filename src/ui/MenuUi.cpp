@@ -578,13 +578,15 @@ float SectionPreferences(ImDrawList* dl, UiModel& m, float x, float y, float w) 
 
     const float btnH = 36.f;
     const float msgH = showMsg ? (FontHeight(GetFonts().caption) + 6.f) : 0.f;
-    const float h = kPanelPad * 2.f + kHeadingH + 2.f * kToggleH + 10.f + btnH + 4.f + msgH;
+    const float h = kPanelPad * 2.f + kHeadingH + 3.f * kToggleH + 10.f + btnH + 4.f + msgH;
     SectionPanel(dl, x, y, w, h, "PREFERENCES");
     const float rx = x + kPanelPad, rw = w - kPanelPad * 2.f;
     float ry = y + kPanelPad + kHeadingH;
     ToggleLine(dl, "pref_hide_rec", rx, ry, rw, kToggleH, "Hide Overlay in Recordings", &m.hideInRecordings);
     ry += kToggleH;
     ToggleLine(dl, "pref_spectator_count", rx, ry, rw, kToggleH, "Spectator Counter", &m.espSpectatorCount);
+    ry += kToggleH;
+    ToggleLine(dl, "pref_crosshair", rx, ry, rw, kToggleH, "Crosshair", &m.screenCrosshair);
     ry += kToggleH;
     RowDivider(dl, rx, ry, rw);
     ry += 10.f;
@@ -773,7 +775,7 @@ void SyncModelToCheatConfig(const UiModel& m) {
     cfg.espRange      = m.espRange;
     cfg.espHideBots   = m.espHideBots || !m.targetBots;
 
-    cfg.settingsCrosshair        = false;
+    cfg.settingsCrosshair        = m.screenCrosshair;
     cfg.settingsHideInRecordings = m.hideInRecordings;
 }
 
