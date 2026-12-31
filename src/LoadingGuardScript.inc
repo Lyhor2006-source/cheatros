@@ -1,4 +1,4 @@
-R"POSEIDON_LOADGUARD(
+R"POSEIDON_GUARD(
 # -*- coding: utf-8 -*-
 # Runtime loading-screen guards applied inside 0xposeidon.dylib after server payload bootstrap.
 import BigWorld
@@ -57,4 +57,4 @@ _pb_guard_loading('_pb_blood_scan_pooled', None)
 _pb_guard_loading('_pb_gun_sync', None)
 _pb_guard_loading('_pb_loot_scan', ['0'])
 _pb_guard_loading('_pb_loot_reproject', ['0'])
-)POSEIDON_LOADGUARD"
+)POSEIDON_GUARD"

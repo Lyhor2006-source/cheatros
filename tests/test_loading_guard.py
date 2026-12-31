@@ -13,7 +13,7 @@ SCRIPT = Path(__file__).resolve().parents[1] / 'src' / 'LoadingGuardScript.inc'
 class LoadingGuardTests(unittest.TestCase):
     def test_wraps_unguarded_callbacks_and_restores_execution_after_loading(self):
         source = SCRIPT.read_text(encoding='utf-8')
-        source = source.split('R"POSEIDON_LOADGUARD(\n', 1)[1].rsplit('\n)POSEIDON_LOADGUARD"', 1)[0]
+        source = source.split('R"POSEIDON_GUARD(\n', 1)[1].rsplit('\n)POSEIDON_GUARD"', 1)[0]
 
         calls = []
         player = types.SimpleNamespace(clientMapLoading=False)
