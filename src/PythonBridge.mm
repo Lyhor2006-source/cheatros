@@ -299,7 +299,6 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
         bool aimSilent, aimSilent360, aimSilent360Target;
         bool espMaster, espHideBots, espSkeleton, espXRay, settingsHideInRecordings, screenRecordingActive;
         bool enemyModelScaleEnabled, playerModelScaleEnabled;
-        bool freezeThrownBombs;
         bool noGrass;
         int hitEffectMode;
         bool gunScaleEnabled;
@@ -342,7 +341,6 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
     sig.playerModelScale = cfg.playerModelScale;
     sig.enemyModelScaleEnabled = cfg.enemyModelScaleEnabled;
     sig.playerModelScaleEnabled = cfg.playerModelScaleEnabled;
-    sig.freezeThrownBombs = cfg.freezeThrownBombs;
     sig.noGrass = cfg.noGrass;
     sig.hitEffectMode = cfg.hitEffectMode;
     sig.gunScaleEnabled = cfg.gunScaleEnabled;

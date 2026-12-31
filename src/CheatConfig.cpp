@@ -51,7 +51,7 @@ std::string CheatConfig::serializeAimCfg(float screenW, float screenH, float sca
         ? std::clamp(enemyModelScale, kMinModelScale, kMaxModelScale) : 1.f;
     c[71] = playerModelScaleEnabled && std::isfinite(playerModelScale)
         ? std::clamp(playerModelScale, kMinModelScale, kMaxModelScale) : 1.f;
-    c[72] = freezeThrownBombs ? 1.0 : 0.0;
+    c[72] = 0.0;
     c[73] = gunScaleEnabled && std::isfinite(gunScale)
         ? std::clamp(gunScale, kMinModelScale, kMaxModelScale) : 1.f;
     c[74] = lootEsp ? 1.0 : 0.0;

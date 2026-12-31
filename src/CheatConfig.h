@@ -51,7 +51,6 @@ struct CheatConfig {
     float playerModelScale = 1.f;
     bool gunScaleEnabled = false;
     float gunScale = 1.f;
-    bool freezeThrownBombs = false;
     bool noGrass = false;
     int hitEffectMode = 0; // 0=Default Red, 1..12=Real 3D BulletSfxDict presets
     int espBoxStyle = static_cast<int>(BoxStyle::CornerBox);

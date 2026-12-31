@@ -110,8 +110,41 @@ def _pb_is_training_dummy(entity):
     except Exception:
         return False
 
+def _pb_map_loading(entity=None):
+    import sys
+    try:
+        target = entity if entity is not None else BigWorld.player()
+        if target is not None:
+            if bool(getattr(target, 'clientMapLoading', False)):
+                return True
+            if getattr(target, 'loadCompFinished', None) is False:
+                return True
+    except Exception:
+        pass
+    try:
+        game = sys.modules.get('Globals')
+        if game is not None:
+            for flag in ('inLoading', 'inLoadingStage1', 'inLoadingStage2'):
+                if bool(getattr(game, flag, False)):
+                    return True
+            ui_mgr = getattr(game, 'uiMgr', None)
+            ui_loading = getattr(ui_mgr, 'UILoading', None) if ui_mgr is not None else None
+            if ui_loading is not None and (bool(getattr(ui_loading, '_lock', False)) or bool(getattr(ui_loading, 'is_enter', False))):
+                return True
+    except Exception:
+        pass
+    try:
+        ml_mod = sys.modules.get('helpers.MapLoader') or sys.modules.get('MapLoader')
+        ml_cls = getattr(ml_mod, 'MapLoader', None) if ml_mod is not None else None
+        ml_inst = getattr(ml_cls, '_MapLoader__instance', None) if ml_cls is not None else None
+        if ml_inst is not None and bool(getattr(ml_inst, 'enteringWorld', False)):
+            return True
+    except Exception:
+        pass
+    return False
+
 def _pb_gameplay_player(entity):
-    if entity is None or not _pb_world_position(entity):
+    if entity is None or not _pb_world_position(entity) or _pb_map_loading(entity):
         return False
     name = type(entity).__name__.lower()
     if any(word in name for word in ('account', 'login', 'lobby', 'preview', 'selection')):
@@ -1015,7 +1048,7 @@ class _PbXRayController(object):
                     enter(previous_path)
         except Exception:
             raise
-        else:
+        finally:
             self.owned.pop(identity, None)
             self.wall_ready.discard(identity)
 
@@ -2201,10 +2234,10 @@ def _pb_esp(g):
     mo = 0; ne = 0; na = 0
     me6 = [0.0] * 9
     try:
-        _pb_install_spectator_hook(_PB_LAST_CALLBACK)
         me = BigWorld.player()
         if not _pb_gameplay_player(me):
             raise _PBNotBattle('not battle')
+        _pb_install_spectator_hook(_PB_LAST_CALLBACK)
         delay = 0.020
         ents = BigWorld.entities
         ne = len(ents)
@@ -2477,6 +2510,11 @@ def _pb_ac_noop(*args, **kwargs):
     return None
 
 
+def _pb_ac_coro(*args, **kwargs):
+    if False:
+        yield None
+
+
 def _pb_ac_true(*args, **kwargs):
     return True
 
@@ -2583,28 +2621,28 @@ def _pb_ac_install():
             ('checkClientTimeSpeed', _pb_ac_noop),
             ('checkRC2ImportantValue', _pb_ac_noop),
             ('checkRC4ImportantValue', _pb_ac_noop),
-            ('checkCurrentWeapaonProperty', _pb_ac_noop),
+            ('checkCurrentWeapaonProperty', _pb_ac_coro),
             ('_checkPhysicsValue', _pb_ac_noop),
             ('_checkWeaponValue', _pb_ac_noop),
             ('_checkSceneValue', _pb_ac_noop),
             ('kickOutToHall', _pb_ac_noop),
             ('startImportantValueFix', _pb_ac_noop),
             ('fixImportantValue', _pb_ac_noop),
-            ('checkConstantValue', _pb_ac_noop),
-            ('_checkConstantValueCoro', _pb_ac_noop),
-            ('checkRandomSceneCollision', _pb_ac_noop),
-            ('sweepTestCheck', _pb_ac_noop),
-            ('checkGameFrame', _pb_ac_noop),
-            ('checkClientAllProcess', _pb_ac_noop),
-            ('checkRawInputMessage', _pb_ac_noop),
-            ('checkMemSegment', _pb_ac_noop),
-            ('checkMemDigest', _pb_ac_noop),
-            ('checkACSDK', _pb_ac_noop),
+            ('checkConstantValue', _pb_ac_coro),
+            ('_checkConstantValueCoro', _pb_ac_coro),
+            ('checkRandomSceneCollision', _pb_ac_coro),
+            ('sweepTestCheck', _pb_ac_coro),
+            ('checkGameFrame', _pb_ac_coro),
+            ('checkClientAllProcess', _pb_ac_coro),
+            ('checkRawInputMessage', _pb_ac_coro),
+            ('checkMemSegment', _pb_ac_coro),
+            ('checkMemDigest', _pb_ac_coro),
+            ('checkACSDK', _pb_ac_coro),
             ('asyncCheckACSDK', _pb_ac_noop),
-            ('coroCheckACSDK', _pb_ac_noop),
+            ('coroCheckACSDK', _pb_ac_coro),
             ('_needReport', _pb_ac_false),
             ('checkFireSpeed', _pb_ac_noop),
-            ('checkScreenCapture', _pb_ac_noop),
+            ('checkScreenCapture', _pb_ac_coro),
             ('constUpload', _pb_ac_noop),
         )),
         ('entities.iAntiCheatingWatcher', 'iAntiCheatingWatcher', (

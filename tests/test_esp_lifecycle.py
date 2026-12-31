@@ -1,8 +1,10 @@
 """Check that entity lifetime changes cannot discard a complete ESP frame."""
 import ast
 from pathlib import Path
+import sys
 import types
 import unittest
+from unittest.mock import patch
 
 
 SOURCE = Path(__file__).resolve().parents[1] / 'python' / '0xposeidon_hariki.py'
@@ -21,6 +23,7 @@ class EspLifecycleTests(unittest.TestCase):
                      (isinstance(node, ast.ClassDef) and node.name == '_PBNotBattle')]
         self.ns = {}
         exec(compile(ast.Module(body=functions, type_ignores=[]), str(SOURCE), 'exec'), self.ns)
+        self._real_gameplay_player = self.ns['_pb_gameplay_player']
         point = types.SimpleNamespace(x=0., y=0., z=0.)
         self.me = types.SimpleNamespace(id=1, position=point)
         self.enemy = types.SimpleNamespace(id=2, position=point, nickname='Enemy')
@@ -72,6 +75,63 @@ class EspLifecycleTests(unittest.TestCase):
         space = type('BattleSpace', (), {})()
         self.ns['BigWorld'].entities = EntityMap({3: space})
         self.assertIs(self.ns['_pb_space'](), space)
+
+    def test_loading_screen_pauses_esp_until_all_loading_flags_clear(self):
+        me_cls = type('PlayerBattleGroundAvatar', (), {})
+        me = me_cls()
+        me.id = 1
+        me.position = types.SimpleNamespace(x=0., y=0., z=0.)
+        me.clientMapLoading = False
+        me.loadCompFinished = True
+
+        ui_loading = types.SimpleNamespace(_lock=False, is_enter=False)
+        globals_mod = types.ModuleType('Globals')
+        globals_mod.inLoading = True
+        globals_mod.inLoadingStage1 = False
+        globals_mod.inLoadingStage2 = False
+        globals_mod.uiMgr = types.SimpleNamespace(UILoading=ui_loading)
+
+        map_loader_cls = type('MapLoader', (), {'_MapLoader__instance': types.SimpleNamespace(enteringWorld=False)})
+        ml_mod = types.ModuleType('helpers.MapLoader')
+        ml_mod.MapLoader = map_loader_cls
+
+        called_w2s = []
+        spec_calls = []
+        self.ns['BigWorld'] = types.SimpleNamespace(player=lambda: me, entities={1: me, 2: self.enemy})
+        self.ns['_pb_gameplay_player'] = self._real_gameplay_player
+        self.ns['_pb_w2s_get'] = lambda: (called_w2s.append(1) or (0, None))
+        self.ns['_pb_install_spectator_hook'] = lambda now: spec_calls.append(now)
+
+        with patch.dict(sys.modules, {'Globals': globals_mod, 'helpers.MapLoader': ml_mod}):
+            self.ns['_pb_esp'](1)
+            self.assertEqual(called_w2s, [])
+            self.assertEqual(spec_calls, [])
+
+            globals_mod.inLoading = False
+            me.clientMapLoading = True
+            self.ns['_pb_esp'](1)
+            self.assertEqual(called_w2s, [])
+
+            me.clientMapLoading = False
+            me.loadCompFinished = False
+            self.ns['_pb_esp'](1)
+            self.assertEqual(called_w2s, [])
+
+            me.loadCompFinished = True
+            ui_loading.is_enter = True
+            self.ns['_pb_esp'](1)
+            self.assertEqual(called_w2s, [])
+
+            ui_loading.is_enter = False
+            map_loader_cls._MapLoader__instance.enteringWorld = True
+            self.ns['_pb_esp'](1)
+            self.assertEqual(called_w2s, [])
+
+            map_loader_cls._MapLoader__instance.enteringWorld = False
+            self.ns['_pb_esp'](1)
+            self.assertEqual(len(called_w2s), 1)
+            self.assertEqual(len(spec_calls), 1)
+            self.assertIn('Enemy|', self.frames[-1])
 
 
 if __name__ == '__main__':

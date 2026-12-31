@@ -420,13 +420,47 @@ def _pb_loot_diagnostics(now):
         pass
 
 
+def _pb_loot_loading():
+    try:
+        player_fn = getattr(BigWorld, 'player', None)
+        player = player_fn() if callable(player_fn) else None
+        if player is not None:
+            if bool(getattr(player, 'clientMapLoading', False)):
+                return True
+            if getattr(player, 'loadCompFinished', None) is False:
+                return True
+    except Exception:
+        pass
+    try:
+        game = sys.modules.get('Globals')
+        if game is not None:
+            for flag in ('inLoading', 'inLoadingStage1', 'inLoadingStage2'):
+                if bool(getattr(game, flag, False)):
+                    return True
+            ui_mgr = getattr(game, 'uiMgr', None)
+            ui_loading = getattr(ui_mgr, 'UILoading', None) if ui_mgr is not None else None
+            if ui_loading is not None and (bool(getattr(ui_loading, '_lock', False)) or bool(getattr(ui_loading, 'is_enter', False))):
+                return True
+    except Exception:
+        pass
+    try:
+        ml_mod = sys.modules.get('helpers.MapLoader') or sys.modules.get('MapLoader')
+        ml_cls = getattr(ml_mod, 'MapLoader', None) if ml_mod is not None else None
+        ml_inst = getattr(ml_cls, '_MapLoader__instance', None) if ml_cls is not None else None
+        if ml_inst is not None and bool(getattr(ml_inst, 'enteringWorld', False)):
+            return True
+    except Exception:
+        pass
+    return False
+
+
 def _pb_loot_tick():
     delay = 1.0
     try:
         enabled, max_distance = _pb_loot_config()
         if not _PB_LOOT_SEEDED[0]:
             _pb_loot_seed_catalog()
-        if enabled:
+        if enabled and not _pb_loot_loading():
             started = time.time()
             selected = _pb_loot_selection()
             need_rescan = (

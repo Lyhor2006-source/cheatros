@@ -59,7 +59,6 @@ struct UiModel {
     float playerModelScale = 1.f;
     bool gunScaleEnabled = false;
     float gunScale = 1.f;
-    bool freezeThrownBombs = false;
     bool noGrass = false;
     int hitEffectMode = 0;
 

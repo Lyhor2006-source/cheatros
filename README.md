@@ -23,9 +23,6 @@ Extracted from `Payload/client.app/Frameworks/0xposeidon.dylib` (ROS Hariki iOS 
 
 ## Building
 
-The Memory tab's v155 thrown-bomb freeze is implemented in
-[`src/BombFreezeScript.inc`](src/BombFreezeScript.inc); see
-[bomb freeze behavior and verification](docs/bomb-freeze-v155.md).
 Gun Scale uses [`src/GunScaleScript.inc`](src/GunScaleScript.inc) and
 config slot 73 for the local player's gun appearance (0.5–4x), with
 per-transform rollback. See [Gun Scale evidence and checks](docs/gun-scale-v155.md).

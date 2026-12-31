@@ -284,21 +284,59 @@ def _pb_blood_restore_default():
         pass
 
 
+def _pb_blood_loading():
+    try:
+        player_fn = getattr(BigWorld, 'player', None)
+        player = player_fn() if callable(player_fn) else None
+        if player is not None:
+            if bool(getattr(player, 'clientMapLoading', False)):
+                return True
+            if getattr(player, 'loadCompFinished', None) is False:
+                return True
+    except Exception:
+        pass
+    try:
+        game = sys.modules.get('Globals')
+        if game is not None:
+            for flag in ('inLoading', 'inLoadingStage1', 'inLoadingStage2'):
+                if bool(getattr(game, flag, False)):
+                    return True
+            ui_mgr = getattr(game, 'uiMgr', None)
+            ui_loading = getattr(ui_mgr, 'UILoading', None) if ui_mgr is not None else None
+            if ui_loading is not None and (bool(getattr(ui_loading, '_lock', False)) or bool(getattr(ui_loading, 'is_enter', False))):
+                return True
+    except Exception:
+        pass
+    try:
+        ml_mod = sys.modules.get('helpers.MapLoader') or sys.modules.get('MapLoader')
+        ml_cls = getattr(ml_mod, 'MapLoader', None) if ml_mod is not None else None
+        ml_inst = getattr(ml_cls, '_MapLoader__instance', None) if ml_cls is not None else None
+        if ml_inst is not None and bool(getattr(ml_inst, 'enteringWorld', False)):
+            return True
+    except Exception:
+        pass
+    return False
+
+
 def _pb_blood_tick():
     delay = 0.25
     try:
-        prev_mode = _PB_BLOOD_STATE['mode']
-        mode = _pb_blood_mode()
-        if mode != prev_mode:
-            _pb_blood_cleanup_spawned(force_all=True)
-            if mode == 0:
-                _pb_blood_restore_default()
+        if _pb_blood_loading():
+            _PB_BLOOD_STATE['spawned'] = []
+            _PB_BLOOD_STATE['dead_state'].clear()
         else:
-            _pb_blood_cleanup_spawned(force_all=False)
-        _PB_BLOOD_STATE['mode'] = mode
-        if mode:
-            _pb_blood_scan_pooled(mode)
-            delay = 0.016
+            prev_mode = _PB_BLOOD_STATE['mode']
+            mode = _pb_blood_mode()
+            if mode != prev_mode:
+                _pb_blood_cleanup_spawned(force_all=True)
+                if mode == 0:
+                    _pb_blood_restore_default()
+            else:
+                _pb_blood_cleanup_spawned(force_all=False)
+            _PB_BLOOD_STATE['mode'] = mode
+            if mode:
+                _pb_blood_scan_pooled(mode)
+                delay = 0.016
     except Exception as exc:
         _PB_BLOOD_STATE['error'] = 'Tick: %s' % str(exc)[:80]
     try:

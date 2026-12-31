@@ -255,7 +255,6 @@ float DrawMemoryPage(ImDrawList* dl, UiModel& m, float x, float y, float w) {
         std::snprintf(v, sizeof v, "%.2fx", m.gunScale);
         SliderLine(dl, "gun_scale", rx, ry, rw, kSliderH, "Gun Size", v, &m.gunScale, minScale, maxScale, 0.05f);
     }
-    m.freezeThrownBombs = false;
     const float envY = y + h + kGap;
     const float envH = kPanelPad * 2.f + kHeadingH + kToggleH;
     SectionPanel(dl, x, envY, w, envH, "ENVIRONMENT");
@@ -762,7 +761,6 @@ void SyncModelToCheatConfig(const UiModel& m) {
     cfg.playerModelScaleEnabled = m.playerModelScaleEnabled;
     cfg.gunScale = m.gunScale;
     cfg.gunScaleEnabled = m.gunScaleEnabled;
-    cfg.freezeThrownBombs = m.freezeThrownBombs;
     cfg.noGrass = m.noGrass;
     {
         constexpr int kHitEffectIdCount = static_cast<int>(sizeof(UiModel::kHitEffectIds) / sizeof(UiModel::kHitEffectIds[0]));

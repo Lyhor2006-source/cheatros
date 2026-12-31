@@ -153,6 +153,59 @@ class NoGrassTests(unittest.TestCase):
             player.fixImportantValue()
             self.assertEqual(ac_resets, ['reset'])
 
+    def test_loading_screen_skips_scene_and_ac_mutations(self):
+        source = SCRIPT.read_text(encoding='utf-8')
+        source = source.split('R"POSEIDON_NOGRASS(\n', 1)[1].rsplit('\n)POSEIDON_NOGRASS"', 1)[0]
+        callbacks = []
+        scene = FakeScene()
+        scene_lookups = []
+        deleted_timers = []
+
+        class iAntiCheating:
+            def __init__(self):
+                self._iAntiCheating__timerCheckFixValue = 555
+
+            def fixImportantValue(self):
+                pass
+
+        player = iAntiCheating()
+        player.clientMapLoading = False
+        player.loadCompFinished = False
+
+        bigworld = types.ModuleType('BigWorld')
+        bigworld.player = lambda: player
+        bigworld.callback = lambda delay, fn: callbacks.append((delay, fn))
+        world = types.ModuleType('world')
+        world.get_active_scene = lambda: scene_lookups.append(1) or scene
+        ac_mod = types.ModuleType('entities.iAntiCheating')
+        ac_mod.iAntiCheating = iAntiCheating
+        timer_mod = types.ModuleType('Timer')
+        timer_mod.delTimer = lambda tid: deleted_timers.append(tid)
+        globals_mod = types.ModuleType('Globals')
+        globals_mod.inLoading = False
+        globals_mod.inLoadingStage1 = False
+        globals_mod.inLoadingStage2 = False
+
+        with tempfile.TemporaryDirectory() as directory, patch.dict(
+                sys.modules, {'BigWorld': bigworld, 'world': world,
+                              'entities.iAntiCheating': ac_mod, 'Timer': timer_mod,
+                              'Globals': globals_mod}):
+            values = ['0'] * 100
+            values[42] = str(time.time())
+            values[77] = '1'
+            (Path(directory) / 'aim_cfg.txt').write_text(' '.join(values), encoding='ascii')
+            scope = {'_POSEIDON_DIR': directory}
+            exec(compile(source, str(SCRIPT), 'exec'), scope)
+            self.assertEqual(scene_lookups, [])
+            self.assertEqual(deleted_timers, [])
+            self.assertTrue(scene.vegetation_enable)
+
+            player.loadCompFinished = True
+            callbacks.pop(0)[1]()
+            self.assertGreaterEqual(len(scene_lookups), 1)
+            self.assertEqual(deleted_timers, [555])
+            self.assertFalse(scene.vegetation_enable)
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -322,24 +322,64 @@ def _pb_nograss_diagnostics(now):
         pass
 
 
+def _pb_nograss_loading():
+    try:
+        player_fn = getattr(BigWorld, 'player', None)
+        player = player_fn() if callable(player_fn) else None
+        if player is not None:
+            if bool(getattr(player, 'clientMapLoading', False)):
+                return True
+            if getattr(player, 'loadCompFinished', None) is False:
+                return True
+    except Exception:
+        pass
+    try:
+        game = sys.modules.get('Globals')
+        if game is not None:
+            for flag in ('inLoading', 'inLoadingStage1', 'inLoadingStage2'):
+                if bool(getattr(game, flag, False)):
+                    return True
+            ui_mgr = getattr(game, 'uiMgr', None)
+            ui_loading = getattr(ui_mgr, 'UILoading', None) if ui_mgr is not None else None
+            if ui_loading is not None and (bool(getattr(ui_loading, '_lock', False)) or bool(getattr(ui_loading, 'is_enter', False))):
+                return True
+    except Exception:
+        pass
+    try:
+        ml_mod = sys.modules.get('helpers.MapLoader') or sys.modules.get('MapLoader')
+        ml_cls = getattr(ml_mod, 'MapLoader', None) if ml_mod is not None else None
+        ml_inst = getattr(ml_cls, '_MapLoader__instance', None) if ml_cls is not None else None
+        if ml_inst is not None and bool(getattr(ml_inst, 'enteringWorld', False)):
+            return True
+    except Exception:
+        pass
+    return False
+
+
 def _pb_nograss_tick():
     delay = 0.5
     try:
         now = time.time()
-        _pb_nograss_hook_anticheat()
-        cfg_enabled = _pb_nograss_config()
-        if cfg_enabled is None:
-            enabled = _PB_NOGRASS_STATE['enabled']
+        if _pb_nograss_loading():
+            _pb_nograss_reset_orig()
+            _PB_NOGRASS_STATE['scene_id'] = 0
+            _PB_NOGRASS_STATE['applied'] = []
+            _PB_NOGRASS_STATE['ac_timer_paused'] = False
         else:
-            enabled = cfg_enabled
-        was_enabled = _PB_NOGRASS_STATE['enabled']
-        _PB_NOGRASS_STATE['enabled'] = enabled
-        scene = _pb_nograss_get_scene()
-        if enabled:
-            _pb_nograss_pause_ac_timer()
-            _pb_nograss_apply(scene)
-        elif was_enabled or _PB_NOGRASS_STATE['applied']:
-            _pb_nograss_restore(scene)
+            _pb_nograss_hook_anticheat()
+            cfg_enabled = _pb_nograss_config()
+            if cfg_enabled is None:
+                enabled = _PB_NOGRASS_STATE['enabled']
+            else:
+                enabled = cfg_enabled
+            was_enabled = _PB_NOGRASS_STATE['enabled']
+            _PB_NOGRASS_STATE['enabled'] = enabled
+            scene = _pb_nograss_get_scene()
+            if enabled:
+                _pb_nograss_pause_ac_timer()
+                _pb_nograss_apply(scene)
+            elif was_enabled or _PB_NOGRASS_STATE['applied']:
+                _pb_nograss_restore(scene)
         _pb_nograss_diagnostics(now)
     except Exception as exc:
         _PB_NOGRASS_STATE['error'] = 'Tick: %s' % str(exc)[:100]

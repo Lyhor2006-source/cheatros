@@ -134,9 +134,47 @@ def _pb_gun_restore(key):
         pass
 
 
+def _pb_gun_loading():
+    try:
+        player_fn = getattr(BigWorld, 'player', None)
+        player = player_fn() if callable(player_fn) else None
+        if player is not None:
+            if bool(getattr(player, 'clientMapLoading', False)):
+                return True
+            if getattr(player, 'loadCompFinished', None) is False:
+                return True
+    except Exception:
+        pass
+    try:
+        game = sys.modules.get('Globals')
+        if game is not None:
+            for flag in ('inLoading', 'inLoadingStage1', 'inLoadingStage2'):
+                if bool(getattr(game, flag, False)):
+                    return True
+            ui_mgr = getattr(game, 'uiMgr', None)
+            ui_loading = getattr(ui_mgr, 'UILoading', None) if ui_mgr is not None else None
+            if ui_loading is not None and (bool(getattr(ui_loading, '_lock', False)) or bool(getattr(ui_loading, 'is_enter', False))):
+                return True
+    except Exception:
+        pass
+    try:
+        ml_mod = sys.modules.get('helpers.MapLoader') or sys.modules.get('MapLoader')
+        ml_cls = getattr(ml_mod, 'MapLoader', None) if ml_mod is not None else None
+        ml_inst = getattr(ml_cls, '_MapLoader__instance', None) if ml_cls is not None else None
+        if ml_inst is not None and bool(getattr(ml_inst, 'enteringWorld', False)):
+            return True
+    except Exception:
+        pass
+    return False
+
+
 def _pb_gun_sync():
     factor = _pb_gun_config()
     _PB_GUN_STATE['factor'] = factor
+    if _pb_gun_loading():
+        _PB_GUN_STATE['scaled'].clear()
+        _PB_GUN_STATE['seen'].clear()
+        return
     if factor == 1.0:
         for key in list(_PB_GUN_STATE['scaled']):
             _pb_gun_restore(key)
@@ -144,6 +182,11 @@ def _pb_gun_sync():
         return
     _pb_gun_install()
     local = BigWorld.player()
+    local_id = id(local) if local is not None else 0
+    if _PB_GUN_STATE.get('local_id') != local_id:
+        _PB_GUN_STATE['local_id'] = local_id
+        _PB_GUN_STATE['scaled'].clear()
+        _PB_GUN_STATE['seen'].clear()
     if local is not None:
         _pb_gun_existing(local)
     if len(_PB_GUN_STATE['seen']) > 64:
