@@ -324,6 +324,13 @@ def _pb_nograss_diagnostics(now):
 
 def _pb_nograss_loading():
     try:
+        player_fn = getattr(BigWorld, 'player', None)
+        player = player_fn() if callable(player_fn) else None
+        if player is not None and bool(getattr(player, 'clientMapLoading', False)):
+            return True
+    except Exception:
+        pass
+    try:
         game = sys.modules.get('Globals')
         if game is not None:
             for flag in ('inLoading', 'inLoadingStage1', 'inLoadingStage2'):

@@ -159,6 +159,46 @@ class BombFreezeTests(unittest.TestCase):
                 callbacks.pop(0)()
                 self.assertFalse(namespace['_PB_BOMB_STATE']['enabled'])
 
+    def test_loading_screen_skips_bomb_install_and_entity_scan(self):
+        source = SCRIPT.read_text(encoding='utf-8')
+        source = source.split('R"POSEIDON_BOMB(\n', 1)[1].rsplit('\n)POSEIDON_BOMB"', 1)[0]
+        callbacks = []
+        scanned = []
+
+        class EntitiesDict(dict):
+            def values(self):
+                scanned.append(1)
+                return super().values()
+
+        local = types.SimpleNamespace(clientMapLoading=True)
+        bigworld = types.ModuleType('BigWorld')
+        bigworld.entities = EntitiesDict()
+        bigworld.player = lambda: local
+        bigworld.callback = lambda delay, fn: callbacks.append(fn)
+        globals_mod = types.ModuleType('Globals')
+        globals_mod.inLoading = False
+        globals_mod.inLoadingStage1 = False
+        globals_mod.inLoadingStage2 = False
+
+        with tempfile.TemporaryDirectory() as directory:
+            values = [0.] * 100
+            values[42] = time.time()
+            values[72] = 1.0
+            (Path(directory) / 'aim_cfg.txt').write_text(' '.join(str(v) for v in values), encoding='ascii')
+            namespace = {'_POSEIDON_DIR': directory}
+            with patch.dict(sys.modules, {'BigWorld': bigworld, 'Globals': globals_mod}):
+                exec(compile(source, str(SCRIPT), 'exec'), namespace)
+                self.assertEqual(scanned, [])
+                self.assertEqual(namespace['_PB_BOMB_STATE']['classes'], [])
+                local.clientMapLoading = False
+                globals_mod.inLoading = True
+                callbacks.pop(0)()
+                self.assertEqual(scanned, [])
+                globals_mod.inLoading = False
+                callbacks.pop(0)()
+                self.assertTrue(namespace['_PB_BOMB_STATE']['enabled'])
+                self.assertGreaterEqual(len(scanned), 1)
+
 
 if __name__ == '__main__':
     unittest.main()

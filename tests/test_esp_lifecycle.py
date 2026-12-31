@@ -93,28 +93,40 @@ class EspLifecycleTests(unittest.TestCase):
         globals_mod.inLoadingStage2 = False
 
         called_w2s = []
+        spec_calls = []
+        ac_calls = []
         self.ns['BigWorld'] = types.SimpleNamespace(player=lambda: me, entities={1: me, 2: self.enemy})
         self.ns['_pb_w2s_get'] = lambda: (called_w2s.append(1) or (0, None))
+        self.ns['_pb_install_spectator_hook'] = lambda now: spec_calls.append(now)
+        self.ns['_pb_ac_install'] = lambda: ac_calls.append(1)
         self.ns['_pb_gameplay_player'] = lambda entity: (not self.ns['_pb_map_loading'](entity)) and ('battleground' in type(entity).__name__.lower())
 
         with patch.dict(sys.modules, {'Globals': globals_mod}):
             self.ns['_pb_esp'](1)
             self.assertEqual(called_w2s, [])
+            self.assertEqual(spec_calls, [])
+            self.assertEqual(ac_calls, [])
             self.assertEqual(self.scheduled[-1], 1)
 
             globals_mod.inLoading = False
             globals_mod.inLoadingStage2 = True
             self.ns['_pb_esp'](1)
             self.assertEqual(called_w2s, [])
+            self.assertEqual(spec_calls, [])
+            self.assertEqual(ac_calls, [])
 
             globals_mod.inLoadingStage2 = False
             me.clientMapLoading = True
             self.ns['_pb_esp'](1)
             self.assertEqual(called_w2s, [])
+            self.assertEqual(spec_calls, [])
+            self.assertEqual(ac_calls, [])
 
             me.clientMapLoading = False
             self.ns['_pb_esp'](1)
             self.assertEqual(len(called_w2s), 1)
+            self.assertEqual(len(spec_calls), 1)
+            self.assertEqual(len(ac_calls), 1)
             self.assertIn('Enemy|', self.frames[-1])
 
 

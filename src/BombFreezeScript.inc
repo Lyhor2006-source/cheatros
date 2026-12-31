@@ -236,22 +236,47 @@ def _pb_bomb_diagnostics(now):
         pass
 
 
+def _pb_bomb_loading():
+    try:
+        player_fn = getattr(BigWorld, 'player', None)
+        player = player_fn() if callable(player_fn) else None
+        if player is not None and bool(getattr(player, 'clientMapLoading', False)):
+            return True
+    except Exception:
+        pass
+    try:
+        game = sys.modules.get('Globals')
+        if game is not None:
+            for flag in ('inLoading', 'inLoadingStage1', 'inLoadingStage2'):
+                if bool(getattr(game, flag, False)):
+                    return True
+    except Exception:
+        pass
+    return False
+
+
 def _pb_bomb_tick():
     try:
-        _PB_BOMB_STATE['enabled'] = _pb_bomb_config()
-        if _PB_BOMB_STATE['enabled']:
-            _pb_bomb_install()
-            _pb_bomb_stop_existing()
-        else:
+        if _pb_bomb_loading():
             _PB_BOMB_STATE['stopped'].clear()
             _PB_BOMB_STATE['effect_stopped'].clear()
             _PB_BOMB_STATE['visible'] = 0
             _PB_BOMB_STATE['visible_effects'] = 0
+        else:
+            _PB_BOMB_STATE['enabled'] = _pb_bomb_config()
+            if _PB_BOMB_STATE['enabled']:
+                _pb_bomb_install()
+                _pb_bomb_stop_existing()
+            else:
+                _PB_BOMB_STATE['stopped'].clear()
+                _PB_BOMB_STATE['effect_stopped'].clear()
+                _PB_BOMB_STATE['visible'] = 0
+                _PB_BOMB_STATE['visible_effects'] = 0
         _pb_bomb_diagnostics(time.time())
     except Exception as exc:
         _PB_BOMB_STATE['error'] = 'Tick: %s' % str(exc)[:100]
     try:
-        BigWorld.callback(0.3 if _PB_BOMB_STATE['enabled'] else 0.5, _pb_bomb_tick)
+        BigWorld.callback(0.3 if _PB_BOMB_STATE['enabled'] and not _pb_bomb_loading() else 0.5, _pb_bomb_tick)
     except Exception as exc:
         _PB_BOMB_STATE['error'] = 'Schedule: %s' % str(exc)[:100]
         globals()['_PB_BOMB_LOOP'] = False

@@ -113,7 +113,8 @@ def _pb_is_training_dummy(entity):
 def _pb_map_loading(entity=None):
     import sys
     try:
-        if entity is not None and bool(getattr(entity, 'clientMapLoading', False)):
+        target = entity if entity is not None else BigWorld.player()
+        if target is not None and bool(getattr(target, 'clientMapLoading', False)):
             return True
     except Exception:
         pass
@@ -2329,10 +2330,10 @@ def _pb_esp(g):
     mo = 0; ne = 0; na = 0
     me6 = [0.0] * 9
     try:
-        _pb_install_spectator_hook(_PB_LAST_CALLBACK)
         me = BigWorld.player()
         if not _pb_gameplay_player(me):
             raise _PBNotBattle('not battle')
+        _pb_install_spectator_hook(_PB_LAST_CALLBACK)
         delay = 0.020
         ents = BigWorld.entities
         ne = len(ents)
@@ -2525,7 +2526,7 @@ def _pb_esp(g):
         _PB_TRG.update(aim=0, selected=0, rotated=0,
                        message='Frame error: %s: %s' % (type(exc).__name__, str(exc)[:140]))
     try:
-        if _PB_LAST_CALLBACK - globals().get('_PB_AC_LAST_INSTALL', 0.0) >= 2.0:
+        if not _pb_map_loading() and _PB_LAST_CALLBACK - globals().get('_PB_AC_LAST_INSTALL', 0.0) >= 2.0:
             globals()['_PB_AC_LAST_INSTALL'] = _PB_LAST_CALLBACK
             _pb_ac_install()
     except Exception:
