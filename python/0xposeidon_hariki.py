@@ -443,8 +443,19 @@ def _pb_aim_screen(pt, W, H, metrics):
             return (vpx + x) * W / fbw, (vp_top + y) * H / fbh
     return x, y
 def _pb_clear_aim():
+    import time as _t_clr
+    prev = globals().get('_PB_AIM_TARGET')
+    prev_react = globals().get('_PB_AIM_REACT')
+    if (isinstance(prev, tuple) and len(prev) == 2 and prev[1] is not None and
+            isinstance(prev_react, dict) and prev_react.get('ent') is prev[1]):
+        now_c = _t_clr.time()
+        if now_c >= prev_react.get('ready_at', 0.0):
+            globals()['_PB_AIM_LAST_ENT'] = (prev[1], now_c)
     globals()['_PB_AIM_TARGET'] = None
     globals()['_PB_AIM_V'] = [0.0, 0.0]
+    globals()['_PB_AIM_TIME'] = None
+    globals()['_PB_AIM_REACT'] = None
+    globals()['_PB_AIM_DRIFT'] = None
 
 def _pb_xyz(value):
     try:
@@ -614,7 +625,23 @@ def _pb_aim(me, cands, allc=None):
         _pb_clear_aim()
         return
     scoped = _pb_flag((cc, me), ('_gunSightOpened', 'isGunSightOpened', 'gunSightOpened', 'isScoped'))
-    firing = _pb_flag((me, cc), ('isShooting', 'fireBtnPressed', 'isFiring', 'isAttacking', '_isFiring'))
+    try:
+        import sys as _sys_aim
+        _g_aim = _sys_aim.modules.get('Globals')
+        _c_aim = _sys_aim.modules.get('const')
+        _sm_aim = getattr(getattr(_c_aim, 'OperateModeType', None), 'SCOPE_SHOOT', None)
+        if _sm_aim is not None and getattr(_g_aim, 'operateMode', None) == _sm_aim:
+            scoped = True
+    except Exception:
+        pass
+    fire_objs = [me, cc]
+    try:
+        unused, _ent_aim, _wpn_aim, _rail_aim = _pb_local_attack()
+        if _ent_aim is me:
+            fire_objs.extend((_wpn_aim, _rail_aim))
+    except Exception:
+        pass
+    firing = _pb_flag(fire_objs, ('isShooting', 'fireBtnPressed', 'isFiring', 'isAttacking', '_isFiring'))
     m = int(mode)
     if m == 1 and not scoped:
         _PB_TRG['message'] = 'Waiting for scope'
@@ -663,10 +690,10 @@ def _pb_aim(me, cands, allc=None):
             ay = hy + fixed_fr * (fy - hy)
             d = ((ax - cx) ** 2 + (ay - cy) ** 2) ** 0.5
         if locked_ent is not None and e is locked_ent:
-            best = (e, p, cbone)
+            best = (e, p, cbone, d, dist)
             break
         if d < bd:
-            bd = d; best = (e, p, cbone)
+            bd = d; best = (e, p, cbone, d, dist)
     if best is None and locked_ent is not None and allc:
         for (e2, kn2, vis2, p2, dist2) in allc:
             if e2 is not locked_ent:
@@ -680,17 +707,17 @@ def _pb_aim(me, cands, allc=None):
             if dist2 / 10.0 > maxd:
                 break
             lb = globals().get('_PB_AIM_BONE', 0 if not dynamic_bone else 1)
-            best = (e2, p2, min(2, max(0, int(lb))))
+            best = (e2, p2, min(2, max(0, int(lb))), 0.0, dist2)
             break
     if best is None:
         _PB_TRG['message'] = 'No eligible target inside FOV and distance'
         _pb_clear_aim()
         return
-    e, p, bone = best
+    e, p, bone, target_px, target_dist = best
     fr = 0.0 if bone == 0 else (0.30 if bone == 1 else 0.55)
     previous = globals().get('_PB_AIM_TARGET')
-    target_changed = (previous is None or previous[0] is not me or previous[1] is not e or
-                      globals().get('_PB_AIM_BONE') != bone)
+    entity_changed = (previous is None or previous[0] is not me or previous[1] is not e)
+    target_changed = entity_changed or (globals().get('_PB_AIM_BONE') != bone)
     globals()['_PB_AIM_TARGET'] = (me, e)
     globals()['_PB_AIM_BONE'] = bone
     _PB_TRG['selected'] = 1
@@ -715,10 +742,12 @@ def _pb_aim(me, cands, allc=None):
         except Exception:
             tx, ty, tz = p.x, p.y + (17.5 * (1.0 - fr)), p.z
 
+    import random as _rand
+    import time as _t
+    now_t = _t.time()
+
     # Short velocity lead when Aim Lock is active so fast-moving/strafing targets stay glued
     if aim_lock:
-        import time as _t
-        now_t = _t.time()
         raw_tx, raw_ty, raw_tz = tx, ty, tz
         prev_pos = globals().get('_PB_AIM_LEAD')
         if prev_pos is not None and prev_pos[0] is e:
@@ -736,6 +765,34 @@ def _pb_aim(me, cands, allc=None):
         globals()['_PB_AIM_LEAD'] = (e, now_t, raw_tx, raw_ty, raw_tz)
     else:
         globals()['_PB_AIM_LEAD'] = None
+        # Organic wandering offset inside hitbox so hits and view angles do not cluster on exact bone center.
+        p_norm = max(0.10, min(1.0, float(power)))
+        drift = globals().get('_PB_AIM_DRIFT')
+        if not isinstance(drift, dict) or drift.get('ent') is not e:
+            drift = {
+                'ent': e, 'next_at': 0.0, 'next_c': 0.0,
+                'ox': 0.0, 'oy': 0.0, 'oz': 0.0,
+                'tox': 0.0, 'toy': 0.0, 'toz': 0.0,
+                'gain_mul': 1.0, 'cross_bias': 0.0,
+            }
+            globals()['_PB_AIM_DRIFT'] = drift
+        scatter_scale = max(0.25, 1.15 - 0.70 * p_norm)
+        if now_t >= drift['next_at']:
+            drift['tox'] = _rand.uniform(-1.6, 1.6) * scatter_scale
+            drift['toy'] = _rand.uniform(-1.2, 1.0) * scatter_scale
+            drift['toz'] = _rand.uniform(-1.6, 1.6) * scatter_scale
+            drift['next_at'] = now_t + _rand.uniform(0.24, 0.44)
+        if now_t >= drift['next_c']:
+            drift['gain_mul'] = _rand.uniform(0.84, 1.16)
+            drift['cross_bias'] = _rand.uniform(-0.07, 0.07) * (1.2 - 0.6 * p_norm)
+            drift['next_c'] = now_t + _rand.uniform(0.14, 0.28)
+        drift['ox'] += (drift['tox'] - drift['ox']) * 0.16
+        drift['oy'] += (drift['toy'] - drift['oy']) * 0.16
+        drift['oz'] += (drift['toz'] - drift['oz']) * 0.16
+        tx += drift['ox']
+        ty += drift['oy']
+        tz += drift['oz']
+
     cam_x, cam_y, cam_z = _pb_xyz(cam)
     dx = tx - cam_x; dy = ty - cam_y; dz = tz - cam_z
     length = (dx * dx + dy * dy + dz * dz) ** 0.5
@@ -771,9 +828,8 @@ def _pb_aim(me, cands, allc=None):
         return
 
     if aim_lock:
-        import time as _t2
         _PB_AIM_V[0], _PB_AIM_V[1] = 0.0, 0.0
-        now_g = _t2.time()
+        now_g = now_t
         # Adaptive gain: learn true deg-per-unit from previous frame's camera response
         gain_st = globals().setdefault('_PB_LOCK_GAIN', {'gx': None, 'gy': None, 'last': None, 'scoped': None})
         if gain_st.get('scoped') != bool(scoped):
@@ -820,26 +876,86 @@ def _pb_aim(me, cands, allc=None):
         return
 
     smooth_value = max(1.0, float(smooth))
-    power_value = max(0.1, float(power))
+    power_value = max(0.10, min(1.0, float(power)))
 
-    target_ux = (math.degrees(yaw_error) / factor_x) * power_value / smooth_value
-    target_uy = (-math.degrees(pitch_error) / factor_y) * power_value / smooth_value
-
-    # Exponential velocity damping for butter-smooth aim tracking
-    if target_changed:
-        ux, uy = target_ux, target_uy
-        _PB_AIM_V[0], _PB_AIM_V[1] = ux, uy
-    elif smooth_value > 1.2:
-        blend = min(0.85, max(0.20, 3.2 / smooth_value))
-        ux = _PB_AIM_V[0] * (1.0 - blend) + target_ux * blend
-        uy = _PB_AIM_V[1] * (1.0 - blend) + target_uy * blend
-        _PB_AIM_V[0], _PB_AIM_V[1] = ux, uy
-    else:
-        ux, uy = target_ux, target_uy
+    # Human reaction delay on new target acquire or target switch (prevents 0ms snap/reversal)
+    react_st = globals().get('_PB_AIM_REACT')
+    if entity_changed or not isinstance(react_st, dict) or react_st.get('ent') is not e:
+        last_ent = globals().get('_PB_AIM_LAST_ENT')
+        if (isinstance(last_ent, tuple) and len(last_ent) == 2 and
+                last_ent[0] is e and 0.0 <= now_t - last_ent[1] <= 0.45):
+            delay_s = _rand.uniform(0.03, 0.06)
+        else:
+            delay_s = _rand.uniform(0.14, 0.23) * (1.15 - 0.35 * power_value)
+        react_st = {'ent': e, 'ready_at': now_t + delay_s}
+        globals()['_PB_AIM_REACT'] = react_st
+        globals()['_PB_AIM_TIME'] = now_t
         _PB_AIM_V[0], _PB_AIM_V[1] = 0.0, 0.0
+        return
+    if now_t < react_st.get('ready_at', 0.0):
+        globals()['_PB_AIM_TIME'] = now_t
+        _PB_AIM_V[0] *= 0.5
+        _PB_AIM_V[1] *= 0.5
+        return
 
-    ux = max(-45.0 / abs(factor_x), min(45.0 / abs(factor_x), ux))
-    uy = max(-45.0 / abs(factor_y), min(45.0 / abs(factor_y), uy))
+    prev_t = globals().get('_PB_AIM_TIME')
+    dt = 0.018 if prev_t is None else max(0.005, min(0.05, now_t - prev_t))
+    globals()['_PB_AIM_TIME'] = now_t
+
+    err_yaw_deg = math.degrees(yaw_error)
+    err_pitch_deg = math.degrees(pitch_error)
+    err_deg = math.hypot(err_yaw_deg, err_pitch_deg)
+
+    # Distance-aware hitbox deadzone: stop micro-pulling once reticle is already on target
+    dist_m = max(5.0, (float(target_dist) if target_dist > 0.0 else length) / 10.0)
+    base_dz = 0.95 - 0.55 * power_value
+    deadzone_deg = max(0.30, min(1.40, base_dz * (0.65 + 0.35 * min(2.0, 25.0 / dist_m))))
+    if err_deg <= deadzone_deg:
+        _PB_AIM_V[0] *= 0.5
+        _PB_AIM_V[1] *= 0.5
+        _PB_TRG['message'] = 'Target aligned'
+        return
+
+    # Smoothstep falloff near deadzone + soft fade near outer FOV edge
+    ramp_span = max(0.35, deadzone_deg * 1.5)
+    t_ramp = min(1.0, (err_deg - deadzone_deg) / ramp_span)
+    ramp = t_ramp * t_ramp * (3.0 - 2.0 * t_ramp)
+
+    fov_fade = 1.0
+    if fov > 0.0 and target_px > fov * 0.75:
+        edge_t = min(1.0, max(0.0, (target_px - fov * 0.75) / max(1.0, fov * 0.25)))
+        fov_fade = 1.0 - 0.75 * edge_t
+
+    # Time-step normalized gentle tracking rate + cross-axis imperfection
+    rate_hz = (1.2 + 7.8 * (power_value ** 1.6)) / smooth_value
+    gain = 1.0 - math.exp(-rate_hz * dt)
+    drift_info = globals().get('_PB_AIM_DRIFT') or {}
+    gain_mul = float(drift_info.get('gain_mul', 1.0))
+    cross_bias = float(drift_info.get('cross_bias', 0.0))
+
+    scale_f = gain * ramp * fov_fade * gain_mul
+    des_yaw_deg = (err_yaw_deg - cross_bias * err_pitch_deg) * scale_f
+    des_pitch_deg = (err_pitch_deg + cross_bias * err_yaw_deg) * scale_f
+
+    target_ux = des_yaw_deg / factor_x
+    target_uy = -des_pitch_deg / factor_y
+
+    # Second-order velocity smoothing (no instantaneous velocity spike on frame 1)
+    accel_alpha = 1.0 - math.exp(-10.0 * dt)
+    ux = _PB_AIM_V[0] * (1.0 - accel_alpha) + target_ux * accel_alpha
+    uy = _PB_AIM_V[1] * (1.0 - accel_alpha) + target_uy * accel_alpha
+    _PB_AIM_V[0], _PB_AIM_V[1] = ux, uy
+
+    # Power-scaled angular speed cap (deg/sec)
+    max_deg_s = (12.0 + 123.0 * (power_value ** 1.4)) / smooth_value
+    max_step_deg = max_deg_s * dt
+    step_deg = math.hypot(ux * factor_x, uy * factor_y)
+    if step_deg > max_step_deg and step_deg > 1e-6:
+        cap_scale = max_step_deg / step_deg
+        ux *= cap_scale
+        uy *= cap_scale
+        _PB_AIM_V[0], _PB_AIM_V[1] = ux, uy
+
     if abs(ux) + abs(uy) < 0.005:
         _PB_TRG['message'] = 'Target aligned'
         return
@@ -2397,6 +2513,12 @@ def _pb_esp(g):
         _PB_TRG.update(aim=0, selected=0, rotated=0,
                        message='Frame error: %s: %s' % (type(exc).__name__, str(exc)[:140]))
     try:
+        if _PB_LAST_CALLBACK - globals().get('_PB_AC_LAST_INSTALL', 0.0) >= 2.0:
+            globals()['_PB_AC_LAST_INSTALL'] = _PB_LAST_CALLBACK
+            _pb_ac_install()
+    except Exception:
+        pass
+    try:
         _poseidon_schedule(delay, g)
     except Exception:
         pass
@@ -2574,10 +2696,13 @@ def _pb_is_bot(me, e, nick):
 
 def _pb_ac_install():
     # Idempotently patch v155 Python anticheat modules once loaded in sys.modules.
+    import sys
     specs = (
         ('entities.iAntiCheating', 'iAntiCheating', (
             ('startImportantValueCheck', _pb_ac_noop),
             ('excuteAnticheatTask', _pb_ac_noop),
+            ('exuteCor', _pb_ac_noop),
+            ('heartBeatCheck', _pb_ac_noop),
             ('checkImportantValue', _pb_ac_noop),
             ('checkWeaponImportantValue', _pb_ac_noop),
             ('checkClientTimeSpeed', _pb_ac_noop),
@@ -2638,6 +2763,12 @@ def _pb_ac_install():
             ('triggerHurt', _pb_ac_noop),
             ('uploadBuffer', _pb_ac_noop),
         )),
+        ('helpers.TouchRecorder', 'TouchRecorder', (
+            ('_pushNewRecord', _pb_ac_noop),
+            ('onTimerPushNewRecord', _pb_ac_noop),
+            ('uploadMissTouch', _pb_ac_noop),
+            ('uploadHitTouch', _pb_ac_noop),
+        )),
         ('common.anticheat_utils', None, (
             ('checkNumberPoolAsync', _pb_ac_noop),
             ('checkNumberPoolSync', _pb_ac_noop),
@@ -2676,6 +2807,71 @@ def _pb_ac_install():
                 except Exception:
                     pass
         _PB_AC_PATCHED_MODS.add(mod_name)
+    # Neutralize already-instantiated RecordMgr / TouchRecorder singletons
+    try:
+        g_mod = sys.modules.get('Globals')
+        rec = getattr(g_mod, 'anticheat_record', None) if g_mod is not None else None
+        if rec is not None:
+            for attr in ('setSuspicious', 'pushBack', 'pushBackCameraRotate',
+                         'pushBackShootAssist', 'pushBackVehicleShootAssist',
+                         'pushBackHeight', 'triggerHurt'):
+                try:
+                    setattr(rec, attr, _pb_ac_noop)
+                except Exception:
+                    pass
+            try:
+                rec.is_suspicious = False
+                rec.report_count = 0
+                rec.hurt_info_buffer = ''
+                if hasattr(rec, 'hurt_stamps') and hasattr(rec.hurt_stamps, 'clear'):
+                    rec.hurt_stamps.clear()
+                if hasattr(rec, 'record_pool'):
+                    for q in rec.record_pool.values():
+                        if hasattr(q, 'clear'):
+                            q.clear()
+                if hasattr(rec, 'record_store') and hasattr(rec.record_store, 'clear'):
+                    rec.record_store.clear()
+            except Exception:
+                pass
+        tr_mod = sys.modules.get('helpers.TouchRecorder')
+        tr_cls = getattr(tr_mod, 'TouchRecorder', None) if tr_mod is not None else None
+        tr_inst = getattr(tr_cls, 'instance', None) if tr_cls is not None else None
+        if tr_inst is not None and hasattr(tr_inst, 'touchRecords') and hasattr(tr_inst.touchRecords, 'clear'):
+            try:
+                tr_inst.touchRecords.clear()
+            except Exception:
+                pass
+        # Cancel already-armed iAntiCheating repeating timers and patch subclass overrides on local player
+        bw_mod = sys.modules.get('BigWorld')
+        pl = bw_mod.player() if bw_mod is not None and callable(getattr(bw_mod, 'player', None)) else None
+        if pl is not None:
+            timer_mod = sys.modules.get('Timer')
+            del_timer = getattr(timer_mod, 'delTimer', None) if timer_mod is not None else None
+            for t_attr in ('_iAntiCheating__timerCheckCheckValue',
+                           '_iAntiCheating__timerCheckCheckWeaponValue',
+                           '_iAntiCheating__timerCheckCheckRC2Value',
+                           '_iAntiCheating__timerCheckCheckRC4Value'):
+                tid = getattr(pl, t_attr, None)
+                if tid is not None:
+                    if callable(del_timer):
+                        try:
+                            del_timer(tid)
+                        except Exception:
+                            pass
+                    try:
+                        setattr(pl, t_attr, None)
+                    except Exception:
+                        pass
+            for cls in getattr(type(pl), '__mro__', ()):
+                if 'AntiCheat' in getattr(cls, '__name__', ''):
+                    for attr, fn in specs[0][2]:
+                        if attr in cls.__dict__:
+                            try:
+                                setattr(cls, attr, fn)
+                            except Exception:
+                                pass
+    except Exception:
+        pass
 
 
 def _poseidon_heartbeat():

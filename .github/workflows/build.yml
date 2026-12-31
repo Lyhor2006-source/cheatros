@@ -18,6 +18,9 @@ jobs:
       - name: Check Silent Aim runtime regressions
         run: python3 -m unittest discover -s tests -p test_silent_runtime.py -v
 
+      - name: Check Aim Assist & AC stealth regressions
+        run: python3 -m unittest discover -s tests -p test_aim_assist.py -v
+
       - name: Check ESP entity lifecycle
         run: python3 -m unittest discover -s tests -p test_esp_lifecycle.py -v
 

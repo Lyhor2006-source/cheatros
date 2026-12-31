@@ -82,6 +82,7 @@ static DIR* (*original_opendir)(const char*) = nullptr;
 static struct dirent* (*original_readdir)(DIR*) = nullptr;
 static char* (*original_getenv)(const char*) = nullptr;
 static const char* _Nonnull * (*original_objc_copyClassNamesForImage)(const char*, unsigned int*) = nullptr;
+static const char* _Nonnull * (*original_objc_copyImageNames)(unsigned int*) = nullptr;
 static void (*original__dyld_register_func_for_add_image)(void (*)(const struct mach_header*, intptr_t)) = nullptr;
 
 // Cache legitimate image indices
@@ -187,11 +188,14 @@ static int hooked_dladdr(const void* addr, Dl_info* info) {
 static void* hooked_dlsym(void* handle, const char* symbol) {
     if (!original_dlsym) return nullptr;
     
-    // Check if handle points to our dylib
-    Dl_info info;
-    if (dladdr(handle, &info) && info.dli_fname && IsSuspiciousPath(info.dli_fname)) {
-        NSLog(@"[Stealth] Blocked dlsym in suspicious dylib: %s", symbol);
-        return nullptr;
+    // Check if handle points to our dylib (skip special RTLD_* pseudo-handles)
+    if (handle != RTLD_DEFAULT && handle != RTLD_NEXT &&
+        handle != RTLD_SELF && handle != RTLD_MAIN_ONLY) {
+        Dl_info info;
+        if (dladdr(handle, &info) && info.dli_fname && IsSuspiciousPath(info.dli_fname)) {
+            NSLog(@"[Stealth] Blocked dlsym in suspicious dylib: %s", symbol);
+            return nullptr;
+        }
     }
     
     return original_dlsym(handle, symbol);
@@ -247,6 +251,28 @@ static const char* _Nonnull * hooked_objc_copyClassNamesForImage(const char* ima
     return original_objc_copyClassNamesForImage
                ? original_objc_copyClassNamesForImage(image, outCount)
                : nullptr;
+}
+
+// Hooked objc_copyImageNames - hide our dylib from ObjC image enumeration
+static const char* _Nonnull * hooked_objc_copyImageNames(unsigned int* outCount) {
+    if (!original_objc_copyImageNames) {
+        if (outCount) *outCount = 0;
+        return nullptr;
+    }
+    unsigned int realCount = 0;
+    const char* _Nonnull * images = original_objc_copyImageNames(&realCount);
+    if (!images || realCount == 0) {
+        if (outCount) *outCount = realCount;
+        return images;
+    }
+    unsigned int writeIdx = 0;
+    for (unsigned int i = 0; i < realCount; ++i) {
+        if (!IsSuspiciousPath(images[i])) {
+            images[writeIdx++] = images[i];
+        }
+    }
+    if (outCount) *outCount = writeIdx;
+    return images;
 }
 
 // Hooked access - hide our files from existence checks
@@ -411,6 +437,7 @@ void InstallStealthHooks() {
                 {"_dyld_get_image_vmaddr_slide", (void*)hooked__dyld_get_image_vmaddr_slide, (void**)&original__dyld_get_image_vmaddr_slide},
                 {"getenv", (void*)hooked_getenv, (void**)&original_getenv},
                 {"objc_copyClassNamesForImage", (void*)hooked_objc_copyClassNamesForImage, (void**)&original_objc_copyClassNamesForImage},
+                {"objc_copyImageNames", (void*)hooked_objc_copyImageNames, (void**)&original_objc_copyImageNames},
                 {"_dyld_register_func_for_add_image", (void*)hooked__dyld_register_func_for_add_image, (void**)&original__dyld_register_func_for_add_image},
             };
             rebind_symbols(rebindings, sizeof(rebindings) / sizeof(rebindings[0]));

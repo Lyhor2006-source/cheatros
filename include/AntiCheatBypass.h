@@ -17,4 +17,7 @@ int GetBlockedExitAttempts();
 // Returns the number of blocked UIApplication terminate attempts
 int GetBlockedTerminateAttempts();
 
+// Returns the number of blocked anti-cheat/telemetry network requests
+int GetBlockedNetworkCount();
+
 } // namespace AntiCheatBypass
