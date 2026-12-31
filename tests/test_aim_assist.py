@@ -93,10 +93,13 @@ class AimAssistStealthTests(unittest.TestCase):
                 t[0] += 0.018
 
         self.assertGreater(len(self.rotations), 0)
-        # Entry tick eases in smoothly (~50% of 30% step, never instant full jump)
+        # Entry tick eases in smoothly (~0.6-1.0 deg on 5 deg error, never instant full snap)
         first_deg = math.hypot(self.rotations[0][0] * 0.2, self.rotations[0][1] * 0.2)
-        self.assertGreater(first_deg, 0.25)
+        self.assertGreater(first_deg, 0.45)
         self.assertLess(first_deg, 1.25)
+        # Ramp reaches strong 30% pull by tick 2-3
+        second_deg = math.hypot(self.rotations[1][0] * 0.2, self.rotations[1][1] * 0.2)
+        self.assertGreater(second_deg, 0.70)
         # Respects 30% angular speed cap (~264 deg/s -> <= 4.8 deg per 18ms tick)
         for ux, uy in self.rotations:
             step_deg = math.hypot(ux * 0.2, uy * 0.2)
@@ -225,19 +228,19 @@ class AimAssistStealthTests(unittest.TestCase):
         t = [3000.0]
         with patch('time.time', side_effect=lambda: t[0]):
             self.ns['_pb_aim'](self.me, self.cands)
-            t[0] = 3000.30
-            self.ns['_pb_aim'](self.me, self.cands)
-            self.assertEqual(len(self.rotations), 1)
-
-            # Briefly release fire/trigger and re-acquire within 0.2s
-            t[0] = 3000.35
-            self.ns['_pb_clear_aim']()
-            t[0] = 3000.50
-            self.ns['_pb_aim'](self.me, self.cands)
-            # Grace delay <= 60ms instead of full 140-230ms
-            t[0] = 3000.58
+            t[0] = 3000.06
             self.ns['_pb_aim'](self.me, self.cands)
             self.assertEqual(len(self.rotations), 2)
+
+            # Briefly release fire/trigger and re-acquire within 0.2s
+            t[0] = 3000.10
+            self.ns['_pb_clear_aim']()
+            t[0] = 3000.25
+            self.ns['_pb_aim'](self.me, self.cands)
+            self.assertLessEqual(self.ns['_PB_AIM_REACT']['ramp_s'], 0.018)
+            t[0] = 3000.27
+            self.ns['_pb_aim'](self.me, self.cands)
+            self.assertEqual(len(self.rotations), 4)
 
 
 if __name__ == '__main__':

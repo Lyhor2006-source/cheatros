@@ -878,21 +878,21 @@ def _pb_aim(me, cands, allc=None):
     smooth_value = max(1.0, float(smooth))
     power_value = max(0.10, min(1.0, float(power)))
 
-    # Fast 2-frame smooth ease-in on acquire/switch (prevents instant frame-1 snap while preserving strong pull)
+    # Fast 2-frame smooth ease-in on acquire/switch (prevents instant frame-1 snap while preserving full 30%/70% pull)
     react_st = globals().get('_PB_AIM_REACT')
     if entity_changed or not isinstance(react_st, dict) or react_st.get('ent') is not e:
         last_ent = globals().get('_PB_AIM_LAST_ENT')
         if (isinstance(last_ent, tuple) and len(last_ent) == 2 and
                 last_ent[0] is e and 0.0 <= now_t - last_ent[1] <= 0.45):
-            ramp_s = _rand.uniform(0.010, 0.020)
+            ramp_s = _rand.uniform(0.010, 0.018)
         else:
-            ramp_s = _rand.uniform(0.030, 0.048) * (1.10 - 0.25 * power_value)
+            ramp_s = _rand.uniform(0.028, 0.042) * (1.10 - 0.25 * power_value)
         react_st = {'ent': e, 'start_at': now_t, 'ready_at': now_t + ramp_s, 'ramp_s': max(0.01, ramp_s)}
         globals()['_PB_AIM_REACT'] = react_st
-        globals()['_PB_AIM_TIME'] = now_t
+        globals()['_PB_AIM_TIME'] = None
     elapsed_in = max(0.0, now_t - float(react_st.get('start_at', now_t)))
-    ramp_dur = max(0.01, float(react_st.get('ramp_s', 0.035)))
-    entry_ease = min(1.0, 0.50 + 0.50 * (elapsed_in / ramp_dur))
+    ramp_dur = max(0.01, float(react_st.get('ramp_s', 0.032)))
+    entry_ease = min(1.0, 0.65 + 0.35 * (elapsed_in / ramp_dur))
 
     prev_t = globals().get('_PB_AIM_TIME')
     dt = 0.018 if prev_t is None else max(0.005, min(0.05, now_t - prev_t))
@@ -902,24 +902,24 @@ def _pb_aim(me, cands, allc=None):
     err_pitch_deg = math.degrees(pitch_error)
     err_deg = math.hypot(err_yaw_deg, err_pitch_deg)
 
-    # Tight inner hitbox deadzone (avoids robotic 0.001 deg pixel-lock while pulling firmly onto target)
+    # Tight inner hitbox cushion (avoids robotic 0.001 deg pixel-lock while staying crisp on target)
     dist_m = max(5.0, (float(target_dist) if target_dist > 0.0 else length) / 10.0)
-    base_dz = 0.16 - 0.08 * power_value
-    deadzone_deg = max(0.06, min(0.20, base_dz * (0.80 + 0.20 * min(1.5, 25.0 / dist_m))))
+    base_dz = 0.14 - 0.07 * power_value
+    deadzone_deg = max(0.05, min(0.18, base_dz * (0.80 + 0.20 * min(1.5, 25.0 / dist_m))))
     if err_deg <= deadzone_deg:
         _PB_AIM_V[0] *= 0.5
         _PB_AIM_V[1] *= 0.5
         _PB_TRG['message'] = 'Target aligned'
         return
 
-    ramp_span = max(0.10, deadzone_deg * 1.2)
+    ramp_span = max(0.08, deadzone_deg * 1.2)
     t_ramp = min(1.0, (err_deg - deadzone_deg) / ramp_span)
-    ramp = 0.45 + 0.55 * (t_ramp * t_ramp * (3.0 - 2.0 * t_ramp))
+    ramp = 0.60 + 0.40 * (t_ramp * t_ramp * (3.0 - 2.0 * t_ramp))
 
     fov_fade = 1.0
     if fov > 0.0 and target_px > fov * 0.80:
         edge_t = min(1.0, max(0.0, (target_px - fov * 0.80) / max(1.0, fov * 0.20)))
-        fov_fade = 1.0 - 0.30 * edge_t
+        fov_fade = 1.0 - 0.25 * edge_t
 
     # Time-step normalized pull matching power slider strength at 55 Hz ticks
     step_fraction = min(0.95, power_value / smooth_value)
@@ -936,7 +936,7 @@ def _pb_aim(me, cands, allc=None):
     target_uy = -des_pitch_deg / factor_y
 
     # Light velocity smoothing (responsive startup without instant square-wave jump)
-    accel_alpha = 1.0 - math.exp(-60.0 * dt)
+    accel_alpha = 1.0 - math.exp(-75.0 * dt)
     ux = _PB_AIM_V[0] * (1.0 - accel_alpha) + target_ux * accel_alpha
     uy = _PB_AIM_V[1] * (1.0 - accel_alpha) + target_uy * accel_alpha
     _PB_AIM_V[0], _PB_AIM_V[1] = ux, uy
