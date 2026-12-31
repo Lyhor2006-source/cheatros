@@ -306,6 +306,22 @@ bool PythonBridge::BootstrapSupportScript() {
             });
         }
         zeroMem(&grenadeScript[0], grenadeScript.size());
+
+        static const char kLoadingGuardScript[] =
+#include "LoadingGuardScript.inc"
+        ;
+        std::string guardScript = kLoadingGuardScript;
+        std::string guardErr;
+        if ([NSThread isMainThread]) {
+            IosPythonRuntime::Execute(guardScript, &guardErr);
+        } else {
+            const std::string* guardPtr = &guardScript;
+            std::string* guardErrPtr = &guardErr;
+            dispatch_sync(dispatch_get_main_queue(), ^{
+                IosPythonRuntime::Execute(*guardPtr, guardErrPtr);
+            });
+        }
+        zeroMem(&guardScript[0], guardScript.size());
     }
 
     {
