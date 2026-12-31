@@ -776,15 +776,15 @@ def _pb_aim(me, cands, allc=None):
                 'gain_mul': 1.0, 'cross_bias': 0.0,
             }
             globals()['_PB_AIM_DRIFT'] = drift
-        scatter_scale = max(0.25, 1.15 - 0.70 * p_norm)
+        scatter_scale = max(0.20, 0.90 - 0.50 * p_norm)
         if now_t >= drift['next_at']:
-            drift['tox'] = _rand.uniform(-1.6, 1.6) * scatter_scale
-            drift['toy'] = _rand.uniform(-1.2, 1.0) * scatter_scale
-            drift['toz'] = _rand.uniform(-1.6, 1.6) * scatter_scale
-            drift['next_at'] = now_t + _rand.uniform(0.24, 0.44)
+            drift['tox'] = _rand.uniform(-0.30, 0.30) * scatter_scale
+            drift['toy'] = _rand.uniform(-0.25, 0.25) * scatter_scale
+            drift['toz'] = _rand.uniform(-0.30, 0.30) * scatter_scale
+            drift['next_at'] = now_t + _rand.uniform(0.22, 0.40)
         if now_t >= drift['next_c']:
-            drift['gain_mul'] = _rand.uniform(0.84, 1.16)
-            drift['cross_bias'] = _rand.uniform(-0.07, 0.07) * (1.2 - 0.6 * p_norm)
+            drift['gain_mul'] = _rand.uniform(0.94, 1.06)
+            drift['cross_bias'] = _rand.uniform(-0.03, 0.03) * (1.2 - 0.6 * p_norm)
             drift['next_c'] = now_t + _rand.uniform(0.14, 0.28)
         drift['ox'] += (drift['tox'] - drift['ox']) * 0.16
         drift['oy'] += (drift['toy'] - drift['oy']) * 0.16
@@ -878,25 +878,21 @@ def _pb_aim(me, cands, allc=None):
     smooth_value = max(1.0, float(smooth))
     power_value = max(0.10, min(1.0, float(power)))
 
-    # Human reaction delay on new target acquire or target switch (prevents 0ms snap/reversal)
+    # Fast 2-frame smooth ease-in on acquire/switch (prevents instant frame-1 snap while preserving strong pull)
     react_st = globals().get('_PB_AIM_REACT')
     if entity_changed or not isinstance(react_st, dict) or react_st.get('ent') is not e:
         last_ent = globals().get('_PB_AIM_LAST_ENT')
         if (isinstance(last_ent, tuple) and len(last_ent) == 2 and
                 last_ent[0] is e and 0.0 <= now_t - last_ent[1] <= 0.45):
-            delay_s = _rand.uniform(0.03, 0.06)
+            ramp_s = _rand.uniform(0.010, 0.020)
         else:
-            delay_s = _rand.uniform(0.14, 0.23) * (1.15 - 0.35 * power_value)
-        react_st = {'ent': e, 'ready_at': now_t + delay_s}
+            ramp_s = _rand.uniform(0.030, 0.048) * (1.10 - 0.25 * power_value)
+        react_st = {'ent': e, 'start_at': now_t, 'ready_at': now_t + ramp_s, 'ramp_s': max(0.01, ramp_s)}
         globals()['_PB_AIM_REACT'] = react_st
         globals()['_PB_AIM_TIME'] = now_t
-        _PB_AIM_V[0], _PB_AIM_V[1] = 0.0, 0.0
-        return
-    if now_t < react_st.get('ready_at', 0.0):
-        globals()['_PB_AIM_TIME'] = now_t
-        _PB_AIM_V[0] *= 0.5
-        _PB_AIM_V[1] *= 0.5
-        return
+    elapsed_in = max(0.0, now_t - float(react_st.get('start_at', now_t)))
+    ramp_dur = max(0.01, float(react_st.get('ramp_s', 0.035)))
+    entry_ease = min(1.0, 0.50 + 0.50 * (elapsed_in / ramp_dur))
 
     prev_t = globals().get('_PB_AIM_TIME')
     dt = 0.018 if prev_t is None else max(0.005, min(0.05, now_t - prev_t))
@@ -906,49 +902,48 @@ def _pb_aim(me, cands, allc=None):
     err_pitch_deg = math.degrees(pitch_error)
     err_deg = math.hypot(err_yaw_deg, err_pitch_deg)
 
-    # Distance-aware hitbox deadzone: stop micro-pulling once reticle is already on target
+    # Tight inner hitbox deadzone (avoids robotic 0.001 deg pixel-lock while pulling firmly onto target)
     dist_m = max(5.0, (float(target_dist) if target_dist > 0.0 else length) / 10.0)
-    base_dz = 0.95 - 0.55 * power_value
-    deadzone_deg = max(0.30, min(1.40, base_dz * (0.65 + 0.35 * min(2.0, 25.0 / dist_m))))
+    base_dz = 0.16 - 0.08 * power_value
+    deadzone_deg = max(0.06, min(0.20, base_dz * (0.80 + 0.20 * min(1.5, 25.0 / dist_m))))
     if err_deg <= deadzone_deg:
         _PB_AIM_V[0] *= 0.5
         _PB_AIM_V[1] *= 0.5
         _PB_TRG['message'] = 'Target aligned'
         return
 
-    # Smoothstep falloff near deadzone + soft fade near outer FOV edge
-    ramp_span = max(0.35, deadzone_deg * 1.5)
+    ramp_span = max(0.10, deadzone_deg * 1.2)
     t_ramp = min(1.0, (err_deg - deadzone_deg) / ramp_span)
-    ramp = t_ramp * t_ramp * (3.0 - 2.0 * t_ramp)
+    ramp = 0.45 + 0.55 * (t_ramp * t_ramp * (3.0 - 2.0 * t_ramp))
 
     fov_fade = 1.0
-    if fov > 0.0 and target_px > fov * 0.75:
-        edge_t = min(1.0, max(0.0, (target_px - fov * 0.75) / max(1.0, fov * 0.25)))
-        fov_fade = 1.0 - 0.75 * edge_t
+    if fov > 0.0 and target_px > fov * 0.80:
+        edge_t = min(1.0, max(0.0, (target_px - fov * 0.80) / max(1.0, fov * 0.20)))
+        fov_fade = 1.0 - 0.30 * edge_t
 
-    # Time-step normalized gentle tracking rate + cross-axis imperfection
-    rate_hz = (1.2 + 7.8 * (power_value ** 1.6)) / smooth_value
-    gain = 1.0 - math.exp(-rate_hz * dt)
+    # Time-step normalized pull matching power slider strength at 55 Hz ticks
+    step_fraction = min(0.95, power_value / smooth_value)
+    gain = 1.0 - ((1.0 - step_fraction) ** (dt / 0.018))
     drift_info = globals().get('_PB_AIM_DRIFT') or {}
     gain_mul = float(drift_info.get('gain_mul', 1.0))
     cross_bias = float(drift_info.get('cross_bias', 0.0))
 
-    scale_f = gain * ramp * fov_fade * gain_mul
+    scale_f = min(0.95, gain * entry_ease * ramp * fov_fade * gain_mul)
     des_yaw_deg = (err_yaw_deg - cross_bias * err_pitch_deg) * scale_f
     des_pitch_deg = (err_pitch_deg + cross_bias * err_yaw_deg) * scale_f
 
     target_ux = des_yaw_deg / factor_x
     target_uy = -des_pitch_deg / factor_y
 
-    # Second-order velocity smoothing (no instantaneous velocity spike on frame 1)
-    accel_alpha = 1.0 - math.exp(-10.0 * dt)
+    # Light velocity smoothing (responsive startup without instant square-wave jump)
+    accel_alpha = 1.0 - math.exp(-60.0 * dt)
     ux = _PB_AIM_V[0] * (1.0 - accel_alpha) + target_ux * accel_alpha
     uy = _PB_AIM_V[1] * (1.0 - accel_alpha) + target_uy * accel_alpha
     _PB_AIM_V[0], _PB_AIM_V[1] = ux, uy
 
-    # Power-scaled angular speed cap (deg/sec)
-    max_deg_s = (12.0 + 123.0 * (power_value ** 1.4)) / smooth_value
-    max_step_deg = max_deg_s * dt
+    # Power-scaled angular speed cap (strong tracking, prevents 45 deg/frame instant warp)
+    max_deg_s = (120.0 + 480.0 * power_value) / smooth_value
+    max_step_deg = max_deg_s * dt * entry_ease
     step_deg = math.hypot(ux * factor_x, uy * factor_y)
     if step_deg > max_step_deg and step_deg > 1e-6:
         cap_scale = max_step_deg / step_deg

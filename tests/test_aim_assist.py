@@ -85,44 +85,34 @@ class AimAssistStealthTests(unittest.TestCase):
         )
         self.cands = [(self.enemy, (125.0, 120.0), (125.0, 100.0), 0, 1, self.enemy.position, 250.0)]
 
-    def test_30pct_assist_has_reaction_delay_smooth_ramp_and_speed_cap(self):
+    def test_30pct_assist_has_smooth_entry_strong_pull_and_speed_cap(self):
         t = [1000.0]
         with patch('time.time', side_effect=lambda: t[0]):
-            # Frame 0..8 (~144ms): must wait for human reaction delay without snapping
-            for _ in range(7):
-                self.ns['_pb_aim'](self.me, self.cands)
-                t[0] += 0.018
-            self.assertEqual(len(self.rotations), 0)
-
-            # Advance past max 250ms reaction delay and sample several ticks
-            t[0] = 1000.30
             for _ in range(10):
                 self.ns['_pb_aim'](self.me, self.cands)
                 t[0] += 0.018
 
         self.assertGreater(len(self.rotations), 0)
-        # First rotation after reaction must ramp smoothly from zero, never 30% instant snap
+        # Entry tick eases in smoothly (~50% of 30% step, never instant full jump)
         first_deg = math.hypot(self.rotations[0][0] * 0.2, self.rotations[0][1] * 0.2)
-        self.assertLess(first_deg, 0.25)
-        # Every tick at 30% assist respects the ~30 deg/s cap (<= 0.60 deg per 18ms)
+        self.assertGreater(first_deg, 0.25)
+        self.assertLess(first_deg, 1.25)
+        # Respects 30% angular speed cap (~264 deg/s -> <= 4.8 deg per 18ms tick)
         for ux, uy in self.rotations:
             step_deg = math.hypot(ux * 0.2, uy * 0.2)
-            self.assertLessEqual(step_deg, 0.65)
+            self.assertLessEqual(step_deg, 4.85)
 
     def test_30pct_assist_respects_hitbox_deadzone(self):
-        # Enemy directly on crosshair (within ~0.3 deg) -> no robotic micro-tracking
-        self.enemy.position = Vec(0.8, 0.0, 250.0)
-        self.cands = [(self.enemy, (101.0, 120.0), (101.0, 100.0), 0, 1, self.enemy.position, 250.0)]
+        # Enemy directly on crosshair (within ~0.10 deg) -> inside deadzone
+        self.enemy.position = Vec(0.3, 0.0, 250.0)
+        self.cands = [(self.enemy, (100.4, 120.0), (100.4, 100.0), 0, 1, self.enemy.position, 250.0)]
         t = [2000.0]
         with patch('time.time', side_effect=lambda: t[0]):
-            self.ns['_pb_aim'](self.me, self.cands)
-            t[0] = 2000.35
             for _ in range(10):
                 self.ns['_pb_aim'](self.me, self.cands)
                 t[0] += 0.018
-        # May align or remain idle, but never micro-glues if wandering stays inside deadzone
         for ux, uy in self.rotations:
-            self.assertLess(math.hypot(ux * 0.2, uy * 0.2), 0.35)
+            self.assertLess(math.hypot(ux * 0.2, uy * 0.2), 0.20)
 
     def test_late_loaded_ac_and_touch_recorder_are_neutralized(self):
         class RecordMgr:
