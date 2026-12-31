@@ -198,7 +198,7 @@ float SectionPlayerEsp(ImDrawList* dl, UiModel& m, float x, float y, float w) {
 }
 
 float SectionDisplay(ImDrawList* dl, UiModel& m, float x, float y, float w) {
-    const float h = kPanelPad * 2.f + kHeadingH + kSliderH + kDropdownH + kToggleH;
+    const float h = kPanelPad * 2.f + kHeadingH + kSliderH + kDropdownH + kToggleH * 2.f;
     SectionPanel(dl, x, y, w, h, "DISPLAY");
     const float rx = x + kPanelPad, rw = w - kPanelPad * 2.f;
     float ry = y + kPanelPad + kHeadingH;
@@ -211,6 +211,8 @@ float SectionDisplay(ImDrawList* dl, UiModel& m, float x, float y, float w) {
     DropdownField(dl, "box_style", rx, ry, rw, kDropdownH, "Box Style", UiModel::kBoxStyles, kBoxStyleCount, &m.espBoxStyle);
     ry += kDropdownH;
     ToggleLine(dl, "esp_xray", rx, ry, rw, kToggleH, "X-Ray Body", &m.espXRay);
+    ry += kToggleH;
+    ToggleLine(dl, "esp_grenade_warning", rx, ry, rw, kToggleH, "Grenade Warning", &m.grenadeWarning);
     return y + h;
 }
 
@@ -753,6 +755,7 @@ void SyncModelToCheatConfig(const UiModel& m) {
     cfg.espEdgeArrows = m.espEdgeArrows;
     cfg.espEnemyCount = m.espEnemyCount;
     cfg.espXRay       = m.espXRay;
+    cfg.grenadeWarning = m.grenadeWarning;
     cfg.lootEsp       = m.lootEsp;
     cfg.selectedLootPropIds = m.selectedLootPropIds;
     Poseidon::PythonBridge::Instance().SetLootSelection(m.selectedLootPropIds);

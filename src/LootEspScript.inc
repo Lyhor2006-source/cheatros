@@ -420,13 +420,25 @@ def _pb_loot_diagnostics(now):
         pass
 
 
+def _pb_loot_loading():
+    try:
+        game = sys.modules.get('Globals')
+        if game is not None:
+            for flag in ('inLoading', 'inLoadingStage1', 'inLoadingStage2'):
+                if bool(getattr(game, flag, False)):
+                    return True
+    except Exception:
+        pass
+    return False
+
+
 def _pb_loot_tick():
     delay = 1.0
     try:
         enabled, max_distance = _pb_loot_config()
         if not _PB_LOOT_SEEDED[0]:
             _pb_loot_seed_catalog()
-        if enabled:
+        if enabled and not _pb_loot_loading():
             started = time.time()
             selected = _pb_loot_selection()
             need_rescan = (

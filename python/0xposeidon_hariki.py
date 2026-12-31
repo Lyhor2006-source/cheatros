@@ -110,8 +110,25 @@ def _pb_is_training_dummy(entity):
     except Exception:
         return False
 
+def _pb_map_loading(entity=None):
+    import sys
+    try:
+        if entity is not None and bool(getattr(entity, 'clientMapLoading', False)):
+            return True
+    except Exception:
+        pass
+    try:
+        game = sys.modules.get('Globals')
+        if game is not None:
+            for flag in ('inLoading', 'inLoadingStage1', 'inLoadingStage2'):
+                if bool(getattr(game, flag, False)):
+                    return True
+    except Exception:
+        pass
+    return False
+
 def _pb_gameplay_player(entity):
-    if entity is None or not _pb_world_position(entity):
+    if entity is None or not _pb_world_position(entity) or _pb_map_loading(entity):
         return False
     name = type(entity).__name__.lower()
     if any(word in name for word in ('account', 'login', 'lobby', 'preview', 'selection')):

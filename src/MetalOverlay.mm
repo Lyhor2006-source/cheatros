@@ -80,6 +80,7 @@ void SaveUiPreferences(const UiModel& m) {
             @"spectatorX": @(m.spectatorX),
             @"spectatorY": @(m.spectatorY),
             @"espXRay": @(m.espXRay),
+            @"grenadeWarning": @(m.grenadeWarning),
             @"espBoxStyle": @(m.espBoxStyle),
             @"espLineOrigin": @(m.espLineOrigin),
             @"espLineHeight": @(m.espLineHeight),
@@ -148,6 +149,7 @@ bool LoadUiPreferences(UiModel& m) {
         readFloat(@"spectatorX", m.spectatorX);
         readFloat(@"spectatorY", m.spectatorY);
         readBool(@"espXRay", m.espXRay);
+        readBool(@"grenadeWarning", m.grenadeWarning);
         readInt(@"espBoxStyle", m.espBoxStyle);
         readInt(@"espLineOrigin", m.espLineOrigin);
         readFloat(@"espLineHeight", m.espLineHeight);
@@ -603,15 +605,17 @@ static void InstallTouchHook(void) {
         static const Poseidon::EspSnapshot kEmptySnap{};
         auto snapPtr = authorized ? Poseidon::PythonBridge::Instance().GetLatestSnapshot() : nullptr;
         auto lootPtr = authorized && cfg.lootEsp ? Poseidon::PythonBridge::Instance().GetLatestLoot() : nullptr;
+        auto grenadePtr = authorized && cfg.grenadeWarning ? Poseidon::PythonBridge::Instance().GetLatestGrenades() : nullptr;
         const bool hasSnap = (snapPtr != nullptr);
         const bool hasLoot = lootPtr && !lootPtr->items.empty() && !cfg.selectedLootPropIds.empty();
+        const bool hasGrenades = grenadePtr && !grenadePtr->items.empty();
         const bool hasDrawableEsp = hasSnap && (cfg.espMaster || cfg.aimShowLine) && !snapPtr->entities.empty();
         const bool wantFov = cfg.aimShowFovCircle && (cfg.aimMaster || cfg.aimSilent || cfg.aimSilent360 || cfg.aimSilent360Target);
         const int specCount = hasSnap ? snapPtr->spectatorCount : 0;
         const bool wantCounter = authorized && gPoseidonModel.espSpectatorCount &&
                                  (specCount > 0 || gPoseidonModel.menuOpen);
         [self updateSpectatorCounter:wantCounter count:specCount];
-        const bool wantOverlayDraw = gPoseidonModel.menuOpen || (authorized && (hasDrawableEsp || hasLoot || wantFov || cfg.settingsCrosshair));
+        const bool wantOverlayDraw = gPoseidonModel.menuOpen || (authorized && (hasDrawableEsp || hasLoot || hasGrenades || wantFov || cfg.settingsCrosshair));
         if (!wantOverlayDraw && _clearedIdle) {
             return;
         }
@@ -679,6 +683,9 @@ static void InstallTouchHook(void) {
         }
         if (hasLoot) {
             Poseidon::RenderLootOverlay(ImGui::GetBackgroundDrawList(), *lootPtr, cfg);
+        }
+        if (hasGrenades) {
+            Poseidon::RenderGrenadeWarningOverlay(w, h, ImGui::GetBackgroundDrawList(), *grenadePtr, cfg);
         }
 
         // 2. Render Poseidon UI (shows KeyAuth gate until authorized)

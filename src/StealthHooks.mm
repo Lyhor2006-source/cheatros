@@ -12,8 +12,11 @@
 #include <stdlib.h>
 #include <string>
 #include <vector>
-#include <cstring>
 #include <algorithm>
+#include <cstring>
+#include <mutex>
+#include <string>
+#include <vector>
 #include <sys/stat.h>
 #include <dirent.h>
 #include <errno.h>
@@ -22,34 +25,34 @@ namespace StealthHooks {
 
 namespace {
 
-// Suspicious strings to hide (all lowercase for case-insensitive matching)
+// Specific tweak/dylib identifiers to hide (avoid broad substrings like "shadow" or "esp"
+// that match normal game shader/asset paths and stall resource loading).
 const std::vector<std::string> kSuspiciousNames = {
     "roshariki",
     "hariki_cheat",
     "0xposeidon",
     "poseidon",
-    "cheat",
-    "hack",
-    "bypass",
     "frida",
     "cycript",
     "substrate",
     "ellekit",
     "substitute",
-    "reveal",
-    "inject",
+    "libreveal",
+    "reveal.framework",
     "ryomenx",
     "keyauth",
-    "anticheat",
+    "anticheatbypass",
     "devicespoof",
     "memorycheat",
-    "esp",
-    "aimbot",
     "cydia",
     "sileo",
     "zebra",
     "filza",
-    "shadow"
+    "igamegod",
+    "h5gg",
+    "shadow.dylib",
+    "shadow.plist",
+    "/shadow/"
 };
 
 // Check if a path contains suspicious strings
@@ -85,75 +88,104 @@ static const char* _Nonnull * (*original_objc_copyClassNamesForImage)(const char
 static const char* _Nonnull * (*original_objc_copyImageNames)(unsigned int*) = nullptr;
 static void (*original__dyld_register_func_for_add_image)(void (*)(const struct mach_header*, intptr_t)) = nullptr;
 
-// Cache legitimate image indices
+// Cache legitimate image indices (thread-safe, refreshes when system dylibs load dynamically)
+static std::mutex gImageMtx;
 static std::vector<uint32_t> gLegitImageIndices;
 static uint32_t gRealImageCount = 0;
 static bool gInitialized = false;
 
-// Initialize legitimate image cache (thread-safe via dispatch_once)
-void InitializeLegitImages() {
-    static dispatch_once_t initOnce;
-    dispatch_once(&initOnce, ^{
-        auto countFn = original__dyld_image_count ? original__dyld_image_count : _dyld_image_count;
-        auto nameFn = original__dyld_get_image_name ? original__dyld_get_image_name : _dyld_get_image_name;
-        gRealImageCount = countFn();
-        gLegitImageIndices.clear();
-        gLegitImageIndices.reserve(gRealImageCount);
-        
-        for (uint32_t i = 0; i < gRealImageCount; i++) {
-            const char* name = nameFn(i);
-            if (!IsSuspiciousPath(name)) {
-                gLegitImageIndices.push_back(i);
-            } else {
-                NSLog(@"[Stealth] Hiding dylib from enumeration: %s", name);
-            }
+using AddImageCallback = void (*)(const struct mach_header*, intptr_t);
+static std::mutex gAddImageMtx;
+static std::vector<AddImageCallback> gAddImageCallbacks;
+static bool gAddImageForwarderInstalled = false;
+
+void RefreshLegitImagesLocked() {
+    auto countFn = original__dyld_image_count ? original__dyld_image_count : _dyld_image_count;
+    auto nameFn = original__dyld_get_image_name ? original__dyld_get_image_name : _dyld_get_image_name;
+    const uint32_t curCount = countFn();
+    if (gInitialized && curCount == gRealImageCount) {
+        return;
+    }
+    gRealImageCount = curCount;
+    gLegitImageIndices.clear();
+    gLegitImageIndices.reserve(gRealImageCount);
+    for (uint32_t i = 0; i < gRealImageCount; ++i) {
+        const char* name = nameFn(i);
+        if (!IsSuspiciousPath(name)) {
+            gLegitImageIndices.push_back(i);
         }
-        
-        gInitialized = true;
-        NSLog(@"[Stealth] Initialized: %u total images, %lu legitimate", 
-              gRealImageCount, (unsigned long)gLegitImageIndices.size());
-    });
+    }
+    gInitialized = true;
+}
+
+void InitializeLegitImages() {
+    std::lock_guard<std::mutex> lock(gImageMtx);
+    RefreshLegitImagesLocked();
+}
+
+static void FilteredAddImageForwarder(const struct mach_header* mh, intptr_t slide) {
+    if (!mh) return;
+    Dl_info info{};
+    auto addrFn = original_dladdr ? original_dladdr : dladdr;
+    if (addrFn(mh, &info) && info.dli_fname && IsSuspiciousPath(info.dli_fname)) {
+        return;
+    }
+    std::vector<AddImageCallback> cbs;
+    {
+        std::lock_guard<std::mutex> lock(gAddImageMtx);
+        cbs = gAddImageCallbacks;
+    }
+    for (AddImageCallback cb : cbs) {
+        if (cb) cb(mh, slide);
+    }
 }
 
 // Hooked _dyld_image_count - return only legitimate images
 static uint32_t hooked__dyld_image_count(void) {
-    InitializeLegitImages();
+    std::lock_guard<std::mutex> lock(gImageMtx);
+    RefreshLegitImagesLocked();
     return (uint32_t)gLegitImageIndices.size();
 }
 
 // Hooked _dyld_get_image_name - remap indices to hide suspicious dylibs
 static const char* hooked__dyld_get_image_name(uint32_t image_index) {
-    InitializeLegitImages();
-    
-    if (image_index >= gLegitImageIndices.size()) {
-        return nullptr;
+    uint32_t realIndex = 0;
+    {
+        std::lock_guard<std::mutex> lock(gImageMtx);
+        RefreshLegitImagesLocked();
+        if (image_index >= gLegitImageIndices.size()) {
+            return nullptr;
+        }
+        realIndex = gLegitImageIndices[image_index];
     }
-    
-    uint32_t realIndex = gLegitImageIndices[image_index];
     return original__dyld_get_image_name(realIndex);
 }
 
 // Hooked _dyld_get_image_header
 static const struct mach_header* hooked__dyld_get_image_header(uint32_t image_index) {
-    InitializeLegitImages();
-    
-    if (image_index >= gLegitImageIndices.size()) {
-        return nullptr;
+    uint32_t realIndex = 0;
+    {
+        std::lock_guard<std::mutex> lock(gImageMtx);
+        RefreshLegitImagesLocked();
+        if (image_index >= gLegitImageIndices.size()) {
+            return nullptr;
+        }
+        realIndex = gLegitImageIndices[image_index];
     }
-    
-    uint32_t realIndex = gLegitImageIndices[image_index];
     return original__dyld_get_image_header(realIndex);
 }
 
 // Hooked _dyld_get_image_vmaddr_slide
 static intptr_t hooked__dyld_get_image_vmaddr_slide(uint32_t image_index) {
-    InitializeLegitImages();
-    
-    if (image_index >= gLegitImageIndices.size()) {
-        return 0;
+    uint32_t realIndex = 0;
+    {
+        std::lock_guard<std::mutex> lock(gImageMtx);
+        RefreshLegitImagesLocked();
+        if (image_index >= gLegitImageIndices.size()) {
+            return 0;
+        }
+        realIndex = gLegitImageIndices[image_index];
     }
-    
-    uint32_t realIndex = gLegitImageIndices[image_index];
     return original__dyld_get_image_vmaddr_slide(realIndex);
 }
 
@@ -229,16 +261,35 @@ static char* hooked_getenv(const char* name) {
     return original_getenv ? original_getenv(name) : nullptr;
 }
 
-// Hooked _dyld_register_func_for_add_image - suppress callbacks for suspicious images
+// Hooked _dyld_register_func_for_add_image - suppress callbacks for suspicious images while
+// still forwarding legitimate late-loaded system frameworks.
 static void hooked__dyld_register_func_for_add_image(void (*func)(const struct mach_header*, intptr_t)) {
     if (!func) return;
-    // Replay only legitimate cached images immediately, and drop future suspicious notifications.
-    InitializeLegitImages();
+    std::vector<uint32_t> snapshot;
+    {
+        std::lock_guard<std::mutex> lock(gImageMtx);
+        RefreshLegitImagesLocked();
+        snapshot = gLegitImageIndices;
+    }
     auto hdrFn = original__dyld_get_image_header ? original__dyld_get_image_header : _dyld_get_image_header;
     auto slideFn = original__dyld_get_image_vmaddr_slide ? original__dyld_get_image_vmaddr_slide : _dyld_get_image_vmaddr_slide;
-    for (uint32_t idx : gLegitImageIndices) {
+    for (uint32_t idx : snapshot) {
         const struct mach_header* mh = hdrFn(idx);
         if (mh) func(mh, slideFn(idx));
+    }
+    bool installForwarder = false;
+    {
+        std::lock_guard<std::mutex> lock(gAddImageMtx);
+        if (std::find(gAddImageCallbacks.begin(), gAddImageCallbacks.end(), func) == gAddImageCallbacks.end()) {
+            gAddImageCallbacks.push_back(func);
+        }
+        if (!gAddImageForwarderInstalled && original__dyld_register_func_for_add_image) {
+            gAddImageForwarderInstalled = true;
+            installForwarder = true;
+        }
+    }
+    if (installForwarder) {
+        original__dyld_register_func_for_add_image(FilteredAddImageForwarder);
     }
 }
 
@@ -474,10 +525,12 @@ void InstallStealthHooks() {
 }
 
 bool IsActive() {
+    std::lock_guard<std::mutex> lock(gImageMtx);
     return gInitialized;
 }
 
 uint32_t GetHiddenImageCount() {
+    std::lock_guard<std::mutex> lock(gImageMtx);
     return gRealImageCount - (uint32_t)gLegitImageIndices.size();
 }
 

@@ -73,6 +73,49 @@ class EspLifecycleTests(unittest.TestCase):
         self.ns['BigWorld'].entities = EntityMap({3: space})
         self.assertIs(self.ns['_pb_space'](), space)
 
+    def test_loading_screen_pauses_esp_until_map_loaded(self):
+        me = types.SimpleNamespace(
+            id=1, position=types.SimpleNamespace(x=0., y=0., z=0.),
+            camCtrlComp=object(), dtsCurWeapon=0, dtsWeaponMagazineBullets=30,
+            space=object(), spaceID=7,
+        )
+        me_cls = type('PlayerBattleGroundAvatar', (), {})
+        me = me_cls()
+        me.id = 1
+        me.position = types.SimpleNamespace(x=0., y=0., z=0.)
+        me.clientMapLoading = False
+
+        globals_mod = types.ModuleType('Globals')
+        globals_mod.inLoading = True
+        globals_mod.inLoadingStage1 = False
+        globals_mod.inLoadingStage2 = False
+
+        called_w2s = []
+        self.ns['BigWorld'] = types.SimpleNamespace(player=lambda: me, entities={1: me, 2: self.enemy})
+        self.ns['_pb_w2s_get'] = lambda: (called_w2s.append(1) or (0, None))
+        self.ns['_pb_gameplay_player'] = lambda entity: (not self.ns['_pb_map_loading'](entity)) and ('battleground' in type(entity).__name__.lower())
+
+        import sys
+        with unittest.mock.patch.dict(sys.modules, {'Globals': globals_mod}):
+            self.ns['_pb_esp'](1)
+            self.assertEqual(called_w2s, [])
+            self.assertEqual(self.scheduled[-1], 1)
+
+            globals_mod.inLoading = False
+            globals_mod.inLoadingStage2 = True
+            self.ns['_pb_esp'](1)
+            self.assertEqual(called_w2s, [])
+
+            globals_mod.inLoadingStage2 = False
+            me.clientMapLoading = True
+            self.ns['_pb_esp'](1)
+            self.assertEqual(called_w2s, [])
+
+            me.clientMapLoading = False
+            self.ns['_pb_esp'](1)
+            self.assertEqual(len(called_w2s), 1)
+            self.assertIn('Enemy|', self.frames[-1])
+
 
 if __name__ == '__main__':
     unittest.main()

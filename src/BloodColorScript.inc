@@ -284,21 +284,36 @@ def _pb_blood_restore_default():
         pass
 
 
+def _pb_blood_loading():
+    try:
+        game = sys.modules.get('Globals')
+        if game is not None:
+            for flag in ('inLoading', 'inLoadingStage1', 'inLoadingStage2'):
+                if bool(getattr(game, flag, False)):
+                    return True
+    except Exception:
+        pass
+    return False
+
+
 def _pb_blood_tick():
     delay = 0.25
     try:
-        prev_mode = _PB_BLOOD_STATE['mode']
-        mode = _pb_blood_mode()
-        if mode != prev_mode:
+        if _pb_blood_loading():
             _pb_blood_cleanup_spawned(force_all=True)
-            if mode == 0:
-                _pb_blood_restore_default()
         else:
-            _pb_blood_cleanup_spawned(force_all=False)
-        _PB_BLOOD_STATE['mode'] = mode
-        if mode:
-            _pb_blood_scan_pooled(mode)
-            delay = 0.016
+            prev_mode = _PB_BLOOD_STATE['mode']
+            mode = _pb_blood_mode()
+            if mode != prev_mode:
+                _pb_blood_cleanup_spawned(force_all=True)
+                if mode == 0:
+                    _pb_blood_restore_default()
+            else:
+                _pb_blood_cleanup_spawned(force_all=False)
+            _PB_BLOOD_STATE['mode'] = mode
+            if mode:
+                _pb_blood_scan_pooled(mode)
+                delay = 0.016
     except Exception as exc:
         _PB_BLOOD_STATE['error'] = 'Tick: %s' % str(exc)[:80]
     try:

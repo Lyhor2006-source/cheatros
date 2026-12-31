@@ -27,6 +27,9 @@ jobs:
       - name: Check v155 bomb freeze behavior
         run: python3 -m unittest discover -s tests -p test_bomb_freeze.py -v
 
+      - name: Check grenade warning behavior
+        run: python3 -m unittest discover -s tests -p test_grenade_warning.py -v
+
       - name: Check payload build key
         env:
           RYOMENX_PAYLOAD_KEY: ${{ secrets.RYOMENX_PAYLOAD_KEY }}

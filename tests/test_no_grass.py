@@ -153,6 +153,37 @@ class NoGrassTests(unittest.TestCase):
             player.fixImportantValue()
             self.assertEqual(ac_resets, ['reset'])
 
+    def test_loading_screen_skips_scene_mutation_and_keeps_timer_alive(self):
+        source = SCRIPT.read_text(encoding='utf-8')
+        source = source.split('R"POSEIDON_NOGRASS(\n', 1)[1].rsplit('\n)POSEIDON_NOGRASS"', 1)[0]
+        callbacks = []
+        bigworld = types.ModuleType('BigWorld')
+        bigworld.player = lambda: None
+        bigworld.callback = lambda delay, fn: callbacks.append((delay, fn))
+        scene = FakeScene()
+        world = types.ModuleType('world')
+        world.get_active_scene = lambda: scene
+        globals_mod = types.ModuleType('Globals')
+        globals_mod.inLoading = True
+
+        with tempfile.TemporaryDirectory() as directory, patch.dict(
+                sys.modules, {'BigWorld': bigworld, 'world': world, 'Globals': globals_mod}):
+            values = ['0'] * 100
+            values[42] = str(time.time())
+            values[77] = '1'
+            (Path(directory) / 'aim_cfg.txt').write_text(' '.join(values), encoding='ascii')
+
+            scope = {'_POSEIDON_DIR': directory}
+            exec(compile(source, str(SCRIPT), 'exec'), scope)
+            self.assertTrue(scene.vegetation_enable)
+            self.assertEqual(scene.landscape.meadow_range, (120.0, 90.0, 60.0, 45.0))
+            self.assertEqual(len(callbacks), 1)
+
+            globals_mod.inLoading = False
+            callbacks.pop(0)[1]()
+            self.assertFalse(scene.vegetation_enable)
+            self.assertEqual(scene.landscape.meadow_range, (0.0, 0.0, 0.0, 0.0))
+
 
 if __name__ == '__main__':
     unittest.main()
