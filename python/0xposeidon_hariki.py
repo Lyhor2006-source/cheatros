@@ -2599,6 +2599,12 @@ def _pb_ac_noop(*args, **kwargs):
     return None
 
 
+def _pb_ac_coro(*args, **kwargs):
+    # Return an immediately-exhausted Python generator for StartCoroutine targets.
+    if False:
+        yield None
+
+
 def _pb_ac_true(*args, **kwargs):
     return True
 
@@ -2701,35 +2707,35 @@ def _pb_ac_install():
         ('entities.iAntiCheating', 'iAntiCheating', (
             ('startImportantValueCheck', _pb_ac_noop),
             ('excuteAnticheatTask', _pb_ac_noop),
-            ('exuteCor', _pb_ac_noop),
-            ('heartBeatCheck', _pb_ac_noop),
+            ('exuteCor', _pb_ac_coro),
+            ('heartBeatCheck', _pb_ac_coro),
             ('checkImportantValue', _pb_ac_noop),
             ('checkWeaponImportantValue', _pb_ac_noop),
             ('checkClientTimeSpeed', _pb_ac_noop),
             ('checkRC2ImportantValue', _pb_ac_noop),
             ('checkRC4ImportantValue', _pb_ac_noop),
-            ('checkCurrentWeapaonProperty', _pb_ac_noop),
+            ('checkCurrentWeapaonProperty', _pb_ac_coro),
             ('_checkPhysicsValue', _pb_ac_noop),
             ('_checkWeaponValue', _pb_ac_noop),
             ('_checkSceneValue', _pb_ac_noop),
             ('kickOutToHall', _pb_ac_noop),
             ('startImportantValueFix', _pb_ac_noop),
             ('fixImportantValue', _pb_ac_noop),
-            ('checkConstantValue', _pb_ac_noop),
-            ('_checkConstantValueCoro', _pb_ac_noop),
-            ('checkRandomSceneCollision', _pb_ac_noop),
-            ('sweepTestCheck', _pb_ac_noop),
-            ('checkGameFrame', _pb_ac_noop),
-            ('checkClientAllProcess', _pb_ac_noop),
-            ('checkRawInputMessage', _pb_ac_noop),
-            ('checkMemSegment', _pb_ac_noop),
-            ('checkMemDigest', _pb_ac_noop),
-            ('checkACSDK', _pb_ac_noop),
+            ('checkConstantValue', _pb_ac_coro),
+            ('_checkConstantValueCoro', _pb_ac_coro),
+            ('checkRandomSceneCollision', _pb_ac_coro),
+            ('sweepTestCheck', _pb_ac_coro),
+            ('checkGameFrame', _pb_ac_coro),
+            ('checkClientAllProcess', _pb_ac_coro),
+            ('checkRawInputMessage', _pb_ac_coro),
+            ('checkMemSegment', _pb_ac_coro),
+            ('checkMemDigest', _pb_ac_coro),
+            ('checkACSDK', _pb_ac_coro),
             ('asyncCheckACSDK', _pb_ac_noop),
-            ('coroCheckACSDK', _pb_ac_noop),
+            ('coroCheckACSDK', _pb_ac_coro),
             ('_needReport', _pb_ac_false),
             ('checkFireSpeed', _pb_ac_noop),
-            ('checkScreenCapture', _pb_ac_noop),
+            ('checkScreenCapture', _pb_ac_coro),
             ('constUpload', _pb_ac_noop),
         )),
         ('entities.iAntiCheatingWatcher', 'iAntiCheatingWatcher', (
@@ -2761,11 +2767,13 @@ def _pb_ac_install():
             ('pushBackVehicleShootAssist', _pb_ac_noop),
             ('pushBackHeight', _pb_ac_noop),
             ('triggerHurt', _pb_ac_noop),
+            ('recordPacker', _pb_ac_coro),
             ('uploadBuffer', _pb_ac_noop),
         )),
         ('helpers.TouchRecorder', 'TouchRecorder', (
             ('_pushNewRecord', _pb_ac_noop),
             ('onTimerPushNewRecord', _pb_ac_noop),
+            ('onWidgetTouched', _pb_ac_noop),
             ('uploadMissTouch', _pb_ac_noop),
             ('uploadHitTouch', _pb_ac_noop),
         )),

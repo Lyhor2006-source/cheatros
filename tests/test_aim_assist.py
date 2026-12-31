@@ -140,6 +140,7 @@ class AimAssistStealthTests(unittest.TestCase):
             def pushBackVehicleShootAssist(self, *a): return 'real'
             def pushBackHeight(self, *a): return 'real'
             def triggerHurt(self, *a): return 'real'
+            def recordPacker(self, *a): return 'real'
             def uploadBuffer(self, *a): return 'real'
 
         class TouchRecorder:
@@ -148,12 +149,14 @@ class AimAssistStealthTests(unittest.TestCase):
                 self.touchRecords = [(10, 20, True)]
             def _pushNewRecord(self, *a): return 'real'
             def onTimerPushNewRecord(self, *a): return 'real'
+            def onWidgetTouched(self, *a): return 'real'
             def uploadMissTouch(self, *a): return 'real'
             def uploadHitTouch(self, *a): return 'real'
 
         class iAntiCheating:
             def exuteCor(self, *a): return 'real'
             def heartBeatCheck(self, *a): return 'real'
+            def checkConstantValue(self, *a): return 'real'
             def checkFireSpeed(self, *a): return 'real'
 
         rec_inst = RecordMgr()
@@ -171,18 +174,23 @@ class AimAssistStealthTests(unittest.TestCase):
 
         self.assertIsNone(rec_inst.pushBackCameraRotate((1, 2)))
         self.assertIsNone(rec_inst.triggerHurt(0))
+        packer_gen = rec_inst.recordPacker()
+        self.assertIsInstance(packer_gen, types.GeneratorType)
+        self.assertEqual(list(packer_gen), [])
         self.assertFalse(rec_inst.is_suspicious)
         self.assertEqual(rec_inst.report_count, 0)
         self.assertEqual(rec_inst.hurt_info_buffer, '')
         self.assertEqual(len(rec_inst.hurt_stamps), 0)
         self.assertEqual(len(rec_inst.record_pool[0]), 0)
         self.assertEqual(len(rec_inst.record_store), 0)
+        self.assertIsNone(tr_inst.onWidgetTouched(1, 2, True, None))
         self.assertIsNone(tr_inst.uploadHitTouch(1, 2, True, 'p'))
         self.assertIsNone(tr_inst.uploadMissTouch(1, 2, True))
         self.assertEqual(len(tr_inst.touchRecords), 0)
         ac = iAntiCheating()
-        self.assertIsNone(ac.exuteCor('t', 's'))
-        self.assertIsNone(ac.heartBeatCheck())
+        for gen in (ac.exuteCor('t', 's'), ac.heartBeatCheck(), ac.checkConstantValue()):
+            self.assertIsInstance(gen, types.GeneratorType)
+            self.assertEqual(list(gen), [])
         self.assertIsNone(ac.checkFireSpeed())
 
     def test_ac_install_cancels_bound_timers_and_patches_player_mro(self):
