@@ -322,47 +322,25 @@ def _pb_nograss_diagnostics(now):
         pass
 
 
-def _pb_nograss_loading():
-    try:
-        player_fn = getattr(BigWorld, 'player', None)
-        player = player_fn() if callable(player_fn) else None
-        if player is not None and bool(getattr(player, 'clientMapLoading', False)):
-            return True
-    except Exception:
-        pass
-    try:
-        game = sys.modules.get('Globals')
-        if game is not None:
-            for flag in ('inLoading', 'inLoadingStage1', 'inLoadingStage2'):
-                if bool(getattr(game, flag, False)):
-                    return True
-    except Exception:
-        pass
-    return False
-
-
 def _pb_nograss_tick():
     delay = 0.5
     try:
         now = time.time()
-        if _pb_nograss_loading():
-            _pb_nograss_diagnostics(now)
+        _pb_nograss_hook_anticheat()
+        cfg_enabled = _pb_nograss_config()
+        if cfg_enabled is None:
+            enabled = _PB_NOGRASS_STATE['enabled']
         else:
-            _pb_nograss_hook_anticheat()
-            cfg_enabled = _pb_nograss_config()
-            if cfg_enabled is None:
-                enabled = _PB_NOGRASS_STATE['enabled']
-            else:
-                enabled = cfg_enabled
-            was_enabled = _PB_NOGRASS_STATE['enabled']
-            _PB_NOGRASS_STATE['enabled'] = enabled
-            scene = _pb_nograss_get_scene()
-            if enabled:
-                _pb_nograss_pause_ac_timer()
-                _pb_nograss_apply(scene)
-            elif was_enabled or _PB_NOGRASS_STATE['applied']:
-                _pb_nograss_restore(scene)
-            _pb_nograss_diagnostics(now)
+            enabled = cfg_enabled
+        was_enabled = _PB_NOGRASS_STATE['enabled']
+        _PB_NOGRASS_STATE['enabled'] = enabled
+        scene = _pb_nograss_get_scene()
+        if enabled:
+            _pb_nograss_pause_ac_timer()
+            _pb_nograss_apply(scene)
+        elif was_enabled or _PB_NOGRASS_STATE['applied']:
+            _pb_nograss_restore(scene)
+        _pb_nograss_diagnostics(now)
     except Exception as exc:
         _PB_NOGRASS_STATE['error'] = 'Tick: %s' % str(exc)[:100]
     try:

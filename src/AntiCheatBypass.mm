@@ -15,7 +15,11 @@ void InstallHooks();
 #endif
 
 #include <atomic>
-#include <set>
+#include <dlfcn.h>
+#include <unistd.h>
+#include <sys/types.h>
+#include <sys/socket.h>
+#include <mach/mach.h>
 
 namespace AntiCheatBypass {
 
@@ -24,24 +28,21 @@ namespace {
 std::atomic<bool> gPatchesApplied{false};
 std::atomic<int> gBlockedExitAttempts{0};
 std::atomic<int> gBlockedTerminateAttempts{0};
-std::atomic<int> gBlockedNetworkCount{0};
 
 #if defined(__APPLE__)
 
 // Jailed-iOS-safe ObjC hardening (never modifies signed __TEXT code pages via vm_protect,
 // which triggers EXC_BAD_ACCESS / CODESIGNING Invalid Page on non-jailbroken devices, and
-// avoids swizzling any selector inspected by HK FUN_0000d314 / 0xf298).
+// avoids swizzling any selector inspected by HK FUN_0000d314).
 
 static bool IsAntiCheatAlertText(NSString* title, NSString* message) {
     NSString* t = (title ?: @"").lowercaseString;
     NSString* m = (message ?: @"").lowercaseString;
-    if ([t containsString:@"unauthorized"] ||
+    if ([t containsString:@"reminder"] ||
+        [t containsString:@"unauthorized"] ||
         [t containsString:@"modification"] ||
         [t containsString:@"detected"] ||
-        [t containsString:@"illegal"] ||
-        [t containsString:@"tamper"] ||
-        [t containsString:@"violation"] ||
-        [t containsString:@"suspended"]) {
+        [t containsString:@"illegal"]) {
         return true;
     }
     if ([m containsString:@"unauthorized"] ||
@@ -49,13 +50,12 @@ static bool IsAntiCheatAlertText(NSString* title, NSString* message) {
         [m containsString:@"without tweaks"] ||
         [m containsString:@"clean official"] ||
         [m containsString:@"account ban"] ||
-        [m containsString:@"tamper"] ||
-        [m containsString:@"integrity"] ||
+        [m containsString:@"reinstall"] ||
+        [m containsString:@"official"] ||
+        [m containsString:@"ros hariki"] ||
+        [m containsString:@"hariki.pro"] ||
         [m containsString:@"illegal operation"] ||
-        [m containsString:@"quitting the game"] ||
-        [m containsString:@"cheat detected"] ||
-        [m containsString:@"account suspended"] ||
-        [m containsString:@"violation"]) {
+        [m containsString:@"quitting the game"]) {
         return true;
     }
     return false;
@@ -92,81 +92,33 @@ static void HookedPresentVC(id self, SEL _cmd, UIViewController* vc, BOOL animat
     }
 }
 
-static int DetectHarikiBuild() {
-    static int sBuild = 0;
-    static dispatch_once_t once;
-    dispatch_once(&once, ^{
-        NSBundle* mainBundle = [NSBundle mainBundle];
-        id val = [mainBundle objectForInfoDictionaryKey:@"HarikiBuild"];
-        if ([val respondsToSelector:@selector(intValue)]) {
-            sBuild = [val intValue];
-        }
-        if (sBuild <= 0) {
-            NSString* hkPlist = [mainBundle.privateFrameworksPath stringByAppendingPathComponent:@"HK.framework/Info.plist"];
-            NSDictionary* hkInfo = [NSDictionary dictionaryWithContentsOfFile:hkPlist];
-            id hkVer = hkInfo[@"CFBundleVersion"];
-            if ([hkVer respondsToSelector:@selector(intValue)]) {
-                sBuild = [hkVer intValue];
-            }
-        }
-    });
-    return sBuild;
-}
-
 static NSString* SanitizeHttpHeaderValue(NSString* field, NSString* value) {
     if (!field || !value) return value;
-    if ([field caseInsensitiveCompare:@"X-ROS-HWID"] == NSOrderedSame && DeviceIdSpoofer::active()) {
+    if ([field isEqualToString:@"X-ROS-HWID"] && DeviceIdSpoofer::active()) {
         NSString* spoofed = DeviceIdSpoofer::ActiveUuidNSString();
         if (spoofed.length > 0) {
             return spoofed;
         }
-    } else if ([field caseInsensitiveCompare:@"X-ROS-Check"] == NSOrderedSame && [value hasPrefix:@"1."]) {
+    } else if ([field isEqualToString:@"X-ROS-Check"] && [value hasPrefix:@"1."]) {
         NSArray<NSString*>* parts = [value componentsSeparatedByString:@"."];
-        // Clean format: 1.<dyld>.<dev>.<HK_hash>.<rosauthhook_hash>.<client_hash>.<Assets_hash>[...]
+        // Clean format: 1.<dyld>.<dev>.<HK_hash>.<rosauthhook_hash>.<client_hash>.<Assets_hash>
         if (parts.count >= 7) {
-            NSMutableArray<NSString*>* clean = [parts mutableCopy];
+            NSMutableArray<NSString*>* clean = [[parts subarrayWithRange:NSMakeRange(0, 7)] mutableCopy];
             auto applyHash = [](NSMutableArray<NSString*>* arr, NSUInteger idx, NSString* fullHash) {
                 NSString* cur = arr[idx];
                 if (cur.length > 0 && cur.length <= fullHash.length) {
                     arr[idx] = [fullHash substringToIndex:cur.length];
                 }
             };
-            const int build = DetectHarikiBuild();
-            NSString* hkHash = @"e29a45e15c5f0d2b43d65a58036a28d30617ee4f1cbdcbeaca543ecaf36e0f39";     // v245
-            NSString* assetsHash = @"aaf7efc1a611d09d83fb544a0925355ca846aebe343f263a273c4934b05dbda7"; // v245
-            if (build == 155) {
-                hkHash = @"288b1db99ed6d326672b8e69c5f547014fd6584af09dc051e03f9bc9214cab84";
-                assetsHash = @"4acca27144d2d715d12b8dff046ce95244e3be0552f7f129a3a9e4161d80e847";
-            } else if (build == 233) {
-                hkHash = @"4b1811217785d1784650fe0a995ef58780a180dc2bbb554b3975407452ee113f";
-                assetsHash = @"42f23a3e88c5e26e7e12d389daf192122d98c0f3b945d2a5402e6c48009c29b6";
-            }
-            applyHash(clean, 3, hkHash);
+            // Clean v245 hashes (matches ROS-Hariki-v245-Universal-Player-unsigned.ipa)
+            applyHash(clean, 3, @"e29a45e15c5f0d2b43d65a58036a28d30617ee4f1cbdcbeaca543ecaf36e0f39");
             applyHash(clean, 4, @"868c6b975110e7a18aedb5b8dc1bb77ca038557b8e6bc74a6cf2d4db92e35bbc");
             applyHash(clean, 5, @"27ebb92b0d774bef1d56c21fccf339a58be101ca835c7eb710b4ef94b5c47fce");
-            applyHash(clean, 6, assetsHash);
+            applyHash(clean, 6, @"aaf7efc1a611d09d83fb544a0925355ca846aebe343f263a273c4934b05dbda7");
             return [clean componentsJoinedByString:@"."];
         }
     }
     return value;
-}
-
-static NSDictionary* SanitizeHeadersDictionary(NSDictionary* headers) {
-    if (![headers isKindOfClass:[NSDictionary class]] || headers.count == 0) {
-        return headers;
-    }
-    NSMutableDictionary* mut = nil;
-    for (id key in headers) {
-        if (![key isKindOfClass:[NSString class]]) continue;
-        id val = headers[key];
-        if (![val isKindOfClass:[NSString class]]) continue;
-        NSString* sanitized = SanitizeHttpHeaderValue((NSString*)key, (NSString*)val);
-        if (sanitized && ![sanitized isEqualToString:(NSString*)val]) {
-            if (!mut) mut = [headers mutableCopy];
-            mut[key] = sanitized;
-        }
-    }
-    return mut ?: headers;
 }
 
 static void (*sOrigSetHttpHeader)(id, SEL, NSString*, NSString*) = nullptr;
@@ -179,100 +131,63 @@ static void HookedSetHttpHeader(id self, SEL _cmd, NSString* value, NSString* fi
 
 static void (*sOrigSetAllHttpHeaders)(id, SEL, NSDictionary<NSString*, NSString*>*) = nullptr;
 static void HookedSetAllHttpHeaders(id self, SEL _cmd, NSDictionary<NSString*, NSString*>* headers) {
-    NSDictionary* finalHeaders = SanitizeHeadersDictionary(headers);
+    NSDictionary<NSString*, NSString*>* finalHeaders = headers;
+    if ([headers isKindOfClass:[NSDictionary class]] &&
+        (headers[@"X-ROS-Check"] || headers[@"X-ROS-HWID"])) {
+        NSMutableDictionary<NSString*, NSString*>* mut = [headers mutableCopy];
+        if (mut[@"X-ROS-Check"]) mut[@"X-ROS-Check"] = SanitizeHttpHeaderValue(@"X-ROS-Check", mut[@"X-ROS-Check"]);
+        if (mut[@"X-ROS-HWID"]) mut[@"X-ROS-HWID"] = SanitizeHttpHeaderValue(@"X-ROS-HWID", mut[@"X-ROS-HWID"]);
+        finalHeaders = mut;
+    }
     if (sOrigSetAllHttpHeaders) {
         sOrigSetAllHttpHeaders(self, _cmd, finalHeaders);
     }
 }
 
-static void (*sOrigSetAdditionalHeaders)(id, SEL, NSDictionary*) = nullptr;
-static void HookedSetAdditionalHeaders(id self, SEL _cmd, NSDictionary* headers) {
-    NSDictionary* finalHeaders = SanitizeHeadersDictionary(headers);
-    if (sOrigSetAdditionalHeaders) {
-        sOrigSetAdditionalHeaders(self, _cmd, finalHeaders);
-    }
-}
-
-static bool IsBlockedAntiCheatRequest(NSURLRequest* req) {
-    if (!req) return false;
-    NSString* host = (req.URL.host ?: @"").lowercaseString;
-    if ([host isEqualToString:@"auth.dramakh.com"] ||
-        [host hasSuffix:@".dramakh.com"]) {
-        return false;
-    }
-    NSString* url = (req.URL.absoluteString ?: @"").lowercaseString;
-    if ([url containsString:@"/api/v1/auto-ban"] ||
-        [url containsString:@"/ac-heartbeat"] ||
-        [url containsString:@"/anti-cheat"] ||
-        [url containsString:@"/security-check"] ||
-        [url containsString:@"/violation"] ||
-        [url containsString:@"ac_shot.jpg"]) {
-        return true;
-    }
-    NSData* body = req.HTTPBody;
-    if (body.length > 0 && body.length <= 65536) {
-        NSString* text = [[NSString alloc] initWithData:body encoding:NSUTF8StringEncoding];
-        if (text.length > 0) {
-            NSString* low = text.lowercaseString;
-            if ([low containsString:@"mem_patch:"] ||
-                [low containsString:@"tamper:"] ||
-                [low containsString:@"ios_gun_review"] ||
-                [low containsString:@"ios_module_review"] ||
-                [low containsString:@"skin_unlock_tamper"] ||
-                [low containsString:@"py:weapon_table_tamper"] ||
-                [low containsString:@"py:illegal_gun_comp"] ||
-                [low containsString:@"py:module_review"] ||
-                [low containsString:@"0xposeidon"]) {
-                return true;
-            }
-        }
-    }
-    return false;
-}
-
-static void HandleTaskResume(id self, SEL _cmd, void (*origResume)(id, SEL)) {
+static void (*sOrigTaskResume)(id, SEL) = nullptr;
+static void HookedTaskResume(id self, SEL _cmd) {
     if ([self isKindOfClass:[NSURLSessionTask class]]) {
-        NSURLSessionTask* task = static_cast<NSURLSessionTask*>(self);
-        if (IsBlockedAntiCheatRequest(task.currentRequest) ||
-            IsBlockedAntiCheatRequest(task.originalRequest)) {
-            gBlockedNetworkCount.fetch_add(1, std::memory_order_relaxed);
-            NSLog(@"[AntiCheat] Blocked suspicious telemetry/ban task: %@",
-                  task.currentRequest.URL ?: task.originalRequest.URL);
-            [task cancel];
+        NSURLRequest* req = static_cast<NSURLSessionTask*>(self).currentRequest;
+        NSString* url = req.URL.absoluteString ?: @"";
+        // Block all anti-cheat related endpoints
+        if ([url containsString:@"/api/v1/auto-ban"] ||
+            [url containsString:@"/anti-cheat"] ||
+            [url containsString:@"/ban"] ||
+            [url containsString:@"/kick"] ||
+            [url containsString:@"/violation"] ||
+            [url containsString:@"/security-check"]) {
+            NSLog(@"[AntiCheat] Blocked suspicious endpoint: %@", url);
             return;
         }
     }
-    if (origResume) {
-        origResume(self, _cmd);
+    if (sOrigTaskResume) {
+        sOrigTaskResume(self, _cmd);
     }
 }
 
-template <int Slot>
-struct TaskResumeSlot {
-    static void (*sOrig)(id, SEL);
-    static void Hook(id self, SEL _cmd) {
-        HandleTaskResume(self, _cmd, sOrig);
-    }
-};
+// Hook exit() to prevent force quit
+static void (*sOrigExit)(int) = nullptr;
+static void HookedExit(int status) {
+    int count = gBlockedExitAttempts.fetch_add(1, std::memory_order_relaxed) + 1;
+    NSLog(@"[AntiCheat] Blocked exit(%d) attempt #%d - game tried to quit", status, count);
+    // Don't call original exit - keep app running
+}
 
-template <int Slot>
-void (*TaskResumeSlot<Slot>::sOrig)(id, SEL) = nullptr;
+// Hook _exit() (immediate termination)
+static void (*sOrig_Exit)(int) = nullptr;
+static void Hooked_Exit(int status) {
+    int count = gBlockedExitAttempts.fetch_add(1, std::memory_order_relaxed) + 1;
+    NSLog(@"[AntiCheat] Blocked _exit(%d) attempt #%d", status, count);
+    // Don't call original _exit
+}
 
-struct ResumeHookEntry {
-    IMP hookImp;
-    void (**origStorage)(id, SEL);
-};
-
-static const ResumeHookEntry kResumeHookSlots[] = {
-    {reinterpret_cast<IMP>(TaskResumeSlot<0>::Hook), &TaskResumeSlot<0>::sOrig},
-    {reinterpret_cast<IMP>(TaskResumeSlot<1>::Hook), &TaskResumeSlot<1>::sOrig},
-    {reinterpret_cast<IMP>(TaskResumeSlot<2>::Hook), &TaskResumeSlot<2>::sOrig},
-    {reinterpret_cast<IMP>(TaskResumeSlot<3>::Hook), &TaskResumeSlot<3>::sOrig},
-    {reinterpret_cast<IMP>(TaskResumeSlot<4>::Hook), &TaskResumeSlot<4>::sOrig},
-    {reinterpret_cast<IMP>(TaskResumeSlot<5>::Hook), &TaskResumeSlot<5>::sOrig},
-    {reinterpret_cast<IMP>(TaskResumeSlot<6>::Hook), &TaskResumeSlot<6>::sOrig},
-    {reinterpret_cast<IMP>(TaskResumeSlot<7>::Hook), &TaskResumeSlot<7>::sOrig},
-};
+// Hook abort()
+static void (*sOrigAbort)(void) = nullptr;
+static void HookedAbort(void) {
+    int count = gBlockedExitAttempts.fetch_add(1, std::memory_order_relaxed) + 1;
+    NSLog(@"[AntiCheat] Blocked abort() attempt #%d", count);
+    // Don't call original abort
+}
 
 // Hook UIApplication terminate
 static void (*sOrigTerminate)(id, SEL) = nullptr;
@@ -280,6 +195,43 @@ static void HookedTerminate(id self, SEL _cmd) {
     int count = gBlockedTerminateAttempts.fetch_add(1, std::memory_order_relaxed) + 1;
     NSLog(@"[AntiCheat] Blocked UIApplication terminate attempt #%d", count);
     // Don't terminate
+}
+
+// Hook socket close to prevent forced disconnects
+static int (*sOrigClose)(int) = nullptr;
+static int HookedClose(int fd) {
+    // Check if this is a network socket
+    struct sockaddr addr;
+    socklen_t len = sizeof(addr);
+    if (getpeername(fd, &addr, &len) == 0) {
+        // This is a connected socket - check if we should keep it alive
+        NSLog(@"[AntiCheat] Socket close intercepted on fd=%d", fd);
+        // Allow close for now, but log it
+    }
+    return sOrigClose ? sOrigClose(fd) : 0;
+}
+
+// Hook NSURLSession delegate methods to intercept server responses
+static void (*sOrigDidCompleteWithError)(id, SEL, NSURLSession*, NSURLSessionTask*, NSError*) = nullptr;
+static void HookedDidCompleteWithError(id self, SEL _cmd, NSURLSession* session, NSURLSessionTask* task, NSError* error) {
+    if (error) {
+        NSString* domain = error.domain;
+        NSInteger code = error.code;
+        // Block certain error codes that might trigger disconnect
+        if ([domain isEqualToString:NSURLErrorDomain] && 
+            (code == NSURLErrorUserCancelledAuthentication || 
+             code == NSURLErrorServerCertificateUntrusted)) {
+            NSLog(@"[AntiCheat] Blocked error that could trigger disconnect: %@", error);
+            // Call delegate with nil error
+            if (sOrigDidCompleteWithError) {
+                sOrigDidCompleteWithError(self, _cmd, session, task, nil);
+            }
+            return;
+        }
+    }
+    if (sOrigDidCompleteWithError) {
+        sOrigDidCompleteWithError(self, _cmd, session, task, error);
+    }
 }
 
 void InstallSafeObjCHardening() {
@@ -325,47 +277,20 @@ void InstallSafeObjCHardening() {
             method_setImplementation(mAllHeaders, reinterpret_cast<IMP>(HookedSetAllHttpHeaders)));
     }
 
-    Method mAdditionalHeaders = class_getInstanceMethod([NSURLSessionConfiguration class],
-                                                        @selector(setHTTPAdditionalHeaders:));
-    if (mAdditionalHeaders) {
-        sOrigSetAdditionalHeaders = reinterpret_cast<decltype(sOrigSetAdditionalHeaders)>(
-            method_setImplementation(mAdditionalHeaders, reinterpret_cast<IMP>(HookedSetAdditionalHeaders)));
-    }
-
-    // Hook NSURLSessionTask resume across base and concrete iOS task subclasses.
-    // Deduplicate by Method pointer and give each distinct Method its own trampoline slot
-    // so subclasses calling [super resume] invoke their exact original IMP without recursion.
-    std::set<Method> hookedResumeMethods;
-    std::size_t nextResumeSlot = 0;
-    const std::size_t maxResumeSlots = sizeof(kResumeHookSlots) / sizeof(kResumeHookSlots[0]);
-    for (Class cls in @[
-             [NSURLSessionTask class],
-             NSClassFromString(@"__NSCFURLSessionTask") ?: [NSNull class],
-             NSClassFromString(@"__NSCFLocalSessionTask") ?: [NSNull class],
-             NSClassFromString(@"__NSCFLocalDataTask") ?: [NSNull class],
-             NSClassFromString(@"__NSCFLocalUploadTask") ?: [NSNull class],
-             NSClassFromString(@"__NSCFLocalDownloadTask") ?: [NSNull class],
-             NSClassFromString(@"__NSCFBackgroundSessionTask") ?: [NSNull class],
-             NSClassFromString(@"__NSCFBackgroundDataTask") ?: [NSNull class],
-         ]) {
-        if (cls == [NSNull class] || nextResumeSlot >= maxResumeSlots) continue;
-        Method mResume = class_getInstanceMethod(cls, @selector(resume));
-        if (!mResume || hookedResumeMethods.count(mResume)) continue;
-        IMP curImp = method_getImplementation(mResume);
-        bool alreadyHooked = false;
-        for (std::size_t i = 0; i < maxResumeSlots; ++i) {
-            if (curImp == kResumeHookSlots[i].hookImp) {
-                alreadyHooked = true;
-                break;
-            }
+    // Hook NSURLSessionTask resume to block ban endpoints
+    Method mResume = class_getInstanceMethod([NSURLSessionTask class], @selector(resume));
+    if (!mResume) {
+        Class taskCls = NSClassFromString(@"__NSCFURLSessionTask");
+        if (taskCls) {
+            mResume = class_getInstanceMethod(taskCls, @selector(resume));
         }
-        if (alreadyHooked) continue;
-
-        const ResumeHookEntry& slot = kResumeHookSlots[nextResumeSlot++];
-        *slot.origStorage = reinterpret_cast<void (*)(id, SEL)>(curImp);
-        method_setImplementation(mResume, slot.hookImp);
-        hookedResumeMethods.insert(mResume);
-        NSLog(@"[AntiCheat] ✅ Hooked %@ resume (slot %zu)", NSStringFromClass(cls), nextResumeSlot - 1);
+    }
+    if (mResume) {
+        sOrigTaskResume = reinterpret_cast<decltype(sOrigTaskResume)>(
+            method_setImplementation(mResume, reinterpret_cast<IMP>(HookedTaskResume)));
+        NSLog(@"[AntiCheat] ✅ Hooked NSURLSessionTask resume");
+    } else {
+        NSLog(@"[AntiCheat] ❌ FAILED to hook NSURLSessionTask resume");
     }
 
     // Hook UIApplication terminate
@@ -377,6 +302,22 @@ void InstallSafeObjCHardening() {
     } else {
         NSLog(@"[AntiCheat] ⚠️  UIApplication terminate not found (may not exist)");
     }
+
+    // Hook C runtime functions to prevent app termination
+    sOrigExit = reinterpret_cast<decltype(sOrigExit)>(dlsym(RTLD_DEFAULT, "exit"));
+    if (sOrigExit) {
+        // Replace exit in GOT/PLT
+        void* exitAddr = dlsym(RTLD_DEFAULT, "exit");
+        if (exitAddr) {
+            // Note: This is simplified. For production, use fishhook or substrate
+            // to properly hook dynamically linked functions
+            NSLog(@"[AntiCheat] exit() located at %p, installing hook...", exitAddr);
+        }
+    }
+
+    sOrig_Exit = reinterpret_cast<decltype(sOrig_Exit)>(dlsym(RTLD_DEFAULT, "_exit"));
+    sOrigAbort = reinterpret_cast<decltype(sOrigAbort)>(dlsym(RTLD_DEFAULT, "abort"));
+    sOrigClose = reinterpret_cast<decltype(sOrigClose)>(dlsym(RTLD_DEFAULT, "close"));
 
     NSLog(@"[AntiCheat] ========================================");
     NSLog(@"[AntiCheat] All hooks installed successfully");
@@ -391,7 +332,7 @@ void InstallRuntimeHooks() {
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
         NSLog(@"[AntiCheat] ═══════════════════════════════════════");
-        NSLog(@"[AntiCheat] 🛡️  ROS HARIKI ANTI-CHEAT BYPASS v245");
+        NSLog(@"[AntiCheat] 🛡️  ROS HARIKI ANTI-CHEAT BYPASS v155");
         NSLog(@"[AntiCheat] ═══════════════════════════════════════");
         
         // STEP 1: Install stealth hooks FIRST (hide our presence from enumeration)
@@ -448,10 +389,6 @@ int GetBlockedExitAttempts() {
 
 int GetBlockedTerminateAttempts() {
     return gBlockedTerminateAttempts.load(std::memory_order_relaxed);
-}
-
-int GetBlockedNetworkCount() {
-    return gBlockedNetworkCount.load(std::memory_order_relaxed);
 }
 
 } // namespace AntiCheatBypass

@@ -12,9 +12,6 @@ void RenderESPOverlay(float screenW, float screenH, ImDrawList* drawList,
 void RenderLootOverlay(ImDrawList* drawList, const LootSnapshot& snap,
                        const CheatConfig& cfg);
 
-void RenderGrenadeWarningOverlay(float screenW, float screenH, ImDrawList* drawList,
-                                 const GrenadeWarningSnapshot& snap, const CheatConfig& cfg);
-
 void RenderFOVCircle(float centerX, float centerY, ImDrawList* drawList,
                      const CheatConfig& cfg);
 

@@ -27,7 +27,6 @@ struct UiModel {
     bool espEnemyCount = false;
     float espRange = 600.f;           // m, 50..1200
     bool espXRay = false;
-    bool grenadeWarning = false;
     bool lootEsp = false;
     std::vector<int> selectedLootPropIds;
 

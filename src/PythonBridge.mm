@@ -100,7 +100,6 @@ void PythonBridge::Start() {
         std::remove((workDir_ + "/.surface_data.bin").c_str());
         std::remove((workDir_ + "/.loot_data.txt").c_str());
         std::remove((workDir_ + "/.loot_select.txt").c_str());
-        std::remove((workDir_ + "/.grenade_data.txt").c_str());
         lootSelectionFileReady_ = false;
     }
 
@@ -141,12 +140,6 @@ std::shared_ptr<const LootSnapshot> PythonBridge::GetLatestLoot() const {
 std::shared_ptr<const LootCatalog> PythonBridge::GetLootCatalog() const {
     std::lock_guard<std::mutex> lock(gBridgeMtx);
     return lootCatalog_;
-}
-
-std::shared_ptr<const GrenadeWarningSnapshot> PythonBridge::GetLatestGrenades() const {
-    std::lock_guard<std::mutex> lock(gBridgeMtx);
-    if (!latestGrenades_ || SteadySeconds() - latestGrenades_->timestampSec > 0.45) return nullptr;
-    return latestGrenades_;
 }
 
 std::string PythonBridge::GetStatus() const {
@@ -291,37 +284,6 @@ bool PythonBridge::BootstrapSupportScript() {
     zeroMem(&script[0], script.size());
     if (ok) {
         KeyAuth::ClearPayloadBlob();
-        static const char kGrenadeWarningScript[] =
-#include "GrenadeWarningScript.inc"
-        ;
-        std::string grenadeScript = "_POSEIDON_DIR = '" + workDir_ + "'\n" + kGrenadeWarningScript;
-        std::string grenadeErr;
-        if ([NSThread isMainThread]) {
-            IosPythonRuntime::Execute(grenadeScript, &grenadeErr);
-        } else {
-            const std::string* grenadePtr = &grenadeScript;
-            std::string* errPtr = &grenadeErr;
-            dispatch_sync(dispatch_get_main_queue(), ^{
-                IosPythonRuntime::Execute(*grenadePtr, errPtr);
-            });
-        }
-        zeroMem(&grenadeScript[0], grenadeScript.size());
-
-        static const char kLoadingGuardScript[] =
-#include "LoadingGuardScript.inc"
-        ;
-        std::string guardScript = kLoadingGuardScript;
-        std::string guardErr;
-        if ([NSThread isMainThread]) {
-            IosPythonRuntime::Execute(guardScript, &guardErr);
-        } else {
-            const std::string* guardPtr = &guardScript;
-            std::string* guardErrPtr = &guardErr;
-            dispatch_sync(dispatch_get_main_queue(), ^{
-                IosPythonRuntime::Execute(*guardPtr, guardErrPtr);
-            });
-        }
-        zeroMem(&guardScript[0], guardScript.size());
     }
 
     {
@@ -342,7 +304,6 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
         int hitEffectMode;
         bool gunScaleEnabled;
         bool lootEsp;
-        bool grenadeWarning;
         int aimTriggerMode, aimBoneMode, aimSilentTargetId;
         float aimFovRadius, aimSmoothness, aimPower, aimDistance, aimSilentDistance;
         float enemyModelScale, playerModelScale;
@@ -387,7 +348,6 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
     sig.gunScaleEnabled = cfg.gunScaleEnabled;
     sig.gunScale = cfg.gunScale;
     sig.lootEsp = cfg.lootEsp;
-    sig.grenadeWarning = cfg.grenadeWarning;
     sig.espRange = cfg.espRange;
     sig.screenW = screenW;
     sig.screenH = screenH;
@@ -651,115 +611,6 @@ void PythonBridge::ReadLootData(float screenW, float screenH, float scaleX, floa
     latestLoot_ = std::move(snap);
 }
 
-void PythonBridge::ReadGrenadeData(float screenW, float screenH, float scaleX, float scaleY) {
-    if (screenW <= 0.0f || screenH <= 0.0f) return;
-    const std::string path = workDir_ + "/.grenade_data.txt";
-    struct stat st{};
-    if (stat(path.c_str(), &st) != 0 || st.st_size <= 0 || st.st_size > 8192) return;
-    static time_t lastSec = 0;
-    static long lastNsec = 0;
-    static off_t lastSize = -1;
-    if (st.st_mtimespec.tv_sec == lastSec && st.st_mtimespec.tv_nsec == lastNsec &&
-        st.st_size == lastSize) return;
-    lastSec = st.st_mtimespec.tv_sec;
-    lastNsec = st.st_mtimespec.tv_nsec;
-    lastSize = st.st_size;
-
-    std::string raw(static_cast<size_t>(st.st_size), '\0');
-    std::FILE* file = std::fopen(path.c_str(), "rb");
-    if (!file) return;
-    const size_t got = std::fread(&raw[0], 1, raw.size(), file);
-    std::fclose(file);
-    if (got == 0) return;
-    raw.resize(got);
-
-    const char* cursor = raw.data();
-    const char* end = cursor + raw.size();
-    const char* nl = static_cast<const char*>(std::memchr(cursor, '\n', end - cursor));
-    const char* hdrEnd = nl ? nl : end;
-    if (hdrEnd == cursor) return;
-
-    auto snap = std::make_shared<GrenadeWarningSnapshot>();
-    snap->timestampSec = SteadySeconds();
-
-    if ((hdrEnd - cursor == 1 && cursor[0] == '0') ||
-        (hdrEnd - cursor == 2 && cursor[0] == '0' && cursor[1] == '\r')) {
-        std::lock_guard<std::mutex> lock(gBridgeMtx);
-        latestGrenades_ = std::move(snap);
-        return;
-    }
-
-    int mode = 0;
-    float camX = 0.0f, camY = 0.0f, camZ = 0.0f;
-    float dirX = 0.0f, dirY = 0.0f, dirZ = 1.0f;
-    {
-        const char* hp = cursor;
-        if (!ParseInt(hp, hdrEnd, mode)) return;
-        ParseFloat(hp, hdrEnd, camX);
-        ParseFloat(hp, hdrEnd, camY);
-        ParseFloat(hp, hdrEnd, camZ);
-        ParseFloat(hp, hdrEnd, dirX);
-        ParseFloat(hp, hdrEnd, dirY);
-        ParseFloat(hp, hdrEnd, dirZ);
-    }
-    const float dir2 = dirX * dirX + dirY * dirY + dirZ * dirZ;
-    const bool dirKnown = std::isfinite(dir2) && dir2 > 0.000001f;
-    const float camYaw = std::atan2(dirX, dirZ);
-
-    cursor = nl ? (nl + 1) : end;
-    while (cursor < end && snap->items.size() < 16) {
-        const char* lineEnd = static_cast<const char*>(std::memchr(cursor, '\n', end - cursor));
-        if (!lineEnd) lineEnd = end;
-        const char* trimEnd = (lineEnd > cursor && *(lineEnd - 1) == '\r') ? (lineEnd - 1) : lineEnd;
-        const char* divider = static_cast<const char*>(std::memchr(cursor, '|', trimEnd - cursor));
-        const char* mainEnd = divider ? divider : trimEnd;
-        const char* p = cursor;
-
-        GrenadeWarningItem item;
-        float rawX = 0.0f, rawY = 0.0f, bx = 0.0f, by = 0.0f, bz = 0.0f;
-        int on = 0;
-        if (ParseInt(p, mainEnd, item.kind) &&
-            ParseFloat(p, mainEnd, rawX) && ParseFloat(p, mainEnd, rawY) &&
-            ParseInt(p, mainEnd, on) &&
-            ParseFloat(p, mainEnd, item.distanceM) && ParseFloat(p, mainEnd, item.radiusM) &&
-            ParseFloat(p, mainEnd, item.remainingSec) &&
-            ParseFloat(p, mainEnd, bx) && ParseFloat(p, mainEnd, by) && ParseFloat(p, mainEnd, bz) &&
-            ParseInt(p, mainEnd, item.entityId) &&
-            std::isfinite(item.distanceM) && std::isfinite(item.radiusM) &&
-            item.radiusM > 0.0f && item.distanceM >= 0.0f && item.distanceM <= item.radiusM) {
-            if (divider && trimEnd > divider + 1) {
-                item.label.assign(divider + 1, std::min<size_t>(trimEnd - divider - 1, 24));
-            }
-            const float dx = bx - camX;
-            const float dy = by - camY;
-            const float dz = bz - camZ;
-            const float depth = dx * dirX + dy * dirY + dz * dirZ;
-            const bool front = !dirKnown || (std::isfinite(depth) && depth > 0.0f);
-            item.offscreenAngleRad = std::atan2(dx, dz) - camYaw;
-
-            if (on != 0 && front && std::isfinite(rawX) && std::isfinite(rawY)) {
-                const auto pt = MapProjectedPoint(rawX, rawY, screenW, screenH, scaleX, scaleY, mode);
-                item.x = pt.first;
-                item.y = pt.second;
-                item.onScreen = std::isfinite(item.x) && std::isfinite(item.y) &&
-                                item.x >= 0.0f && item.x <= screenW &&
-                                item.y >= 0.0f && item.y <= screenH;
-                if (!item.onScreen) {
-                    item.offscreenAngleRad = std::atan2(item.x - screenW * 0.5f,
-                                                        screenH * 0.5f - item.y);
-                }
-            } else {
-                item.onScreen = false;
-            }
-            snap->items.push_back(std::move(item));
-        }
-        cursor = lineEnd < end ? lineEnd + 1 : end;
-    }
-
-    std::lock_guard<std::mutex> lock(gBridgeMtx);
-    latestGrenades_ = std::move(snap);
-}
-
 void PythonBridge::ReadBloodHits(float screenW, float screenH, float scaleX, float scaleY) {
     if (screenW <= 0.0f || screenH <= 0.0f) return;
     const std::string path = workDir_ + "/.blood_hits.txt";
@@ -923,7 +774,6 @@ void PythonBridge::WorkerLoop() {
         ReadSurfaceData(w, h, sx, sy);
         const double now = SteadySeconds();
         ReadLootData(w, h, sx, sy);
-        ReadGrenadeData(w, h, sx, sy);
         if (now - lastCatalogReadSec >= 0.5) {
             lastCatalogReadSec = now;
             ReadLootCatalog();

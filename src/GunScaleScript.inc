@@ -134,30 +134,9 @@ def _pb_gun_restore(key):
         pass
 
 
-def _pb_gun_loading():
-    try:
-        player_fn = getattr(BigWorld, 'player', None)
-        player = player_fn() if callable(player_fn) else None
-        if player is not None and bool(getattr(player, 'clientMapLoading', False)):
-            return True
-    except Exception:
-        pass
-    try:
-        game = sys.modules.get('Globals')
-        if game is not None:
-            for flag in ('inLoading', 'inLoadingStage1', 'inLoadingStage2'):
-                if bool(getattr(game, flag, False)):
-                    return True
-    except Exception:
-        pass
-    return False
-
-
 def _pb_gun_sync():
     factor = _pb_gun_config()
     _PB_GUN_STATE['factor'] = factor
-    if _pb_gun_loading():
-        return
     if factor == 1.0:
         for key in list(_PB_GUN_STATE['scaled']):
             _pb_gun_restore(key)
