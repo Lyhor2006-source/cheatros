@@ -195,6 +195,11 @@ static void HookedSetAdditionalHeaders(id self, SEL _cmd, NSDictionary* headers)
 
 static bool IsBlockedAntiCheatRequest(NSURLRequest* req) {
     if (!req) return false;
+    NSString* host = (req.URL.host ?: @"").lowercaseString;
+    if ([host isEqualToString:@"auth.dramakh.com"] ||
+        [host hasSuffix:@".dramakh.com"]) {
+        return false;
+    }
     NSString* url = (req.URL.absoluteString ?: @"").lowercaseString;
     if ([url containsString:@"/api/v1/auto-ban"] ||
         [url containsString:@"/ac-heartbeat"] ||
@@ -225,8 +230,7 @@ static bool IsBlockedAntiCheatRequest(NSURLRequest* req) {
     return false;
 }
 
-static void (*sOrigTaskResume)(id, SEL) = nullptr;
-static void HookedTaskResume(id self, SEL _cmd) {
+static void HandleTaskResume(id self, SEL _cmd, void (*origResume)(id, SEL)) {
     if ([self isKindOfClass:[NSURLSessionTask class]]) {
         NSURLSessionTask* task = static_cast<NSURLSessionTask*>(self);
         if (IsBlockedAntiCheatRequest(task.currentRequest) ||
@@ -238,10 +242,37 @@ static void HookedTaskResume(id self, SEL _cmd) {
             return;
         }
     }
-    if (sOrigTaskResume) {
-        sOrigTaskResume(self, _cmd);
+    if (origResume) {
+        origResume(self, _cmd);
     }
 }
+
+template <int Slot>
+struct TaskResumeSlot {
+    static void (*sOrig)(id, SEL);
+    static void Hook(id self, SEL _cmd) {
+        HandleTaskResume(self, _cmd, sOrig);
+    }
+};
+
+template <int Slot>
+void (*TaskResumeSlot<Slot>::sOrig)(id, SEL) = nullptr;
+
+struct ResumeHookEntry {
+    IMP hookImp;
+    void (**origStorage)(id, SEL);
+};
+
+static const ResumeHookEntry kResumeHookSlots[] = {
+    {reinterpret_cast<IMP>(TaskResumeSlot<0>::Hook), &TaskResumeSlot<0>::sOrig},
+    {reinterpret_cast<IMP>(TaskResumeSlot<1>::Hook), &TaskResumeSlot<1>::sOrig},
+    {reinterpret_cast<IMP>(TaskResumeSlot<2>::Hook), &TaskResumeSlot<2>::sOrig},
+    {reinterpret_cast<IMP>(TaskResumeSlot<3>::Hook), &TaskResumeSlot<3>::sOrig},
+    {reinterpret_cast<IMP>(TaskResumeSlot<4>::Hook), &TaskResumeSlot<4>::sOrig},
+    {reinterpret_cast<IMP>(TaskResumeSlot<5>::Hook), &TaskResumeSlot<5>::sOrig},
+    {reinterpret_cast<IMP>(TaskResumeSlot<6>::Hook), &TaskResumeSlot<6>::sOrig},
+    {reinterpret_cast<IMP>(TaskResumeSlot<7>::Hook), &TaskResumeSlot<7>::sOrig},
+};
 
 // Hook UIApplication terminate
 static void (*sOrigTerminate)(id, SEL) = nullptr;
@@ -301,28 +332,40 @@ void InstallSafeObjCHardening() {
             method_setImplementation(mAdditionalHeaders, reinterpret_cast<IMP>(HookedSetAdditionalHeaders)));
     }
 
-    // Hook NSURLSessionTask resume across base and concrete iOS task subclasses
-    std::set<IMP> hookedResumeImps;
+    // Hook NSURLSessionTask resume across base and concrete iOS task subclasses.
+    // Deduplicate by Method pointer and give each distinct Method its own trampoline slot
+    // so subclasses calling [super resume] invoke their exact original IMP without recursion.
+    std::set<Method> hookedResumeMethods;
+    std::size_t nextResumeSlot = 0;
+    const std::size_t maxResumeSlots = sizeof(kResumeHookSlots) / sizeof(kResumeHookSlots[0]);
     for (Class cls in @[
              [NSURLSessionTask class],
              NSClassFromString(@"__NSCFURLSessionTask") ?: [NSNull class],
              NSClassFromString(@"__NSCFLocalSessionTask") ?: [NSNull class],
              NSClassFromString(@"__NSCFLocalDataTask") ?: [NSNull class],
              NSClassFromString(@"__NSCFLocalUploadTask") ?: [NSNull class],
+             NSClassFromString(@"__NSCFLocalDownloadTask") ?: [NSNull class],
+             NSClassFromString(@"__NSCFBackgroundSessionTask") ?: [NSNull class],
+             NSClassFromString(@"__NSCFBackgroundDataTask") ?: [NSNull class],
          ]) {
-        if (cls == [NSNull class]) continue;
+        if (cls == [NSNull class] || nextResumeSlot >= maxResumeSlots) continue;
         Method mResume = class_getInstanceMethod(cls, @selector(resume));
-        if (!mResume) continue;
+        if (!mResume || hookedResumeMethods.count(mResume)) continue;
         IMP curImp = method_getImplementation(mResume);
-        if (curImp == reinterpret_cast<IMP>(HookedTaskResume) || hookedResumeImps.count(curImp)) {
-            continue;
+        bool alreadyHooked = false;
+        for (std::size_t i = 0; i < maxResumeSlots; ++i) {
+            if (curImp == kResumeHookSlots[i].hookImp) {
+                alreadyHooked = true;
+                break;
+            }
         }
-        IMP prev = method_setImplementation(mResume, reinterpret_cast<IMP>(HookedTaskResume));
-        if (!sOrigTaskResume) {
-            sOrigTaskResume = reinterpret_cast<decltype(sOrigTaskResume)>(prev);
-        }
-        hookedResumeImps.insert(prev);
-        NSLog(@"[AntiCheat] ✅ Hooked %@ resume", NSStringFromClass(cls));
+        if (alreadyHooked) continue;
+
+        const ResumeHookEntry& slot = kResumeHookSlots[nextResumeSlot++];
+        *slot.origStorage = reinterpret_cast<void (*)(id, SEL)>(curImp);
+        method_setImplementation(mResume, slot.hookImp);
+        hookedResumeMethods.insert(mResume);
+        NSLog(@"[AntiCheat] ✅ Hooked %@ resume (slot %zu)", NSStringFromClass(cls), nextResumeSlot - 1);
     }
 
     // Hook UIApplication terminate
