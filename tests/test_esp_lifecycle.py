@@ -1,8 +1,10 @@
 """Check that entity lifetime changes cannot discard a complete ESP frame."""
 import ast
 from pathlib import Path
+import sys
 import types
 import unittest
+from unittest.mock import patch
 
 
 SOURCE = Path(__file__).resolve().parents[1] / 'python' / '0xposeidon_hariki.py'
@@ -95,8 +97,7 @@ class EspLifecycleTests(unittest.TestCase):
         self.ns['_pb_w2s_get'] = lambda: (called_w2s.append(1) or (0, None))
         self.ns['_pb_gameplay_player'] = lambda entity: (not self.ns['_pb_map_loading'](entity)) and ('battleground' in type(entity).__name__.lower())
 
-        import sys
-        with unittest.mock.patch.dict(sys.modules, {'Globals': globals_mod}):
+        with patch.dict(sys.modules, {'Globals': globals_mod}):
             self.ns['_pb_esp'](1)
             self.assertEqual(called_w2s, [])
             self.assertEqual(self.scheduled[-1], 1)
