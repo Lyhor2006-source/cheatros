@@ -76,6 +76,8 @@ jobs:
         run: |
           cmake --build build --config Release -j
           strip -x build/0xposeidon.dylib
+          python3 tools/stamp_integrity.py build/0xposeidon.dylib
+          python3 tools/stamp_integrity.py --verify build/0xposeidon.dylib
           codesign -f -s - build/0xposeidon.dylib || true
 
       - name: Verify Mach-O Dylib Output

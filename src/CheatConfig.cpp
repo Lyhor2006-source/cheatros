@@ -45,8 +45,7 @@ std::string CheatConfig::serializeAimCfg(float screenW, float screenH, float sca
     c[47] = (aimSilent || aimSilent360 || aimSilent360Target) ? 1.0 : 0.0;
     c[48] = static_cast<double>(aimSilentTargetId);
     c[54] = 1.0;
-    // Native X-Ray stays enabled during recording; overlay hiding is separate.
-    c[68] = espXRay ? 1.0 : 0.0;
+    c[68] = 0.0;
     c[70] = enemyModelScaleEnabled && std::isfinite(enemyModelScale)
         ? std::clamp(enemyModelScale, kMinModelScale, kMaxModelScale) : 1.f;
     c[71] = playerModelScaleEnabled && std::isfinite(playerModelScale)

@@ -42,7 +42,6 @@ struct CheatConfig {
     bool espDistance = true;
     bool espEdgeArrows = false;
     bool espEnemyCount = true;
-    bool espXRay = false;
     bool lootEsp = false;
     std::vector<int> selectedLootPropIds;
     bool enemyModelScaleEnabled = false;

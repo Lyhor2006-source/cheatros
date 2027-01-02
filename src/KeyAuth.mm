@@ -2,6 +2,7 @@
 #import "KeyAuth.h"
 #import "DeviceIdSpoofer.h"
 #import "LegacyBypass.h"
+#import "SelfIntegrity.h"
 #include "ObfStr.h"
 #import <CFNetwork/CFNetwork.h>
 #import <CommonCrypto/CommonHMAC.h>
@@ -255,11 +256,15 @@ bool CheckInjectedDylibs() {
         if (!name) continue;
         if (std::strstr(name, OBF_STR("FridaGadget")) ||
             std::strstr(name, OBF_STR("frida-agent")) ||
+            std::strstr(name, OBF_STR("libfrida")) ||
             std::strstr(name, OBF_STR("cycript")) ||
             std::strstr(name, OBF_STR("RevealServer")) ||
             std::strstr(name, OBF_STR("SSLKillSwitch")) ||
             std::strstr(name, OBF_STR("TrustMe")) ||
-            std::strstr(name, OBF_STR("FLEX"))) {
+            std::strstr(name, OBF_STR("FLEX")) ||
+            std::strstr(name, OBF_STR("ellekit")) ||
+            std::strstr(name, OBF_STR("libhooker")) ||
+            std::strstr(name, OBF_STR("Substitute"))) {
             return true;
         }
     }
@@ -277,12 +282,18 @@ bool CheckSystemProxy() {
 }
 
 void ApplyAntiDebug() {
+    SelfIntegrity::ApplyDirectAntiDebug();
     using ptrace_fn = int (*)(int, pid_t, caddr_t, int);
     auto fn = reinterpret_cast<ptrace_fn>(dlsym(RTLD_DEFAULT, OBF_STR("ptrace")));
     if (fn) {
         fn(31 /* PT_DENY_ATTACH */, 0, nullptr, 0);
     }
-    if (CheckDebuggerSysctl()) {
+    const SelfIntegrity::TamperCode tc = SelfIntegrity::CheckTamper();
+    if (tc != SelfIntegrity::TamperCode::None) {
+        gTamperReason.store(static_cast<int>(tc), std::memory_order_relaxed);
+        gTampered.store(true);
+        gAuthorized.store(false);
+    } else if (CheckDebuggerSysctl()) {
         gTamperReason.store(1, std::memory_order_relaxed);
         gTampered.store(true);
         gAuthorized.store(false);
@@ -302,9 +313,10 @@ void PerformActivation(NSString* keyStr) {
     if (IsTampered()) {
         int reason = gTamperReason.load(std::memory_order_relaxed);
         std::lock_guard<std::mutex> lock(gMutex);
-        gStatus = (reason == 1)   ? "Security check failed (DBG)"
-                  : (reason == 2) ? "Security check failed (RE)"
-                                  : "Security check failed";
+        gStatus = (reason == 1 || reason == 3 || reason == 4) ? "Security check failed (DBG)"
+                  : (reason == 2)                             ? "Security check failed (RE)"
+                  : (reason == 5 || reason == 6)              ? "Security check failed (INT)"
+                                                              : "Security check failed";
         return;
     }
 
@@ -338,13 +350,17 @@ void PerformActivation(NSString* keyStr) {
     SecureZero(hsSecret.data(), hsSecret.size());
     std::string sigHex = HexEncode(sigBytes.data(), sigBytes.size());
 
+    const SelfIntegrity::AttestationDigest attest = SelfIntegrity::CollectAttestation();
     NSDictionary* bodyDict = @{
         @"activation_key": keyStr,
         @"device_id": devId,
         @"build": buildStr,
         @"ts": [NSString stringWithUTF8String:tsStr.c_str()],
         @"nonce": [NSString stringWithUTF8String:nonceStr.c_str()],
-        @"sig": [NSString stringWithUTF8String:sigHex.c_str()]
+        @"sig": [NSString stringWithUTF8String:sigHex.c_str()],
+        @"attest_text": [NSString stringWithUTF8String:attest.textSha256.c_str()],
+        @"attest_lc": [NSString stringWithUTF8String:attest.loadCommandsSha256.c_str()],
+        @"bundle_id": [NSString stringWithUTF8String:attest.bundleId.c_str()]
     };
 
     NSError* jsonErr = nil;
@@ -493,13 +509,17 @@ void StartHeartbeatLoop() {
                 SecureZero(hs.data(), hs.size());
                 std::string sigHex = HexEncode(sigBytes.data(), sigBytes.size());
 
+                const SelfIntegrity::AttestationDigest attest = SelfIntegrity::CollectAttestation();
                 NSDictionary* body = @{
                     @"activation_key": [NSString stringWithUTF8String:keyCopy.c_str()],
                     @"device_id": [NSString stringWithUTF8String:devCopy.c_str()],
                     @"build": @"renew",
                     @"ts": [NSString stringWithUTF8String:tsStr.c_str()],
                     @"nonce": [NSString stringWithUTF8String:nonceStr.c_str()],
-                    @"sig": [NSString stringWithUTF8String:sigHex.c_str()]
+                    @"sig": [NSString stringWithUTF8String:sigHex.c_str()],
+                    @"attest_text": [NSString stringWithUTF8String:attest.textSha256.c_str()],
+                    @"attest_lc": [NSString stringWithUTF8String:attest.loadCommandsSha256.c_str()],
+                    @"bundle_id": [NSString stringWithUTF8String:attest.bundleId.c_str()]
                 };
                 NSData* bodyData = [NSJSONSerialization dataWithJSONObject:body options:0 error:nil];
                 if (!bodyData) continue;
@@ -581,6 +601,15 @@ bool IsTampered() {
         return false;
     }
     gLastTamperCheckMs.store(nowMs, std::memory_order_relaxed);
+    const SelfIntegrity::TamperCode tc = SelfIntegrity::CheckTamper();
+    if (tc != SelfIntegrity::TamperCode::None) {
+        gTamperReason.store(static_cast<int>(tc), std::memory_order_relaxed);
+        gTampered.store(true);
+        gAuthorized.store(false);
+        std::lock_guard<std::mutex> lock(gMutex);
+        ClearPayloadKeyLocked();
+        return true;
+    }
     if (CheckDebuggerSysctl()) {
         gTamperReason.store(1, std::memory_order_relaxed);
         gTampered.store(true);

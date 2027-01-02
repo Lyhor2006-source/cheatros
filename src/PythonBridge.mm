@@ -297,7 +297,7 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
     struct CfgSig {
         bool aimMaster, aimLock, aimVisibleCheck, aimIgnoreKnocked;
         bool aimSilent, aimSilent360, aimSilent360Target;
-        bool espMaster, espHideBots, espSkeleton, espXRay, settingsHideInRecordings, screenRecordingActive;
+        bool espMaster, espHideBots, espSkeleton, settingsHideInRecordings, screenRecordingActive;
         bool enemyModelScaleEnabled, playerModelScaleEnabled;
         bool noGrass;
         int hitEffectMode;
@@ -326,7 +326,6 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
     sig.espMaster = cfg.espMaster;
     sig.espHideBots = cfg.espHideBots;
     sig.espSkeleton = cfg.espSkeleton;
-    sig.espXRay = cfg.espXRay;
     sig.settingsHideInRecordings = cfg.settingsHideInRecordings;
     sig.screenRecordingActive = cfg.screenRecordingActive;
     sig.aimTriggerMode = cfg.aimTriggerMode;

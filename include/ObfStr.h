@@ -6,12 +6,24 @@
 
 namespace Obf {
 
-template <std::size_t N, std::uint8_t Key>
+constexpr std::uint64_t SplitMix64(std::uint64_t x) {
+    x += 0x9E3779B97F4A7C15ULL;
+    x = (x ^ (x >> 30)) * 0xBF58476D1CE4E5B9ULL;
+    x = (x ^ (x >> 27)) * 0x94D049BB133111EBULL;
+    return x ^ (x >> 31);
+}
+
+constexpr std::uint8_t KeyByte(std::uint64_t key, std::size_t idx) {
+    return static_cast<std::uint8_t>((key >> ((idx & 7u) * 8u)) & 0xFFu);
+}
+
+template <std::size_t N, std::uint64_t Key>
 class ObfString {
 public:
     constexpr ObfString(const char (&str)[N]) : data_{} {
         for (std::size_t i = 0; i < N; ++i) {
-            data_[i] = static_cast<char>(str[i] ^ static_cast<char>(Key + (i * 13u)));
+            data_[i] = static_cast<char>(
+                static_cast<std::uint8_t>(str[i]) ^ KeyByte(Key, i) ^ static_cast<std::uint8_t>((i * 29u) & 0xFFu));
         }
     }
 
@@ -19,7 +31,8 @@ public:
     public:
         explicit Decrypted(const std::array<char, N>& enc) : buf_{} {
             for (std::size_t i = 0; i < N; ++i) {
-                buf_[i] = static_cast<char>(enc[i] ^ static_cast<char>(Key + (i * 13u)));
+                buf_[i] = static_cast<char>(
+                    static_cast<std::uint8_t>(enc[i]) ^ KeyByte(Key, i) ^ static_cast<std::uint8_t>((i * 29u) & 0xFFu));
             }
         }
         ~Decrypted() {
@@ -43,9 +56,12 @@ private:
 
 } // namespace Obf
 
-#define OBF_STR(str)                                                                               \
-    ([]() {                                                                                        \
-        constexpr ::Obf::ObfString<sizeof(str), static_cast<std::uint8_t>(__LINE__ ^ 0xA7u)>       \
-            enc(str);                                                                              \
-        return enc.decrypt();                                                                      \
+#define OBF_STR(str)                                                                                                  \
+    ([]() {                                                                                                           \
+        constexpr std::uint64_t kObfKey = ::Obf::SplitMix64(                                                          \
+            (static_cast<std::uint64_t>(__LINE__) << 32) ^                                                            \
+            (static_cast<std::uint64_t>(__COUNTER__) << 16) ^                                                         \
+            static_cast<std::uint64_t>(sizeof(str)) ^ 0xA7C35E1942D8F16BULL);                                         \
+        constexpr ::Obf::ObfString<sizeof(str), kObfKey> enc(str);                                                    \
+        return enc.decrypt();                                                                                         \
     }())

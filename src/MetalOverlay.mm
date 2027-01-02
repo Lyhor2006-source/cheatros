@@ -79,7 +79,6 @@ void SaveUiPreferences(const UiModel& m) {
             @"espSpectatorCount": @(m.espSpectatorCount),
             @"spectatorX": @(m.spectatorX),
             @"spectatorY": @(m.spectatorY),
-            @"espXRay": @(m.espXRay),
             @"espBoxStyle": @(m.espBoxStyle),
             @"espLineOrigin": @(m.espLineOrigin),
             @"espLineHeight": @(m.espLineHeight),
@@ -147,7 +146,6 @@ bool LoadUiPreferences(UiModel& m) {
         readBool(@"espSpectatorCount", m.espSpectatorCount);
         readFloat(@"spectatorX", m.spectatorX);
         readFloat(@"spectatorY", m.spectatorY);
-        readBool(@"espXRay", m.espXRay);
         readInt(@"espBoxStyle", m.espBoxStyle);
         readInt(@"espLineOrigin", m.espLineOrigin);
         readFloat(@"espLineHeight", m.espLineHeight);

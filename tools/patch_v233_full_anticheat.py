@@ -78,6 +78,7 @@ HK_PATCHES = (
 
     # Detection routines & shotipc
     (0x4C2C, None, RET),            # det_5174 (leaves 0x4C30..0x4E50 as trampoline cave)
+    (0x11C34, None, MOV_W0_0_RET),  # isAcShotPath ("ac_shot.jpg") -> 0 (never composite overlays onto ac_shot.jpg)
     (0x1414C, None, RET),           # det_15DA4
     (0x6204, None, RET),            # det_66A8
     (0x141EC, None, RET),           # com.hariki.ac.shotipc watcher

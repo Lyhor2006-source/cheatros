@@ -12,7 +12,6 @@ _PB_PATH = _POSEIDON_DIR + '/.surface_data.bin'
 _PB_STAT = _POSEIDON_DIR + '/.surface_stat.bin'
 globals().setdefault('_POSEIDON_SUPPORT_BUILD', '20261216-v155')
 globals().setdefault('_POSEIDON_ESP_OFFSETS_READY', False)
-globals().setdefault('_POSEIDON_ESP_XRAY_READY', False)
 class _PBNotBattle(Exception):
     pass
 _PB_ACTION_TS = 0.0
@@ -918,289 +917,15 @@ _PB_SKEL = ['head', 'neck', 'chest', 'pelvis',
     'limbs_r_hip', 'limbs_r_knee', 'limbs_r_foot']
 _PB_BS = {'s': None, 'fail': 0}
 _PB_BMAP = {}
-_PB_XRAY_PATH = 'effect/fx/weapon/weapon_shader_dsr.sfx'
-_PB_XRAY_WALL_PATH = 'effect/fx/weapon/weapon_shader_no_z_test.sfx'
-_PB_XRAY_PINK_PATH = 'effect/fx/character/hero/hero9youling/saomiao_enemy.sfx'
 
-
-def _pb_xray_all_visible(effects):
-    if not effects:
-        return False
-    for effect in effects:
-        if not bool(getattr(effect, 'visible', False)):
-            return False
-    return True
-
-
-class _PbXRayController(object):
-    def __init__(self):
-        self.owned = {}
-        self.actors = {}
-        self.wall_ready = set()
-        self.hooks = []
-        self.local = None
-        self.appearance_type = None
-        self.repairing = None
-        self.active = False
-        self.style = 0
-        self.last_error = ''
-        self.blocked_clears = 0
-
-    def body_path(self):
-        return _PB_XRAY_PINK_PATH if self.style == 1 else _PB_XRAY_PATH
-
-    def native_scope_ids(self):
-        import sys
-        player = getattr(sys.modules.get('Globals'), 'player', None)
-        appearance = player.GetComponent('PlayerFPAppear') if player is not None and callable(getattr(player, 'GetComponent', None)) else None
-        return getattr(appearance, '_lastAvatarsInScopeEffect', set())
-
-    def visible(self, appearance):
-        return _pb_xray_all_visible(getattr(appearance, '_inScopeEffects', ()))
-
-    def guarded(self, appearance):
-        import sys
-        if not self.active or self.repairing is appearance:
-            return False
-        entity = self.actors.get(id(appearance))
-        if entity is None or getattr(entity, 'appear', None) is not appearance or bool(getattr(entity, 'deadInGame', False)):
-            return False
-        engine = sys.modules.get('BigWorld')
-        return engine is not None and engine.player() is self.local
-
-    def install_hooks(self, cls):
-        if self.hooks:
-            return
-        state = self
-
-        def wrap_leave(original):
-            def leave(appearance, *args, **kwargs):
-                if state.guarded(appearance):
-                    state.blocked_clears += 1
-                    return None
-                return original(appearance, *args, **kwargs)
-            return leave
-
-        def wrap_perspective(original):
-            function = getattr(original, 'im_func', getattr(original, '__func__', original))
-            code = getattr(function, 'func_code', getattr(function, '__code__', None))
-            if code is None or code.co_argcount < 3:
-                return None
-            argument_names = code.co_varnames[1:3]
-
-            def perspective(appearance, *args, **kwargs):
-                if not state.guarded(appearance):
-                    return original(appearance, *args, **kwargs)
-                if bool(getattr(appearance, '_enablePerspective', False)) and _pb_xray_all_visible(getattr(appearance, '_perspectEffects', ())):
-                    state.blocked_clears += 1
-                    return None
-                forwarded = dict(kwargs)
-                for name in argument_names:
-                    forwarded.pop(name, None)
-                return original(appearance, True, _PB_XRAY_WALL_PATH, *args[2:], **forwarded)
-            return perspective
-
-        for name, factory in (('leaveInScopeEffectStatus', wrap_leave), ('enablePerspectiveEffect', wrap_perspective)):
-            if name == 'enablePerspectiveEffect' and self.style != 0:
-                continue
-            original = getattr(cls, name, None)
-            if not callable(original):
-                continue
-            wrapper = factory(original)
-            if wrapper is None:
-                continue
-            own = cls.__dict__.get(name)
-            setattr(cls, name, wrapper)
-            self.hooks.append((cls, name, own, wrapper))
-
-    def detach_hooks(self):
-        for cls, name, original, wrapper in reversed(self.hooks):
-            try:
-                if cls.__dict__.get(name) is wrapper:
-                    if original is None:
-                        delattr(cls, name)
-                    else:
-                        setattr(cls, name, original)
-            except Exception:
-                pass
-        self.hooks = []
-
-    def restore_one(self, identity):
-        record = self.owned.get(identity)
-        if record is None:
-            return
-        appearance, previous_path, previous_visible, previous_perspective, previous_perspective_path = record
-        self.actors.pop(id(appearance), None)
-        applied_path = self.body_path()
-        try:
-            if self.style == 0 and hasattr(appearance, '_enablePerspective') and callable(getattr(appearance, 'enablePerspectiveEffect', None)):
-                appearance.enablePerspectiveEffect(previous_perspective, previous_perspective_path)
-            if identity not in self.native_scope_ids() or self.style == 1:
-                current = getattr(appearance, '_inScopeEffectPath', None)
-                if current == applied_path and not (previous_visible and previous_path == applied_path):
-                    leave = getattr(appearance, 'leaveInScopeEffectStatus', None)
-                    if callable(leave):
-                        leave()
-                    current = getattr(appearance, '_inScopeEffectPath', None)
-                enter = getattr(appearance, 'enterInScopeEffectStatus', None)
-                if (previous_visible and previous_path and current in (None, applied_path, previous_path) and
-                        (current != previous_path or not self.visible(appearance)) and callable(enter)):
-                    enter(previous_path)
-        except Exception:
-            raise
-        finally:
-            self.owned.pop(identity, None)
-            self.wall_ready.discard(identity)
-
-    def stop(self):
-        self.active = False
-        for identity in list(self.owned):
-            try:
-                self.restore_one(identity)
-            except Exception as error:
-                self.last_error = str(error)[:120]
-        self.detach_hooks()
-        self.local = self.appearance_type = None
-        self.actors.clear()
-        self.wall_ready.clear()
-
-    def sync(self, cfg, local, enemy_entities):
-        import sys
-        enabled = bool(cfg and len(cfg) > 68 and cfg[68] >= 0.5)
-        if not enabled or local is None or bool(getattr(local, 'deadInGame', False)):
-            if self.owned or self.hooks or self.active:
-                self.stop()
-            return
-        style = cfg[99] if len(cfg) > 99 else 0
-        if style not in (0, 1):
-            self.stop()
-            self.last_error = 'Invalid Xray effect selection'
-            return
-        if local is not self.local or style != self.style:
-            self.stop()
-            if self.owned:
-                self.last_error = 'Previous Xray effects still need restoration'
-                return
-            self.local = local
-            self.style = int(style)
-        module = sys.modules.get('player.appearance.PlayerTPAppear')
-        cls = getattr(module, 'PlayerTPAppear', None) if module is not None else None
-        if cls is None:
-            for entity in enemy_entities.values():
-                cand = getattr(getattr(entity, 'appear', None), '__class__', None)
-                if cand is not None and 'PlayerTPAppear' in getattr(cand, '__name__', ''):
-                    cls = cand
-                    break
-        if cls is None:
-            self.last_error = 'Waiting for PlayerTPAppear'
-            return
-        if self.appearance_type is not None and self.appearance_type is not cls:
-            self.stop()
-            if self.owned:
-                self.last_error = 'Previous appearances still need restoration'
-                return
-            self.local = local
-        self.appearance_type = cls
-        self.active = True
-        self.last_error = ''
-        self.install_hooks(cls)
-        found = set()
-        for identity, entity in enemy_entities.items():
-            if len(found) >= 128:
-                break
-            if entity is local or bool(getattr(entity, 'deadInGame', False)):
-                continue
-            appearance = getattr(entity, 'appear', None)
-            if not isinstance(appearance, cls):
-                continue
-            found.add(identity)
-            previous = self.owned.get(identity)
-            if previous is not None and previous[0] is not appearance:
-                self.restore_one(identity)
-                previous = None
-            if previous is None:
-                self.owned[identity] = (
-                    appearance,
-                    getattr(appearance, '_inScopeEffectPath', None),
-                    self.visible(appearance),
-                    bool(getattr(appearance, '_enablePerspective', False)),
-                    next((getattr(effect, 'path', None) for effect in getattr(appearance, '_perspectEffects', ())
-                          if getattr(effect, 'path', None)), None),
-                )
-            self.actors[id(appearance)] = entity
-            body_path = self.body_path()
-            body_needed = getattr(appearance, '_inScopeEffectPath', None) != body_path or not self.visible(appearance)
-            wall_supported = hasattr(appearance, '_enablePerspective') and callable(getattr(appearance, 'enablePerspectiveEffect', None))
-            if self.style == 0 and not wall_supported:
-                self.last_error = 'Perspective effect unavailable on this appearance'
-            wall_needed = self.style == 0 and wall_supported and (
-                identity not in self.wall_ready
-                or not bool(getattr(appearance, '_enablePerspective', False))
-                or not _pb_xray_all_visible(getattr(appearance, '_perspectEffects', ()))
-            )
-            if body_needed or wall_needed:
-                self.repairing = appearance
-                try:
-                    if body_needed:
-                        appearance.enterInScopeEffectStatus(body_path)
-                    if wall_needed:
-                        appearance.enablePerspectiveEffect(True, _PB_XRAY_WALL_PATH)
-                        self.wall_ready.add(identity)
-                except Exception as error:
-                    self.last_error = str(error)[:120]
-                finally:
-                    self.repairing = None
-        for identity in list(self.owned):
-            if identity not in found:
-                self.restore_one(identity)
-
-
-_PB_XRAY_OLD = globals().get('_PB_XRAY')
+_PB_XRAY_OLD = globals().pop('_PB_XRAY', None)
 if _PB_XRAY_OLD is not None and callable(getattr(_PB_XRAY_OLD, 'stop', None)):
     try:
         _PB_XRAY_OLD.stop()
     except Exception:
         pass
-_PB_XRAY = _PbXRayController()
+del _PB_XRAY_OLD
 
-
-def _pb_xray_clear():
-    controller = globals().get('_PB_XRAY')
-    if controller is not None and callable(getattr(controller, 'stop', None)):
-        controller.stop()
-
-
-def _pb_xray_sync(cfg, local, enemy_entities):
-    controller = globals().get('_PB_XRAY')
-    if controller is None:
-        controller = _PbXRayController()
-        globals()['_PB_XRAY'] = controller
-    controller.sync(cfg, local, enemy_entities)
-
-
-def _pb_xray_message():
-    controller = globals().get('_PB_XRAY')
-    if controller is None:
-        return 'Waiting for Xray runtime'
-    if not controller.active:
-        if controller.owned:
-            return 'Xray restore pending: ' + controller.last_error
-        return controller.last_error if controller.last_error else 'OFF'
-    if controller.last_error:
-        return 'Xray: ' + controller.last_error
-    count = 0
-    for record in controller.owned.values():
-        appearance = record[0]
-        if not controller.visible(appearance):
-            continue
-        if controller.style == 0 and (not bool(getattr(appearance, '_enablePerspective', False)) or
-                not _pb_xray_all_visible(getattr(appearance, '_perspectEffects', ()))):
-            continue
-        count += 1
-    if not count:
-        return 'Waiting for enemy appearance effects'
-    label = 'Pink' if controller.style == 1 else 'Orange'
-    return '%s: applied to %d loaded players' % (label, count)
 _PB_PARTPAT = {'head': [' head '], 'neck': [' neck '],
     'chest': [' spine2 ', ' spine 2 ', ' spine1 ', ' spine 1 ', ' chest '], 'spine': [' spine '],
     'pelvis': [' pelvis ', ' hips '], 'shoulder': [' upperarm ', ' upper arm ', ' uparm ', ' shoulder '],
@@ -2068,9 +1793,6 @@ def _pb_publish_aim_status():
              'silent_redirects': _PB_SIL['n'],
              'silent_target_id': getattr(_PB_SIL.get('entity'), 'id', None),
              'silent_error': _PB_NRS.get('silent_error', ''),
-             'xray_message': _pb_xray_message(),
-             'xray_style': _PB_XRAY.style,
-             'xray_effects': ['pink'] if _PB_XRAY.style == 1 else ['through_walls', 'body_highlight'],
              'visual_result_verified': False}
     path = os.path.join(_POSEIDON_DIR, 'feature-runtime-state.json')
     with open(path + '.new', 'w') as output:
@@ -2394,10 +2116,6 @@ def _pb_esp(g):
                 _PB_BMAP.pop(cached_id, None)
         _pb_actions(me, cands, allc)
         _pb_sync_model_scales(frame_cfg, me, enemy_entities, _PB_LAST_CALLBACK)
-        try:
-            _pb_xray_sync(frame_cfg, me, enemy_entities)
-        except Exception as exc:
-            _PB_XRAY.last_error = str(exc)[:120]
         bs = _PB_BS['s'] if _PB_BS['s'] is not None else -2
         trig = 1 if ((_PB_SIL['t'] is not None and _PB_SIL.get('tv') and _PB_SIL.get('dist', 9999) / 10.0 <= 200.0) or _PB_TRG['aim']) else 0
         spec_cnt = _pb_spectator_count(me)
@@ -2408,10 +2126,6 @@ def _pb_esp(g):
         _PB_EMPTY = False
     except _PBNotBattle:
         _pb_clear_model_scales()
-        try:
-            _pb_xray_clear()
-        except Exception:
-            pass
         _pb_clear_aim()
         _PB_TRG.update(aim=0, selected=0, rotated=0, message='Waiting for battle')
         try:
@@ -2422,10 +2136,6 @@ def _pb_esp(g):
         # An incomplete tick must not replace a complete snapshot with an empty one.
         # Native code expires the last complete frame after 350 ms without an update.
         _pb_clear_model_scales()
-        try:
-            _pb_xray_clear()
-        except Exception:
-            pass
         _pb_clear_aim()
         _PB_TRG.update(aim=0, selected=0, rotated=0,
                        message='Frame error: %s: %s' % (type(exc).__name__, str(exc)[:140]))
@@ -2508,6 +2218,10 @@ _PB_AC_PATCHED_MODS = set()
 
 def _pb_ac_noop(*args, **kwargs):
     return None
+
+
+def _pb_ac_nn_zero(*args, **kwargs):
+    return (0, 0.0)
 
 
 def _pb_ac_coro(*args, **kwargs):
@@ -2612,6 +2326,7 @@ def _pb_is_bot(me, e, nick):
 
 def _pb_ac_install():
     # Idempotently patch v155 Python anticheat modules once loaded in sys.modules.
+    import sys
     specs = (
         ('entities.iAntiCheating', 'iAntiCheating', (
             ('startImportantValueCheck', _pb_ac_noop),
@@ -2658,10 +2373,43 @@ def _pb_ac_install():
             ('mlightingGame', _pb_ac_noop),
             ('setMLightingTimer', _pb_ac_noop),
             ('_onMLighting', _pb_ac_noop),
+            ('mmt', _pb_ac_noop),
+            ('upload_result', _pb_ac_noop),
+            ('_doRender', _pb_ac_noop),
             ('uploadHTProtectInfo', _pb_ac_noop),
             ('onSyncMachineFingerprint', _pb_ac_noop),
             ('uploadAntiCheatingData', _pb_ac_noop),
             ('onSyncBanRelatedInfo', _pb_ac_noop),
+        )),
+        ('entities.iGMAdmin', 'iGMAdmin', (
+            ('gmSnapShot', _pb_ac_noop),
+            ('gmSnapShotAllScreen', _pb_ac_noop),
+            ('_onGMSnapShotEnd', _pb_ac_noop),
+            ('reqSALogG89UploadPicToServer', _pb_ac_noop),
+            ('saLogToServer', _pb_ac_noop),
+            ('startRepeatLogAll', _pb_ac_noop),
+            ('saLogSpeedUpInfo', _pb_ac_noop),
+            ('startRepeatLogSpeedUp', _pb_ac_noop),
+            ('saLogProcessInfo', _pb_ac_noop),
+            ('startRepeatLogProcessInfo', _pb_ac_noop),
+            ('saLogBatteryInfo', _pb_ac_noop),
+            ('startRepeatLogBatteryInfo', _pb_ac_noop),
+            ('saLogWin32Info', _pb_ac_noop),
+            ('startRepeatLogWin32Info', _pb_ac_noop),
+            ('antiCheatSDKCheck', _pb_ac_noop),
+            ('startAntiCheatSDKCheck', _pb_ac_noop),
+            ('startRootFileCheck', _pb_ac_noop),
+            ('rootFileCheck', _pb_ac_noop),
+            ('startCheckCode', _pb_ac_noop),
+            ('checkCodeByList', _pb_ac_noop),
+            ('checkCodeByAddressList', _pb_ac_noop),
+            ('checkCodeByOffsetList', _pb_ac_noop),
+            ('onRequestGetCodeHash', _pb_ac_noop),
+            ('onRequestGetMemBytesString', _pb_ac_noop),
+            ('onRequestPackageUUID', _pb_ac_noop),
+            ('uploadUserClientLogs', _pb_ac_noop),
+            ('uploadUserCCLogs', _pb_ac_noop),
+            ('doUploadFilesS3', _pb_ac_noop),
         )),
         ('entities.iCheatSupervisor', 'iCheatSupervisor', (
             ('judgeCheat', _pb_ac_noop),
@@ -2714,6 +2462,45 @@ def _pb_ac_install():
                 except Exception:
                     pass
         _PB_AC_PATCHED_MODS.add(mod_name)
+
+    # Neutralize runtime NN/capture entrypoints even if a coroutine started before KeyAuth activation.
+    g3d = sys.modules.get('game3d')
+    if g3d is not None and 'game3d' not in _PB_AC_PATCHED_MODS:
+        for attr, fn in (
+            ('check_nn', _pb_ac_noop),
+            ('set_nn_model_path', _pb_ac_noop),
+            ('get_nn_result', _pb_ac_nn_zero),
+            ('get_capture_result', _pb_ac_noop),
+            ('desktop_capture', _pb_ac_noop),
+        ):
+            if hasattr(g3d, attr):
+                try:
+                    setattr(g3d, attr, fn)
+                except Exception:
+                    pass
+        try:
+            g3d.in_processing = False
+            g3d.initialized = True
+        except Exception:
+            pass
+        _PB_AC_PATCHED_MODS.add('game3d')
+
+    sw = sys.modules.get('switches')
+    if sw is not None and 'switches' not in _PB_AC_PATCHED_MODS:
+        for attr in (
+            'URGENT_SWITCH_ENABLE_NN_CHECK',
+            'EnableScreenShotCollect',
+            'URGENT_SWITCH_ENABLE_AI_KICK_CHEATER',
+            'EnableMLighting',
+            'EnableMLightingAutoExit',
+            'EnableMmt',
+        ):
+            if hasattr(sw, attr):
+                try:
+                    setattr(sw, attr, False)
+                except Exception:
+                    pass
+        _PB_AC_PATCHED_MODS.add('switches')
 
 
 def _poseidon_heartbeat():
