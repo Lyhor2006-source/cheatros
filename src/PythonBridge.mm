@@ -100,6 +100,7 @@ void PythonBridge::Start() {
         std::remove((workDir_ + "/.surface_data.bin").c_str());
         std::remove((workDir_ + "/.loot_data.txt").c_str());
         std::remove((workDir_ + "/.loot_select.txt").c_str());
+        std::remove((workDir_ + "/.grenade_data.txt").c_str());
         lootSelectionFileReady_ = false;
     }
 
@@ -135,6 +136,12 @@ std::shared_ptr<const LootSnapshot> PythonBridge::GetLatestLoot() const {
     std::lock_guard<std::mutex> lock(gBridgeMtx);
     if (!latestLoot_ || SteadySeconds() - latestLoot_->timestampSec > 1.0) return nullptr;
     return latestLoot_;
+}
+
+std::shared_ptr<const GrenadeSnapshot> PythonBridge::GetLatestGrenades() const {
+    std::lock_guard<std::mutex> lock(gBridgeMtx);
+    if (!latestGrenades_ || SteadySeconds() - latestGrenades_->timestampSec > 0.6) return nullptr;
+    return latestGrenades_;
 }
 
 std::shared_ptr<const LootCatalog> PythonBridge::GetLootCatalog() const {
@@ -297,7 +304,7 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
     struct CfgSig {
         bool aimMaster, aimLock, aimVisibleCheck, aimIgnoreKnocked;
         bool aimSilent, aimSilent360, aimSilent360Target;
-        bool espMaster, espHideBots, espSkeleton, settingsHideInRecordings, screenRecordingActive;
+        bool espMaster, espHideBots, espSkeleton, espGrenadeWarning, settingsHideInRecordings, screenRecordingActive;
         bool enemyModelScaleEnabled, playerModelScaleEnabled;
         bool noGrass;
         int hitEffectMode;
@@ -326,6 +333,7 @@ void PythonBridge::WriteAimConfig(const CheatConfig& cfg, float screenW, float s
     sig.espMaster = cfg.espMaster;
     sig.espHideBots = cfg.espHideBots;
     sig.espSkeleton = cfg.espSkeleton;
+    sig.espGrenadeWarning = cfg.espGrenadeWarning;
     sig.settingsHideInRecordings = cfg.settingsHideInRecordings;
     sig.screenRecordingActive = cfg.screenRecordingActive;
     sig.aimTriggerMode = cfg.aimTriggerMode;
@@ -608,6 +616,78 @@ void PythonBridge::ReadLootData(float screenW, float screenH, float scaleX, floa
     latestLoot_ = std::move(snap);
 }
 
+void PythonBridge::ReadGrenadeData(float screenW, float screenH, float scaleX, float scaleY) {
+    if (screenW <= 0.0f || screenH <= 0.0f) return;
+    const std::string path = workDir_ + "/.grenade_data.txt";
+    struct stat st{};
+    if (stat(path.c_str(), &st) != 0 || st.st_size <= 0 || st.st_size > 16384) return;
+    static time_t lastSec = 0;
+    static long lastNsec = 0;
+    static off_t lastSize = -1;
+    if (st.st_mtimespec.tv_sec == lastSec && st.st_mtimespec.tv_nsec == lastNsec &&
+        st.st_size == lastSize) return;
+    lastSec = st.st_mtimespec.tv_sec;
+    lastNsec = st.st_mtimespec.tv_nsec;
+    lastSize = st.st_size;
+
+    std::string raw(static_cast<size_t>(st.st_size), '\0');
+    std::FILE* file = std::fopen(path.c_str(), "rb");
+    if (!file) return;
+    const size_t got = std::fread(&raw[0], 1, raw.size(), file);
+    std::fclose(file);
+    if (got == 0) return;
+    raw.resize(got);
+
+    const char* cursor = raw.data();
+    const char* end = cursor + raw.size();
+    const char* nl = static_cast<const char*>(std::memchr(cursor, '\n', end - cursor));
+    const char* hdrEnd = nl ? nl : end;
+    int mode = 0;
+    auto snap = std::make_shared<GrenadeSnapshot>();
+    snap->timestampSec = SteadySeconds();
+    if (!ParseInt(cursor, hdrEnd, mode)) return;
+    snap->mode = mode;
+
+    if (nl) {
+        cursor = nl + 1;
+        while (cursor < end && snap->items.size() < 32) {
+            const char* lineEnd = static_cast<const char*>(std::memchr(cursor, '\n', end - cursor));
+            if (!lineEnd) lineEnd = end;
+            if (lineEnd > cursor && *(lineEnd - 1) == '\r') --lineEnd;
+            const char* divider = static_cast<const char*>(std::memchr(cursor, '|', lineEnd - cursor));
+            const char* mainEnd = divider ? divider : lineEnd;
+            const char* p = cursor;
+            GrenadeItem g;
+            float rawX = 0.0f, rawY = 0.0f;
+            int on = 0;
+            if (ParseInt(p, mainEnd, g.kind) &&
+                ParseFloat(p, mainEnd, rawX) && ParseFloat(p, mainEnd, rawY) &&
+                ParseInt(p, mainEnd, on) &&
+                ParseFloat(p, mainEnd, g.worldX) && ParseFloat(p, mainEnd, g.worldY) && ParseFloat(p, mainEnd, g.worldZ) &&
+                ParseFloat(p, mainEnd, g.distance) && ParseFloat(p, mainEnd, g.remainingSec) &&
+                ParseFloat(p, mainEnd, g.radiusMeters) &&
+                g.kind >= 1 && g.kind <= 5 &&
+                std::isfinite(g.distance) && g.distance >= 0.0f && g.distance <= 300.0f) {
+                if (divider && lineEnd > divider + 1) {
+                    g.label.assign(divider + 1, std::min<size_t>(lineEnd - divider - 1, 24));
+                }
+                const auto pt = MapProjectedPoint(rawX, rawY, screenW, screenH, scaleX, scaleY, mode);
+                g.x = pt.first;
+                g.y = pt.second;
+                g.onScreen = (on != 0) &&
+                             std::isfinite(g.x) && std::isfinite(g.y) &&
+                             g.x >= -24.0f && g.x <= screenW + 24.0f &&
+                             g.y >= -24.0f && g.y <= screenH + 24.0f;
+                snap->items.push_back(std::move(g));
+            }
+            cursor = lineEnd < end ? lineEnd + 1 : end;
+        }
+    }
+
+    std::lock_guard<std::mutex> lock(gBridgeMtx);
+    latestGrenades_ = std::move(snap);
+}
+
 void PythonBridge::ReadBloodHits(float screenW, float screenH, float scaleX, float scaleY) {
     if (screenW <= 0.0f || screenH <= 0.0f) return;
     const std::string path = workDir_ + "/.blood_hits.txt";
@@ -769,6 +849,7 @@ void PythonBridge::WorkerLoop() {
         WriteAimConfig(GetConfig(), w, h, sx, sy);
         WriteLootSelection();
         ReadSurfaceData(w, h, sx, sy);
+        ReadGrenadeData(w, h, sx, sy);
         const double now = SteadySeconds();
         ReadLootData(w, h, sx, sy);
         if (now - lastCatalogReadSec >= 0.5) {

@@ -68,6 +68,129 @@ void RenderLootOverlay(ImDrawList* drawList, const LootSnapshot& snap,
     }
 }
 
+void RenderGrenadeWarningOverlay(float screenW, float screenH, ImDrawList* drawList,
+                                 const GrenadeSnapshot& grenades, const EspSnapshot* espSnap,
+                                 const CheatConfig& cfg) {
+    if (!drawList || !cfg.espGrenadeWarning || grenades.items.empty()) return;
+    if (screenW <= 0.0f || screenH <= 0.0f) return;
+
+    const float cx = screenW * 0.5f;
+    const float cy = screenH * 0.5f;
+    const double t = ImGui::GetTime();
+    const float pulse = 0.5f + 0.5f * std::sin(static_cast<float>(t * 10.0));
+
+    bool hasCamDir = false;
+    float camX = 0.0f, camZ = 0.0f, camYaw = 0.0f;
+    if (espSnap) {
+        const float* view = espSnap->localPos;
+        const float dir2 = view[6] * view[6] + view[7] * view[7] + view[8] * view[8];
+        if (std::isfinite(dir2) && dir2 > 0.000001f) {
+            hasCamDir = true;
+            camX = view[3];
+            camZ = view[5];
+            camYaw = std::atan2(view[6], view[8]);
+        }
+    }
+
+    ImFont* font = ui::GetFonts().esp ? ui::GetFonts().esp : ImGui::GetFont();
+    ImGui::PushFont(font);
+    const float fontSize = ImGui::GetFontSize();
+
+    const GrenadeItem* closestDanger = nullptr;
+    const size_t count = std::min<size_t>(grenades.items.size(), 32);
+    for (size_t i = 0; i < count; ++i) {
+        const GrenadeItem& g = grenades.items[i];
+        const bool isLethal = (g.kind == 1 || g.kind == 4 || g.kind == 5);
+        const ImU32 accent = (g.kind == 1) ? IM_COL32(255, 68, 58, 255)
+                           : (g.kind == 2) ? IM_COL32(90, 200, 250, 240)
+                           : (g.kind == 3) ? IM_COL32(255, 196, 56, 250)
+                           : (g.kind == 4) ? IM_COL32(255, 118, 42, 255)
+                                           : IM_COL32(255, 76, 136, 250);
+        const char* fallback = (g.kind == 1) ? "FRAG"
+                             : (g.kind == 2) ? "SMOKE"
+                             : (g.kind == 3) ? "FLASH"
+                             : (g.kind == 4) ? "MOLOTOV"
+                                             : "MINE";
+        const char* name = g.label.empty() ? fallback : g.label.c_str();
+        const float dangerRange = std::max(4.0f, g.radiusMeters) + 1.5f;
+        const bool inBlast = isLethal && g.distance <= dangerRange;
+        if (inBlast && (!closestDanger || g.distance < closestDanger->distance)) {
+            closestDanger = &g;
+        }
+
+        char infoBuf[48];
+        if (g.remainingSec >= 0.0f) {
+            std::snprintf(infoBuf, sizeof infoBuf, "%s  %.0fm  %.1fs", name, g.distance, g.remainingSec);
+        } else {
+            std::snprintf(infoBuf, sizeof infoBuf, "%s  %.0fm", name, g.distance);
+        }
+
+        if (g.onScreen) {
+            const float ringR = (inBlast ? 13.0f : 9.5f) + (inBlast ? pulse * 4.5f : 0.0f);
+            drawList->AddCircleFilled(ImVec2(g.x, g.y), 4.5f, accent, 16);
+            drawList->AddCircle(ImVec2(g.x, g.y), ringR, IM_COL32(0, 0, 0, 175), 24, 3.0f);
+            drawList->AddCircle(ImVec2(g.x, g.y), ringR, accent, 24, inBlast ? 2.2f : 1.5f);
+
+            const ImVec2 sz = ImGui::CalcTextSize(infoBuf);
+            const float padX = 6.0f, padY = 2.5f;
+            const float w = sz.x + padX * 2.0f;
+            const float h = sz.y + padY * 2.0f;
+            const float px = std::clamp(g.x - w * 0.5f, 4.0f, screenW - w - 4.0f);
+            const float py = std::max(4.0f, g.y - ringR - h - 5.0f);
+
+            drawList->AddRectFilled(ImVec2(px, py), ImVec2(px + w, py + h), IM_COL32(16, 14, 18, 220), 5.0f);
+            drawList->AddRect(ImVec2(px, py), ImVec2(px + w, py + h), accent, 5.0f, 0, inBlast ? 1.5f : 1.0f);
+            drawList->AddText(font, fontSize, ImVec2(px + padX, py + padY), IM_COL32(250, 250, 252, 255), infoBuf);
+        } else if (hasCamDir && g.distance <= 45.0f) {
+            const float angle = std::atan2(g.worldX - camX, g.worldZ - camZ) - camYaw;
+            const float s = std::sin(angle);
+            const float c = std::cos(angle);
+            const float rx = screenW * 0.40f;
+            const float ry = screenH * 0.40f;
+            const ImVec2 tip(cx + s * rx, cy - c * ry);
+            const float ang = std::atan2(tip.y - cy, tip.x - cx);
+            const ImVec2 p1(tip.x - std::cos(ang - 0.50f) * 14.0f, tip.y - std::sin(ang - 0.50f) * 14.0f);
+            const ImVec2 p2(tip.x - std::cos(ang + 0.50f) * 14.0f, tip.y - std::sin(ang + 0.50f) * 14.0f);
+            drawList->AddTriangleFilled(tip, p1, p2, accent);
+
+            const ImVec2 sz = ImGui::CalcTextSize(infoBuf);
+            const float padX = 5.0f, padY = 2.0f;
+            const float w = sz.x + padX * 2.0f;
+            const float h = sz.y + padY * 2.0f;
+            const ImVec2 inward(tip.x - std::cos(ang) * 28.0f, tip.y - std::sin(ang) * 22.0f);
+            const float px = std::clamp(inward.x - w * 0.5f, 4.0f, screenW - w - 4.0f);
+            const float py = std::clamp(inward.y - h * 0.5f, 4.0f, screenH - h - 4.0f);
+            drawList->AddRectFilled(ImVec2(px, py), ImVec2(px + w, py + h), IM_COL32(16, 14, 18, 215), 4.5f);
+            drawList->AddRect(ImVec2(px, py), ImVec2(px + w, py + h), accent, 4.5f, 0, 1.0f);
+            drawList->AddText(font, fontSize, ImVec2(px + padX, py + padY), IM_COL32(250, 250, 252, 255), infoBuf);
+        }
+    }
+
+    if (closestDanger) {
+        char warnBuf[72];
+        const char* label = closestDanger->label.empty() ? "GRENADE" : closestDanger->label.c_str();
+        if (closestDanger->remainingSec >= 0.0f) {
+            std::snprintf(warnBuf, sizeof warnBuf, "! %s DANGER  %.0fm  (%.1fs) !",
+                          label, closestDanger->distance, closestDanger->remainingSec);
+        } else {
+            std::snprintf(warnBuf, sizeof warnBuf, "! %s DANGER  %.0fm !",
+                          label, closestDanger->distance);
+        }
+        const ImVec2 ts = ImGui::CalcTextSize(warnBuf);
+        const float padX = 12.0f, padY = 5.0f;
+        const float bw = ts.x + padX * 2.0f;
+        const float bh = ts.y + padY * 2.0f;
+        const float x0 = (screenW - bw) * 0.5f;
+        const float y0 = 52.0f;
+        const int alpha = static_cast<int>(185.0f + 70.0f * pulse);
+        drawList->AddRectFilled(ImVec2(x0, y0), ImVec2(x0 + bw, y0 + bh), IM_COL32(45, 8, 10, 225), 6.0f);
+        drawList->AddRect(ImVec2(x0, y0), ImVec2(x0 + bw, y0 + bh), IM_COL32(255, 65, 58, alpha), 6.0f, 0, 1.8f);
+        drawList->AddText(font, fontSize, ImVec2(x0 + padX, y0 + padY), IM_COL32(255, 225, 225, 255), warnBuf);
+    }
+
+    ImGui::PopFont();
+}
+
 static ImU32 TeamAccentColor(int teamId, bool isBot, bool isKnocked) {
     if (isKnocked) return kColKnocked;
     if (isBot) return kColBot;

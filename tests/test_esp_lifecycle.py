@@ -42,9 +42,11 @@ class EspLifecycleTests(unittest.TestCase):
             _pb_vis=lambda *args: 1, _pb_knocked=lambda *args: 0,
             _pb_is_bot=lambda *args: 0, _pb_team_id=lambda entity: 2,
             _pb_actions=lambda *args: None, _pb_sync_model_scales=lambda *args: None,
+            _pb_grenades_tick=lambda *args: None,
             _pb_spectator_count=lambda entity: 0,
             _pb_publish=lambda path, text: self.frames.append(text),
             _pb_clear_model_scales=lambda: None,
+            _pb_grenade_clear=lambda: None,
             _pb_clear_aim=lambda: None,
             _poseidon_schedule=lambda delay, generation: self.scheduled.append(generation))
 

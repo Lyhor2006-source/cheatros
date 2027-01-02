@@ -10,6 +10,9 @@ except NameError:
     unicode = str
 _PB_PATH = _POSEIDON_DIR + '/.surface_data.bin'
 _PB_STAT = _POSEIDON_DIR + '/.surface_stat.bin'
+_PB_GRENADE_PATH = _POSEIDON_DIR + '/.grenade_data.txt'
+_PB_GRENADE_SEEN = globals().setdefault('_PB_GRENADE_SEEN', {})
+_PB_GRENADE_LAST_EMPTY = globals().setdefault('_PB_GRENADE_LAST_EMPTY', [False])
 globals().setdefault('_POSEIDON_SUPPORT_BUILD', '20261216-v155')
 globals().setdefault('_POSEIDON_ESP_OFFSETS_READY', False)
 class _PBNotBattle(Exception):
@@ -1946,6 +1949,167 @@ def _pb_sync_model_scales(config, local, enemies, now):
             pass
 
 
+def _pb_grenade_clear():
+    _PB_GRENADE_SEEN.clear()
+    if _PB_GRENADE_LAST_EMPTY[0]:
+        return
+    try:
+        with open(_PB_GRENADE_PATH + '.new', 'w') as stream:
+            stream.write('0\n')
+        getattr(os, 'replace', os.rename)(_PB_GRENADE_PATH + '.new', _PB_GRENADE_PATH)
+        _PB_GRENADE_LAST_EMPTY[0] = True
+    except Exception:
+        pass
+
+
+_PB_GRENADE_CLASSES = (
+    'DtsBombSummonEntity',
+    'DtsBombCarrierSummonEntity',
+    'DtsBulletSummonBombEntity',
+    'SkillExplosiveSummonEntity',
+    'SkillClientExplosiveSummonEntity',
+    'AutoRoyaleLandmine',
+)
+
+
+def _pb_grenade_pos(entity):
+    try:
+        go = getattr(entity, 'gameObject', None)
+        tr = getattr(go, 'transform', None) if go is not None else None
+        pos = getattr(tr, 'position', None) if tr is not None else None
+        if pos is not None and hasattr(pos, 'x') and hasattr(pos, 'y') and hasattr(pos, 'z'):
+            return pos
+    except Exception:
+        pass
+    for attr in ('position', 'throwPos'):
+        try:
+            pos = getattr(entity, attr, None)
+            if pos is not None and hasattr(pos, 'x') and hasattr(pos, 'y') and hasattr(pos, 'z'):
+                return pos
+        except Exception:
+            pass
+    return None
+
+
+def _pb_grenade_classify(entity, cls_name):
+    model = ''
+    sfx = ''
+    radius_m = 8.0
+    try:
+        bd_fn = getattr(entity, 'bombData', None)
+        bd = bd_fn() if callable(bd_fn) else bd_fn
+        if isinstance(bd, dict):
+            model = str(bd.get('BOMB_MODEL', '') or '')
+    except Exception:
+        pass
+    try:
+        ed_fn = getattr(entity, 'explodeData', None)
+        ed = ed_fn() if callable(ed_fn) else ed_fn
+        if isinstance(ed, dict):
+            sfx = str(ed.get('EXPLODE_SFX', '') or '')
+            rlist = ed.get('EXPLODE_RANGE_STATE_LIST')
+            if isinstance(rlist, (list, tuple)):
+                best_r = 0.0
+                for item in rlist:
+                    if isinstance(item, dict) and 'RANGE' in item:
+                        try:
+                            rv = float(item['RANGE']) * 0.1
+                            if rv > best_r:
+                                best_r = rv
+                        except Exception:
+                            pass
+                if 0.5 <= best_r <= 40.0:
+                    radius_m = best_r
+    except Exception:
+        pass
+    hint = (model + ' ' + sfx + ' ' + cls_name).lower()
+    if 'smoke' in hint or 'yanwu' in hint:
+        return 2, 'SMOKE', min(radius_m, 6.0)
+    if 'flash' in hint or 'shanguang' in hint or 'stun' in hint:
+        return 3, 'FLASH', min(radius_m, 7.0)
+    if 'fire' in hint or 'molotov' in hint or 'burn' in hint or 'ran' in hint:
+        return 4, 'MOLOTOV', radius_m
+    if 'landmine' in cls_name.lower():
+        return 5, 'MINE', radius_m
+    if 'carrier' in cls_name.lower():
+        return 1, 'RPG', radius_m
+    return 1, 'FRAG', radius_m
+
+
+def _pb_grenades_tick(frame_cfg, ents, mp, mode, w2s):
+    if not (frame_cfg and len(frame_cfg) > 69 and frame_cfg[69] >= 0.5):
+        _pb_grenade_clear()
+        return
+    now = time.time()
+    live_ids = set()
+    rows = []
+    for k, entity in ents.items():
+        try:
+            cls = getattr(entity, '__class__', None)
+            cls_name = getattr(cls, '__name__', '') if cls is not None else ''
+            if cls_name not in _PB_GRENADE_CLASSES:
+                continue
+            if bool(getattr(entity, 'hasExploded', False)) or not bool(getattr(entity, 'inWorld', True)):
+                continue
+            pos = _pb_grenade_pos(entity)
+            if pos is None:
+                continue
+            dx = float(pos.x) - float(mp.x)
+            dy = float(pos.y) - float(mp.y)
+            dz = float(pos.z) - float(mp.z)
+            dist_m = ((dx * dx + dy * dy + dz * dz) ** 0.5) * 0.1
+            if dist_m > 120.0:
+                continue
+            eid = int(getattr(entity, 'id', k) or k)
+            live_ids.add(eid)
+            kind, label, radius_m = _pb_grenade_classify(entity, cls_name)
+            rem_sec = -1.0
+            try:
+                life = getattr(entity, 'lifespan', None)
+                if life is None:
+                    motor = getattr(entity, '_motor', None)
+                    life = getattr(motor, 'lifespan', None) if motor is not None else None
+                if life is not None:
+                    life_f = float(life)
+                    if 0.0 < life_f <= 30.0:
+                        rec = _PB_GRENADE_SEEN.get(eid)
+                        if rec is None or abs(rec[1] - life_f) > 0.25:
+                            rec = (now, life_f)
+                            _PB_GRENADE_SEEN[eid] = rec
+                        rem_sec = max(0.0, rec[1] - (now - rec[0]))
+            except Exception:
+                pass
+            scr = None
+            if mode >= 1 and callable(w2s):
+                try:
+                    scr = w2s(pos)
+                except Exception:
+                    scr = None
+            on = 1 if scr is not None else 0
+            sx, sy = (float(scr[0]), float(scr[1])) if scr is not None else (0.0, 0.0)
+            rows.append('%d %.4f %.4f %d %.2f %.2f %.2f %.2f %.2f %.2f|%s' % (
+                kind, sx, sy, on, float(pos.x), float(pos.y), float(pos.z),
+                dist_m, rem_sec, radius_m, label))
+            if len(rows) >= 32:
+                break
+        except Exception:
+            pass
+    for old_id in list(_PB_GRENADE_SEEN.keys()):
+        if old_id not in live_ids:
+            _PB_GRENADE_SEEN.pop(old_id, None)
+    if not rows:
+        _pb_grenade_clear()
+        return
+    try:
+        body = '%d\n%s\n' % (mode, '\n'.join(rows))
+        with open(_PB_GRENADE_PATH + '.new', 'w') as stream:
+            stream.write(body)
+        getattr(os, 'replace', os.rename)(_PB_GRENADE_PATH + '.new', _PB_GRENADE_PATH)
+        _PB_GRENADE_LAST_EMPTY[0] = False
+    except Exception:
+        pass
+
+
 def _pb_esp(g):
     import time
     if g != _PB_GEN:
@@ -2116,6 +2280,7 @@ def _pb_esp(g):
                 _PB_BMAP.pop(cached_id, None)
         _pb_actions(me, cands, allc)
         _pb_sync_model_scales(frame_cfg, me, enemy_entities, _PB_LAST_CALLBACK)
+        _pb_grenades_tick(frame_cfg, ents, mp, mode, w2s)
         bs = _PB_BS['s'] if _PB_BS['s'] is not None else -2
         trig = 1 if ((_PB_SIL['t'] is not None and _PB_SIL.get('tv') and _PB_SIL.get('dist', 9999) / 10.0 <= 200.0) or _PB_TRG['aim']) else 0
         spec_cnt = _pb_spectator_count(me)
@@ -2126,6 +2291,7 @@ def _pb_esp(g):
         _PB_EMPTY = False
     except _PBNotBattle:
         _pb_clear_model_scales()
+        _pb_grenade_clear()
         _pb_clear_aim()
         _PB_TRG.update(aim=0, selected=0, rotated=0, message='Waiting for battle')
         try:
@@ -2136,6 +2302,7 @@ def _pb_esp(g):
         # An incomplete tick must not replace a complete snapshot with an empty one.
         # Native code expires the last complete frame after 350 ms without an update.
         _pb_clear_model_scales()
+        _pb_grenade_clear()
         _pb_clear_aim()
         _PB_TRG.update(aim=0, selected=0, rotated=0,
                        message='Frame error: %s: %s' % (type(exc).__name__, str(exc)[:140]))

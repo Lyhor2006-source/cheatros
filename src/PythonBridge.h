@@ -19,6 +19,7 @@ public:
 
     std::shared_ptr<const EspSnapshot> GetLatestSnapshot() const;
     std::shared_ptr<const LootSnapshot> GetLatestLoot() const;
+    std::shared_ptr<const GrenadeSnapshot> GetLatestGrenades() const;
     std::shared_ptr<const LootCatalog> GetLootCatalog() const;
     void DrainBloodHits(std::vector<BloodHitEvent>& out);
 
@@ -31,6 +32,7 @@ private:
     void WriteAimConfig(const CheatConfig& cfg, float screenW, float screenH, float scaleX, float scaleY);
     void ReadSurfaceData(float screenW, float screenH, float scaleX, float scaleY);
     void ReadLootData(float screenW, float screenH, float scaleX, float scaleY);
+    void ReadGrenadeData(float screenW, float screenH, float scaleX, float scaleY);
     void ReadBloodHits(float screenW, float screenH, float scaleX, float scaleY);
     void ReadLootCatalog();
     void WriteLootSelection();
@@ -44,6 +46,7 @@ private:
     float scaleY_ = 1.0f;
     std::shared_ptr<const EspSnapshot> latestSnap_;
     std::shared_ptr<const LootSnapshot> latestLoot_;
+    std::shared_ptr<const GrenadeSnapshot> latestGrenades_;
     std::shared_ptr<const LootCatalog> lootCatalog_;
     std::vector<BloodHitEvent> pendingBloodHits_;
     int lastBloodHitSeq_ = 0;

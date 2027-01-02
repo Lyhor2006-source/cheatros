@@ -42,6 +42,7 @@ struct CheatConfig {
     bool espDistance = true;
     bool espEdgeArrows = false;
     bool espEnemyCount = true;
+    bool espGrenadeWarning = true;
     bool lootEsp = false;
     std::vector<int> selectedLootPropIds;
     bool enemyModelScaleEnabled = false;
@@ -142,6 +143,23 @@ struct BloodHitEvent {
     int seq = 0;
     float x = 0.0f, y = 0.0f;
     float distance = 15.0f;
+};
+
+struct GrenadeItem {
+    float x = 0.0f, y = 0.0f;
+    float worldX = 0.0f, worldY = 0.0f, worldZ = 0.0f;
+    bool onScreen = false;
+    int kind = 1; // 1=Frag/RPG, 2=Smoke, 3=Flash, 4=Molotov, 5=Mine
+    float distance = 0.0f; // meters
+    float remainingSec = -1.0f;
+    float radiusMeters = 8.0f;
+    std::string label;
+};
+
+struct GrenadeSnapshot {
+    int mode = 0;
+    double timestampSec = 0.0;
+    std::vector<GrenadeItem> items;
 };
 
 struct LootSnapshot {
